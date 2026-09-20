@@ -615,9 +615,20 @@ Duas decisões que valem registrar:
 
 - **A resposta é revelada mesmo assim.** Quem vota para pular normalmente vota
   por não saber, e ficar sem saber é pior que a rodada perdida.
-- **O que já foi ganho continua ganho.** Tirar ponto de quem acertou antes da
-  votação fechar transformaria o botão em castigo — o voto é para destravar a
-  mesa, não para punir quem sabia.
+- **A rodada pulada não aconteceu.** O que alguém tiver ganho nela **volta
+  atrás** — pontos e acertos. Senão a rodada valeria pelo tanto que deu tempo
+  de responder antes de a votação fechar, que é só uma questão de quem clicou
+  mais rápido no botão.
+
+Item solto da Escalada também volta: ele já pontua sem fechar a lista, e nesse
+caso só os pontos voltam, porque acerto ele nunca chegou a contar. Quem perdeu
+o quê aparece no chat e na tela de resultado — ninguém devia ver ponto sumir
+sem explicação.
+
+**O lado ruim vale saber:** com metade mais um, a maioria pode usar o botão
+para apagar a rodada de quem acabou de acertar. Numa mesa de amigos isso se
+resolve sozinho; se algum dia virar problema, o caminho seria não aceitar voto
+depois do primeiro acerto.
 
 Rodada pulada **não alimenta a dificuldade adaptativa**: quase ninguém tentou
 responder, então ela não mede nada sobre a pergunta.

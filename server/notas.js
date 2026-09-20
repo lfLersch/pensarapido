@@ -17,6 +17,17 @@
 
 const NOTAS = [
   {
+    versao: '1.16',
+    data: '2026-09-20',
+    titulo: 'Rodada pulada nao conta mais ponto',
+    itens: [
+      'Quem tiver pontuado numa rodada que a mesa pulou perde o que ganhou nela: a rodada nao aconteceu, entao nao deixa rastro no placar.',
+      'O acerto tambem volta atras, porque ele e criterio de desempate e uma rodada desfeita nao devia desempatar nada.',
+      'Vale para todos os modos, inclusive o item solto da Escalada, que pontua sem fechar a lista.',
+      'Quem perdeu o que aparece no chat e na tela de resultado — ninguem devia ver ponto sumir sem explicacao.'
+    ]
+  },
+  {
     versao: '1.15',
     data: '2026-09-20',
     titulo: 'Mais 198 perguntas e leilao com mais tempo',

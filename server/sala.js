@@ -2780,9 +2780,10 @@ class Sala {
    * A resposta é revelada mesmo assim — quem votou para pular normalmente
    * votou por não saber, e ficar sem saber é pior que a rodada perdida.
    *
-   * O que já foi ganho na rodada continua ganho. Tirar ponto de quem acertou
-   * antes da votação fechar transformaria o botão em castigo, e o voto de
-   * pular é para destravar a mesa, não para punir quem sabia.
+   * **A rodada pulada não aconteceu**, e por isso não deixa rastro no placar:
+   * o que foi ganho nela volta atrás. Senão a rodada valeria pelo tanto que
+   * deu tempo de responder antes de a votação fechar, que é só uma questão
+   * de quem clicou mais rápido no botão.
    */
   pularRodada() {
     if (!this.rodadaNoAr()) return;
@@ -2791,8 +2792,13 @@ class Sala {
 
     const pergunta = this.perguntaAtual;
     const resposta = pergunta ? this.revelacaoSimples(pergunta) : { texto: '—', lista: [] };
+    const devolvidos = this.desfazerPontosDaRodada();
 
     this.avisar(`A sala pulou a rodada. A resposta era: ${resposta.texto}`, true);
+    if (devolvidos.length) {
+      this.avisar(`A rodada nao contou: ${devolvidos
+        .map((d) => `${d.nickname} perdeu ${d.pontos}`).join(', ')}.`);
+    }
 
     this.emitir('rodada:resultado', {
       rodada: this.rodada,
@@ -2804,6 +2810,8 @@ class Sala {
       aceita: pergunta ? pergunta.aceita : [],
       // Rodada pulada não mede a pergunta: quase ninguém tentou responder.
       dificuldade: { valor: 0, nivel: 'sem conta', cor: '#6f6791' },
+      // Quem tinha pontuado e quanto voltou atras, para a tela contar isso.
+      devolvidos,
       detalhes: [],
       placar: this.placar(),
       duracaoMs: MS_RESULTADO,
@@ -2811,6 +2819,35 @@ class Sala {
     });
 
     this.agendar(() => this.proximaRodada(), MS_RESULTADO);
+  }
+
+  /**
+   * Devolve ao placar o que foi ganho na rodada que está sendo desfeita.
+   *
+   * `pontosRodada` já guarda tudo que cada um somou nesta rodada — item da
+   * Escalada, bônus, acerto do Modo Tempo, posição no Mais ou Menos Pontos —,
+   * então basta subtrair. O contador de acertos também volta: ele é critério
+   * de desempate, e uma rodada que não aconteceu não deveria desempatar nada.
+   *
+   * @returns {{jogadorId:string, nickname:string, pontos:number}[]} quem perdeu o que
+   */
+  desfazerPontosDaRodada() {
+    const devolvidos = [];
+
+    for (const [id, pontos] of this.pontosRodada) {
+      const jogador = this.jogadores.get(id);
+      if (!jogador || pontos <= 0) continue;
+
+      jogador.pontos = Math.max(0, jogador.pontos - pontos);
+      // Só quem fechou a resposta ganhou um acerto; item solto não conta.
+      if (this.acertos.has(id)) jogador.acertos = Math.max(0, jogador.acertos - 1);
+
+      devolvidos.push({ jogadorId: id, nickname: jogador.nickname, pontos });
+    }
+
+    this.pontosRodada = new Map();
+    this.acertos = new Map();
+    return devolvidos;
   }
 
   /**
