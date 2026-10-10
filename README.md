@@ -37,13 +37,18 @@ continua livre — a casa inteira joga junta na mesma sala. O que conta é quem
 é o **líder**, não quem criou: se a coroa passa para alguém de outra rede, a
 sala deixa de contar; se a sala esvazia, também.
 
+**Até 20 abas por rede.** A vigésima primeira conexão da mesma rede é recusada
+na porta, e a aba mostra *"Muitas abas abertas nesta rede"* no saguão, sem
+ficar tentando de novo. Uma casa cheia não chega nisso; um script abrindo
+conexões para lotar as salas dos outros e encher o chat de robôs chegava.
+
 A rede é o IP de quem abriu a aba, lido no cabeçalho do proxy do Render
 (`cf-connecting-ip`, ou o primeiro do `x-forwarded-for`). No IPv6 vale o bloco
 `/64`, que é o que uma casa recebe. Endereço de rede interna — `localhost`, o
 wi-fi de casa, o próprio proxy — fica fora do limite: jogando no PC ou na rede
 local não muda nada, e se o cabeçalho sumir o limite desliga em vez de deixar o
-site inteiro com uma sala só. Quem está em `server/origem.js`; o número
-(`MAX_SALAS_POR_ORIGEM`), em `server/index.js`.
+site inteiro com uma sala só. Quem está em `server/origem.js`; os números
+(`MAX_SALAS_POR_ORIGEM` e `MAX_CONEXOES_POR_ORIGEM`), em `server/index.js`.
 
 ### Cair e voltar
 
@@ -1697,6 +1702,6 @@ saíram do ar. Vai devagar de propósito — o Wikimedia recusa cliente apressad
 - Máximo de 12 jogadores por sala; não dá para entrar com a partida em andamento.
 - O chat tem limite de 120 caracteres por mensagem e uma pausa de 350ms entre
   mensagens, para conter spam.
-- Cada rede lidera uma sala por vez (ver [Saguão](#saguão)). Quem troca de IP
-  — VPN, dados móveis — passa pelo limite: ele segura o computador que abria
-  uma sala por aba, não alguém decidido a encher o saguão.
+- Cada rede lidera uma sala por vez e mantém até 20 abas conectadas (ver
+  [Saguão](#saguão)). Quem troca de IP — VPN, dados móveis — passa pelo
+  limite: ele segura um computador sozinho, não alguém com muitas redes.

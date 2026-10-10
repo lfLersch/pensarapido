@@ -35,6 +35,10 @@ const MS_ESPERANDO_VOLTA = 10 * 60 * 1000;
 // Quantas salas uma rede lidera ao mesmo tempo. Um computador abrindo uma
 // sala por aba enchia o saguao; a casa no mesmo wi-fi joga junta numa so.
 const MAX_SALAS_POR_ORIGEM = 1;
+// Quantas abas uma rede mantem conectadas. Uma casa cheia nao passa disso;
+// um script abrindo conexoes para lotar as salas dos outros (12 vagas cada)
+// e encher o chat de robos passava.
+const MAX_CONEXOES_POR_ORIGEM = 20;
 
 const app = express();
 const servidor = http.createServer(app);
@@ -288,11 +292,28 @@ function validarConfig(bruta) {
 
 /* -------------------------------- Socket.IO -------------------------------- */
 
+/** Quantas abas desta rede estao conectadas agora. */
+function conexoesDe(origem) {
+  let total = 0;
+  for (const outro of io.sockets.sockets.values()) {
+    if (outro.data.origem === origem) total++;
+  }
+  return total;
+}
+
+// A porta: de que rede veio a aba, e se essa rede ainda tem vaga. Recusada
+// aqui, a aba nao tenta de novo sozinha — o cliente mostra o aviso.
+io.use((socket, next) => {
+  socket.data.origem = origemDe(socket.handshake);
+  if (socket.data.origem && conexoesDe(socket.data.origem) >= MAX_CONEXOES_POR_ORIGEM) {
+    return next(new Error('Muitas abas abertas nesta rede. Feche algumas e recarregue a página.'));
+  }
+  next();
+});
+
 io.on('connection', (socket) => {
   // Cada socket participa de no máximo uma sala.
   socket.data.codigo = null;
-  // De que rede veio: ela lidera no maximo MAX_SALAS_POR_ORIGEM salas.
-  socket.data.origem = origemDe(socket.handshake);
 
   const salaDoSocket = () => (socket.data.codigo ? salas.get(socket.data.codigo) : null);
 
