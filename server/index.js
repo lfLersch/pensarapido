@@ -22,6 +22,7 @@ const google = require('./google');
 const banco = require('./banco');
 const { origemDe } = require('./origem');
 const { NOTAS, VERSAO } = require('./notas');
+const streamerMod = require('./streamer');
 
 const PORTA = process.env.PORT || 3000;
 const SEGUNDOS_PERMITIDOS = [15, 20, 30, 45];
@@ -82,7 +83,9 @@ app.get('/api/config', (_req, res) => {
     versao: VERSAO,
     notas: NOTAS,
     // O ID do cliente do Google nao e segredo: o botao precisa dele na pagina.
-    googleClientId: google.ativo() ? google.CLIENT_ID : null
+    googleClientId: google.ativo() ? google.CLIENT_ID : null,
+    // Modo streamer: quais lives o servidor sabe ligar (sem as chaves, sem botao).
+    streamer: streamerMod.disponiveis()
   });
 });
 
@@ -166,6 +169,9 @@ app.get('/api/salas', (_req, res) => {
 /** @type {Map<string, Sala>} */
 const salas = new Map();
 
+// Modo streamer: as rotas de login da Twitch e do Kick e o webhook do Kick.
+const streamer = streamerMod.montar({ app, io, salas, porta: PORTA });
+
 function criarSala(config) {
   let codigo;
   do {
@@ -175,7 +181,11 @@ function criarSala(config) {
   const sala = new Sala(
     codigo,
     config,
-    (evento, dados) => io.to(codigo).emit(evento, dados),
+    (evento, dados) => {
+      io.to(codigo).emit(evento, dados);
+      // O fim da rodada e da partida tambem vao para o chat da live.
+      streamer.aoEventoDaSala(sala, evento, dados);
+    },
     // Cada socket é dono de uma sala com o próprio id, então dá para falar com
     // uma pessoa só — é assim que a pergunta do Presente Grego chega apenas a
     // quem está leiloando.
@@ -353,6 +363,9 @@ io.on('connection', (socket) => {
     return limpo.length >= 8 ? limpo : null;
   }
 
+  // Modo streamer: conectar e desligar a live, e ver o placar da plateia.
+  streamer.aoConectar(socket, salaDoSocket, responder);
+
   socket.on('sala:criar', ({ nickname, config, cliente } = {}, callback) => {
     const nome = limparNickname(nickname);
     if (!nome) return responder(callback, { erro: 'Escolha um nickname de 2 a 16 caracteres.' });
@@ -415,6 +428,8 @@ io.on('connection', (socket) => {
 
     const { erro } = sala.iniciar();
     if (erro) return responder(callback, { erro });
+    // O placar da plateia da live zera junto com o da sala.
+    if (sala.plateia) sala.plateia.novaPartida();
 
     responder(callback, { ok: true });
     publicarEstado(sala);

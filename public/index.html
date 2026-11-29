@@ -388,6 +388,17 @@
         </div>
       </div>
 
+      <!-- Modo streamer: so o lider ve, e so se o servidor tem as chaves das plataformas. -->
+      <div class="bloco" id="bloco-streamer" hidden>
+        <div class="bloco__cabecalho">
+          <h3 class="bloco__titulo">🎥 Modo streamer</h3>
+        </div>
+        <p class="bloco__dica">O chat da sua live joga junto: quem escrever a resposta certa primeiro ganha
+          o ponto. Dica: use <b>Presencial, numa tela</b> e mostre esta tela na live.</p>
+        <div class="streamer" id="streamer-botoes"></div>
+        <p class="aviso" id="streamer-aviso" role="alert"></p>
+      </div>
+
       <p class="aviso" id="aviso-sala" role="alert"></p>
       <p class="dica-equipes" id="dica-equipes" hidden></p>
 
@@ -687,6 +698,19 @@
   </section>
 
   <div class="brindes" id="brindes" aria-live="polite"></div>
+
+  <!-- Modo streamer: o placar do chat da live, por cima da sala e do jogo. -->
+  <aside class="plateia" id="plateia" hidden aria-label="Placar do chat da live">
+    <header class="plateia__topo">
+      <span class="plateia__titulo">🎥 Chat da live</span>
+      <span class="plateia__meta" id="plateia-meta"></span>
+    </header>
+    <p class="plateia__canais" id="plateia-canais"></p>
+    <p class="plateia__campeao" id="plateia-campeao" hidden></p>
+    <ol class="plateia__lista" id="plateia-lista"></ol>
+    <p class="plateia__vazio" id="plateia-vazio">Ninguem do chat pontuou ainda. Escreva a resposta no chat!</p>
+    <p class="plateia__ultima" id="plateia-ultima" hidden></p>
+  </aside>
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/js/app.js"></script>

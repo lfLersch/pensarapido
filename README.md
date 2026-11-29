@@ -1364,6 +1364,75 @@ Para ligar:
 3. No Render, crie `GOOGLE_CLIENT_ID` com esse ID. Ele não é segredo: vai
    para a página em `/api/config`. Sem ele, o botão não aparece. `testes/perfis.test.js` simula uma partida inteira.
 
+## Modo streamer (Twitch e Kick)
+
+O chat da live joga junto. O líder conecta a Twitch e/ou o Kick na sala de
+espera (bloco **🎥 Modo streamer**). A partir daí, cada mensagem do chat é um
+palpite, conferido pelo mesmo comparador do jogo.
+
+- **Quem assiste não entra na sala.** Não tem socket, cadeira nem lugar no
+  placar da sala. As mensagens chegam todas por uma conexão só (o EventSub da
+  Twitch ou o webhook do Kick) e caem em [`server/plateia.js`](server/plateia.js).
+  Por isso centenas de pessoas cabem sem pesar: a sala recebe só o top 10, no
+  máximo umas vezes por segundo.
+- **Só o primeiro acerto pontua.** No chat todo mundo lê a resposta de todo
+  mundo, então quem acerta depois só entra na conta de "também acertaram". Na
+  Escalada, cada item da lista tem o seu primeiro. Cada primeiro acerto vale 1.
+- **A meta da plateia** é um décimo da meta da sala (meta 120 = 12 acertos).
+  Quem do chat chegar lá encerra a partida, como um jogador da sala.
+- **Dá para jogar só com o chat**, sem ninguém na sala, nos modos de resposta
+  digitada: Modo Tempo, Escalada e Corrida musical. Use **Presencial, numa
+  tela** e mostre a tela do líder na live. Sala só com a plateia não mexe na
+  dificuldade das perguntas.
+- **Os modos de outro jeito de responder ficam de fora** (Qual é a música,
+  Eu te conheço, Maria, Senso Comum, leilões, Dando dicas, 1 é bom 2 ok 3 é
+  demais). Na Bagunça, a plateia joga as rodadas que caem nos modos de resposta
+  digitada.
+- **O jogo escreve no chat** o fim de cada rodada ("✅ Rodada 3: Brasil — 🏆
+  fulano foi o primeiro (41 acertaram)") e o melhor do chat no fim. Escreve com a
+  conta do próprio streamer, e por isso as mensagens dele não contam como palpite.
+- Mensagem que começa com `!` é comando de bot e nunca é palpite. Cada pessoa do
+  chat tem um palpite conferido a cada 0,8 s.
+- Os tokens ficam **só na memória**, presos à sala: a sala acabou, a live desliga.
+
+**Como o login funciona** ([`server/streamer.js`](server/streamer.js)): o
+botão pede um link ao servidor (`streamer:login`) com um `state` de uso único
+que lembra a sala e o líder. A janela vai para a tela de login da plataforma, que
+volta em `/streamer/<plataforma>/volta`. O servidor confere o `state`, troca o
+código pelos tokens (o segredo do app nunca sai do servidor), liga o chat e
+mostra uma página que fecha sozinha.
+
+- **Twitch** ([`server/twitch.js`](server/twitch.js)): EventSub por WebSocket,
+  evento `channel.chat.message`, escopos `user:read:chat user:write:chat`. O token
+  é renovado sozinho quando vence. Os pedidos de reconexão da Twitch são
+  seguidos sem perder a inscrição. Se a conexão cai, outra é aberta.
+- **Kick** ([`server/kick.js`](server/kick.js)): OAuth 2.1 com PKCE e webhook,
+  evento `chat.message.sent`, escopos `user:read events:subscribe chat:write`.
+  Cada POST tem a assinatura conferida (RSA + SHA-256, com a chave pública
+  buscada no Kick). Mensagem repetida ou com mais de 10 minutos é descartada.
+  Inscrição que sobrou de um servidor reiniciado é apagada antes de criar outra.
+
+Para ligar (sem as chaves, os botões não aparecem):
+
+1. `URL_PUBLICA` no Render: o endereço do site (`https://pensarapido.onrender.com`).
+   As URLs de retorno saem dela.
+2. **Twitch:** crie o app em [dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps)
+   com a URL de redirecionamento `<URL_PUBLICA>/streamer/twitch/volta` (e
+   `http://localhost:3000/streamer/twitch/volta` para testar no PC). Ponha
+   `TWITCH_CLIENT_ID` e `TWITCH_CLIENT_SECRET` no Render.
+3. **Kick:** crie o app em [kick.com/settings/developer](https://kick.com/settings/developer)
+   com a URL de redirecionamento `<URL_PUBLICA>/streamer/kick/volta`. Ligue
+   **Enable Webhooks** com a URL `<URL_PUBLICA>/streamer/kick/webhook`. Ponha
+   `KICK_CLIENT_ID` e `KICK_CLIENT_SECRET` no Render. O webhook precisa de
+   endereço público: no PC, só com um túnel (Cloudflare Tunnel, ngrok).
+
+`testes/streamer.test.js` cobre a plateia, a Twitch e o Kick de mentira
+(EventSub, webhook assinado, renovação de token) e o login de ponta a ponta.
+
+**Ainda falta:** com gente jogando na sala, a rodada fecha quando todos da sala
+acertam, e o chat (que vê a live com alguns segundos de atraso) perde o resto do
+tempo. YouTube e TikTok não estão ligados.
+
 ## Banco de dados
 
 Sem configurar nada, o jogo grava os contadores (rodízio do sorteio,

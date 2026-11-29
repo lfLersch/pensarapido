@@ -44,6 +44,7 @@ const estado = {
   urgencia: null,
   pausado: false,   // o lider pausou o jogo
   editandoSala: false, // a tela de configuracao esta mudando as regras da sala atual
+  plateia: null,       // modo streamer: o placar do chat da live (Twitch, Kick)
 };
 
 /* ----------------------------- Atalhos ----------------------------- */
@@ -60,6 +61,7 @@ function mostrarTela(id) {
   sincronizarPresencial();
   // Voltou ao saguao: a lista de salas abertas atualiza na hora.
   if (id === 'tela-lobby') carregarSalasAbertas();
+  renderizarPlateia();
 }
 
 function avisar(idElemento, mensagem) {
@@ -2216,6 +2218,7 @@ function sairDaSala() {
   socket.emit('sala:sair', {}, () => {
     estado.eu = null;
     estado.sala = null;
+    estado.plateia = null;
     pararAnimacao();
     mostrarTela('tela-lobby');
   });
@@ -5124,6 +5127,8 @@ socket.on('sala:pausa', ({ pausado, por, modo } = {}) => aplicarPausa(Boolean(pa
  * `rodada:categoria` preenche o resto sozinho.
  */
 function abrirTelaDaSala(sala) {
+  // Quem entra (ou volta) numa sala com a live ligada ja ve o placar do chat.
+  pedirPlateia();
   if (sala.estado === 'lobby') {
     renderizarSala();
     return mostrarTela('tela-sala');
@@ -5159,6 +5164,7 @@ socket.on('sala:estado', (sala) => {
   const eu = sala.jogadores.find((j) => j.id === estado.eu?.id);
   if (eu) estado.eu = { ...estado.eu, ...eu };
   sincronizarPresencial();
+  renderizarStreamer();
 
   // Quem entra (ou volta) com o jogo pausado ja abre a tela de pausa; e a
   // partida que acaba ou volta ao saguao leva a pausa junto.
@@ -5231,6 +5237,157 @@ function caiuFora(aviso) {
   mostrarTela('tela-lobby');
   avisar('aviso-lobby', aviso);
 }
+
+/* =====================================================================
+   MODO STREAMER — o chat da live (Twitch, Kick) jogando junto
+   ===================================================================== */
+
+const PLATAFORMAS_LIVE = {
+  twitch: { nome: 'Twitch', icone: '🟣' },
+  kick: { nome: 'Kick', icone: '🟢' }
+};
+
+/** O bloco de conectar a live, na sala de espera. So o lider ve. */
+function renderizarStreamer() {
+  const bloco = $('bloco-streamer');
+  const disponiveis = estado.config?.streamer || {};
+  const ids = Object.keys(PLATAFORMAS_LIVE).filter((id) => disponiveis[id]);
+  bloco.hidden = !estado.eu?.lider || ids.length === 0;
+  if (bloco.hidden) return;
+
+  const ligadas = new Map((estado.plateia?.conexoes || []).map((c) => [c.plataforma, c.canal]));
+  const caixa = $('streamer-botoes');
+  caixa.innerHTML = '';
+  for (const id of ids) {
+    const { nome, icone } = PLATAFORMAS_LIVE[id];
+    const linha = criar('div', 'streamer__linha');
+    if (ligadas.has(id)) {
+      const rotulo = criar('span', 'streamer__ligada');
+      rotulo.textContent = `${icone} ${nome}: ${ligadas.get(id)}`;
+      const desligar = criar('button', 'btn btn--fantasma streamer__botao');
+      desligar.type = 'button';
+      desligar.textContent = 'Desligar';
+      desligar.addEventListener('click', () => desligarLive(id));
+      linha.append(rotulo, desligar);
+    } else {
+      const conectar = criar('button', 'btn btn--secundario streamer__botao');
+      conectar.type = 'button';
+      conectar.textContent = `${icone} Conectar ${nome}`;
+      conectar.addEventListener('click', () => conectarLive(id));
+      linha.append(conectar);
+    }
+    caixa.appendChild(linha);
+  }
+}
+
+/**
+ * Abre o login da plataforma numa janela. A janela abre JA, no clique (senao
+ * o navegador bloqueia o popup), e o endereco chega depois, do servidor.
+ */
+function conectarLive(plataforma) {
+  avisar('streamer-aviso', '');
+  const janela = window.open('', 'pensarapido-live', 'width=520,height=760');
+  socket.emit('streamer:login', { plataforma }, (resposta) => {
+    if (resposta?.erro) {
+      if (janela) janela.close();
+      return avisar('streamer-aviso', resposta.erro);
+    }
+    if (janela) return void (janela.location.href = resposta.url);
+    // Popup bloqueado: um link para clicar. Nesta aba nao da para ir — sair
+    // dela derrubaria o lider da sala.
+    const aviso = $('streamer-aviso');
+    aviso.textContent = 'O navegador bloqueou a janela. ';
+    const link = criar('a');
+    link.href = resposta.url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Clique aqui para entrar';
+    aviso.appendChild(link);
+  });
+}
+
+function desligarLive(plataforma) {
+  socket.emit('streamer:desligar', { plataforma }, (resposta) => {
+    if (resposta?.erro) avisar('streamer-aviso', resposta.erro);
+  });
+}
+
+function pedirPlateia() {
+  socket.emit('plateia:ver', {}, (plateia) => {
+    estado.plateia = plateia || null;
+    renderizarPlateia();
+    renderizarStreamer();
+  });
+}
+
+/** O painel com o placar do chat, no canto da sala, do jogo e do fim. */
+function renderizarPlateia() {
+  const painel = $('plateia');
+  const p = estado.plateia;
+  const tela = document.querySelector('.tela.ativa')?.id;
+  const temAlgo = p && (p.ativa || p.top.length || p.campeao);
+  painel.hidden = !temAlgo || !['tela-sala', 'tela-jogo', 'tela-fim'].includes(tela);
+  // O jogo abre espaco a direita para o painel nao cobrir o placar da sala.
+  document.body.classList.toggle('com-plateia', !painel.hidden);
+  if (painel.hidden) return;
+
+  $('plateia-meta').textContent = `meta ${p.meta}`;
+  $('plateia-canais').textContent = p.conexoes.length
+    ? p.conexoes.map((c) => `${PLATAFORMAS_LIVE[c.plataforma]?.icone || ''} ${c.canal}`).join('  ·  ')
+    : 'Live desligada';
+
+  const campeao = $('plateia-campeao');
+  campeao.hidden = !p.campeao;
+  if (p.campeao) campeao.textContent = `🏆 ${p.campeao.nome} venceu o chat`;
+
+  const lista = $('plateia-lista');
+  lista.innerHTML = '';
+  p.top.forEach((pessoa, i) => {
+    const li = criar('li', 'plateia__item');
+    const pos = criar('span', 'plateia__pos');
+    pos.textContent = `${i + 1}º`;
+    const nome = criar('span', 'plateia__nome');
+    nome.textContent = `${PLATAFORMAS_LIVE[pessoa.plataforma]?.icone || ''} ${pessoa.nome}`;
+    const pts = criar('b', 'plateia__pts');
+    pts.textContent = pessoa.pontos;
+    li.append(pos, nome, pts);
+    lista.appendChild(li);
+  });
+  $('plateia-vazio').hidden = p.top.length > 0;
+
+  const ultima = $('plateia-ultima');
+  const u = p.ultima;
+  ultima.hidden = !u;
+  if (u) {
+    ultima.textContent = u.primeiros.length
+      ? `Rodada ${u.rodada}: ${u.primeiros.slice(0, 3).join(', ')} primeiro${u.primeiros.length > 1 ? 's' : ''}`
+        + (u.acertaram > u.primeiros.length ? ` · ${u.acertaram} acertaram` : '')
+      : `Rodada ${u.rodada}: ninguem do chat acertou`;
+  }
+}
+
+socket.on('plateia:estado', (plateia) => {
+  estado.plateia = plateia;
+  renderizarPlateia();
+  renderizarStreamer();
+  // Partida jogada so com o chat: o podio da sala fica vazio, e quem venceu
+  // foi alguem da live.
+  const semPodio = !(estado.sala?.jogadores || []).some((j) => !j.tela && j.pontos > 0);
+  if (plateia?.campeao && semPodio && document.querySelector('.tela.ativa')?.id === 'tela-fim') {
+    $('fim-titulo').textContent = `${plateia.campeao.nome} venceu!`;
+    $('fim-sub').textContent = `Melhor do chat da live · ${plural(plateia.campeao.pontos, 'acerto', 'acertos')}`;
+  }
+});
+
+// So para o lider: a live ligou, caiu, voltou.
+socket.on('plateia:aviso', ({ plataforma, ok, erro } = {}) => {
+  const nome = PLATAFORMAS_LIVE[plataforma]?.nome || 'Live';
+  if (ok) brindar(`${nome} conectado: o chat ja esta jogando`);
+  else if (erro) {
+    brindar(`${nome}: ${erro}`);
+    avisar('streamer-aviso', `${nome}: ${erro}`);
+  }
+});
 
 /* --------------------------------- Início --------------------------------- */
 

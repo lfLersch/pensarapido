@@ -845,6 +845,10 @@ class Sala {
     this.modoAtual = null;
     this.bagunca = null;
 
+    // Modo streamer: o chat da live (Twitch, Kick) jogando junto. Fica null
+    // ate o lider ligar uma plataforma; ver plateia.js.
+    this.plateia = null;
+
     this.jogadores = new Map(); // socketId -> jogador
     // Quem caiu, guardado pelo nickname: quem volta com o mesmo nome volta com
     // o que era dele. Uma queda de conexao nao devia custar a partida.
@@ -1288,8 +1292,11 @@ class Sala {
     if (this.jogadores.size < 1) {
       return { erro: 'E preciso pelo menos um jogador.' };
     }
-    if (this.jogam.size < 1) {
-      return { erro: 'No jogo presencial o lider so mostra a tela: falta alguem entrar pelo celular para jogar.' };
+    // Com o chat da live ligado, o streamer pode jogar so com a plateia.
+    if (this.jogam.size < 1 && !(this.plateia && this.plateia.ativa && this.aceitaSoPlateia())) {
+      return { erro: this.plateia && this.plateia.ativa
+        ? 'So com o chat da live da para jogar nos modos de resposta digitada (Modo Tempo, Escalada, Corrida musical). Neste modo, falta alguem entrar pelo celular.'
+        : 'No jogo presencial o lider so mostra a tela: falta alguem entrar pelo celular para jogar.' };
     }
     if (this.temEquipes()) {
       const falta = this.oQueFaltaNasEquipes();
@@ -1429,7 +1436,18 @@ class Sala {
    */
   acabouAPartida() {
     if (this.fimPorMusicas()) return this.rodada >= (this.config.totalMusicas || TOTAL_MUSICAS_PADRAO);
+    // Modo streamer: alguem do chat chegando na meta da plateia tambem encerra.
+    if (this.plateia && this.plateia.chegouNaMeta()) return true;
     return [...this.jogam.values()].some((j) => j.pontos >= this.config.metaPontos);
+  }
+
+  /**
+   * Modos que rodam so com a plateia da live, sem ninguem na sala: os de
+   * resposta digitada, em que cada rodada tem relogio proprio. Os outros
+   * dependem de vez, equipe, cartas ou opcoes de gente da sala.
+   */
+  aceitaSoPlateia() {
+    return ['tempo', 'escalada', 'corrida'].includes(this.config.modo);
   }
 
   ehRanking() {
@@ -5310,7 +5328,10 @@ class Sala {
     // Os modos musicais tambem so leem: na Corrida so uma pessoa chega a
     // acertar, e no Qual e a musica um em cada quatro acerta no chute.
     // Pergunta secreta tambem: so uma pessoa acerta, e com a pergunta pela metade.
+    // Sala so com a plateia da live (ninguem jogando aqui dentro): a rodada nao
+    // diz nada sobre a pergunta, entao tambem so le.
     const novaDificuldade = this.ehLeilao() || this.ehRanking() || this.ehMusical() || this.ehSecreta()
+      || this.jogam.size === 0
       ? dificuldade.dificuldadeDe(this.perguntaAtual.id, this.perguntaAtual.difBase)
       : dificuldade.registrar(this.perguntaAtual.id, this.perguntaAtual.difBase, {
           jogadores: participantes,
@@ -5874,6 +5895,7 @@ class Sala {
   destruir() {
     this.limparTemporizador();
     this.jogadores.clear();
+    if (this.plateia) this.plateia.encerrar();
   }
 }
 
