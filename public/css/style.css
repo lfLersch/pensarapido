@@ -3907,3 +3907,43 @@ select.est-campo option { color: var(--texto); background: var(--fundo-2); }
 @media (prefers-reduced-motion: reduce) {
   .secreta__palavra { animation: none; }
 }
+
+/* --------------------------- Sugerir pergunta --------------------------- */
+
+.sug .campo { margin-bottom: 16px; }
+/* Os campos do formulario ficam todos do tamanho dos filtros, nao do nickname. */
+.sug .campo input.est-campo { padding: 10px 12px; font-size: 14.5px; }
+.sug .painel__filtro { margin-bottom: 0; }
+.sug__area { resize: vertical; min-height: 44px; line-height: 1.45; }
+textarea.est-campo { display: block; }
+.sug__dica {
+  margin: -8px 0 16px;
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+.sug__dica:empty { display: none; }
+.sug__check { margin-bottom: 16px; }
+#sug-imagem-arquivo,
+#sug-imagem-link { margin-top: 10px; }
+.sug__previa {
+  display: block;
+  max-width: 100%;
+  max-height: 260px;
+  margin-top: 12px;
+  border-radius: var(--raio-peq);
+  border: 1px solid var(--borda);
+}
+.sug__previa[hidden],
+#sug-imagem-arquivo[hidden],
+#sug-imagem-link[hidden] { display: none; }
+.sug__ok {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--certo, #22c55e);
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  border-radius: var(--raio-peq);
+}

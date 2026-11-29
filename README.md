@@ -1335,6 +1335,44 @@ e, aberta noutra guia, viraria cola no meio da partida. Os números vêm de
 `GET /api/estatisticas` (`categoria`, `sub`, `busca`, `ordem`, `feitas=1`,
 `pagina`, `tamanho` até 100), que `testes/estatisticas.test.js` cobre.
 
+### Sugerir uma pergunta
+
+O saguão tem o botão **Sugerir uma pergunta**. A pessoa escolhe o modo e o
+formulário vira o formato daquele modo:
+
+| Modo | O que se sugere |
+| --- | --- |
+| Modo Tempo | pergunta e resposta, com imagem opcional |
+| Escalada | lista de respostas, ou pergunta e resposta (com imagem) |
+| Carrossel, Presente Grego, Leilão Geral | lista de respostas |
+| Pergunta secreta | pergunta e resposta, com 13 palavras ou mais, sem imagem |
+| Mais ou Menos Pontos | lista em ordem (10 itens ou mais) e a fonte |
+| 1 é bom 2 ok 3 é demais | palavra e três dicas |
+| Dando dicas | palavra secreta |
+| Corrida musical, Qual é a música | nome da música, quem canta e um link |
+| Eu te conheço | coisas para rankear |
+| Maria vai com as outras, Senso Comum | pergunta de top 5 |
+
+Os modos que sorteiam do banco de perguntas pedem a categoria (ou a parte
+dela). Na lista, cada linha é um item, e `/` separa as outras formas que
+valem ("Estados Unidos / EUA"). A imagem pode ser um **arquivo**, que o
+navegador reduz para 900 px de lado em JPEG antes de mandar (foto de celular
+de 4 MB chega com uns 100 KB), ou um **link** `https://`.
+
+Tudo vai para `POST /api/sugestoes`, que confere cada campo de novo
+(`server/sugestoes.js`), e fica como **pendente** na tabela `sugestoes` do
+banco (sem banco, em `server/dados/sugestoes.json`). Uma rede manda no máximo
+20 por hora.
+
+**A aprovação** fica em `/sugestoes.html`, sem link no jogo. Ela pede a mesma
+chave do dono que abre o quadro do Senso Comum (vai no cabeçalho `x-chave`;
+sem ela a rota responde 404). Lá estão as abas Pendentes, Aprovadas e
+Recusadas, com **Aprovar**, **Recusar** e **Voltar para pendente**. Aprovar
+só marca: a pergunta não entra no jogo sozinha. O botão **Código** monta a
+entrada pronta para colar no banco do modo (e diz em que arquivo vai), e
+**Baixar imagem** salva a foto enviada para pôr em `public/img`.
+`testes/sugestoes.test.js` cobre a conferência e a fila.
+
 ### Login com Google (opcional)
 
 Com o login, o perfil passa a ser da **conta**, e vale em qualquer aparelho.

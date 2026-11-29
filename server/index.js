@@ -2,6 +2,7 @@
 
 const path = require('path');
 const http = require('http');
+const crypto = require('crypto');
 const express = require('express');
 const { Server } = require('socket.io');
 
@@ -17,6 +18,7 @@ const dificuldade = require('./dificuldade');
 const usos = require('./usos');
 const perfis = require('./perfis');
 const senso = require('./senso');
+const sugestoes = require('./sugestoes');
 const estatisticas = require('./estatisticas');
 const google = require('./google');
 const banco = require('./banco');
@@ -81,6 +83,8 @@ app.get('/api/config', (_req, res) => {
     niveis: dificuldade.NIVEIS,
     versao: VERSAO,
     notas: NOTAS,
+    // A aba de sugestoes: o formato de pergunta de cada modo.
+    sugestoes: { formatos: sugestoes.FORMATOS, modos: sugestoes.MODOS_SUGESTAO },
     // O ID do cliente do Google nao e segredo: o botao precisa dele na pagina.
     googleClientId: google.ativo() ? google.CLIENT_ID : null
   });
@@ -113,17 +117,73 @@ app.get('/api/senso', (_req, res) => {
 // porcentagens). As respostas sao o jogo, entao a rota so abre com a chave
 // no cabecalho `x-chave`. O repositorio e publico: aqui fica so o SHA-256
 // da chave, e a chave mora no .env do PC do dono (fora do git).
-const HASH_CHAVE_SENSO = Buffer.from('0300325afabdc312404628624a7367ab362a10ae085b1bf40931af0340230aa5', 'hex');
-app.get('/api/senso/completo', (req, res) => {
+// A mesma chave abre a aprovacao das sugestoes (/sugestoes.html). Os testes
+// trocam o hash por CHAVE_DONO_SHA256, para nao precisar da chave de verdade.
+const HASH_CHAVE_DONO = Buffer.from(/^[0-9a-f]{64}$/.test(process.env.CHAVE_DONO_SHA256 || '')
+  ? process.env.CHAVE_DONO_SHA256
+  : '0300325afabdc312404628624a7367ab362a10ae085b1bf40931af0340230aa5', 'hex');
+function temChaveDoDono(req) {
   const chave = String(req.get('x-chave') || '');
-  const hash = require('crypto').createHash('sha256').update(chave).digest();
-  if (!chave || !require('crypto').timingSafeEqual(hash, HASH_CHAVE_SENSO)) {
-    return res.status(404).end();   // para quem nao tem a chave, a rota nem existe
-  }
+  const hash = crypto.createHash('sha256').update(chave).digest();
+  return Boolean(chave) && crypto.timingSafeEqual(hash, HASH_CHAVE_DONO);
+}
+
+app.get('/api/senso/completo', (req, res) => {
+  if (!temChaveDoDono(req)) return res.status(404).end();   // para quem nao tem a chave, a rota nem existe
   res.json(senso.resumo().map((p) => ({
     ...p,
     quadro: senso.quadroDaPergunta(p.pergunta).map((r) => ({ texto: r.texto, porcento: r.porcento, pontos: r.pontos }))
   })));
+});
+
+/* ------------------------------- Sugestoes ------------------------------- */
+
+// Quem joga sugere uma pergunta; ela espera a aprovacao do dono. A imagem vem
+// reduzida pelo navegador, mas ainda e o que pesa: daí o limite de 1 MB.
+const corpoDaSugestao = express.json({ limit: '1mb' });
+// A categoria vem como 'futebol' ou, com a parte, 'esportes:nba'.
+const categoriasValidas = new Set(CATEGORIAS.filter((c) => c.id !== 'ouvir')
+  .flatMap((c) => [c.id, ...(c.subs || []).map((s) => `${c.id}:${s.id}`)]));
+
+app.post('/api/sugestoes', corpoDaSugestao, async (req, res) => {
+  const { sugestao, erro } = sugestoes.validar(req.body, categoriasValidas);
+  if (erro) return res.status(400).json({ erro });
+  const origem = origemDe({ headers: req.headers, address: req.socket.remoteAddress });
+  if (!sugestoes.podeEnviar(origem)) {
+    return res.status(429).json({ erro: 'Muitas sugestoes seguidas. Tente de novo daqui a pouco.' });
+  }
+  try {
+    const id = await sugestoes.guardar(sugestao);
+    res.json({ ok: true, id });
+  } catch (falha) {
+    console.warn('Nao consegui gravar a sugestao:', falha.message);
+    res.status(503).json({ erro: 'Nao deu para guardar agora. Tente de novo daqui a pouco.' });
+  }
+});
+
+// A fila do dono: so com a chave. Para quem nao tem, a rota nem existe.
+app.get('/api/sugestoes', async (req, res) => {
+  if (!temChaveDoDono(req)) return res.status(404).end();
+  try {
+    const [lista, contagem] = await Promise.all([
+      sugestoes.listar(String(req.query.estado || 'pendente')),
+      sugestoes.contagem()
+    ]);
+    res.json({ contagem, sugestoes: lista });
+  } catch (falha) {
+    res.status(503).json({ erro: falha.message });
+  }
+});
+
+app.post('/api/sugestoes/:id', express.json(), async (req, res) => {
+  if (!temChaveDoDono(req)) return res.status(404).end();
+  try {
+    const ok = await sugestoes.decidir(Number(req.params.id), req.body && req.body.estado);
+    if (!ok) return res.status(400).json({ erro: 'Sugestao ou estado invalido.' });
+    res.json({ ok: true });
+  } catch (falha) {
+    res.status(503).json({ erro: falha.message });
+  }
 });
 
 // Os que mais venceram, de todas as salas e de sempre.
