@@ -51,6 +51,7 @@ const MODOS_SUGESTAO = {
   escalada: { formatos: ['lista', 'normal'], imagem: true, categoria: true },
   carrossel: { formatos: ['lista'], categoria: true },
   'carrossel-cego': { formatos: ['lista'], categoria: true },
+  'carrossel-alfa': { formatos: ['lista'], categoria: true },
   'pergunta-secreta': { formatos: ['normal'], categoria: true },
   'presente-grego': { formatos: ['lista'], categoria: true },
   'leilao-geral': { formatos: ['lista'], categoria: true },

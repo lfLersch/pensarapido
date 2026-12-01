@@ -36,6 +36,7 @@ const estado = {
   emRodada: false,
   placar: [],       // ultimo placar recebido
   carrossel: null,  // Carrossel: { voltas, msPorVez, ordem } da rodada
+  letras: null,     // Carrossel alfabetizado: o quadro das 26 letras
   secreta: null,    // Pergunta secreta: { total, ordem, abertas } da rodada
   vivos: null,      // Carrossel: quem ainda nao saiu
   presente: null,   // Presente Grego: { equipes, aposta, ... } da rodada
@@ -1150,6 +1151,7 @@ const CAMPOS_SUGESTAO = {
 // O que cada modo explica na hora de sugerir.
 const DICAS_SUGESTAO = {
   'pergunta-secreta': 'A pergunta abre palavra por palavra: precisa de pelo menos 13 palavras, com mais de uma pista espalhada pela frase.',
+  'carrossel-alfa': 'Lista grande, com resposta para quase toda letra do alfabeto (pode faltar no maximo 5 letras).',
   ranking: 'A posicao na lista e a pontuacao: a ordem precisa vir de uma fonte. Pelo menos 10 itens.',
   veni: 'As dicas sao soltas, nao frases, e nenhuma pode conter a palavra.',
   'dando-dicas': 'Uma palavra que de para explicar com dicas de uma palavra so.',
@@ -3064,11 +3066,15 @@ socket.on('rodada:pergunta', (dados) => {
   const carrossel = $('carrossel');
   estado.carrossel = dados.carrossel || null;
   carrossel.hidden = !dados.carrossel;
+  // Fora do alfabetizado o quadro some (na Bagunca o modo muda a cada rodada).
+  if (!dados.carrossel) desenharLetras(null);
   if (dados.carrossel) {
     estado.vivos = new Set(dados.carrossel.ordem);
     montarFilaCarrossel(dados.carrossel.ordem, null);
     // Sem numero de voltas: a roda gira ate sobrar um.
     $('carrossel-volta').textContent = 'ate sobrar um';
+    // Alfabetizado: o quadro abre antes da primeira vez.
+    desenharLetras(dados.carrossel.letras || null);
     // Enquanto a vez não chega, ninguém escreve.
     mostrarDitos(dados.carrossel.visivel ? [] : null);
     trancarChat('Espere a sua vez…');
@@ -3179,8 +3185,55 @@ function mostrarDitos(ditos) {
     el.textContent = nome;
     lista.appendChild(el);
   }
-  caixa.hidden = ditos.length === 0;
+  // No alfabetizado o que ja saiu fica no quadro de letras, cada um na sua.
+  caixa.hidden = ditos.length === 0 || Boolean(estado.letras);
   estado.ditos = ditos.slice();
+}
+
+/** A letra com que uma resposta comeca, como o servidor conta: sem acento. */
+function letraInicial(texto) {
+  const c = String(texto).normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toUpperCase().replace(/[^A-Z0-9]/g, '').charAt(0);
+  return /^[A-Z]$/.test(c) ? c : null;
+}
+
+/**
+ * Carrossel alfabetizado: o quadro das 26 letras. Livre, usada (com a
+ * resposta e quem disse) ou sem resposta nenhuma na lista, ja riscada.
+ * `null` esconde o quadro (os outros modos).
+ */
+function desenharLetras(letras) {
+  const quadro = $('carrossel-letras');
+  estado.letras = letras ? letras.map((l) => ({ ...l })) : null;
+  quadro.hidden = !letras;
+  if (!letras) return;
+  quadro.innerHTML = '';
+  for (const l of letras) {
+    const el = criar('li', `alfabeto__letra alfabeto__letra--${l.estado}`);
+    const letra = criar('span', 'alfabeto__l');
+    letra.textContent = l.letra;
+    el.appendChild(letra);
+    if (l.estado === 'usada') {
+      const dito = criar('span', 'alfabeto__dito');
+      dito.textContent = l.forma;
+      el.appendChild(dito);
+      el.title = `${l.letra}: ${l.forma} — ${l.nickname}`;
+    } else {
+      el.title = l.estado === 'sem' ? `${l.letra}: nenhuma resposta comeca com ela` : `${l.letra}: livre`;
+    }
+    quadro.appendChild(el);
+  }
+  if ($('carrossel-ditos')) $('carrossel-ditos').hidden = true;
+}
+
+/** Marca a letra na hora do acerto, sem esperar a proxima vez (a ultima nao tem proxima). */
+function marcarLetra(forma, nickname) {
+  if (!estado.letras) return;
+  const letra = letraInicial(forma);
+  const alvo = estado.letras.find((l) => l.letra === letra);
+  if (!alvo || alvo.estado === 'usada') return;
+  Object.assign(alvo, { estado: 'usada', forma, nickname });
+  desenharLetras(estado.letras);
 }
 
 /** Acrescenta um item na hora, sem esperar a proxima vez comecar. */
@@ -3193,6 +3246,8 @@ function registrarDito(nome) {
 
 socket.on('carrossel:vez', (dados) => {
   estado.vivos = new Set(dados.vivos);
+  // Alfabetizado: o quadro vem inteiro a cada vez (quem entrou no meio tambem ve).
+  desenharLetras(dados.letras || null);
   // O às cegas manda `null` de propósito. Trocar por [] fazia o registrarDito
   // achar que havia lista e piscar a resposta embaixo até a próxima vez.
   mostrarDitos(dados.ditos);
@@ -3209,7 +3264,7 @@ socket.on('carrossel:vez', (dados) => {
     ? `volta ${dados.volta} de ${dados.voltas}`
     : `volta ${dados.volta} · ate sobrar um`;
 
-  if (minha) destrancarChat('Rapido! Escreva sua resposta…');
+  if (minha) destrancarChat(dados.letras ? 'Rapido! Uma resposta numa letra livre…' : 'Rapido! Escreva sua resposta…');
   else trancarChat(`Vez de ${jogador ? jogador.nickname : 'outro jogador'}…`);
 
   pararContagem();
@@ -4905,6 +4960,7 @@ socket.on('chat:mensagem', (msg) => {
     const extra = msg.bonus ? ` (${msg.bonus} de bonus pelo filme)` : '';
     el.innerHTML = `${msg.avatar} <b>${escapar(msg.nickname)}</b> ${oQueAcertou}${oQue}${quando}${ganho}${extra}`;
     if (msg.texto && estado.carrossel) registrarDito(msg.texto);
+    if (msg.texto && msg.item && estado.letras) marcarLetra(msg.texto, msg.nickname);
     adicionarMensagem(el);
     return;
   }
@@ -4987,7 +5043,9 @@ function enviarDoChat() {
 
     } else if (resposta.veredito === 'eliminado') {
       // Carrossel: saiu da rodada — por errar (visível) ou repetir (às cegas).
-      avisoParticular(resposta.motivo === 'repetiu'
+      avisoParticular(resposta.motivo === 'letra'
+        ? `A letra ${resposta.letra || ''} ja tinha saido. Voce saiu desta rodada.`
+        : resposta.motivo === 'repetiu'
         ? 'Essa ja tinha saido. Voce saiu desta rodada.'
         : resposta.repetido
           ? `"${resposta.repetido}" ja tinha sido dito. Voce saiu desta rodada.`

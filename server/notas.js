@@ -17,6 +17,19 @@
 
 const NOTAS = [
   {
+    versao: '1.35',
+    data: '2026-12-01',
+    titulo: 'Carrossel alfabetizado, listas maiores e sugestoes',
+    itens: [
+      'Modo novo, o Carrossel alfabetizado: sai um tema e o alfabeto na tela, e cada resposta usa uma letra. A letra que saiu fica marcada, com o que foi dito, e ninguem mais usa.',
+      'Errou, usou uma letra que ja tinha saido ou deixou o tempo passar, sai da rodada. Se as letras com resposta acabarem antes de sobrar um, quem sobrou empata.',
+      'Vale a letra do que voce disse: "Messi" usa o M, "Lionel Messi" usa o L.',
+      'Listas novas que juntam outras: Personagens da DC (herois e viloes), Personagens da Marvel, Paises do mundo, Cidades do mundo, Animais, Comidas, Esportes, Jogadores de futebol famosos e personagens de anime, de desenhos e de series.',
+      'Dezesseis listas ganharam o que faltava, como Zanetti e Icardi nos argentinos, Udinese e Zenit nos times europeus e Xica da Silva nas novelas.',
+      'Agora da para sugerir perguntas para qualquer modo pelo saguao, com imagem quando o modo mostra imagem. Elas passam por aprovacao antes de entrar no jogo.'
+    ]
+  },
+  {
     versao: '1.34',
     data: '2026-10-16',
     titulo: 'Qual e a musica vale ate 1000, e 136 musicas novas',

@@ -1012,6 +1012,45 @@ a lista acabar, e aí quem sobrou empata em 1º). Por isso a lista sorteada tem
 leva 10, o último a sair 9 (ver [Teto de 10 pontos por
 rodada](#teto-de-10-pontos-por-rodada)).
 
+### Carrossel alfabetizado
+
+A roda do carrossel, com o alfabeto inteiro na tela. Sai um tema e, na sua
+vez (9 segundos), você diz uma resposta que comece com uma **letra ainda
+livre**. A letra fica marcada no quadro com o que foi dito e quem disse, e
+ninguém mais a usa.
+
+- **Sai da rodada** quem errou, quem deu uma resposta certa numa letra que já
+  saiu (ou repetiu uma resposta), e quem deixou o tempo passar. O "quase" só
+  avisa, como no visível, e só aponta para resposta em letra livre.
+- **Vale a letra do que foi dito**, não a do nome oficial: "Messi" usa o M,
+  "Lionel Messi" usa o L, "Joker" usa o J e deixa o C do Coringa livre. O
+  sobrenome conta, porque toda lista de pessoas já aceita o sobrenome sozinho.
+- **Acaba** quando sobra um, ou quando nenhuma letra livre tem mais resposta.
+  Aí quem sobrou **empata em 1º**. A pontuação é a mesma do carrossel: quem
+  sobra leva 10, o último a sair 9, e assim por diante.
+- **O quadro** abre com as letras que a lista não tem como responder já
+  riscadas. A letra que morreu no meio da rodada (o único item dela saiu por
+  outra letra) continua aparecendo livre: riscar entregaria o que sobra na
+  lista. No resultado, cada letra livre mostra um exemplo do que dava para
+  dizer.
+
+**Que listas entram.** Só as que têm resposta em pelo menos 21 das 26 letras
+(`MAX_LETRAS_SEM_RESPOSTA = 5`, em `server/escalada.js`). Lista de um assunto
+só raramente chega lá, e por isso vieram as **listas-grupo**: nascem vazias e
+juntam listas que já existem, pelo mesmo `INCLUSOES` de "super-heróis".
+"Personagens da DC" junta heróis e vilões da DC, e "Países do mundo" junta os
+continentes. Também há grupos de Marvel, cidades, animais, comidas, esportes,
+jogadores de futebol e personagens de anime, de desenhos e de séries. Juntar
+listas trouxe repetição com outro nome ("Vaca" com a variante "Boi" e "Boi"
+sozinho, "Peacemaker" e "Pacificador"). Agora a junção trata como um item só o
+que o corretor não separa, e tira do item que chega o apelido que já é de
+outro (o "Mike" de Breaking Bad e o de Stranger Things continuam dois).
+
+Dezesseis listas que ficavam perto do limite ganharam os itens que faltavam
+(Zanetti e Icardi nos argentinos, Udinese e Zenit nos times europeus, Xica da
+Silva e Uga Uga nas novelas, Quechua e Xhosa nos idiomas…). Com isso, 98 listas
+servem para o modo. `testes/alfabeto.test.js` cobre as regras e as listas.
+
 ### Pergunta secreta
 
 A pergunta começa **toda escondida**: a tela mostra só uma ficha fechada para
@@ -1344,7 +1383,7 @@ formulário vira o formato daquele modo:
 | --- | --- |
 | Modo Tempo | pergunta e resposta, com imagem opcional |
 | Escalada | lista de respostas, ou pergunta e resposta (com imagem) |
-| Carrossel, Presente Grego, Leilão Geral | lista de respostas |
+| Carrossel (os três), Presente Grego, Leilão Geral | lista de respostas |
 | Pergunta secreta | pergunta e resposta, com 13 palavras ou mais, sem imagem |
 | Mais ou Menos Pontos | lista em ordem (10 itens ou mais) e a fonte |
 | 1 é bom 2 ok 3 é demais | palavra e três dicas |

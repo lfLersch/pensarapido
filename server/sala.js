@@ -2,7 +2,7 @@
 
 const { CATEGORIAS, QUESTOES } = require('./questions');
 const { avaliar, normalizar, mascaraDeAcerto, mesmaCoisa } = require('./comparar');
-const { paraRodada, itemDe } = require('./escalada');
+const { paraRodada, itemDe, paraAlfabeto, letraDe, letrasDoItem, ALFABETO } = require('./escalada');
 const { PALAVRAS } = require('./dicas');
 const { RANKINGS } = require('./rankings');
 const dificuldade = require('./dificuldade');
@@ -331,6 +331,13 @@ const MODOS = [
     nome: 'Carrossel as cegas',
     icone: '🙈',
     descricao: 'O mesmo carrossel, mas sem a lista do que ja foi dito. Errar nao elimina: da para tentar de novo dentro dos 9s. Quem repetir uma resposta que ja saiu esta fora. Gira ate sobrar um: quem sobra leva 10, o ultimo a sair 9, e assim por diante.',
+    disponivel: true
+  },
+  {
+    id: 'carrossel-alfa',
+    nome: 'Carrossel alfabetizado',
+    icone: '🔤',
+    descricao: 'Sai um tema e o alfabeto inteiro na tela. A vez passa de um em um, 9s para cada: diga uma resposta do tema que comece com uma letra ainda livre, e a letra fica marcada para todo mundo. Errou, usou uma letra que ja saiu ou deixou o tempo passar, sai da rodada. Gira ate sobrar um; se as letras com resposta acabarem antes, quem sobrou empata em 1o. Quem sobra leva 10, o ultimo a sair 9, e assim por diante.',
     disponivel: true
   },
   {
@@ -914,6 +921,8 @@ class Sala {
     this.eliminados = [];
     this.voltasFeitas = 0;
     this.inicioVez = 0;
+    // Carrossel alfabetizado: letra -> { forma, jogadorId, nickname } de quem a usou.
+    this.letrasUsadas = new Map();
 
     // Presente Grego e Dando dicas: as equipes são montadas na sala e duram a
     // partida inteira; o leilão dura uma rodada. O formato (quantas e de que
@@ -2978,6 +2987,7 @@ class Sala {
    * rodada so acaba antes de sobrar um se as respostas acabarem.
    */
   perguntaCarrossel() {
+    if (this.ehAlfa()) return this.perguntaAlfa();
     const precisa = Math.max(MIN_ITENS_CARROSSEL, this.jogam.size * 4);
 
     let candidatas = paraRodada(precisa, this.ultimoTema);
@@ -2999,6 +3009,21 @@ class Sala {
     // No carrossel ninguém precisa completar a lista sozinho: o que vale é
     // ter uma resposta na sua vez.
     pergunta.categoria = { id: 'carrossel', nome: 'Ate sobrar um', icone: '🎠', cor: '#f59e0b' };
+    return pergunta;
+  }
+
+  /**
+   * Carrossel alfabetizado: uma lista que tem resposta em quase toda letra
+   * (ver LISTAS_ALFABETO). Cada item guarda as letras que cobre — a de cada
+   * forma que ele aceita —, e a rodada guarda as letras que tem resposta:
+   * as outras ja nascem riscadas no quadro.
+   */
+  perguntaAlfa() {
+    const pergunta = this.montarListaEscalada(paraAlfabeto(this.ultimoTema), MIN_ITENS_CARROSSEL);
+    pergunta.pergunta = pergunta.pergunta.replace(/^Cite \d+ /, 'Cite ');
+    pergunta.letrasDosItens = pergunta.itens.map((item) => letrasDoItem([item.oficial, ...item.variantes]));
+    pergunta.letrasComResposta = new Set(pergunta.letrasDosItens.flatMap((letras) => [...letras]));
+    pergunta.categoria = { id: 'carrossel-alfa', nome: 'Uma letra cada', icone: '🔤', cor: '#f59e0b' };
     return pergunta;
   }
 
@@ -3070,6 +3095,8 @@ class Sala {
     this.voltasFeitas = 0;
     // Quem saiu, na ordem: a colocacao da rodada e esta lista ao contrario.
     this.eliminados = [];
+    // Alfabetizado: o quadro comeca com todas as letras livres.
+    this.letrasUsadas.clear();
   }
 
   /**
@@ -3511,7 +3538,11 @@ class Sala {
           }
         : null,
       carrossel: this.ehCarrossel()
-        ? { voltas: this.voltasAlvo, msPorVez: MS_POR_VEZ, ordem: this.ordem, visivel: this.mostraDitos() }
+        ? {
+            voltas: this.voltasAlvo, msPorVez: MS_POR_VEZ, ordem: this.ordem, visivel: this.mostraDitos(),
+            // Alfabetizado: o quadro ja abre com as letras sem resposta riscadas.
+            letras: this.ehAlfa() ? this.quadroDasLetras() : null
+          }
         : null,
       // Pergunta secreta: quantas palavras tem e a ordem da roda. Nenhuma
       // palavra vai aqui: a primeira abre junto com a primeira vez.
@@ -3912,12 +3943,65 @@ class Sala {
   }
 
   ehCarrossel() {
-    return this.modo === 'carrossel' || this.modo === 'carrossel-cego';
+    return this.modo === 'carrossel' || this.modo === 'carrossel-cego' || this.modo === 'carrossel-alfa';
   }
 
-  /** So o carrossel visivel manda a lista do que ja foi respondido. */
+  /** Carrossel alfabetizado: a roda do carrossel, uma letra por resposta. */
+  ehAlfa() {
+    return this.modo === 'carrossel-alfa';
+  }
+
+  /**
+   * O visivel manda a lista do que ja foi respondido. O alfabetizado tambem:
+   * o quadro mostra a resposta de cada letra usada.
+   */
   mostraDitos() {
-    return this.modo === 'carrossel';
+    return this.modo === 'carrossel' || this.modo === 'carrossel-alfa';
+  }
+
+  /**
+   * O quadro do alfabetizado, letra por letra: 'livre', 'usada' (com o que
+   * foi dito e quem disse) ou 'sem' — letra que a lista nao tem como
+   * responder. A letra que ficou sem resposta no meio da rodada (o unico
+   * item dela ja saiu por outra letra) continua 'livre': riscar entregaria
+   * o que ainda sobra na lista.
+   */
+  quadroDasLetras() {
+    const comResposta = this.perguntaAtual?.letrasComResposta || new Set();
+    return ALFABETO.map((letra) => {
+      const usada = this.letrasUsadas.get(letra);
+      if (usada) return { letra, estado: 'usada', forma: usada.forma, nickname: usada.nickname };
+      return { letra, estado: comResposta.has(letra) ? 'livre' : 'sem' };
+    });
+  }
+
+  /**
+   * O que ainda dava para dizer, uma resposta por letra livre ("K: Kakashi"),
+   * para o resultado da rodada. Sorteada, para nao mostrar sempre a mesma.
+   */
+  exemplosDasLetrasLivres() {
+    const pergunta = this.perguntaAtual;
+    const porLetra = new Map();
+    embaralhar(pergunta.itens.map((item, i) => [item, i])).forEach(([item, i]) => {
+      if (this.itensUsados.has(i)) return;
+      for (const forma of [item.oficial, ...item.variantes]) {
+        const letra = letraDe(forma);
+        if (letra && !this.letrasUsadas.has(letra) && !porLetra.has(letra)) porLetra.set(letra, forma);
+      }
+    });
+    return [...porLetra].sort(([a], [b]) => a.localeCompare(b)).slice(0, 12)
+      .map(([letra, forma]) => `${letra}: ${forma}`);
+  }
+
+  /** As letras livres que ainda tem alguma resposta que nao saiu. */
+  letrasQueAindaValem() {
+    const pergunta = this.perguntaAtual;
+    const livres = new Set();
+    pergunta.letrasDosItens.forEach((letras, i) => {
+      if (this.itensUsados.has(i)) return;
+      for (const l of letras) if (!this.letrasUsadas.has(l)) livres.add(l);
+    });
+    return livres;
   }
 
   /** Abre a vez de quem está na posição atual e liga o relógio dos 9s. */
@@ -3940,7 +4024,9 @@ class Sala {
       // que ainda vale, e repetir elimina.
       ditos: this.mostraDitos()
         ? [...this.itensUsados].map((i) => this.perguntaAtual.itens[i].oficial)
-        : null
+        : null,
+      // Alfabetizado: o quadro inteiro, a cada vez.
+      letras: this.ehAlfa() ? this.quadroDasLetras() : null
     });
 
     this.agendarVez(() => {
@@ -3970,6 +4056,7 @@ class Sala {
     const porque = {
       tempo: 'nao respondeu a tempo',
       repetiu: 'repetiu uma resposta que ja tinha saido',
+      letra: 'usou uma letra que ja tinha saido',
       errou: 'errou'
     }[motivo] || 'errou';
     this.avisar(`${jogador ? jogador.nickname : 'Alguem'} ${porque} e saiu da rodada.`);
@@ -3985,7 +4072,14 @@ class Sala {
     this.pararVez();
     if (this.estado !== 'pergunta') return;
 
-    const acabouALista = this.itensUsados.size >= this.perguntaAtual.itens.length;
+    // No alfabetizado a lista "acaba" antes: quando nenhuma letra livre tem
+    // mais resposta. Ai ninguem mais consegue jogar, e quem sobrou empata.
+    const acabouALista = this.ehAlfa()
+      ? this.letrasQueAindaValem().size === 0
+      : this.itensUsados.size >= this.perguntaAtual.itens.length;
+    if (acabouALista && this.ehAlfa() && this.vivos.size > 1) {
+      this.avisar('Acabaram as letras com resposta: quem sobrou empata.');
+    }
     if (this.vivos.size <= 1 || acabouALista) {
       this.agendar(() => this.encerrarRodada(), MS_ENTRE_VEZES);
       return;
@@ -4271,6 +4365,8 @@ class Sala {
       if (this.ordem[this.vez] !== socketId) {
         return { erro: 'Espere a sua vez.' };
       }
+      // Alfabetizado: alem do item, conta a letra. Resolve tudo ali.
+      if (this.ehAlfa()) return this.palpiteAlfa(socketId, jogador, limpo);
     }
 
     // Pergunta secreta: so quem esta na vez escreve, e o palpite dele se
@@ -4580,7 +4676,7 @@ class Sala {
    * Carrossel: alguém respondeu certo na sua vez. O item sai de circulação
    * para todo mundo, valem 2 pontos e a vez passa adiante.
    */
-  acertoNoCarrossel(socketId, jogador, indice) {
+  acertoNoCarrossel(socketId, jogador, indice, nome = null) {
     this.itensUsados.add(indice);
 
     const meus = this.progresso.get(socketId) || new Set();
@@ -4588,7 +4684,9 @@ class Sala {
     this.progresso.set(socketId, meus);
     // O ponto vem no fim, pela colocacao: aqui so a vez anda.
 
-    const nomeItem = this.perguntaAtual.itens[indice].oficial;
+    // O alfabetizado mostra a forma que a pessoa disse ("Messi" no M), nao o
+    // nome oficial ("Lionel Messi" no M parece erro).
+    const nomeItem = nome || this.perguntaAtual.itens[indice].oficial;
 
     // No visível o acerto é público de propósito: os outros precisam saber o
     // que já saiu para não repetir na vez deles. No às cegas o nome NÃO vai —
@@ -4612,6 +4710,58 @@ class Sala {
 
     this.avancarVez();
     return { veredito: 'item', item: nomeItem, pontos: 0 };
+  }
+
+  /**
+   * Carrossel alfabetizado: o palpite de quem esta na vez.
+   *
+   * A letra e a da forma que casou com o que a pessoa escreveu: "Messi"
+   * vale o M, "Lionel Messi" vale o L. Um palpite pode casar com mais de um
+   * item; vale o primeiro numa letra livre. Sem nenhum, a resposta certa
+   * numa letra ja usada (ou um item que ja saiu) elimina, como o erro.
+   * "Quase" so avisa: sobra relogio para corrigir.
+   */
+  palpiteAlfa(socketId, jogador, texto) {
+    const itens = this.perguntaAtual.itens;
+    let livre = null;
+    let ocupada = null;
+    let quaseAlvo = null;
+    let quaseErro = Infinity;
+
+    for (let i = 0; i < itens.length; i++) {
+      const r = avaliar(texto, itens[i].oficial, itens[i].variantes);
+      if (r.veredito === 'certo') {
+        const letra = letraDe(r.alvo);
+        const usado = this.itensUsados.has(i);
+        if (!usado && letra && !this.letrasUsadas.has(letra)) {
+          if (!livre) livre = { indice: i, letra, forma: r.alvo };
+        } else if (!ocupada) {
+          ocupada = { letra, repetiu: usado };
+        }
+      } else if (r.veredito === 'quase' && !this.itensUsados.has(i) && r.erro < quaseErro
+          && !this.letrasUsadas.has(letraDe(r.alvo))) {
+        // A dica de grafia so para letra livre: numa usada ela so levaria a pessoa a sair.
+        quaseErro = r.erro;
+        quaseAlvo = r.alvo;
+      }
+    }
+
+    if (livre) {
+      this.letrasUsadas.set(livre.letra, { forma: livre.forma, jogadorId: socketId, nickname: jogador.nickname });
+      const r = this.acertoNoCarrossel(socketId, jogador, livre.indice, livre.forma);
+      return { ...r, letra: livre.letra };
+    }
+    if (ocupada) {
+      this.publicarChat(jogador, texto);
+      const motivo = ocupada.repetiu ? 'repetiu' : 'letra';
+      this.eliminar(socketId, motivo);
+      return { veredito: 'eliminado', motivo, letra: ocupada.letra };
+    }
+    if (quaseAlvo) return { veredito: 'quase', dica: mascaraDeAcerto(texto, quaseAlvo) };
+
+    this.publicarChat(jogador, texto);
+    this.eliminar(socketId, 'errou');
+    return { veredito: 'eliminado', motivo: 'errou' };
   }
 
   /**
@@ -5417,9 +5567,9 @@ class Sala {
       }
     } else if (this.ehCarrossel()) {
       const sobraram = [...this.vivos].map((id) => this.jogadores.get(id)).filter(Boolean);
-      listaCompleta = embaralhar(
-        pergunta.itens.filter((_, i) => !this.itensUsados.has(i)).map((i) => i.oficial)
-      ).slice(0, 12);
+      listaCompleta = this.ehAlfa()
+        ? this.exemplosDasLetrasLivres()
+        : embaralhar(pergunta.itens.filter((_, i) => !this.itensUsados.has(i)).map((i) => i.oficial)).slice(0, 12);
       const nomes = sobraram.map((j) => j.nickname).join(', ');
       textoResposta = sobraram.length
         ? `${sobraram.length > 1 ? 'sobraram' : 'sobrou'}: ${nomes}`

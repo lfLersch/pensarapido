@@ -332,7 +332,8 @@ console.log('');
   const onde = new Map();
   for (const lista of LISTAS) {
     const m = lista.pergunta.match(/^Cite \{n\} paises d[ao]s? (.+)$/);
-    if (!m || /letra|exatamente|espanhol/.test(lista.pergunta)) continue;
+    // "Paises do mundo" junta os continentes: nao e um deles.
+    if (!m || /letra|exatamente|espanhol|mundo/.test(lista.pergunta)) continue;
     for (const r of lista.respostas) {
       const nome = Array.isArray(r) ? r[0] : r;
       if (!onde.has(nome)) onde.set(nome, []);
