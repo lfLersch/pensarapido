@@ -60,6 +60,9 @@
       <button class="btn btn--fantasma btn--bloco perfil-atalho perfil-atalho--junto" type="button" id="btn-abrir-estatisticas">
         <span class="btn__icone">📊</span> Estatisticas das perguntas
       </button>
+      <button class="btn btn--fantasma btn--bloco perfil-atalho perfil-atalho--junto" type="button" id="btn-abrir-sugerir">
+        <span class="btn__icone">💡</span> Sugerir uma pergunta
+      </button>
 
       <p class="aviso" id="aviso-lobby" role="alert"></p>
 
@@ -182,6 +185,66 @@
         estava na rodada que acertou, e o tempo e quanto levou, em media, do relogio abrir ate o acerto.
         Com poucas respostas o numero ainda balanca. As respostas nao aparecem aqui, para a aba nao virar cola.
       </p>
+    </div>
+  </section>
+
+  <!-- ======================= 1A3. SUGERIR PERGUNTA ======================= -->
+  <section class="tela" id="tela-sugerir">
+    <div class="caixa caixa--media">
+      <div class="topo-tela">
+        <button class="btn btn--fantasma btn--icone" id="btn-voltar-sugerir" aria-label="Voltar">←</button>
+        <div>
+          <h2 class="titulo">Sugerir uma pergunta</h2>
+          <p class="subtitulo">Escolha o modo e mande a sua. Ela passa por uma aprovacao antes de entrar no jogo.</p>
+        </div>
+      </div>
+
+      <form class="sug" id="sug-form" novalidate>
+        <label class="campo">
+          <span class="campo__rotulo">Para qual modo</span>
+          <select class="est-campo" id="sug-modo" required></select>
+        </label>
+        <p class="sug__dica" id="sug-modo-dica"></p>
+
+        <div class="campo" id="sug-formato-bloco" hidden>
+          <span class="campo__rotulo">Tipo</span>
+          <div class="painel__filtro" id="sug-formato" role="radiogroup" aria-label="Tipo de pergunta"></div>
+        </div>
+
+        <label class="campo" id="sug-categoria-bloco" hidden>
+          <span class="campo__rotulo">Categoria</span>
+          <select class="est-campo" id="sug-categoria"></select>
+        </label>
+
+        <div id="sug-campos"></div>
+
+        <div class="campo" id="sug-imagem-bloco" hidden>
+          <span class="campo__rotulo">Imagem</span>
+          <div class="painel__filtro" id="sug-imagem-modo" role="radiogroup" aria-label="Imagem">
+            <button type="button" class="subchip marcada" data-imagem="nenhuma" role="radio" aria-checked="true">Sem imagem</button>
+            <button type="button" class="subchip" data-imagem="arquivo" role="radio" aria-checked="false">📁 Enviar arquivo</button>
+            <button type="button" class="subchip" data-imagem="link" role="radio" aria-checked="false">🔗 Colar link</button>
+          </div>
+          <input class="est-campo" id="sug-imagem-arquivo" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+          <input class="est-campo" id="sug-imagem-link" type="url" maxlength="500" placeholder="https://..." hidden />
+          <img class="sug__previa" id="sug-imagem-previa" alt="Previa da imagem" hidden />
+        </div>
+
+        <label class="campo">
+          <span class="campo__rotulo">Observacao (opcional)</span>
+          <textarea class="est-campo sug__area" id="sug-obs" maxlength="300" rows="2"
+                    placeholder="De onde tirou, por que e uma boa pergunta..."></textarea>
+        </label>
+
+        <label class="campo">
+          <span class="campo__rotulo">Seu nome (opcional)</span>
+          <input class="est-campo" id="sug-autor" type="text" maxlength="16" autocomplete="off" spellcheck="false" />
+        </label>
+
+        <button class="btn btn--primario btn--bloco" type="submit" id="sug-enviar">Enviar sugestao</button>
+        <p class="aviso" id="aviso-sugerir" role="alert"></p>
+        <p class="sug__ok" id="sug-ok" role="status" hidden></p>
+      </form>
     </div>
   </section>
 
@@ -580,6 +643,8 @@
               <span class="carrossel__volta" id="carrossel-volta"></span>
             </div>
             <ol class="carrossel__fila" id="carrossel-fila"></ol>
+            <!-- Carrossel alfabetizado: uma letra por resposta. -->
+            <ol class="alfabeto" id="carrossel-letras" aria-label="Letras" hidden></ol>
             <div class="carrossel__ditos" id="carrossel-ditos" hidden>
               <span class="carrossel__rotulo">ja foi dito</span>
               <ul class="carrossel__lista" id="carrossel-lista"></ul>
