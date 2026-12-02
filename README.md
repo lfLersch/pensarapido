@@ -1039,7 +1039,7 @@ ninguém mais a usa.
 só raramente chega lá, e por isso vieram as **listas-grupo**: nascem vazias e
 juntam listas que já existem, pelo mesmo `INCLUSOES` de "super-heróis".
 "Personagens da DC" junta heróis e vilões da DC, e "Países do mundo" junta os
-continentes. Também há grupos de Marvel, cidades, animais, comidas, esportes,
+continentes. Também há grupos de Marvel, animais, comidas, esportes,
 jogadores de futebol e personagens de anime, de desenhos e de séries. Juntar
 listas trouxe repetição com outro nome ("Vaca" com a variante "Boi" e "Boi"
 sozinho, "Peacemaker" e "Pacificador"). Agora a junção trata como um item só o
@@ -1048,8 +1048,15 @@ outro (o "Mike" de Breaking Bad e o de Stranger Things continuam dois).
 
 Dezesseis listas que ficavam perto do limite ganharam os itens que faltavam
 (Zanetti e Icardi nos argentinos, Udinese e Zenit nos times europeus, Xica da
-Silva e Uga Uga nas novelas, Quechua e Xhosa nos idiomas…). Com isso, 98 listas
-servem para o modo. `testes/alfabeto.test.js` cobre as regras e as listas.
+Silva e Uga Uga nas novelas, Quechua e Xhosa nos idiomas…).
+
+**Amplas demais ficam fora** (`AMPLA_DEMAIS`): cidades, personagens da Disney,
+o grupo de desenhos e animações, objetos da casa, programas e aplicativos.
+Essas coisas existem aos milhares e a lista tem algumas centenas: quem diz uma
+de verdade que não está nela sai da rodada sem ter como saber o que a lista
+tem. Nos outros modos elas continuam. As capitais ficam, porque são um conjunto
+fechado. Sobram 92 listas no modo. `testes/alfabeto.test.js` cobre as regras e
+as listas.
 
 ### Pergunta secreta
 

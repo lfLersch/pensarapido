@@ -73,6 +73,13 @@ const letra = (sala, l) => sala.quadroDasLetras().find((x) => x.letra === l);
   conferir('tem lista bastante para variar', LISTAS_ALFABETO.length >= 60, true);
   conferir('nenhuma lista fechada nem recorte por letra',
     LISTAS_ALFABETO.filter((l) => l.fixo || /letra/.test(l.pergunta)).length, 0);
+  // Amplas demais: o jogador nao tem como saber o que a lista tem.
+  conferir('sem cidades, Disney, desenhos, objetos de casa nem aplicativos',
+    LISTAS_ALFABETO.filter((l) => /cidade|Disney|desenhos|objetos de uma casa|aplicativos|programas/i.test(l.pergunta))
+      .map((l) => l.pergunta), []);
+  conferir('  mas as capitais ficam (conjunto fechado)',
+    LISTAS_ALFABETO.some((l) => l.pergunta === 'Cite {n} capitais mundiais'), true);
+  conferir('o grupo "Cidades do mundo" nao existe', LISTAS.some((l) => /cidades do mundo/.test(l.pergunta)), false);
 
   // A ideia que puxou os grupos: herois e viloes da DC numa lista so.
   const dc = LISTAS.find((l) => l.pergunta === 'Cite {n} personagens da DC');

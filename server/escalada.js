@@ -12664,7 +12664,6 @@ const GRUPOS = [
   ['Cite {n} personagens da DC', 'cinema', 30],
   ['Cite {n} personagens da Marvel', 'cinema', 30],
   ['Cite {n} paises do mundo', 'geografia', 20],
-  ['Cite {n} cidades do mundo', 'geografia', 25],
   ['Cite {n} animais', 'animais', 15],
   ['Cite {n} jogadores de futebol famosos', 'futebol', 30],
   ['Cite {n} personagens de anime', 'anime', 35],
@@ -12733,13 +12732,6 @@ const INCLUSOES = {
     'Cite {n} paises da America do Sul', 'Cite {n} paises da America Central ou do Caribe',
     'Cite {n} paises da Oceania', 'Cite {n} paises que falam ingles', 'Cite {n} paises onde se fala espanhol',
     'Cite {n} paises que falam frances', 'Cite {n} paises que falam portugues'
-  ],
-  'Cite {n} cidades do mundo': [
-    'Cite {n} capitais mundiais', 'Cite {n} cidades dos Estados Unidos', 'Cite {n} cidades da Inglaterra',
-    'Cite {n} cidades da Alemanha', 'Cite {n} cidades de Portugal', 'Cite {n} cidades da Franca',
-    'Cite {n} cidades da Italia', 'Cite {n} cidades da Espanha', 'Cite {n} cidades da China',
-    'Cite {n} cidades do Japao', 'Cite {n} cidades da Argentina', 'Cite {n} cidades do Mexico',
-    'Cite {n} cidades do Brasil com mais de 1 milhao de habitantes', 'Cite {n} capitais de estados brasileiros'
   ],
   'Cite {n} animais': [
     'Cite {n} animais selvagens', 'Cite {n} animais domesticos', 'Cite {n} animais da fazenda',
@@ -13229,9 +13221,18 @@ function letrasDaLista(lista) {
 
 // Recortes que nao servem: "com a letra B" tem uma letra so, "com exatamente
 // 5 letras" e os tops de ranking sao curtos demais.
+//
 const NAO_E_ALFABETO = /comecam com a letra|cujo nome comeca|exatamente \d+ letras|^Cite \{n\} d[ao]s \d+ /;
 
+// Listas amplas demais para o modo. Cidade, personagem de desenho, objeto de
+// casa existem aos milhares, e a lista tem algumas centenas: quem diz um de
+// verdade que nao esta nela sai da rodada sem ter como saber o que a lista
+// tem. Nos outros modos elas continuam, porque la errar nao elimina sozinho.
+// Capitais ficam: sao um conjunto fechado, que da para saber inteiro.
+const AMPLA_DEMAIS = /cidades|personagens da Disney|personagens de desenhos|objetos de uma casa|aplicativos|programas/i;
+
 const LISTAS_ALFABETO = LISTAS.filter((lista) => !lista.fixo && !NAO_E_ALFABETO.test(lista.pergunta)
+  && !AMPLA_DEMAIS.test(lista.pergunta)
   && ALFABETO.length - letrasDaLista(lista).size <= MAX_LETRAS_SEM_RESPOSTA);
 
 /**
