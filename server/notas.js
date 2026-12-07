@@ -17,6 +17,18 @@
 
 const NOTAS = [
   {
+    versao: '1.35',
+    data: '2026-12-07',
+    titulo: '119 musicas novas: 629 para ouvir',
+    itens: [
+      'Ouvir musicas foi de 510 para 629 musicas, com foco em pop.',
+      'Pop: Taylor Swift, Sabrina Carpenter, Bruno Mars, Britney Spears, Madonna, Spice Girls, Backstreet Boys, Katy Perry, Doja Cat, Golden e mais.',
+      'Rock: Paramore, Linkin Park, Panic! at the Disco e All Time Low.',
+      'Nacional: Kelly Key, Rouge, Sandy e Junior, Skank, Pabllo Vittar, Luisa Sonza e Gloria Groove.',
+      'E sucessos de 2025 e 2026 no sertanejo, pagode, funk e forro, como Tubaroes, P do Pecado e Sua Boca Mente.'
+    ]
+  },
+  {
     versao: '1.34',
     data: '2026-10-16',
     titulo: 'Qual e a musica vale ate 1000, e 136 musicas novas',
