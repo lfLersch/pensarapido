@@ -106,9 +106,9 @@ e que a versão do topo seja a do jogo.
 
 | Ajuste | Opções |
 | --- | --- |
-| Categorias | Bandeiras, Geografia, Matemática, Esportes (com a parte **Fórmula 1**), **Futebol**, Anime (com as partes **Naruto**, **Dragon Ball Z** e **Pokémon**), Música, **Ouvir músicas** (toca a música), Cinema & TV, História (com as partes Mitologia e **Quem dá nome**), **Ciência** (com as partes Botânica, Biologia e Química), Games, **Mainstream**, **Marcas** |
-| Tipo de jogo | **Modo Tempo**, **Escalada**, **Carrossel** (visível ou às cegas), **Pergunta secreta**, **1 é bom 2 ok 3 é demais**, **Mais ou Menos Pontos**, **Presente Grego**, **Leilão Geral**, **Dando dicas**, **Corrida musical**, **Qual é a música** ou **Bagunça**, todos num só (Equipes aparece como *em breve*) |
-| Dificuldade das perguntas | só no Modo Tempo: uma faixa de **0 a 100** (padrão, *Normal*), que dá o título da sala — ver [Faixa de dificuldade](#faixa-de-dificuldade-modo-tempo) |
+| Categorias | Bandeiras, Geografia, Matemática, Esportes (com a parte **Fórmula 1**), **Futebol**, Anime (com as partes **Naruto**, **Dragon Ball Z** e **Pokémon**), Música, **Ouvir músicas** (toca a música), Cinema & TV, História (com as partes Mitologia e **Quem dá nome**), **Ciência** (com as partes Botânica, Biologia e Química), Games, **Mainstream**, **Marcas**, **Conhecimentos gerais** |
+| Tipo de jogo | **Modo Tempo**, **Escalada**, **Carrossel** (visível ou às cegas), **Pergunta secreta**, **1 é bom 2 ok 3 é demais**, **Mais ou Menos Pontos**, **Presente Grego**, **Leilão Geral**, **Dando dicas**, **Corrida musical**, **Qual é a música**, **Alternativas** ou **Bagunça**, todos num só (Equipes aparece como *em breve*) |
+| Dificuldade das perguntas | só no Modo Tempo e no Alternativas: uma faixa de **0 a 100** (padrão, *Normal*), que dá o título da sala — ver [Faixa de dificuldade](#faixa-de-dificuldade-modo-tempo) |
 | Bagunça | só nela: quantas perguntas do Modo Tempo até cada sorteio (0 a 6, **3** de padrão) , quais modos entram no sorteio (**todos** de padrão) e quanto tempo a regra do modo sorteado fica na tela (6 / 10 / 15 / 20 / 30 s, **6 s** de padrão) e se o jogo pausa na primeira vez de cada modo (**não** de padrão) |
 | Pontuação para vencer | 60 / 90 / 120 / 150 / 200 pts, ou um valor livre entre 20 e 500 |
 | Tempo por pergunta | 15s / **20s (padrão)** / 30s / 45s |
@@ -739,6 +739,40 @@ número de músicas (a sala escolhe), a mesma música não toca duas vezes na
 partida e a rodada **não alimenta a dificuldade adaptativa**: na corrida só uma
 pessoa chega a acertar, e com quatro opções um em cada quatro acerta no chute.
 `testes/musicas.test.js` cobre os dois.
+
+### Alternativas
+
+As perguntas de sempre, de qualquer categoria, mas cada uma vem com **4
+alternativas** e a resposta é o clique. O chat vira só conversa.
+
+- **Pontos pelo relógio**, como no Qual é a música: **1000** no primeiro
+  instante, caindo em linha reta até **100** no fim do tempo por pergunta (aos
+  2 s de 20 s, 910). Acertar depois de alguém não tira nada. A meta de pontos
+  vai **vezes 100**: escolher 120 é jogar até 12.000.
+- **Um clique por pergunta**, sem troca. Errado, zero. A certa só aparece no
+  resultado, com o que cada um marcou.
+- **Sorteado na Bagunça**, vale o esquema do Modo Tempo (10 pontos no máximo).
+- Usa a **faixa de dificuldade** do Modo Tempo e não alimenta a dificuldade
+  adaptativa: com quatro opções, um em cada quatro acerta no chute.
+- **De onde vêm as erradas** ([`server/alternativas.js`](server/alternativas.js)):
+  1. o campo `erradas` da pergunta, quando ela tem (as de Conhecimentos gerais
+     têm todas);
+  2. número perto do certo, quando a pergunta pede número: ano anda de 1 a 10
+     e nunca passa do ano atual, número pequeno anda de 1 em 1, número grande
+     anda no passo da casa dele (`8848` dá `8748`, `8948`…), e a unidade
+     vai junto (`US$ 3`, `42 km`);
+  3. respostas de outras perguntas do mesmo tipo — capital com capital,
+     bandeira com bandeira, pessoa com pessoa, da mesma parte da categoria —
+     e os vizinhos da mesma lista da Escalada.
+- Nenhuma errada pode valer como resposta (nem as formas de `aceita`), nem
+  estar escrita no enunciado, nem ser parecida demais com outra opção.
+- Pergunta com `soAlternativas: true` só aparece neste modo — é a que só faz
+  sentido com as opções na tela (*"Qual destes…"*, a letra que falta).
+- Música, imagem e áudio continuam: pergunta de *Ouvir músicas* usa as opções
+  do Qual é a música.
+
+`testes/alternativas.test.js` monta as alternativas de todas as perguntas do
+banco e cobre a sala do modo.
 
 ### Eu te conheço
 
@@ -1484,6 +1518,8 @@ server/
   origem.js      de que rede vem cada conexão (o limite de uma sala por rede)
   dificuldade.js dificuldade adaptativa e persistência das estatísticas
   questions.js   banco de perguntas por categoria
+  questoes-milhao.js as perguntas de Conhecimentos gerais, com as erradas
+  alternativas.js as 4 opções do modo Alternativas
   musicas.js     duração e estilo de cada música de Ouvir músicas
   coisas.js      as coisas que o Eu te conheço sorteia para rankear
   tops.js        as perguntas de top 5 do Maria vai com as outras
@@ -1639,7 +1675,7 @@ dentro das partes.
 
 ## Banco de perguntas
 
-**7232 perguntas em 25 categorias**, mais 647 listas para o Modo Escalada. A resposta certa nunca é enviada ao cliente
+**7763 perguntas em 26 categorias**, mais 647 listas para o Modo Escalada. A resposta certa nunca é enviada ao cliente
 antes do fim da rodada — quem confere é o servidor.
 
 ### Formato
@@ -1652,7 +1688,9 @@ antes do fim da rodada — quem confere é o servidor.
   dif: 15,                 // opcional: dificuldade inicial 0-100 (padrão 40)
   imagem: 'https://…',     // opcional (ou '/img/arquivo.jpg', de public/img)
   audio: '/audio/….mp3',   // opcional: toca junto com a pergunta
-  letra: 'trecho…'         // opcional: mostra um trecho de letra em destaque
+  letra: 'trecho…',        // opcional: mostra um trecho de letra em destaque
+  erradas: ['…', '…', '…'], // opcional: as 3 erradas do modo Alternativas
+  soAlternativas: true     // opcional: só aparece no modo Alternativas
 }
 ```
 
@@ -1674,6 +1712,16 @@ apelido e o nome de registro é que vira variante aceita.
 { resposta: 'Hulk',     aceita: ['Givanildo Vieira de Sousa', 'Givanildo Vieira'] }
 { resposta: 'Casemiro', aceita: ['Carlos Henrique Casimiro', 'Casimiro'] }
 ```
+
+### Conhecimentos gerais
+
+**293 perguntas no estilo Show do Milhão**, de `dif` 20 (fáceis) a 70
+(difíceis), em [`server/questoes-milhao.js`](server/questoes-milhao.js). Cada
+uma já traz as três erradas. A base é o banco do projeto
+[felipecsl/show-do-milhao](https://github.com/felipecsl/show-do-milhao)
+(Copyright 2016 Felipe Lima, licença Apache 2.0), sem acentos, com os fatos
+desatualizados corrigidos ou tirados. As que só fazem sentido com as opções na
+tela levam `soAlternativas: true`.
 
 ### Geografia — mapas de contorno
 
@@ -2068,6 +2116,9 @@ ordens, as páginas e a resposta que não sai),
 as **músicas** (arquivo, duração e perguntas que batem, o ponto sorteado longe
 do começo e do fim, a Corrida que fecha no primeiro acerto, as quatro opções
 honestas do Qual é a música e a partida pelo número de músicas),
+o **modo Alternativas** (as 4 opções de toda pergunta do banco, nenhuma errada
+que vale como certa, os números vizinhos, os 1000 pontos que caem com o tempo
+e a meta vezes 100),
 a **Bagunça** (o ritmo de Modo Tempo e sorteio, os modos em equipe só com 4
 ou mais, só sai o que foi marcado e nunca duas vezes seguidas, as equipes
 sorteadas, a Escalada que sobe a cada sorteio e a música que não vaza para o

@@ -17,6 +17,18 @@
 
 const NOTAS = [
   {
+    versao: '1.36',
+    data: '2026-12-08',
+    titulo: 'Modo Alternativas e 293 perguntas de Conhecimentos gerais',
+    itens: [
+      'Modo novo, Alternativas: as mesmas perguntas de sempre, mas cada uma vem com 4 alternativas e a resposta e um clique.',
+      'Vale 1000 pontos no primeiro instante e cai em linha reta ate 100 no fim do tempo, como no Qual e a musica. Um clique por pergunta, sem troca.',
+      'A meta de pontos vai na mesma escala: escolher 120 e jogar ate 12.000.',
+      'Categoria nova, Conhecimentos gerais, com 293 perguntas no estilo Show do Milhao, das faceis as dificeis.',
+      'Algumas perguntas de Conhecimentos gerais so aparecem no modo Alternativas, porque so fazem sentido com as opcoes na tela.'
+    ]
+  },
+  {
     versao: '1.35',
     data: '2026-12-07',
     titulo: '119 musicas novas: 629 para ouvir',

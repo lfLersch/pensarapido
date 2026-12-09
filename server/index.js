@@ -276,7 +276,8 @@ function validarConfig(bruta) {
   const subs = modo.musical ? [] : partes(bruta.subs, false);
 
   // Modo Tempo: de que faixa de dificuldade saem as perguntas.
-  const faixa = modo.id === 'tempo' ? faixaDe(bruta.faixa) : null;
+  // A faixa de dificuldade vale onde a pergunta e a do banco: Modo Tempo e Alternativas.
+  const faixa = modo.id === 'tempo' || modo.id === 'alternativas' ? faixaDe(bruta.faixa) : null;
 
   // Categoria marcada com todas as partes desmarcadas pode ficar sem nada
   // (Marcas só tem perguntas dentro das partes).
@@ -317,9 +318,9 @@ function validarConfig(bruta) {
   const bagunca = modo.bagunca ? configDaBagunca(bruta) : {};
   if (bagunca.erro) return { erro: bagunca.erro };
 
-  // Na sala de Qual e a musica cada acerto vale ate 1000, e nao 10: a meta
-  // escolhida (60, 120...) vai na mesma escala.
-  const escala = modo.id === 'qual-musica' ? QUAL_ESCALA_META : 1;
+  // Nas salas de Qual e a musica e de Alternativas cada acerto vale ate 1000,
+  // e nao 10: a meta escolhida (60, 120...) vai na mesma escala.
+  const escala = modo.id === 'qual-musica' || modo.id === 'alternativas' ? QUAL_ESCALA_META : 1;
 
   return {
     config: {

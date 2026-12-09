@@ -13,6 +13,7 @@ const { COISAS } = require('./coisas');
 const { SECRETAS } = require('./secretas');
 const { TOPS } = require('./tops');
 const senso = require('./senso');
+const { montarAlternativas } = require('./alternativas');
 
 /* ---------------------------- Regras do jogo ---------------------------- */
 
@@ -311,6 +312,15 @@ const MODOS = [
     icone: '⏱',
     descricao: 'Escreva a resposta no chat. A cada 5s de rodada a base cai 1 ponto (10, 9, 8, 7) e cai mais 1 para cada pessoa que acertou antes de voce. Sao 5 chances por pergunta: cada palpite errado gasta uma.',
     disponivel: true
+  },
+  {
+    id: 'alternativas',
+    nome: 'Alternativas',
+    icone: '🔠',
+    descricao: 'As perguntas de sempre, mas com 4 alternativas: a resposta e o clique, e o chat e so conversa. Vale 1000 pontos no primeiro instante e cai em linha reta ate 100 no fim do tempo. So o relogio conta — acertar depois de alguem nao tira nada. Um clique por pergunta, sem troca, e errou e zero.',
+    disponivel: true,
+    // A resposta e o clique numa das quatro opcoes, como no Qual e a musica.
+    opcoes: true
   },
   {
     id: 'escalada',
@@ -1403,6 +1413,16 @@ class Sala {
     return this.modo === 'qual-musica';
   }
 
+  /** Alternativas: qualquer pergunta do banco com quatro opcoes, um clique por pessoa. */
+  ehAlternativas() {
+    return this.modo === 'alternativas';
+  }
+
+  /** Os modos em que a resposta e o clique numa das quatro opcoes. */
+  ehOpcoes() {
+    return this.ehQualMusica() || this.ehAlternativas();
+  }
+
   /** Os dois modos que so tocam musica. */
   ehMusical() {
     return this.ehCorrida() || this.ehQualMusica();
@@ -1808,7 +1828,11 @@ class Sala {
     if (this.ehBagunca() && this.ehMusical() && idCategoria === 'ouvir') {
       return (QUESTOES.ouvir || []).map((p) => ({ ...p, categoria: 'ouvir' })).filter(tipoMusical);
     }
-    const perguntas = naFaixa(idCategoria, perguntasEscolhidas(this.config, idCategoria), this.config.faixa);
+    const escolhidas = perguntasEscolhidas(this.config, idCategoria);
+    // "Qual destes...", "Nova Caledonia faz parte da:" so fazem sentido com as
+    // opcoes na tela: ficam para a sala de Alternativas.
+    const cabem = this.config.modo === 'alternativas' ? escolhidas : escolhidas.filter((q) => !q.soAlternativas);
+    const perguntas = naFaixa(idCategoria, cabem, this.config.faixa);
     // Qual e a musica so faz pergunta que tem opcao: o nome ou quem canta.
     // "De qual anime e esta musica?" nao tem tres erradas para oferecer.
     return this.ehQualMusica() ? perguntas.filter((q) => tipoMusical(q)) : perguntas;
@@ -2868,10 +2892,16 @@ class Sala {
 
   /** Uma pergunta comum: uma resposta só. */
   perguntaSimples() {
-    const bruta = this.ehBagunca() && this.ehMusical() ? this.sacarMusica() : this.sacarDaFila();
+    let bruta = this.ehBagunca() && this.ehMusical() ? this.sacarMusica() : this.sacarDaFila();
+    let opcoes = this.opcoesDe(bruta);
+    // Alternativas: pergunta sem tres erradas possiveis da a vez para a
+    // seguinte (no banco de hoje nao acontece; testes/alternativas.test.js).
+    for (let tentativa = 0; this.ehAlternativas() && !opcoes && tentativa < 5; tentativa++) {
+      bruta = this.sacarDaFila();
+      opcoes = this.opcoesDe(bruta);
+    }
     const id = idDaPergunta(bruta.categoria, bruta);
     const difBase = bruta.dif ?? 40;
-    const opcoes = this.ehQualMusica() ? montarOpcoes(bruta) : null;
 
     return {
       id,
@@ -2898,6 +2928,17 @@ class Sala {
       difBase,
       dificuldade: dificuldade.dificuldadeDe(id, difBase)
     };
+  }
+
+  /**
+   * As quatro opcoes da pergunta, ou null nos modos de digitar. A musica que
+   * pede o nome ou quem canta leva erradas do mesmo estilo (montarOpcoes); o
+   * resto sai de alternativas.js.
+   */
+  opcoesDe(bruta) {
+    if (this.ehQualMusica()) return montarOpcoes(bruta);
+    if (!this.ehAlternativas()) return null;
+    return tipoMusical(bruta) ? montarOpcoes(bruta) : montarAlternativas(bruta.categoria, bruta);
   }
 
   /**
@@ -3467,7 +3508,7 @@ class Sala {
       // De que segundo a musica toca e por quanto tempo, no maximo.
       audioInicio: this.perguntaAtual.audioInicio ?? null,
       audioLimiteMs: this.perguntaAtual.audio ? this.limiteMusicaMs() : null,
-      // Qual e a musica: as quatro opcoes. Qual e a certa so sai no resultado.
+      // Qual e a musica e Alternativas: as quatro opcoes. Qual e a certa so sai no resultado.
       opcoes: this.perguntaAtual.opcoes || null,
       letra: this.perguntaAtual.letra,
       necessarias: this.perguntaAtual.necessarias,
@@ -3480,7 +3521,7 @@ class Sala {
       // No Dando dicas a mascara entregaria o tamanho da palavra que o
       // parceiro esta tentando arrancar a duras penas.
       // No Qual e a musica ela apontaria a opcao certa pelo tamanho.
-      mascara: !this.ehVeni() && !this.ehDandoDicas() && !this.ehQualMusica() && !this.ehSecreta()
+      mascara: !this.ehVeni() && !this.ehDandoDicas() && !this.ehOpcoes() && !this.ehSecreta()
         && this.perguntaAtual.necessarias === 1 && this.perguntaAtual.resposta
         ? this.perguntaAtual.resposta.replace(/[\p{L}\p{N}]/gu, '•')
         : null,
@@ -4298,7 +4339,7 @@ class Sala {
     // Qual e a musica: a resposta e o clique numa opcao, entao o chat e so
     // conversa. Mas quem ja clicou podia escrever a opcao dele e entregar a
     // musica: o que parece com qualquer uma das quatro fica segurado.
-    if (this.ehQualMusica() && this.estado === 'pergunta') {
+    if (this.ehOpcoes() && this.estado === 'pergunta') {
       const entrega = (this.perguntaAtual.opcoes || [])
         .some((opcao) => avaliar(limpo, opcao, []).veredito !== 'chat');
       if (entrega) return { veredito: 'bloqueado' };
@@ -4799,8 +4840,8 @@ class Sala {
     if (this.ehSecreta()) return false;
     // Corrida musical: o primeiro acerto leva a rodada inteira.
     if (this.ehCorrida() && this.acertos.size > 0) return true;
-    // Qual e a musica: cada um clica uma vez, certo ou errado.
-    if (this.ehQualMusica()) {
+    // Qual e a musica e Alternativas: cada um clica uma vez, certo ou errado.
+    if (this.ehOpcoes()) {
       return [...this.jogam.keys()].every((id) => this.opcoesEscolhidas.has(id));
     }
     return [...this.jogam.values()].every((j) => this.acertos.has(j.id)
@@ -4815,7 +4856,7 @@ class Sala {
    */
   usaChances() {
     return !this.ehCarrossel() && !this.ehLeilao() && !this.ehRanking() && !this.ehVeni()
-      && !this.ehQualMusica() && !this.ehEuTeConheco() && !this.ehSecreta() && !this.ehMaria() && !this.ehSenso();
+      && !this.ehOpcoes() && !this.ehEuTeConheco() && !this.ehSecreta() && !this.ehMaria() && !this.ehSenso();
   }
 
   /**
@@ -4832,16 +4873,18 @@ class Sala {
   escolherOpcao(socketId, indice) {
     const jogador = this.jogadores.get(socketId);
     if (!jogador) return { erro: 'Voce nao esta nesta sala.' };
-    if (!this.ehQualMusica()) return { erro: 'Esta sala nao joga com opcoes.' };
+    if (!this.ehOpcoes()) return { erro: 'Esta sala nao joga com opcoes.' };
     if (this.ehTela(socketId)) return { erro: 'No jogo presencial o lider e a tela: ele nao joga.' };
     if (this.pausa) return { erro: 'O jogo esta pausado.' };
     if (this.estado !== 'pergunta' || !this.perguntaAtual || !this.perguntaAtual.opcoes) {
-      return { erro: 'Nao ha musica tocando agora.' };
+      return { erro: this.ehQualMusica() ? 'Nao ha musica tocando agora.' : 'Nao ha pergunta aberta agora.' };
     }
     if (!Number.isInteger(indice) || indice < 0 || indice >= this.perguntaAtual.opcoes.length) {
       return { erro: 'Essa opcao nao existe.' };
     }
-    if (this.opcoesEscolhidas.has(socketId)) return { erro: 'Voce ja escolheu nesta musica.' };
+    if (this.opcoesEscolhidas.has(socketId)) {
+      return { erro: this.ehQualMusica() ? 'Voce ja escolheu nesta musica.' : 'Voce ja escolheu nesta pergunta.' };
+    }
 
     const ms = Date.now() - this.inicioPergunta;
     this.opcoesEscolhidas.set(socketId, { indice, ms });
@@ -4851,9 +4894,12 @@ class Sala {
       // Bagunca, como no Modo Tempo: o relogio tira 1 a cada 5s, e cada um que
       // acertou antes tira mais 1.
       const posicao = this.acertos.size + 1;
+      // Na sala de Alternativas a reta vai do inicio ao fim do tempo da pergunta.
       const pontos = this.config.modo === 'qual-musica'
         ? pontosQualMusica(ms, this.limiteMusicaMs())
-        : calcularPontos(ms, posicao);
+        : this.config.modo === 'alternativas'
+          ? pontosQualMusica(ms, this.duracaoPerguntaMs || this.config.segundosPorPergunta * 1000)
+          : calcularPontos(ms, posicao);
       jogador.pontos += pontos;
       jogador.acertos += 1;
       this.pontosRodada.set(socketId, pontos);
@@ -5310,7 +5356,8 @@ class Sala {
     // Os modos musicais tambem so leem: na Corrida so uma pessoa chega a
     // acertar, e no Qual e a musica um em cada quatro acerta no chute.
     // Pergunta secreta tambem: so uma pessoa acerta, e com a pergunta pela metade.
-    const novaDificuldade = this.ehLeilao() || this.ehRanking() || this.ehMusical() || this.ehSecreta()
+    // Alternativas tambem: com quatro opcoes, um em cada quatro acerta no chute.
+    const novaDificuldade = this.ehLeilao() || this.ehRanking() || this.ehMusical() || this.ehSecreta() || this.ehAlternativas()
       ? dificuldade.dificuldadeDe(this.perguntaAtual.id, this.perguntaAtual.difBase)
       : dificuldade.registrar(this.perguntaAtual.id, this.perguntaAtual.difBase, {
           jogadores: participantes,
@@ -5347,11 +5394,11 @@ class Sala {
         equipe: this.temEquipes() ? (this.equipeDe(jogador.id) || {}).id || null : null,
         papel: this.papelNoPresente(jogador.id),
         // Qual e a musica: a opcao que a pessoa clicou (null se nao clicou).
-        escolha: this.ehQualMusica() && this.opcoesEscolhidas.has(jogador.id)
+        escolha: this.ehOpcoes() && this.opcoesEscolhidas.has(jogador.id)
           ? pergunta.opcoes[this.opcoesEscolhidas.get(jogador.id).indice]
           : null,
         // ... e qual delas, para o bicho da pessoa aparecer em cima da opcao.
-        escolhaIndice: this.ehQualMusica() && this.opcoesEscolhidas.has(jogador.id)
+        escolhaIndice: this.ehOpcoes() && this.opcoesEscolhidas.has(jogador.id)
           ? this.opcoesEscolhidas.get(jogador.id).indice
           : null
       };
@@ -5587,7 +5634,7 @@ class Sala {
     // musica: um clique com quatro opcoes acerta no chute.
     // Pergunta secreta: responde um por vez, cada um com um pedaco da pergunta.
     return !this.ehLeilao() && !this.ehRanking() && !this.ehCarrossel() && !this.ehVeni()
-      && !this.ehMusical() && !this.ehSecreta();
+      && !this.ehMusical() && !this.ehSecreta() && !this.ehAlternativas();
   }
 
   /** Conquista nova: a pessoa recebe o aviso dela e a sala fica sabendo. */

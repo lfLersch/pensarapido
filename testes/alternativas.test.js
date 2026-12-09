@@ -1,0 +1,210 @@
+'use strict';
+
+/*
+ * Modo Alternativas e o banco de Conhecimentos gerais.
+ *
+ * Toda pergunta do banco tem que sair com quatro opcoes honestas: a certa e
+ * tres erradas diferentes entre si, sem nenhuma que o corretor do chat daria
+ * como certa. O clique vale de 1000 a 100 pelo relogio, um por pessoa, e as
+ * perguntas que dependem das opcoes ("Qual destes...") ficam so neste modo.
+ */
+
+const { Sala, pontosQualMusica, QUAL_ESCALA_META, MODOS } = require('../server/sala.js');
+const { CATEGORIAS, QUESTOES } = require('../server/questions.js');
+const { erradasDe, montarAlternativas, numerosVizinhos } = require('../server/alternativas.js');
+const { QUESTOES_MILHAO } = require('../server/questoes-milhao.js');
+const { normalizar, distancia } = require('../server/comparar.js');
+
+let falhas = 0;
+const conferir = (nome, obtido, esperado) => {
+  const ok = JSON.stringify(obtido) === JSON.stringify(esperado);
+  if (!ok) falhas++;
+  console.log((ok ? 'ok   ' : 'FALHA'), nome.padEnd(64), JSON.stringify(obtido).slice(0, 300),
+    ok ? '' : '<-- esperava ' + JSON.stringify(esperado));
+};
+
+/** O corretor do chat daria as duas como a mesma resposta? */
+const parecidas = (a, b) => {
+  const x = normalizar(a);
+  const y = normalizar(b);
+  return x === y || distancia(x, y) / Math.max(x.length, y.length) < 0.1;
+};
+
+/* ---------------- 1. Toda pergunta sai com quatro opcoes honestas ---------------- */
+{
+  const semOpcoes = [];
+  const repetidas = [];
+  const certaNaErrada = [];
+  let total = 0;
+  for (const c of CATEGORIAS) {
+    for (const q of QUESTOES[c.id] || []) {
+      total++;
+      const erradas = erradasDe(c.id, q);
+      if (!erradas || erradas.length !== 3) { semOpcoes.push(`${c.id}: ${q.pergunta} -> ${q.resposta}`); continue; }
+      const todas = [q.resposta, ...erradas];
+      if (new Set(todas.map(normalizar)).size !== 4) repetidas.push(`${c.id}: ${q.pergunta} -> ${todas.join(' | ')}`);
+      const valem = [q.resposta, ...(q.aceita || [])];
+      if (erradas.some((e) => valem.some((v) => parecidas(e, v)))) {
+        certaNaErrada.push(`${c.id}: ${q.pergunta} -> ${todas.join(' | ')}`);
+      }
+    }
+  }
+  conferir(`todas as ${total} perguntas montam tres erradas`, semOpcoes, []);
+  conferir('  quatro opcoes diferentes', repetidas, []);
+  conferir('  e nenhuma errada vale como certa', certaNaErrada, []);
+}
+
+/* ---------------- 2. As erradas parecem com a certa ---------------- */
+{
+  const bandeira = QUESTOES.bandeiras.find((q) => q.resposta === 'Japao');
+  const paises = new Set(QUESTOES.bandeiras.map((q) => q.resposta));
+  conferir('bandeira: as erradas sao outros paises',
+    erradasDe('bandeiras', bandeira).every((e) => paises.has(e)), true);
+
+  const capital = QUESTOES.geografia.find((q) => /^Qual e a capital/.test(q.pergunta));
+  const capitais = new Set(QUESTOES.geografia.filter((q) => /^Qual e a capital/.test(q.pergunta)).map((q) => q.resposta));
+  const deCapital = erradasDe('geografia', capital).filter((e) => capitais.has(e)).length;
+  conferir('capital: as erradas sao capitais (pelo menos duas)', deCapital >= 2, true);
+
+  const ano = QUESTOES.historia.find((q) => /^Em que ano/.test(q.pergunta) && /^\d{4}$/.test(q.resposta));
+  const anos = erradasDe('historia', ano).map(Number);
+  conferir('ano: as erradas sao anos perto do certo, sem futuro',
+    anos.every((a) => Math.abs(a - Number(ano.resposta)) <= 10 && a <= new Date().getFullYear()), true);
+
+  conferir('numero pequeno anda de 1 em 1', numerosVizinhos('7', 'Quantos lados tem um heptagono?')
+    .every((n) => Math.abs(Number(n) - 7) <= 4 && Number(n) > 0), true);
+  conferir('numero com milhar continua com milhar', numerosVizinhos('300.000', 'Qual e a velocidade?')
+    .every((n) => /^\d{3}\.\d{3}$/.test(n)), true);
+
+  // "Que filme e este?" -> 300 nao vira 200 e 600: vira outros filmes.
+  const filme300 = QUESTOES.cinema.find((q) => q.resposta === '300' && q.imagem);
+  if (filme300) {
+    const filmes = new Set(QUESTOES.cinema.map((q) => q.resposta));
+    conferir('filme de nome numerico: as erradas sao filmes',
+      erradasDe('cinema', filme300).every((e) => filmes.has(e)), true);
+  }
+}
+
+/* ---------------- 3. O banco de Conhecimentos gerais ---------------- */
+{
+  conferir('Conhecimentos gerais existe como categoria', CATEGORIAS.some((c) => c.id === 'gerais'), true);
+  conferir('  com as perguntas do banco', QUESTOES.gerais.length, QUESTOES_MILHAO.length);
+  const tortas = QUESTOES_MILHAO.filter((q) => !Array.isArray(q.erradas) || q.erradas.length !== 3
+    || new Set([q.resposta, ...q.erradas].map(normalizar)).size !== 4);
+  conferir('  cada uma com tres erradas proprias e diferentes', tortas.map((q) => q.pergunta), []);
+  const acentuadas = QUESTOES_MILHAO.filter((q) => /[À-ɏ]/.test([q.pergunta, q.resposta, ...q.erradas].join(' ')));
+  conferir('  sem acento, como o resto do jogo', acentuadas.map((q) => q.pergunta), []);
+  const q = QUESTOES_MILHAO[0];
+  const montada = montarAlternativas('gerais', q);
+  conferir('  e o modo usa as erradas da propria pergunta',
+    montada.opcoes.filter((o) => o !== q.resposta).sort(), q.erradas.slice().sort());
+}
+
+/* ---------------- 4. A sala de Alternativas ---------------- */
+
+function montar(config = {}, jogadores = ['Ana', 'Bia', 'Caio']) {
+  const eventos = [];
+  const sala = new Sala('ALT1', Object.assign({
+    modo: 'alternativas', categorias: ['geografia', 'gerais'], metaPontos: 999 * QUAL_ESCALA_META, segundosPorPergunta: 20
+  }, config), (evento, dados) => eventos.push({ evento, dados }));
+  sala.agendado = null;
+  sala.agendar = (fn, ms) => { sala.agendado = { fn, ms }; };
+  sala.limparTemporizador = () => { sala.agendado = null; };
+  jogadores.forEach((nome, i) => sala.entrar(String.fromCharCode(97 + i), nome));
+  sala.iniciar();
+  return { sala, eventos, ultimo: (nome) => [...eventos].reverse().find((e) => e.evento === nome) };
+}
+
+function abrir(sala) {
+  for (const id of sala.jogadores.keys()) sala.imagemCarregada(id, sala.rodada);
+  if (sala.estado === 'categoria') sala.agendado.fn();
+}
+
+{
+  conferir('o modo aparece na lista', MODOS.some((m) => m.id === 'alternativas' && m.disponivel), true);
+
+  const { sala, ultimo } = montar();
+  abrir(sala);
+  const pergunta = ultimo('rodada:pergunta').dados;
+  conferir('Alternativas: quatro opcoes na tela', pergunta.opcoes.length, 4);
+  conferir('  a certa esta entre elas', pergunta.opcoes.includes(sala.perguntaAtual.resposta), true);
+  conferir('  sem mascara (o tamanho apontaria a certa)', pergunta.mascara, null);
+  conferir('  e qual e a certa nao vai junto', 'opcaoCerta' in pergunta, false);
+  conferir('  a rodada dura o tempo por pergunta da sala', pergunta.duracaoMs, 20000);
+
+  const certa = sala.perguntaAtual.opcaoCerta;
+  const errada = (certa + 1) % 4;
+  sala.inicioPergunta = Date.now() - 2000;
+  conferir('clicar na certa vale', sala.escolherOpcao('a', certa).ok, true);
+  conferir('  aos 2s de 20s: 1000 menos 10% do caminho ate 100', sala.jogadores.get('a').pontos, 910);
+  conferir('  e nao da para trocar', Boolean(sala.escolherOpcao('a', errada).erro), true);
+  sala.escolherOpcao('b', errada);
+  conferir('errar vale zero', sala.jogadores.get('b').pontos, 0);
+
+  sala.jogadores.get('c').ultimaMensagem = 0;
+  conferir('o chat segura quem escreve uma opcao', sala.palpitar('c', pergunta.opcoes[errada]).veredito, 'bloqueado');
+  sala.jogadores.get('c').ultimaMensagem = 0;
+  conferir('  e o resto e conversa', sala.palpitar('c', 'essa eu sei').veredito, 'chat');
+
+  sala.escolherOpcao('c', certa);
+  conferir('  o segundo a acertar no mesmo instante leva o mesmo',
+    sala.jogadores.get('c').pontos, sala.jogadores.get('a').pontos);
+  conferir('todo mundo clicou: a rodada fecha', sala.agendado && sala.agendado.ms, 0);
+  sala.agendado.fn();
+  const resultado = ultimo('rodada:resultado').dados;
+  conferir('o resultado mostra a certa', resultado.opcoes.certa, certa);
+  conferir('  e em que cada um clicou', resultado.detalhes.find((d) => d.nickname === 'Bia').escolha, pergunta.opcoes[errada]);
+
+  conferir('pontos: 1000 no primeiro instante', pontosQualMusica(0, 20000), 1000);
+  conferir('  100 no fim do tempo', pontosQualMusica(20000, 20000), 100);
+}
+
+/* ---------------- 5. "Qual destes..." so na sala de Alternativas ---------------- */
+{
+  const soAlt = QUESTOES.gerais.filter((q) => q.soAlternativas).map((q) => q.pergunta);
+  conferir('ha perguntas que so funcionam com as opcoes', soAlt.length > 0, true);
+
+  const { sala: tempo } = montar({ modo: 'tempo', categorias: ['gerais'], metaPontos: 999 });
+  const noTempo = tempo.perguntasDaCategoria('gerais').filter((q) => q.soAlternativas).length;
+  conferir('  no Modo Tempo elas ficam de fora', noTempo, 0);
+
+  const { sala: alt } = montar({ categorias: ['gerais'] });
+  const naAlt = alt.perguntasDaCategoria('gerais').filter((q) => q.soAlternativas).length;
+  conferir('  na sala de Alternativas elas entram', naAlt, soAlt.length);
+}
+
+/* ---------------- 6. Partida pela meta, na escala x100 ---------------- */
+{
+  const { sala, eventos } = montar({ categorias: ['gerais'], metaPontos: 25 * QUAL_ESCALA_META }, ['Ana', 'Bia']);
+  let rodadas = 0;
+  while (sala.estado !== 'fim' && rodadas < 20) {
+    abrir(sala);
+    sala.inicioPergunta = Date.now();
+    sala.escolherOpcao('a', sala.perguntaAtual.opcaoCerta);
+    sala.escolherOpcao('b', (sala.perguntaAtual.opcaoCerta + 1) % 4);
+    sala.agendado.fn();
+    sala.agendado.fn();
+    rodadas++;
+  }
+  conferir('pela meta: 2500 pts acabam em 3 perguntas de 1000', rodadas, 3);
+  conferir('  com quem clicou certo na frente', eventos.find((e) => e.evento === 'jogo:fim').dados.placar[0].nickname, 'Ana');
+}
+
+/* ---------------- 7. Sorteado na Bagunca, a regra de sempre ---------------- */
+{
+  const { sala } = montar({ modo: 'bagunca', categorias: ['geografia'], subs: [], fora: [], metaPontos: 999,
+    modosBagunca: ['alternativas'], perguntasAteSorteio: 0 });
+  for (let i = 0; i < 30 && !(sala.ehAlternativas() && sala.estado !== 'sorteio'); i++) {
+    if (sala.estado !== 'sorteio') { sala.pularRodada(); sala.agendado.fn(); }
+    if (sala.estado === 'sorteio') sala.agendado.fn();
+  }
+  conferir('Bagunca: o sorteio caiu em Alternativas', sala.modo, 'alternativas');
+  abrir(sala);
+  conferir('  com quatro opcoes', (sala.perguntaAtual.opcoes || []).length, 4);
+  sala.inicioPergunta = Date.now() - 3000;
+  sala.escolherOpcao('a', sala.perguntaAtual.opcaoCerta);
+  conferir('  e vale os 10 do Modo Tempo, nao os 1000 da sala do modo', sala.jogadores.get('a').pontos, 10);
+}
+
+console.log(falhas ? `\n${falhas} FALHA(S)` : '\nTUDO CERTO');
+process.exit(falhas ? 1 : 0);

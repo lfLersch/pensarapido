@@ -134,7 +134,10 @@ const CATEGORIAS = [
       { id: 'frituras', nome: 'Frituras', icone: '🍟' },
       { id: 'lanches', nome: 'Lanches', icone: '🍕' },
       { id: 'pratos', nome: 'Pratos e doces', icone: '🍮' }
-    ] }
+    ] },
+  // Perguntas no estilo do Show do Milhao, ja com as quatro alternativas
+  // (questoes-milhao.js).
+  { id: 'gerais', nome: 'Conhecimentos gerais', icone: '💰', cor: '#facc15' }
 ];
 
 /* ------------------------------------------------------------------ *
@@ -6851,6 +6854,10 @@ for (const [categoria, novas] of Object.entries(require('./questoes-temas').QUES
   if (!CATEGORIAS.some((c) => c.id === categoria)) throw new Error(`questoes-temas: categoria desconhecida "${categoria}"`);
   (QUESTOES[categoria] = QUESTOES[categoria] || []).push(...novas);
 }
+
+// Conhecimentos gerais: o banco no estilo do Show do Milhao, com as quatro
+// alternativas de cada pergunta (ver questoes-milhao.js).
+QUESTOES.gerais = require('./questoes-milhao').QUESTOES_MILHAO.slice();
 
 /* ------------------------------------------------------------------ *
  * Sobrenome basta.

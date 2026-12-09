@@ -1124,6 +1124,11 @@ function modoMusical(id = estado.escolhas.modo) {
   return Boolean(modo && modo.musical);
 }
 
+/** A faixa de dificuldade vale onde a pergunta e a do banco: Modo Tempo e Alternativas. */
+function temFaixa(id = estado.escolhas.modo) {
+  return id === 'tempo' || id === 'alternativas';
+}
+
 /** Modo que nao usa as perguntas do banco (Eu te conheço): sem categoria, tempo ou imagem. */
 function modoSemCategorias(id = estado.escolhas.modo) {
   const modo = estado.config.modos.find((m) => m.id === id);
@@ -1147,7 +1152,7 @@ function sincronizarModo() {
   $('bloco-limite').hidden = semCategorias;
   $('bloco-fim').hidden = !musical;
   $('bloco-bagunca').hidden = !bagunca;
-  $('bloco-faixa').hidden = estado.escolhas.modo !== 'tempo';
+  $('bloco-faixa').hidden = !temFaixa();
   const porMusicas = musical && estado.escolhas.fimPor === 'musicas';
   $('bloco-meta').hidden = porMusicas;
   sincronizarMetas();
@@ -1579,11 +1584,12 @@ function montarModos() {
 }
 
 /**
- * Na sala de Qual e a musica cada acerto vale ate 1000, e nao 10: a meta
- * escolhida vale vezes a escala (120 vira 12000). O servidor faz a mesma conta.
+ * Nas salas de Qual e a musica e de Alternativas cada acerto vale ate 1000, e
+ * nao 10: a meta escolhida vale vezes a escala (120 vira 12000). O servidor
+ * faz a mesma conta.
  */
 function escalaMeta(modo = estado.escolhas.modo) {
-  return modo === 'qual-musica' ? (estado.config.meta?.escalaQual || 1) : 1;
+  return modo === 'qual-musica' || modo === 'alternativas' ? (estado.config.meta?.escalaQual || 1) : 1;
 }
 
 /**
@@ -1739,7 +1745,7 @@ function atualizarResumo() {
     <span>${plural(total, 'categoria', 'categorias')}</span>
     <span>${modo ? modo.icone + ' ' + modo.nome : '—'}</span>
     ${bagunca ? resumoDaBagunca(estado.escolhas.perguntasAteSorteio, estado.escolhas.modosBagunca.size, estado.escolhas.segundosSorteio, estado.escolhas.pausarModoNovo) : ''}
-    ${modo && modo.id === 'tempo' ? resumoDaFaixa(estado.escolhas.faixa) : ''}
+    ${modo && temFaixa(modo.id) ? resumoDaFaixa(estado.escolhas.faixa) : ''}
     <span>Meta <b>${textoMeta(estado.escolhas.metaPontos)}</b></span>
     <span><b>${estado.escolhas.segundosPorPergunta}s</b> por pergunta</span>
     ${resumoDaProporcao(estado.escolhas.proporcaoImagem)}
@@ -1878,7 +1884,7 @@ $('btn-criar').addEventListener('click', () => {
     limiteMusica: estado.escolhas.limiteMusica,
     fimPor: estado.escolhas.fimPor,
     totalMusicas: estado.escolhas.totalMusicas,
-    ...(estado.escolhas.modo === 'tempo' ? { faixa: { ...estado.escolhas.faixa } } : {}),
+    ...(temFaixa() ? { faixa: { ...estado.escolhas.faixa } } : {}),
     ...(bagunca ? {
       perguntasAteSorteio: estado.escolhas.perguntasAteSorteio,
       segundosSorteio: estado.escolhas.segundosSorteio,
@@ -3083,7 +3089,9 @@ function escolherOpcao(indice) {
       marcarMinhaOpcao(null);
       return avisoParticular(resposta.erro);
     }
-    avisoParticular('Resposta travada. A certa aparece quando a musica acabar.');
+    avisoParticular(modoDaRodada() === 'qual-musica'
+      ? 'Resposta travada. A certa aparece quando a musica acabar.'
+      : 'Resposta travada. A certa aparece quando o tempo acabar.');
   });
 }
 
