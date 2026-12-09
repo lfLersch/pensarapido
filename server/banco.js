@@ -49,6 +49,21 @@ const TABELAS = `
     atualizado_em timestamptz NOT NULL DEFAULT now()
   );
 
+  -- Sugestoes de perguntas que quem joga manda e o dono aprova ou recusa.
+  CREATE TABLE IF NOT EXISTS sugestoes (
+    id          bigserial PRIMARY KEY,
+    criada_em   timestamptz NOT NULL DEFAULT now(),
+    decidida_em timestamptz,
+    estado      text  NOT NULL DEFAULT 'pendente',
+    modo        text  NOT NULL,
+    formato     text  NOT NULL,
+    categoria   text,
+    dados       jsonb NOT NULL,
+    imagem      text,
+    autor       text,
+    obs         text
+  );
+
   -- No Supabase, toda tabela do schema public aparece na API pública dele
   -- (anon/authenticated). O jogo não usa essa API: o servidor fala direto com
   -- o Postgres, como dono das tabelas, e o RLS não vale para o dono. Ligado e
@@ -58,6 +73,7 @@ const TABELAS = `
   ALTER TABLE jogadores       ENABLE ROW LEVEL SECURITY;
   ALTER TABLE vinculos        ENABLE ROW LEVEL SECURITY;
   ALTER TABLE senso_respostas ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE sugestoes       ENABLE ROW LEVEL SECURITY;
 `;
 
 let pool = null;

@@ -22,7 +22,7 @@
  * até o tamanho da lista, e vale qualquer combinação de itens distintos.
  */
 
-const { normalizar, sobrenomesDe, distancia, LIMITE_CERTO } = require('./comparar');
+const { normalizar, sobrenomesDe, distancia, avaliar, LIMITE_CERTO } = require('./comparar');
 
 const LISTAS = [
   /* ---------------------- conjuntos fechados ---------------------- */
@@ -1663,6 +1663,7 @@ const LISTAS = [
       'Dinamo Zagreb',
       'Estrela Vermelha',
       'Partizan',
+      ['Hamburgo', 'Hamburger SV', 'HSV'], 'Udinese', 'Young Boys', ['Zenit', 'Zenit Sao Petersburgo'], 'Kaiserslautern', 'Hoffenheim'
     ]
   },
   {
@@ -1815,6 +1816,7 @@ const LISTAS = [
       ['Peeves'],
       ['Nick Quase Sem Cabeca', 'Nick Quase Sem Cabeça'],
       ['Murta Que Geme', 'Murta'],
+      ['Edwiges', 'Hedwig'], ['Olivaras', 'Olivander', 'Ollivander'], ['Olivio Wood', 'Oliver Wood', 'Wood'], ['Tiago Potter', 'James Potter']
     ]
   },
   {
@@ -2155,7 +2157,8 @@ const LISTAS = [
       'Urso',
       'Lobo',
       'Macaco',
-      'Onca'
+      'Onca',
+      'Dingo', 'Quati', ['Veado', 'Cervo']
     ]
   },
   {
@@ -3468,7 +3471,7 @@ const LISTAS = [
       'Congonhas',
       'Mariana',
       'Parque Nacional da Serra da Capivara',
-      'Canyon do Xingó',
+      ['Canyon do Xingó', 'Xingo'],
       'Foz do Sao Francisco',
       'Cânion Itaimbezinho',
       'Cânion Fortaleza',
@@ -4188,7 +4191,8 @@ const LISTAS = [
       'Ezequiel Lavezzi',
       'Mario Kempes',
       'Daniel Passarella',
-      'Fernando Redondo'
+      'Fernando Redondo',
+      ['Javier Zanetti', 'Zanetti'], ['Mauro Icardi', 'Icardi'], ['Pablo Zabaleta', 'Zabaleta']
     ]
   },
   {
@@ -4286,7 +4290,8 @@ const LISTAS = [
       'Taffarel',
       'Dunga',
       'Rai',
-      'Juninho Pernambucano'
+      'Juninho Pernambucano',
+      ['Hulk', 'Givanildo Vieira'], 'Hernanes'
     ]
   },
   {
@@ -5131,7 +5136,8 @@ const LISTAS = [
       ['Dolph', 'Dolph Starbeam'],
       'Reitor Skinner',
       ['Lou', 'Lou'],
-      ['Eddie', 'Eddie']
+      ['Eddie', 'Eddie'],
+      'Uter', ['Prefeito Quimby', 'Quimby'], ['Comichao e Cocadinha', 'Comichão e Coçadinha', 'Itchy e Scratchy', 'Itchy']
     ]
   },
     {
@@ -5570,6 +5576,7 @@ const LISTAS = [
       'Desodorante',
       'Absorvente',
       'Fralda',
+      ['Hamburguer', 'Hambúrguer'], ['Nozes', 'Noz']
     ]
   },
   {
@@ -6916,7 +6923,8 @@ const LISTAS = [
       'Orgulho e Paixao',
       'Mar do Sertao',
       'Volta por Cima',
-      'Garota do Momento'
+      'Garota do Momento',
+      'Uga Uga', 'Xica da Silva', ['Zaza', 'Zazá']
     ]
 },
     {
@@ -7860,7 +7868,8 @@ const LISTAS = [
       'Tamil',
       'Telugu',
       'Marathi',
-      'Gujarati'
+      'Gujarati',
+      ['Quechua', 'Quichua', 'Quíchua'], 'Xhosa', ['Ioruba', 'Iorubá', 'Yoruba'], ['Khmer', 'Cambojano'], 'Wolof', 'Occitano'
     ]
   },
   {
@@ -10545,7 +10554,7 @@ const LISTAS = [
       'Tiro esportivo',
       'Basquete 3x3',
       'Volei de praia',
-      'Maratona aquaticа',
+      'Maratona aquatica',
       'Luta livre',
       'Luta greco-romana',
       'BMX',
@@ -11279,7 +11288,8 @@ const LISTAS = [
       ['Salada de frutas'],
       ['Sopa'],
       ['Caldo verde'],
-      ['Minestrone']
+      ['Minestrone'],
+      'Udon', ['Vatapa', 'Vatapá'], ['Xis', 'X-burguer', 'X-salada']
     ]
   },
     {
@@ -12379,7 +12389,7 @@ const LISTAS = [
       ['Camelo'],
       ['Dromedario'],
       ['Canguru'],
-      ['Coala'],
+      ['Coala', 'Koala'],
       ['Panda'],
       ['Morcego'],
       ['Golfinho'],
@@ -12401,7 +12411,8 @@ const LISTAS = [
       ['Porquinho da india'],
       ['Texugo'],
       ['Hiena'],
-      ['Suricato']
+      ['Suricato'],
+      'Anta', ['Iaque', 'Yak'], 'Narval', 'Quati'
     ]
   },
     {
@@ -12459,7 +12470,8 @@ const LISTAS = [
       ['Estrelitzia'],
       ['Boca de leao'],
       ['Dente de leao'],
-      ['Flor de maio']
+      ['Flor de maio'],
+      'Kalanchoe', 'Quaresmeira', ['Ylang-ylang', 'Ilangue-ilangue'], ['Glicinia', 'Glicínia', 'Wisteria']
     ]
   },
     {
@@ -12570,7 +12582,7 @@ const LISTAS = [
       ['Ciencia da Computacao'],
       ['Sistemas de Informacao'],
       ['Analise e Desenvolvimento de Sistemas'],
-      ['Arquitetura e Urbanismo'],
+      ['Arquitetura e Urbanismo', 'Urbanismo'],
       ['Design'],
       ['Jornalismo'],
       ['Publicidade e Propaganda'],
@@ -12599,7 +12611,8 @@ const LISTAS = [
       ['Biblioteconomia'],
       ['Arquivologia'],
       ['Ciencias Contabeis'],
-      ['Administracao Publica']
+      ['Administracao Publica'],
+      'Inteligencia Artificial'
     ]
   },
     {
@@ -12636,6 +12649,34 @@ const LISTAS = [
 
 // Mais listas, num arquivo a parte (ver listas-novas.js).
 LISTAS.push(...require('./listas-novas').LISTAS_NOVAS);
+
+/* ------------------------------------------------------------------ *
+ * Listas-grupo: nascem vazias e juntam listas que ja existem.
+ *
+ * "Herois da DC" e "Viloes da DC" viram "Personagens da DC"; os paises de
+ * cada continente viram "Paises do mundo". O Carrossel alfabetizado precisa
+ * de lista que tenha resposta em quase toda letra, e lista de um assunto so
+ * raramente chega la. As fontes de cada uma estao em INCLUSOES, logo abaixo:
+ * atualizou a especifica, o grupo acompanha.
+ * ------------------------------------------------------------------ */
+
+const GRUPOS = [
+  ['Cite {n} personagens da DC', 'cinema', 30],
+  ['Cite {n} personagens da Marvel', 'cinema', 30],
+  ['Cite {n} paises do mundo', 'geografia', 20],
+  ['Cite {n} animais', 'animais', 15],
+  ['Cite {n} jogadores de futebol famosos', 'futebol', 30],
+  ['Cite {n} personagens de anime', 'anime', 35],
+  ['Cite {n} personagens de desenhos e animacoes', 'cinema', 25],
+  ['Cite {n} personagens de series de TV', 'cinema', 30],
+  ['Cite {n} comidas', 'comidas', 15],
+  // Os esportes que nao sao olimpicos nem cabem nas outras listas.
+  ['Cite {n} esportes', 'esportes', 20, [
+    ['Vela', 'Iatismo'], 'Dardos', 'Duatlo', ['Orientacao', 'Corrida de orientacao'],
+    ['Ultimate frisbee', 'Ultimate', 'Frisbee'], 'Xadrez', 'Queimada'
+  ]]
+];
+for (const [pergunta, tema, dif, respostas = []] of GRUPOS) LISTAS.push({ pergunta, tema, dif, respostas });
 
 /* ------------------------------------------------------------------ *
  * Listas que contem outras.
@@ -12680,14 +12721,89 @@ const INCLUSOES = {
     'Cite {n} coisas que tem em uma cozinha', 'Cite {n} coisas que tem em um banheiro',
     'Cite {n} coisas que tem em um quarto', 'Cite {n} coisas que tem em uma sala de estar',
     'Cite {n} coisas que tem em uma area de servico', 'Cite {n} coisas que tem em um escritorio'
+  ],
+  'Cite {n} bebidas': ['Cite {n} bebidas famosas'],
+
+  // Os grupos (ver GRUPOS, acima).
+  'Cite {n} personagens da DC': ['Cite {n} herois da DC', 'Cite {n} viloes da DC'],
+  'Cite {n} personagens da Marvel': ['Cite {n} herois da Marvel', 'Cite {n} viloes da Marvel'],
+  'Cite {n} paises do mundo': [
+    'Cite {n} paises da Europa', 'Cite {n} paises da Africa', 'Cite {n} paises da Asia',
+    'Cite {n} paises da America do Sul', 'Cite {n} paises da America Central ou do Caribe',
+    'Cite {n} paises da Oceania', 'Cite {n} paises que falam ingles', 'Cite {n} paises onde se fala espanhol',
+    'Cite {n} paises que falam frances', 'Cite {n} paises que falam portugues'
+  ],
+  'Cite {n} animais': [
+    'Cite {n} animais selvagens', 'Cite {n} animais domesticos', 'Cite {n} animais da fazenda',
+    'Cite {n} mamiferos', 'Cite {n} animais da savana africana', 'Cite {n} aves', 'Cite {n} repteis',
+    'Cite {n} peixes', 'Cite {n} insetos', 'Cite {n} animais marinhos', 'Cite {n} animais invertebrados',
+    'Cite {n} primatas'
+  ],
+  'Cite {n} jogadores de futebol famosos': [
+    'Cite {n} jogadores em destaque na decada de 1990', 'Cite {n} jogadores em destaque na decada de 2000',
+    'Cite {n} jogadores em destaque na decada de 2010', 'Cite {n} jogadores nascidos no Brasil',
+    'Cite {n} jogadores nascidos na Argentina', 'Cite {n} jogadores nascidos na Franca',
+    'Cite {n} jogadores nascidos em Portugal'
+  ],
+  'Cite {n} personagens de anime': [
+    'Cite {n} personagens de One Piece', 'Cite {n} personagens de Naruto', 'Cite {n} personagens de Dragon Ball',
+    'Cite {n} personagens de Attack on Titan', 'Cite {n} personagens de My Hero Academia',
+    'Cite {n} personagens de Demon Slayer', 'Cite {n} personagens de Death Note',
+    'Cite {n} protagonistas de animes famosos'
+  ],
+  'Cite {n} personagens de desenhos e animacoes': [
+    'Cite {n} personagens dos Simpsons', 'Cite {n} personagens de Bob Esponja',
+    'Cite {n} personagens de Hora de Aventura', 'Cite {n} personagens de Rick and Morty',
+    'Cite {n} personagens de South Park', 'Cite {n} personagens dos Padrinhos Magicos',
+    'Cite {n} personagens das Meninas Superpoderosas', 'Cite {n} personagens dos Flintstones',
+    'Cite {n} personagens de Scooby-Doo', 'Cite {n} personagens de Jovens Titas',
+    'Cite {n} personagens de Avatar: A Lenda de Aang', 'Cite {n} personagens da Turma da Monica',
+    'Cite {n} personagens do Ursinho Pooh', 'Cite {n} personagens de Toy Story',
+    'Cite {n} personagens de O Rei Leao', 'Cite {n} personagens de Shrek', 'Cite {n} personagens da Disney'
+  ],
+  'Cite {n} personagens de series de TV': [
+    'Cite {n} personagens de Friends', 'Cite {n} personagens de The Office', 'Cite {n} personagens de Breaking Bad',
+    'Cite {n} personagens de Stranger Things', 'Cite {n} personagens de Game of Thrones',
+    'Cite {n} personagens de La Casa de Papel', 'Cite {n} personagens de Chaves'
+  ],
+  'Cite {n} comidas': [
+    'Cite {n} comidas famosas', 'Cite {n} pratos tipicos brasileiros', 'Cite {n} doces ou sobremesas',
+    'Cite {n} frutas', 'Cite {n} legumes ou verduras', 'Cite {n} comidas tipicas de festa junina',
+    'Cite {n} tipos de queijo'
+  ],
+  'Cite {n} esportes': [
+    'Cite {n} esportes olímpicos', 'Cite {n} esportes aquaticos', 'Cite {n} esportes de luta',
+    'Cite {n} esportes jogados com bola'
   ]
 };
 
 const incluidas = new Set();
 
+/** O corretor aceitaria `texto` como este item? */
+function aceita(item, texto) {
+  return avaliar(texto, item.oficial, item.variantes).veredito === 'certo';
+}
+
+/**
+ * Filtro barato antes do `aceita`: o erro nunca e menor que a diferenca de
+ * tamanho, e abaixo de 10 letras o limite de 10% so deixa passar o igual.
+ * Sem ele, juntar os grupos grandes (600 cidades) levava segundos na subida.
+ */
+function podeAceitar(formas, texto) {
+  return formas.some((f) => (f.length < 10
+    ? f === texto
+    : Math.abs(f.length - texto.length) < LIMITE_CERTO * f.length));
+}
+
 /**
  * Junta na lista tudo o que as listas incluidas aceitam. Item repetido nao
  * duplica: as variantes das duas versoes se somam no mesmo item.
+ *
+ * "Repetido" e o que o corretor nao separa, nao so o nome igual: "Vaca"
+ * (com Boi) e "Boi", "Peacemaker" e "Pacificador", "Oliver Kahn" e "Olivier
+ * Kahn" sao a mesma coisa vinda de duas fontes. Ja dois personagens que
+ * dividem um apelido ("Mike" e o de Breaking Bad e o de Stranger Things)
+ * continuam dois: o apelido sai do que chega, e cada um fica com o nome.
  */
 function resolverInclusoes(lista, caminho = []) {
   const fontes = INCLUSOES[lista.pergunta];
@@ -12696,6 +12812,35 @@ function resolverInclusoes(lista, caminho = []) {
 
   const posicao = new Map();
   lista.respostas.forEach((bruto, i) => posicao.set(normalizar(itemDe(bruto).oficial), i));
+  // As formas ja normalizadas de cada item, para o filtro barato.
+  const formasDe = (item) => [item.oficial, ...item.variantes].map(normalizar).filter(Boolean);
+  const formas = lista.respostas.map((bruto) => formasDe(itemDe(bruto)));
+
+  /** Algum item da lista, fora o de indice `exceto`, ja aceita `texto`? */
+  function outroAceita(texto, exceto) {
+    const t = normalizar(texto);
+    for (let k = 0; k < lista.respostas.length; k++) {
+      if (k !== exceto && podeAceitar(formas[k], t) && aceita(itemDe(lista.respostas[k]), texto)) return true;
+    }
+    return false;
+  }
+
+  /** Onde o item que chega ja esta, ou -1. Tira dele os apelidos de outro item. */
+  function lugarDe(item) {
+    const exato = posicao.get(normalizar(item.oficial));
+    if (exato !== undefined) return exato;
+    const oficial = normalizar(item.oficial);
+    const minhas = formasDe(item);
+    for (let i = 0; i < lista.respostas.length; i++) {
+      const atual = itemDe(lista.respostas[i]);
+      if (podeAceitar(formas[i], oficial) && aceita(atual, item.oficial)) return i;
+      if (!podeAceitar(minhas, formas[i][0]) || !aceita(item, atual.oficial)) continue;
+      // Uma variante do que chega acerta este item: o apelido e dos dois.
+      item.variantes = item.variantes.filter((v) => !aceita({ oficial: v, variantes: [] }, atual.oficial));
+      if (aceita(item, atual.oficial)) return i;
+    }
+    return -1;
+  }
 
   for (const pergunta of fontes) {
     const outra = LISTAS.find((l) => l.pergunta === pergunta);
@@ -12704,17 +12849,26 @@ function resolverInclusoes(lista, caminho = []) {
 
     for (const bruto of outra.respostas) {
       const item = itemDe(bruto);
-      const chave = normalizar(item.oficial);
-      if (!posicao.has(chave)) {
-        posicao.set(chave, lista.respostas.length);
-        lista.respostas.push(bruto);
+      const i = lugarDe(item);
+      if (i < 0) {
+        // Apelido que outro item ja aceita ("Pearl" e a Perola do Bob Esponja
+        // e tambem a dos Flintstones) fica so com o primeiro.
+        item.variantes = item.variantes.filter((v) => !outroAceita(v, -1));
+        posicao.set(normalizar(item.oficial), lista.respostas.length);
+        lista.respostas.push(item.variantes.length ? [item.oficial, ...item.variantes] : item.oficial);
+        formas.push(formasDe(item));
         continue;
       }
-      const i = posicao.get(chave);
       const atual = itemDe(lista.respostas[i]);
       const conhecidas = new Set([atual.oficial, ...atual.variantes].map(normalizar));
-      const novas = item.variantes.filter((v) => !conhecidas.has(normalizar(v)));
-      if (novas.length) lista.respostas[i] = [atual.oficial, ...atual.variantes, ...novas];
+      // "Vaca" com a variante "Boi" chegando onde "Boi" ja e outro item: o Boi
+      // nao vira variante da Vaca.
+      const novas = [item.oficial, ...item.variantes]
+        .filter((v) => !conhecidas.has(normalizar(v)) && !outroAceita(v, i));
+      if (novas.length) {
+        lista.respostas[i] = [atual.oficial, ...atual.variantes, ...novas];
+        formas[i] = formasDe(itemDe(lista.respostas[i]));
+      }
     }
   }
   incluidas.add(lista);
@@ -13031,4 +13185,66 @@ function itemDe(bruto) {
   return { oficial: formas[0], variantes: formas.slice(1) };
 }
 
-module.exports = { LISTAS, INCLUSOES, LISTAS_DE_PESSOAS, RECORTES_DE_RANKING, paraRodada, itemDe, tetoDeTamanho };
+/* ------------------------------------------------------------------ *
+ * Carrossel alfabetizado: uma letra por resposta.
+ *
+ * Vale a letra com que a resposta DITA comeca: quem responde "Messi" usa o
+ * M, quem responde "Lionel Messi" usa o L. Por isso a letra de um item e a
+ * de cada forma que ele aceita, e o sobrenome conta (roda depois dele).
+ *
+ * So entra no modo a lista que tem resposta em quase toda letra: com mais de
+ * MAX_LETRAS_SEM_RESPOSTA letras mortas o quadro fica cheio de buraco e a
+ * rodada acaba cedo demais.
+ * ------------------------------------------------------------------ */
+
+const ALFABETO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const MAX_LETRAS_SEM_RESPOSTA = 5;
+
+/** A letra com que uma forma comeca, sem acento. Null se comeca com numero. */
+function letraDe(forma) {
+  const c = normalizar(forma).charAt(0).toUpperCase();
+  return /^[A-Z]$/.test(c) ? c : null;
+}
+
+/** As letras que um item cobre: a de cada forma que ele aceita. */
+function letrasDoItem(bruto) {
+  const { oficial, variantes } = itemDe(bruto);
+  return new Set([oficial, ...variantes].map(letraDe).filter(Boolean));
+}
+
+/** As letras que tem ao menos uma resposta na lista. */
+function letrasDaLista(lista) {
+  const letras = new Set();
+  for (const bruto of lista.respostas) for (const l of letrasDoItem(bruto)) letras.add(l);
+  return letras;
+}
+
+// Recortes que nao servem: "com a letra B" tem uma letra so, "com exatamente
+// 5 letras" e os tops de ranking sao curtos demais.
+//
+const NAO_E_ALFABETO = /comecam com a letra|cujo nome comeca|exatamente \d+ letras|^Cite \{n\} d[ao]s \d+ /;
+
+// Listas amplas demais para o modo. Cidade, personagem de desenho, objeto de
+// casa existem aos milhares, e a lista tem algumas centenas: quem diz um de
+// verdade que nao esta nela sai da rodada sem ter como saber o que a lista
+// tem. Nos outros modos elas continuam, porque la errar nao elimina sozinho.
+// Capitais ficam: sao um conjunto fechado, que da para saber inteiro.
+const AMPLA_DEMAIS = /cidades|personagens da Disney|personagens de desenhos|objetos de uma casa|aplicativos|programas/i;
+
+const LISTAS_ALFABETO = LISTAS.filter((lista) => !lista.fixo && !NAO_E_ALFABETO.test(lista.pergunta)
+  && !AMPLA_DEMAIS.test(lista.pergunta)
+  && ALFABETO.length - letrasDaLista(lista).size <= MAX_LETRAS_SEM_RESPOSTA);
+
+/**
+ * As listas do Carrossel alfabetizado, sem o tema da rodada anterior (a nao
+ * ser que nao sobre nada).
+ */
+function paraAlfabeto(evitar) {
+  const outras = evitar ? LISTAS_ALFABETO.filter((l) => l.tema !== evitar) : LISTAS_ALFABETO;
+  return outras.length ? outras : LISTAS_ALFABETO;
+}
+
+module.exports = {
+  LISTAS, INCLUSOES, LISTAS_DE_PESSOAS, RECORTES_DE_RANKING, paraRodada, itemDe, tetoDeTamanho,
+  ALFABETO, MAX_LETRAS_SEM_RESPOSTA, LISTAS_ALFABETO, letraDe, letrasDoItem, letrasDaLista, paraAlfabeto
+};

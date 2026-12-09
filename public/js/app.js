@@ -37,6 +37,7 @@ const estado = {
   emRodada: false,
   placar: [],       // ultimo placar recebido
   carrossel: null,  // Carrossel: { voltas, msPorVez, ordem } da rodada
+  letras: null,     // Carrossel alfabetizado: o quadro das 26 letras
   secreta: null,    // Pergunta secreta: { total, ordem, abertas } da rodada
   vivos: null,      // Carrossel: quem ainda nao saiu
   presente: null,   // Presente Grego: { equipes, aposta, ... } da rodada
@@ -1097,6 +1098,319 @@ function montarNotas() {
     lista.appendChild(item);
   }
 }
+
+/* ----------------------------- Sugerir pergunta ----------------------------- */
+
+/*
+ * Cada modo tem o seu formato de pergunta (o servidor manda quais em
+ * /api/config). Os campos de cada formato moram aqui; `chave` com ponto
+ * ("dicas.0") vira lista, e `tipo` diz como o texto vira dado:
+ * 'linhas' quebra por linha, 'virgulas' quebra por virgula.
+ */
+const CAMPOS_SUGESTAO = {
+  normal: [
+    { chave: 'pergunta', rotulo: 'Pergunta', area: true, max: 300, exemplo: 'Qual e a capital da Australia?' },
+    { chave: 'resposta', rotulo: 'Resposta', max: 200, exemplo: 'Canberra' },
+    { chave: 'aceita', rotulo: 'Outras formas que valem (opcional)', tipo: 'virgulas', max: 400,
+      exemplo: 'Separe por virgula: Holanda, Paises Baixos' }
+  ],
+  lista: [
+    { chave: 'pergunta', rotulo: 'Pergunta', area: true, max: 300, exemplo: 'Cite paises da America do Sul' },
+    { chave: 'respostas', rotulo: 'Respostas, uma por linha', tipo: 'linhas', area: true, linhas: 8, max: 6000,
+      exemplo: 'Brasil\nArgentina\nEstados Unidos / EUA   (com / para outras formas)' },
+    { chave: 'fixo', rotulo: 'A lista e fechada: so vale ela inteira (ex.: os dois finalistas de uma Copa)', tipo: 'check' }
+  ],
+  ordem: [
+    { chave: 'pergunta', rotulo: 'Titulo da lista', max: 300, exemplo: 'Os 50 paises mais populosos' },
+    { chave: 'respostas', rotulo: 'Itens em ordem, do 1o ao ultimo, um por linha', tipo: 'linhas', area: true,
+      linhas: 10, max: 12000, exemplo: 'India\nChina\nEstados Unidos\n...' },
+    { chave: 'fonte', rotulo: 'Fonte da ordem (opcional)', max: 300, exemplo: 'Link ou nome da fonte' }
+  ],
+  dicas: [
+    { chave: 'resposta', rotulo: 'Palavra', max: 60, exemplo: 'Amarelo' },
+    { chave: 'dicas.0', rotulo: '1a dica (a mais enviesada)', max: 120, exemplo: 'Kill Bill' },
+    { chave: 'dicas.1', rotulo: '2a dica', max: 120, exemplo: 'Taxi de Nova York' },
+    { chave: 'dicas.2', rotulo: '3a dica (a mais direta)', max: 120, exemplo: 'Pikachu' }
+  ],
+  palavra: [
+    { chave: 'resposta', rotulo: 'Palavra secreta', max: 60, exemplo: 'Bicicleta' }
+  ],
+  musica: [
+    { chave: 'musica', rotulo: 'Nome da musica', max: 120, exemplo: 'Aguas de Marco' },
+    { chave: 'artista', rotulo: 'Quem canta', max: 120, exemplo: 'Elis Regina e Tom Jobim' },
+    { chave: 'link', rotulo: 'Link da musica (opcional)', max: 500, exemplo: 'https://www.youtube.com/...' }
+  ],
+  coisas: [
+    { chave: 'itens', rotulo: 'Coisas para rankear, uma por linha', tipo: 'linhas', area: true, linhas: 6, max: 3000,
+      exemplo: 'Pizza de abacaxi\nBanho gelado\nAcordar cedo' }
+  ],
+  top: [
+    { chave: 'pergunta', rotulo: 'Pergunta de top 5', max: 120, exemplo: 'Top 5 sobremesas' }
+  ]
+};
+
+// O que cada modo explica na hora de sugerir.
+const DICAS_SUGESTAO = {
+  'pergunta-secreta': 'A pergunta abre palavra por palavra: precisa de pelo menos 13 palavras, com mais de uma pista espalhada pela frase.',
+  'carrossel-alfa': 'Lista grande, com resposta para quase toda letra do alfabeto (pode faltar no maximo 5 letras).',
+  ranking: 'A posicao na lista e a pontuacao: a ordem precisa vir de uma fonte. Pelo menos 10 itens.',
+  veni: 'As dicas sao soltas, nao frases, e nenhuma pode conter a palavra.',
+  'dando-dicas': 'Uma palavra que de para explicar com dicas de uma palavra so.',
+  corrida: 'Musica conhecida, que a galera reconheca por um trecho.',
+  'qual-musica': 'Musica conhecida, que a galera reconheca por um trecho.',
+  'eu-te-conheco': 'Coisas que dividem opiniao: banho gelado, pizza com borda, acordar cedo.',
+  maria: 'Resposta aberta, mas com favoritos que muita gente lembra.',
+  'senso-comum': 'O quadro do Senso Comum sai das respostas do Maria vai com as outras.'
+};
+
+const sugestao = { formato: null, imagem: 'nenhuma', dataUrl: null, enviando: false };
+
+$('btn-abrir-sugerir').addEventListener('click', () => {
+  montarFormularioDeSugestao();
+  if (!$('sug-autor').value) $('sug-autor').value = $('input-nickname').value.trim();
+  $('sug-ok').hidden = true;
+  avisar('aviso-sugerir', '');
+  mostrarTela('tela-sugerir');
+});
+$('btn-voltar-sugerir').addEventListener('click', () => mostrarTela('tela-lobby'));
+
+/** O select dos modos e o das categorias, uma vez so (a configuracao nao muda). */
+function montarFormularioDeSugestao() {
+  const select = $('sug-modo');
+  if (select.options.length || !estado.config?.sugestoes) return;
+  const regras = estado.config.sugestoes.modos;
+  for (const modo of estado.config.modos) {
+    if (regras[modo.id]) select.add(new Option(`${modo.icone} ${modo.nome}`, modo.id));
+  }
+  const categorias = $('sug-categoria');
+  categorias.add(new Option('Escolha a categoria', ''));
+  for (const c of estado.config.categorias) {
+    if (c.id === 'ouvir') continue;   // musica tocada se sugere nos modos musicais
+    categorias.add(new Option(`${c.icone} ${c.nome}`, c.id));
+    for (const s of c.subs || []) categorias.add(new Option(`   ${s.icone} ${s.nome}`, `${c.id}:${s.id}`));
+  }
+  trocarModoDaSugestao();
+}
+
+function regraDaSugestao() {
+  return estado.config.sugestoes.modos[$('sug-modo').value];
+}
+
+// Modo novo abre no formato principal dele (a Escalada e lista, mesmo vindo do Modo Tempo).
+$('sug-modo').addEventListener('change', () => {
+  sugestao.formato = null;
+  trocarModoDaSugestao();
+});
+
+function trocarModoDaSugestao() {
+  const regra = regraDaSugestao();
+  $('sug-modo-dica').textContent = DICAS_SUGESTAO[$('sug-modo').value] || '';
+  $('sug-categoria-bloco').hidden = !regra.categoria;
+
+  if (!regra.formatos.includes(sugestao.formato)) sugestao.formato = regra.formatos[0];
+  const chips = $('sug-formato');
+  chips.innerHTML = '';
+  $('sug-formato-bloco').hidden = regra.formatos.length < 2;
+  for (const id of regra.formatos) {
+    const f = estado.config.sugestoes.formatos[id];
+    const chip = criar('button', 'subchip' + (id === sugestao.formato ? ' marcada' : ''));
+    chip.type = 'button';
+    chip.setAttribute('role', 'radio');
+    chip.setAttribute('aria-checked', String(id === sugestao.formato));
+    chip.textContent = `${f.icone} ${f.nome}`;
+    chip.addEventListener('click', () => {
+      sugestao.formato = id;
+      trocarModoDaSugestao();
+    });
+    chips.appendChild(chip);
+  }
+  desenharCamposDaSugestao();
+}
+
+/** Os campos do formato escolhido. O que ja estava escrito num campo de mesma chave fica. */
+function desenharCamposDaSugestao() {
+  const caixa = $('sug-campos');
+  const antes = {};
+  for (const el of caixa.querySelectorAll('[data-chave]')) {
+    antes[el.dataset.chave] = el.type === 'checkbox' ? el.checked : el.value;
+  }
+  caixa.innerHTML = '';
+  for (const campo of CAMPOS_SUGESTAO[sugestao.formato]) {
+    const rotulo = criar('label', campo.tipo === 'check' ? 'est-so-feitas sug__check' : 'campo');
+    let el;
+    if (campo.tipo === 'check') {
+      el = criar('input');
+      el.type = 'checkbox';
+      el.checked = antes[campo.chave] === true;
+      rotulo.append(el, document.createTextNode(` ${campo.rotulo}`));
+    } else {
+      const titulo = criar('span', 'campo__rotulo');
+      titulo.textContent = campo.rotulo;
+      el = criar(campo.area ? 'textarea' : 'input', 'est-campo' + (campo.area ? ' sug__area' : ''));
+      if (campo.area) el.rows = campo.linhas || 2;
+      else el.type = 'text';
+      el.maxLength = campo.max;
+      el.placeholder = campo.exemplo || '';
+      el.autocomplete = 'off';
+      if (typeof antes[campo.chave] === 'string') el.value = antes[campo.chave];
+      rotulo.append(titulo, el);
+    }
+    el.dataset.chave = campo.chave;
+    el.dataset.tipo = campo.tipo || 'texto';
+    caixa.appendChild(rotulo);
+  }
+  const regra = regraDaSugestao();
+  $('sug-imagem-bloco').hidden = !(sugestao.formato === 'normal' && regra.imagem);
+}
+
+/** O que esta escrito, no formato que o servidor espera. */
+function dadosDaSugestao() {
+  const dados = {};
+  for (const el of $('sug-campos').querySelectorAll('[data-chave]')) {
+    const tipo = el.dataset.tipo;
+    let valor;
+    if (tipo === 'check') valor = el.checked;
+    else if (tipo === 'linhas') valor = el.value.split('\n').map((l) => l.trim()).filter(Boolean);
+    else if (tipo === 'virgulas') valor = el.value.split(',').map((l) => l.trim()).filter(Boolean);
+    else valor = el.value.trim();
+
+    const [chave, indice] = el.dataset.chave.split('.');
+    if (indice === undefined) dados[chave] = valor;
+    else (dados[chave] = dados[chave] || [])[Number(indice)] = valor;
+  }
+  return dados;
+}
+
+/* A imagem: nenhuma, um arquivo (reduzido aqui antes de subir) ou um link. */
+for (const chip of document.querySelectorAll('#sug-imagem-modo [data-imagem]')) {
+  chip.addEventListener('click', () => {
+    sugestao.imagem = chip.dataset.imagem;
+    for (const outro of document.querySelectorAll('#sug-imagem-modo [data-imagem]')) {
+      const marcado = outro === chip;
+      outro.classList.toggle('marcada', marcado);
+      outro.setAttribute('aria-checked', String(marcado));
+    }
+    $('sug-imagem-arquivo').hidden = sugestao.imagem !== 'arquivo';
+    $('sug-imagem-link').hidden = sugestao.imagem !== 'link';
+    mostrarPreviaDaSugestao();
+  });
+}
+
+$('sug-imagem-link').addEventListener('input', mostrarPreviaDaSugestao);
+
+$('sug-imagem-arquivo').addEventListener('change', async (e) => {
+  const arquivo = e.target.files[0];
+  sugestao.dataUrl = null;
+  avisar('aviso-sugerir', '');
+  if (arquivo) {
+    try {
+      sugestao.dataUrl = await reduzirImagem(arquivo);
+    } catch {
+      avisar('aviso-sugerir', 'Nao deu para abrir essa imagem. Tente outra (JPG, PNG ou WebP).');
+    }
+  }
+  mostrarPreviaDaSugestao();
+});
+
+function imagemDaSugestao() {
+  if ($('sug-imagem-bloco').hidden) return null;
+  if (sugestao.imagem === 'arquivo') return sugestao.dataUrl;
+  if (sugestao.imagem === 'link') return $('sug-imagem-link').value.trim() || null;
+  return null;
+}
+
+function mostrarPreviaDaSugestao() {
+  const previa = $('sug-imagem-previa');
+  const fonte = imagemDaSugestao();
+  previa.hidden = !fonte || (sugestao.imagem === 'link' && !/^https:\/\//i.test(fonte));
+  if (!previa.hidden) previa.src = fonte;
+  else previa.removeAttribute('src');
+}
+
+/**
+ * Reduz a foto para no maximo 900px de lado, em JPEG. Foto de celular tem
+ * 4 MB; assim chega com uns 100 KB e cabe no banco.
+ */
+async function reduzirImagem(arquivo) {
+  const url = URL.createObjectURL(arquivo);
+  try {
+    const img = await new Promise((resolver, rejeitar) => {
+      const el = new Image();
+      el.onload = () => resolver(el);
+      el.onerror = rejeitar;
+      el.src = url;
+    });
+    const escala = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * escala));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * escala));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';   // PNG transparente nao vira fundo preto no JPEG
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    for (const qualidade of [0.85, 0.7, 0.55, 0.4]) {
+      const dataUrl = canvas.toDataURL('image/jpeg', qualidade);
+      if (dataUrl.length < 650 * 1024) return dataUrl;
+    }
+    throw new Error('grande demais');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+$('sug-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (sugestao.enviando) return;
+  avisar('aviso-sugerir', '');
+  $('sug-ok').hidden = true;
+
+  const regra = regraDaSugestao();
+  if (sugestao.imagem === 'arquivo' && !$('sug-imagem-bloco').hidden && !sugestao.dataUrl) {
+    return avisar('aviso-sugerir', 'Escolha o arquivo da imagem, ou marque "Sem imagem".');
+  }
+  const corpo = {
+    modo: $('sug-modo').value,
+    formato: sugestao.formato,
+    categoria: regra.categoria ? $('sug-categoria').value : null,
+    dados: dadosDaSugestao(),
+    imagem: imagemDaSugestao(),
+    obs: $('sug-obs').value.trim(),
+    autor: $('sug-autor').value.trim()
+  };
+
+  sugestao.enviando = true;
+  $('sug-enviar').disabled = true;
+  try {
+    const resposta = await fetch('/api/sugestoes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(corpo)
+    });
+    const r = await resposta.json().catch(() => ({}));
+    if (!resposta.ok) {
+      avisar('aviso-sugerir', r.erro || 'Nao deu para enviar agora. Tente de novo.');
+      return;
+    }
+    // Enviou: limpa o que e da pergunta e deixa modo, categoria e nome para a proxima.
+    for (const el of $('sug-campos').querySelectorAll('[data-chave]')) {
+      if (el.type === 'checkbox') el.checked = false;
+      else el.value = '';
+    }
+    $('sug-obs').value = '';
+    $('sug-imagem-arquivo').value = '';
+    $('sug-imagem-link').value = '';
+    sugestao.dataUrl = null;
+    mostrarPreviaDaSugestao();
+    $('sug-ok').textContent = 'Valeu! Sua sugestao foi enviada e espera aprovacao. Quer mandar outra?';
+    $('sug-ok').hidden = false;
+    $('sug-ok').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } catch {
+    avisar('aviso-sugerir', 'Sem conexao com o servidor. Tente de novo.');
+  } finally {
+    sugestao.enviando = false;
+    $('sug-enviar').disabled = false;
+  }
+});
 
 async function carregarConfig() {
   const resposta = await fetch('/api/config');
@@ -2793,11 +3107,15 @@ socket.on('rodada:pergunta', (dados) => {
   const carrossel = $('carrossel');
   estado.carrossel = dados.carrossel || null;
   carrossel.hidden = !dados.carrossel;
+  // Fora do alfabetizado o quadro some (na Bagunca o modo muda a cada rodada).
+  if (!dados.carrossel) desenharLetras(null);
   if (dados.carrossel) {
     estado.vivos = new Set(dados.carrossel.ordem);
     montarFilaCarrossel(dados.carrossel.ordem, null);
     // Sem numero de voltas: a roda gira ate sobrar um.
     $('carrossel-volta').textContent = 'ate sobrar um';
+    // Alfabetizado: o quadro abre antes da primeira vez.
+    desenharLetras(dados.carrossel.letras || null);
     // Enquanto a vez não chega, ninguém escreve.
     mostrarDitos(dados.carrossel.visivel ? [] : null);
     trancarChat('Espere a sua vez…');
@@ -2908,8 +3226,55 @@ function mostrarDitos(ditos) {
     el.textContent = nome;
     lista.appendChild(el);
   }
-  caixa.hidden = ditos.length === 0;
+  // No alfabetizado o que ja saiu fica no quadro de letras, cada um na sua.
+  caixa.hidden = ditos.length === 0 || Boolean(estado.letras);
   estado.ditos = ditos.slice();
+}
+
+/** A letra com que uma resposta comeca, como o servidor conta: sem acento. */
+function letraInicial(texto) {
+  const c = String(texto).normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toUpperCase().replace(/[^A-Z0-9]/g, '').charAt(0);
+  return /^[A-Z]$/.test(c) ? c : null;
+}
+
+/**
+ * Carrossel alfabetizado: o quadro das 26 letras. Livre, usada (com a
+ * resposta e quem disse) ou sem resposta nenhuma na lista, ja riscada.
+ * `null` esconde o quadro (os outros modos).
+ */
+function desenharLetras(letras) {
+  const quadro = $('carrossel-letras');
+  estado.letras = letras ? letras.map((l) => ({ ...l })) : null;
+  quadro.hidden = !letras;
+  if (!letras) return;
+  quadro.innerHTML = '';
+  for (const l of letras) {
+    const el = criar('li', `alfabeto__letra alfabeto__letra--${l.estado}`);
+    const letra = criar('span', 'alfabeto__l');
+    letra.textContent = l.letra;
+    el.appendChild(letra);
+    if (l.estado === 'usada') {
+      const dito = criar('span', 'alfabeto__dito');
+      dito.textContent = l.forma;
+      el.appendChild(dito);
+      el.title = `${l.letra}: ${l.forma} — ${l.nickname}`;
+    } else {
+      el.title = l.estado === 'sem' ? `${l.letra}: nenhuma resposta comeca com ela` : `${l.letra}: livre`;
+    }
+    quadro.appendChild(el);
+  }
+  if ($('carrossel-ditos')) $('carrossel-ditos').hidden = true;
+}
+
+/** Marca a letra na hora do acerto, sem esperar a proxima vez (a ultima nao tem proxima). */
+function marcarLetra(forma, nickname) {
+  if (!estado.letras) return;
+  const letra = letraInicial(forma);
+  const alvo = estado.letras.find((l) => l.letra === letra);
+  if (!alvo || alvo.estado === 'usada') return;
+  Object.assign(alvo, { estado: 'usada', forma, nickname });
+  desenharLetras(estado.letras);
 }
 
 /** Acrescenta um item na hora, sem esperar a proxima vez comecar. */
@@ -2922,6 +3287,8 @@ function registrarDito(nome) {
 
 socket.on('carrossel:vez', (dados) => {
   estado.vivos = new Set(dados.vivos);
+  // Alfabetizado: o quadro vem inteiro a cada vez (quem entrou no meio tambem ve).
+  desenharLetras(dados.letras || null);
   // O às cegas manda `null` de propósito. Trocar por [] fazia o registrarDito
   // achar que havia lista e piscar a resposta embaixo até a próxima vez.
   mostrarDitos(dados.ditos);
@@ -2938,7 +3305,7 @@ socket.on('carrossel:vez', (dados) => {
     ? `volta ${dados.volta} de ${dados.voltas}`
     : `volta ${dados.volta} · ate sobrar um`;
 
-  if (minha) destrancarChat('Rapido! Escreva sua resposta…');
+  if (minha) destrancarChat(dados.letras ? 'Rapido! Uma resposta numa letra livre…' : 'Rapido! Escreva sua resposta…');
   else trancarChat(`Vez de ${jogador ? jogador.nickname : 'outro jogador'}…`);
 
   pararContagem();
@@ -4636,6 +5003,7 @@ socket.on('chat:mensagem', (msg) => {
     const extra = msg.bonus ? ` (${msg.bonus} de bonus pelo filme)` : '';
     el.innerHTML = `${msg.avatar} <b>${escapar(msg.nickname)}</b> ${oQueAcertou}${oQue}${quando}${ganho}${extra}`;
     if (msg.texto && estado.carrossel) registrarDito(msg.texto);
+    if (msg.texto && msg.item && estado.letras) marcarLetra(msg.texto, msg.nickname);
     adicionarMensagem(el);
     return;
   }
@@ -4718,7 +5086,9 @@ function enviarDoChat() {
 
     } else if (resposta.veredito === 'eliminado') {
       // Carrossel: saiu da rodada — por errar (visível) ou repetir (às cegas).
-      avisoParticular(resposta.motivo === 'repetiu'
+      avisoParticular(resposta.motivo === 'letra'
+        ? `A letra ${resposta.letra || ''} ja tinha saido. Voce saiu desta rodada.`
+        : resposta.motivo === 'repetiu'
         ? 'Essa ja tinha saido. Voce saiu desta rodada.'
         : resposta.repetido
           ? `"${resposta.repetido}" ja tinha sido dito. Voce saiu desta rodada.`

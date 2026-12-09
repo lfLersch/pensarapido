@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Sugestoes - PensaRapido</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💡</text></svg>" />
+  <style>
+    .adm { max-width: 860px; margin: 0 auto; padding: 32px 18px 60px; }
+    .adm__chave { display: flex; gap: 10px; margin-bottom: 18px; }
+    .adm__chave input { flex: 1; }
+    .adm__abas { margin-bottom: 18px; }
+    .adm__lista { display: flex; flex-direction: column; gap: 14px; list-style: none; margin: 0; padding: 0; }
+    .adm__card {
+      padding: 16px 18px;
+      background: var(--vidro);
+      border: 1px solid var(--borda);
+      border-radius: var(--raio);
+    }
+    .adm__topo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 13px; color: var(--texto-suave); }
+    .adm__tag { padding: 3px 10px; border-radius: 99px; background: var(--superficie-2); color: var(--texto); font-weight: 600; }
+    .adm__tag--pendente { background: rgba(234, 179, 8, 0.2); }
+    .adm__tag--aprovada { background: rgba(34, 197, 94, 0.22); }
+    .adm__tag--recusada { background: rgba(239, 68, 68, 0.22); }
+    .adm__pergunta { margin: 0 0 6px; font-size: 17px; font-weight: 700; }
+    .adm__resposta { margin: 0 0 6px; color: var(--certo); font-weight: 600; }
+    .adm__itens { margin: 4px 0 8px; padding-left: 22px; font-size: 14px; columns: 2; column-gap: 28px; }
+    .adm__obs { margin: 8px 0 0; font-size: 13px; color: var(--texto-suave); font-style: italic; }
+    .adm__img { display: block; max-width: 100%; max-height: 280px; margin: 10px 0; border-radius: var(--raio-peq); }
+    .adm__acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .adm__acoes .btn { padding: 9px 16px; font-size: 14px; }
+    .adm__codigo { margin: 12px 0 0; padding: 12px; font-size: 12.5px; white-space: pre-wrap; word-break: break-all; background: rgba(0,0,0,.35); border-radius: var(--raio-peq); }
+    .adm__vazio { color: var(--texto-fraco); text-align: center; padding: 30px 0; }
+    @media (max-width: 560px) { .adm__itens { columns: 1; } }
+  </style>
+</head>
+<body>
+  <div class="fundo" aria-hidden="true"><span></span><span></span><span></span></div>
+  <main class="adm">
+    <div class="topo-tela">
+      <a class="btn btn--fantasma btn--icone" href="/" aria-label="Voltar ao jogo">←</a>
+      <div>
+        <h1 class="titulo">Sugestoes de perguntas</h1>
+        <p class="subtitulo">Aprove ou recuse o que a galera mandou.</p>
+      </div>
+    </div>
+
+    <form class="adm__chave" id="form-chave">
+      <input class="est-campo" id="chave" type="password" placeholder="Chave do dono" autocomplete="current-password" />
+      <button class="btn btn--primario" type="submit">Abrir</button>
+    </form>
+    <p class="aviso" id="aviso" role="alert"></p>
+
+    <div id="painel" hidden>
+      <div class="painel__filtro adm__abas" id="abas" role="tablist"></div>
+      <ul class="adm__lista" id="lista"></ul>
+    </div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const ESTADOS = [
+      { id: 'pendente', nome: '⏳ Pendentes' },
+      { id: 'aprovada', nome: '✅ Aprovadas' },
+      { id: 'recusada', nome: '❌ Recusadas' },
+      { id: 'todas', nome: 'Todas' }
+    ];
+    const tela = { chave: sessionStorage.getItem('chave-dono') || '', aba: 'pendente', config: null };
+
+    const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    // Texto para dentro de aspas simples no codigo do banco.
+    const js = (t) => `'${String(t ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+
+    async function api(url, opcoes = {}) {
+      const resposta = await fetch(url, {
+        ...opcoes,
+        headers: { 'x-chave': tela.chave, 'Content-Type': 'application/json', ...(opcoes.headers || {}) }
+      });
+      if (resposta.status === 404) throw new Error('Chave errada.');
+      const dados = await resposta.json().catch(() => ({}));
+      if (!resposta.ok) throw new Error(dados.erro || `Erro ${resposta.status}`);
+      return dados;
+    }
+
+    $('form-chave').addEventListener('submit', (e) => {
+      e.preventDefault();
+      tela.chave = $('chave').value;
+      carregar();
+    });
+
+    async function carregar() {
+      $('aviso').textContent = '';
+      try {
+        if (!tela.config) tela.config = await (await fetch('/api/config')).json();
+        const dados = await api(`/api/sugestoes?estado=${tela.aba === 'todas' ? '' : tela.aba}`);
+        sessionStorage.setItem('chave-dono', tela.chave);
+        $('form-chave').hidden = true;
+        $('painel').hidden = false;
+        desenharAbas(dados.contagem);
+        desenharLista(dados.sugestoes);
+      } catch (erro) {
+        $('aviso').textContent = erro.message;
+        $('form-chave').hidden = false;
+        $('painel').hidden = true;
+      }
+    }
+
+    function desenharAbas(contagem) {
+      const total = Object.values(contagem).reduce((a, b) => a + b, 0);
+      $('abas').innerHTML = '';
+      for (const e of ESTADOS) {
+        const n = e.id === 'todas' ? total : contagem[e.id] || 0;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'subchip' + (e.id === tela.aba ? ' marcada' : '');
+        chip.textContent = `${e.nome} (${n})`;
+        chip.addEventListener('click', () => { tela.aba = e.id; carregar(); });
+        $('abas').appendChild(chip);
+      }
+    }
+
+    function nomeDoModo(id) {
+      const m = tela.config.modos.find((x) => x.id === id);
+      return m ? `${m.icone} ${m.nome}` : id;
+    }
+    function nomeDaCategoria(valor) {
+      if (!valor) return '';
+      const [cat, sub] = valor.split(':');
+      const c = tela.config.categorias.find((x) => x.id === cat);
+      if (!c) return valor;
+      const s = sub && (c.subs || []).find((x) => x.id === sub);
+      return `${c.icone} ${c.nome}${s ? ` › ${s.nome}` : ''}`;
+    }
+
+    /** O corpo da sugestao, legivel. */
+    function corpo(s) {
+      const d = s.dados || {};
+      const lista = (itens) => `<ol class="adm__itens">${itens.map((i) => `<li>${escapar(Array.isArray(i) ? i.join(' / ') : i)}</li>`).join('')}</ol>`;
+      switch (s.formato) {
+        case 'normal':
+          return `<p class="adm__pergunta">${escapar(d.pergunta)}</p>
+            <p class="adm__resposta">→ ${escapar(d.resposta)}${d.aceita?.length ? ` <span style="color:var(--texto-suave);font-weight:400">(tambem: ${escapar(d.aceita.join(', '))})</span>` : ''}</p>`;
+        case 'lista':
+          return `<p class="adm__pergunta">${escapar(d.pergunta)}${d.fixo ? ' <span class="adm__tag">lista fechada</span>' : ''}</p>${lista(d.respostas || [])}`;
+        case 'ordem':
+          return `<p class="adm__pergunta">${escapar(d.pergunta)}</p>${d.fonte ? `<p class="adm__obs">Fonte: ${escapar(d.fonte)}</p>` : ''}${lista(d.respostas || [])}`;
+        case 'dicas':
+          return `<p class="adm__resposta">→ ${escapar(d.resposta)}</p>${lista(d.dicas || [])}`;
+        case 'palavra':
+          return `<p class="adm__resposta">→ ${escapar(d.resposta)}</p>`;
+        case 'musica':
+          return `<p class="adm__pergunta">${escapar(d.musica)}</p><p>${escapar(d.artista)}</p>
+            ${d.link ? `<p><a href="${escapar(d.link)}" target="_blank" rel="noopener noreferrer">${escapar(d.link)}</a></p>` : ''}`;
+        case 'coisas':
+          return lista(d.itens || []);
+        case 'top':
+          return `<p class="adm__pergunta">${escapar(d.pergunta)}</p>`;
+        default:
+          return `<pre>${escapar(JSON.stringify(d, null, 2))}</pre>`;
+      }
+    }
+
+    /** A entrada pronta para colar no banco do modo, com o arquivo onde ela vai. */
+    function codigo(s) {
+      const d = s.dados || {};
+      const tema = s.categoria ? s.categoria.split(':')[0] : '';
+      const variantes = (r) => (Array.isArray(r) && r.length > 1 ? `[${r.map(js).join(', ')}]` : js(Array.isArray(r) ? r[0] : r));
+      const imagem = s.imagem ? (s.imagem.startsWith('data:') ? `, imagem: '/img/NOME.jpg'` : `, imagem: ${js(s.imagem)}`) : '';
+      switch (s.formato) {
+        case 'normal':
+          if (s.modo === 'pergunta-secreta') {
+            return `// server/secretas.js\n{ categoria: ${js(tema)}, pergunta: ${js(d.pergunta)}, resposta: ${js(d.resposta)}, aceita: [${(d.aceita || []).map(js).join(', ')}] },`;
+          }
+          return `// server/questions.js, categoria ${s.categoria}\n{ pergunta: ${js(d.pergunta)}${imagem}, resposta: ${js(d.resposta)}${d.aceita?.length ? `, aceita: [${d.aceita.map(js).join(', ')}]` : ''}, dif: 40 },`;
+        case 'lista':
+          return `// server/escalada.js (LISTAS)\n{\n  pergunta: ${js(d.pergunta)},\n  ${d.fixo ? 'fixo: true, ' : ''}tema: ${js(tema)}, dif: 40,\n  respostas: [\n    ${(d.respostas || []).map(variantes).join(',\n    ')}\n  ]\n},`;
+        case 'ordem':
+          return `// server/rankings.js\n{\n  id: 'NOVA-LISTA',\n  pergunta: ${js(d.pergunta)},\n  fonte: ${js(d.fonte || '')},\n  tema: 'TEMA',\n  dif: 40,\n  itens: [\n    ${(d.respostas || []).map((i) => `item(${js(i)})`).join(', ')}\n  ]\n},`;
+        case 'dicas':
+          return `// server/dicas.js (PALAVRAS)\n{ resposta: ${js(d.resposta)}, dicas: [${(d.dicas || []).map(js).join(', ')}], dif: 40 },`;
+        case 'palavra':
+          return `// server/dicas.js (PALAVRAS) — faltam as tres dicas\n{ resposta: ${js(d.resposta)}, dicas: ['', '', ''], dif: 40 },`;
+        case 'musica':
+          return `// server/musicas.js — precisa do trecho em public/audio\n// ${d.musica} — ${d.artista}${d.link ? `\n// ${d.link}` : ''}`;
+        case 'coisas':
+          return `// server/coisas.js (COISAS)\n${(d.itens || []).map(js).join(', ')},`;
+        case 'top':
+          return `// server/tops.js (TOPS)\n${js(d.pergunta)},`;
+        default:
+          return JSON.stringify(d, null, 2);
+      }
+    }
+
+    function desenharLista(sugestoes) {
+      const ul = $('lista');
+      ul.innerHTML = '';
+      if (!sugestoes.length) {
+        ul.innerHTML = '<li class="adm__vazio">Nada por aqui.</li>';
+        return;
+      }
+      for (const s of sugestoes) {
+        const formato = tela.config.sugestoes.formatos[s.formato];
+        const li = document.createElement('li');
+        li.className = 'adm__card';
+        const quando = new Date(s.criadaEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+        li.innerHTML = `
+          <div class="adm__topo">
+            <span class="adm__tag adm__tag--${escapar(s.estado)}">${escapar(s.estado)}</span>
+            <span class="adm__tag">${escapar(nomeDoModo(s.modo))}</span>
+            <span class="adm__tag">${escapar(formato ? `${formato.icone} ${formato.nome}` : s.formato)}</span>
+            ${s.categoria ? `<span class="adm__tag">${escapar(nomeDaCategoria(s.categoria))}</span>` : ''}
+            <span>#${s.id} · ${escapar(quando)}${s.autor ? ` · por ${escapar(s.autor)}` : ''}</span>
+          </div>
+          ${corpo(s)}
+          ${s.imagem ? `<img class="adm__img" src="${escapar(s.imagem)}" alt="Imagem da sugestao" />` : ''}
+          ${s.obs ? `<p class="adm__obs">“${escapar(s.obs)}”</p>` : ''}
+          <div class="adm__acoes"></div>
+          <pre class="adm__codigo" hidden></pre>`;
+
+        const acoes = li.querySelector('.adm__acoes');
+        const botao = (rotulo, classe, acao) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `btn ${classe}`;
+          b.textContent = rotulo;
+          b.addEventListener('click', acao);
+          acoes.appendChild(b);
+          return b;
+        };
+        if (s.estado !== 'aprovada') botao('✅ Aprovar', 'btn--primario', () => decidir(s.id, 'aprovada'));
+        if (s.estado !== 'recusada') botao('❌ Recusar', 'btn--secundario', () => decidir(s.id, 'recusada'));
+        if (s.estado !== 'pendente') botao('↩ Voltar para pendente', 'btn--fantasma', () => decidir(s.id, 'pendente'));
+        const pre = li.querySelector('.adm__codigo');
+        pre.textContent = codigo(s);
+        botao('{ } Codigo', 'btn--fantasma', async (e) => {
+          pre.hidden = !pre.hidden;
+          try { await navigator.clipboard.writeText(pre.textContent); e.target.textContent = '{ } Copiado'; } catch {}
+        });
+        if (s.imagem && s.imagem.startsWith('data:')) {
+          const a = document.createElement('a');
+          a.className = 'btn btn--fantasma';
+          a.href = s.imagem;
+          a.download = `sugestao-${s.id}.jpg`;
+          a.textContent = '⬇ Baixar imagem';
+          acoes.appendChild(a);
+        }
+        ul.appendChild(li);
+      }
+    }
+
+    async function decidir(id, estado) {
+      try {
+        await api(`/api/sugestoes/${id}`, { method: 'POST', body: JSON.stringify({ estado }) });
+        carregar();
+      } catch (erro) {
+        $('aviso').textContent = erro.message;
+      }
+    }
+
+    if (tela.chave) carregar();
+  </script>
+</body>
+</html>

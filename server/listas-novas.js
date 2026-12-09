@@ -90,7 +90,8 @@ const LISTAS_NOVAS = [
       ['Lygia Fagundes Telles', 'Ligia Fagundes Telles'], 'Mario Quintana',
       ['Joao Cabral de Melo Neto', 'Joao Cabral'], 'Conceicao Evaristo', 'Ziraldo', 'Ruth Rocha',
       'Ana Maria Machado', 'Augusto Cury', 'Paulo Leminski', 'Nelson Rodrigues',
-      'Carolina Maria de Jesus', 'Raul Pompeia', 'Gregorio de Matos', 'Thalita Reboucas'
+      'Carolina Maria de Jesus', 'Raul Pompeia', 'Gregorio de Matos', 'Thalita Reboucas',
+      ['Hilda Hilst', 'Hilst'], ['Ignacio de Loyola Brandao', 'Ignácio de Loyola Brandão', 'Loyola Brandao']
     ]
   },
   {
@@ -245,7 +246,8 @@ const LISTAS_NOVAS = [
       'Barco', 'Trem', 'Metro', 'Caminhao', 'Taxi', 'Bonde', 'Patinete', 'Skate', ['Balao', 'Balao de ar quente'],
       'Submarino', 'Foguete', 'Jet ski', 'Lancha', 'Canoa', 'Caiaque', 'Teleferico', 'Van', 'Trator',
       'Carroca', 'Cavalo', 'Charrete', 'Ambulancia', 'Triciclo', 'Monotrilho', 'VLT', 'Jangada', 'Iate',
-      'Planador', ['Dirigivel', 'Zepelim'], 'Patins', 'Mototaxi', 'Uber', 'Cruzeiro', 'Balsa'
+      'Planador', ['Dirigivel', 'Zepelim'], 'Patins', 'Mototaxi', 'Uber', 'Cruzeiro', 'Balsa',
+      ['Gondola', 'Gôndola'], ['Riquixa', 'Riquixá', 'Rickshaw'], 'Kart'
     ]
   },
   {

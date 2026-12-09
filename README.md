@@ -107,7 +107,7 @@ e que a versão do topo seja a do jogo.
 | Ajuste | Opções |
 | --- | --- |
 | Categorias | Bandeiras, Geografia, Matemática, Esportes (com a parte **Fórmula 1**), **Futebol**, Anime (com as partes **Naruto**, **Dragon Ball Z** e **Pokémon**), Música, **Ouvir músicas** (toca a música), Cinema & TV, História (com as partes Mitologia e **Quem dá nome**), **Ciência** (com as partes Botânica, Biologia e Química), Games, **Mainstream**, **Marcas**, **Conhecimentos gerais** |
-| Tipo de jogo | **Modo Tempo**, **Escalada**, **Carrossel** (visível ou às cegas), **Pergunta secreta**, **1 é bom 2 ok 3 é demais**, **Mais ou Menos Pontos**, **Presente Grego**, **Leilão Geral**, **Dando dicas**, **Corrida musical**, **Qual é a música** ou **Bagunça**, todos num só (Equipes aparece como *em breve*) |
+| Tipo de jogo | **Modo Tempo**, **Escalada**, **Carrossel** (visível, às cegas ou alfabetizado), **Pergunta secreta**, **1 é bom 2 ok 3 é demais**, **Mais ou Menos Pontos**, **Presente Grego**, **Leilão Geral**, **Dando dicas**, **Corrida musical**, **Qual é a música** ou **Bagunça**, todos num só (Equipes aparece como *em breve*) |
 | Como responder | só no Modo Tempo e na Bagunça: **Escrever** (padrão, no chat) ou **Alternativas** (4 opções, a resposta é o clique) — ver [Alternativas](#alternativas) |
 | Dificuldade das perguntas | só no Modo Tempo: uma faixa de **0 a 100** (padrão, *Normal*), que dá o título da sala — ver [Faixa de dificuldade](#faixa-de-dificuldade-modo-tempo) |
 | Bagunça | só nela: quantas perguntas do Modo Tempo até cada sorteio (0 a 6, **3** de padrão) , quais modos entram no sorteio (**todos** de padrão) e quanto tempo a regra do modo sorteado fica na tela (6 / 10 / 15 / 20 / 30 s, **6 s** de padrão) e se o jogo pausa na primeira vez de cada modo (**não** de padrão) |
@@ -1051,6 +1051,52 @@ a lista acabar, e aí quem sobrou empata em 1º). Por isso a lista sorteada tem
 leva 10, o último a sair 9 (ver [Teto de 10 pontos por
 rodada](#teto-de-10-pontos-por-rodada)).
 
+### Carrossel alfabetizado
+
+A roda do carrossel, com o alfabeto inteiro na tela. Sai um tema e, na sua
+vez (9 segundos), você diz uma resposta que comece com uma **letra ainda
+livre**. A letra fica marcada no quadro com o que foi dito e quem disse, e
+ninguém mais a usa.
+
+- **Sai da rodada** quem errou, quem deu uma resposta certa numa letra que já
+  saiu (ou repetiu uma resposta), e quem deixou o tempo passar. O "quase" só
+  avisa, como no visível, e só aponta para resposta em letra livre.
+- **Vale a letra do que foi dito**, não a do nome oficial: "Messi" usa o M,
+  "Lionel Messi" usa o L, "Joker" usa o J e deixa o C do Coringa livre. O
+  sobrenome conta, porque toda lista de pessoas já aceita o sobrenome sozinho.
+- **Acaba** quando sobra um, ou quando nenhuma letra livre tem mais resposta.
+  Aí quem sobrou **empata em 1º**. A pontuação é a mesma do carrossel: quem
+  sobra leva 10, o último a sair 9, e assim por diante.
+- **O quadro** abre com as letras que a lista não tem como responder já
+  riscadas. A letra que morreu no meio da rodada (o único item dela saiu por
+  outra letra) continua aparecendo livre: riscar entregaria o que sobra na
+  lista. No resultado, cada letra livre mostra um exemplo do que dava para
+  dizer.
+
+**Que listas entram.** Só as que têm resposta em pelo menos 21 das 26 letras
+(`MAX_LETRAS_SEM_RESPOSTA = 5`, em `server/escalada.js`). Lista de um assunto
+só raramente chega lá, e por isso vieram as **listas-grupo**: nascem vazias e
+juntam listas que já existem, pelo mesmo `INCLUSOES` de "super-heróis".
+"Personagens da DC" junta heróis e vilões da DC, e "Países do mundo" junta os
+continentes. Também há grupos de Marvel, animais, comidas, esportes,
+jogadores de futebol e personagens de anime, de desenhos e de séries. Juntar
+listas trouxe repetição com outro nome ("Vaca" com a variante "Boi" e "Boi"
+sozinho, "Peacemaker" e "Pacificador"). Agora a junção trata como um item só o
+que o corretor não separa, e tira do item que chega o apelido que já é de
+outro (o "Mike" de Breaking Bad e o de Stranger Things continuam dois).
+
+Dezesseis listas que ficavam perto do limite ganharam os itens que faltavam
+(Zanetti e Icardi nos argentinos, Udinese e Zenit nos times europeus, Xica da
+Silva e Uga Uga nas novelas, Quechua e Xhosa nos idiomas…).
+
+**Amplas demais ficam fora** (`AMPLA_DEMAIS`): cidades, personagens da Disney,
+o grupo de desenhos e animações, objetos da casa, programas e aplicativos.
+Essas coisas existem aos milhares e a lista tem algumas centenas: quem diz uma
+de verdade que não está nela sai da rodada sem ter como saber o que a lista
+tem. Nos outros modos elas continuam. As capitais ficam, porque são um conjunto
+fechado. Sobram 92 listas no modo. `testes/alfabeto.test.js` cobre as regras e
+as listas.
+
 ### Pergunta secreta
 
 A pergunta começa **toda escondida**: a tela mostra só uma ficha fechada para
@@ -1373,6 +1419,44 @@ separa um "Que país é este?" do outro.
 e, aberta noutra guia, viraria cola no meio da partida. Os números vêm de
 `GET /api/estatisticas` (`categoria`, `sub`, `busca`, `ordem`, `feitas=1`,
 `pagina`, `tamanho` até 100), que `testes/estatisticas.test.js` cobre.
+
+### Sugerir uma pergunta
+
+O saguão tem o botão **Sugerir uma pergunta**. A pessoa escolhe o modo e o
+formulário vira o formato daquele modo:
+
+| Modo | O que se sugere |
+| --- | --- |
+| Modo Tempo | pergunta e resposta, com imagem opcional |
+| Escalada | lista de respostas, ou pergunta e resposta (com imagem) |
+| Carrossel (os três), Presente Grego, Leilão Geral | lista de respostas |
+| Pergunta secreta | pergunta e resposta, com 13 palavras ou mais, sem imagem |
+| Mais ou Menos Pontos | lista em ordem (10 itens ou mais) e a fonte |
+| 1 é bom 2 ok 3 é demais | palavra e três dicas |
+| Dando dicas | palavra secreta |
+| Corrida musical, Qual é a música | nome da música, quem canta e um link |
+| Eu te conheço | coisas para rankear |
+| Maria vai com as outras, Senso Comum | pergunta de top 5 |
+
+Os modos que sorteiam do banco de perguntas pedem a categoria (ou a parte
+dela). Na lista, cada linha é um item, e `/` separa as outras formas que
+valem ("Estados Unidos / EUA"). A imagem pode ser um **arquivo**, que o
+navegador reduz para 900 px de lado em JPEG antes de mandar (foto de celular
+de 4 MB chega com uns 100 KB), ou um **link** `https://`.
+
+Tudo vai para `POST /api/sugestoes`, que confere cada campo de novo
+(`server/sugestoes.js`), e fica como **pendente** na tabela `sugestoes` do
+banco (sem banco, em `server/dados/sugestoes.json`). Uma rede manda no máximo
+20 por hora.
+
+**A aprovação** fica em `/sugestoes.html`, sem link no jogo. Ela pede a mesma
+chave do dono que abre o quadro do Senso Comum (vai no cabeçalho `x-chave`;
+sem ela a rota responde 404). Lá estão as abas Pendentes, Aprovadas e
+Recusadas, com **Aprovar**, **Recusar** e **Voltar para pendente**. Aprovar
+só marca: a pergunta não entra no jogo sozinha. O botão **Código** monta a
+entrada pronta para colar no banco do modo (e diz em que arquivo vai), e
+**Baixar imagem** salva a foto enviada para pôr em `public/img`.
+`testes/sugestoes.test.js` cobre a conferência e a fila.
 
 ### Login com Google (opcional)
 
