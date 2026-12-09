@@ -6,7 +6,7 @@ const express = require('express');
 const { Server } = require('socket.io');
 
 const {
-  Sala, CATEGORIAS, MODOS, MAX_JOGADORES, MAX_TEXTO, gerarCodigo, indicePerguntas,
+  Sala, CATEGORIAS, MODOS, FORMAS_RESPOSTA, FORMA_RESPOSTA_PADRAO, MAX_JOGADORES, MAX_TEXTO, gerarCodigo, indicePerguntas,
   categoriasEmJogo, perguntasEscolhidas, LIMITE_MUSICA_PADRAO, TOTAL_MUSICAS_PADRAO,
   MODOS_SORTEAVEIS, PERGUNTAS_ATE_SORTEIO, PERGUNTAS_ATE_SORTEIO_PADRAO, MIN_JOGADORES_EQUIPES,
   SEGUNDOS_SORTEIO, SEGUNDOS_SORTEIO_PADRAO, PROPORCOES_IMAGEM, PROPORCAO_IMAGEM_PADRAO,
@@ -49,6 +49,9 @@ app.get('/api/config', (_req, res) => {
   res.json({
     categorias: CATEGORIAS,
     modos: MODOS,
+    // Modo Tempo (e as rodadas dele na Bagunca): escrever ou clicar numa alternativa.
+    formasResposta: FORMAS_RESPOSTA,
+    formaRespostaPadrao: FORMA_RESPOSTA_PADRAO,
     maxJogadores: MAX_JOGADORES,
     maxTexto: MAX_TEXTO,
     segundosPermitidos: SEGUNDOS_PERMITIDOS,
@@ -155,6 +158,7 @@ app.get('/api/salas', (_req, res) => {
       modo: modo ? modo.nome : sala.config.modo,
       icone: modo ? modo.icone : '',
       titulo: titulo && titulo.id !== 'normal' ? titulo.nome : '',
+      alternativas: sala.config.resposta === 'alternativas',
       estado: sala.estado
     });
   }
@@ -276,8 +280,13 @@ function validarConfig(bruta) {
   const subs = modo.musical ? [] : partes(bruta.subs, false);
 
   // Modo Tempo: de que faixa de dificuldade saem as perguntas.
-  // A faixa de dificuldade vale onde a pergunta e a do banco: Modo Tempo e Alternativas.
-  const faixa = modo.id === 'tempo' || modo.id === 'alternativas' ? faixaDe(bruta.faixa) : null;
+  const faixa = modo.id === 'tempo' ? faixaDe(bruta.faixa) : null;
+
+  // Modo Tempo e Bagunca (nas rodadas de Modo Tempo): escrever ou escolher
+  // uma de quatro alternativas.
+  const aceitaForma = modo.id === 'tempo' || modo.bagunca;
+  const resposta = aceitaForma && FORMAS_RESPOSTA.some((f) => f.id === bruta.resposta)
+    ? bruta.resposta : FORMA_RESPOSTA_PADRAO;
 
   // Categoria marcada com todas as partes desmarcadas pode ficar sem nada
   // (Marcas só tem perguntas dentro das partes).
@@ -318,15 +327,17 @@ function validarConfig(bruta) {
   const bagunca = modo.bagunca ? configDaBagunca(bruta) : {};
   if (bagunca.erro) return { erro: bagunca.erro };
 
-  // Nas salas de Qual e a musica e de Alternativas cada acerto vale ate 1000,
-  // e nao 10: a meta escolhida (60, 120...) vai na mesma escala.
-  const escala = modo.id === 'qual-musica' || modo.id === 'alternativas' ? QUAL_ESCALA_META : 1;
+  // No Qual e a musica e no Modo Tempo por alternativas cada acerto vale ate
+  // 1000, e nao 10: a meta escolhida (60, 120...) vai na mesma escala. Na
+  // Bagunca nao: la toda rodada vale ate 10.
+  const porReta = modo.id === 'qual-musica' || (modo.id === 'tempo' && resposta === 'alternativas');
+  const escala = porReta ? QUAL_ESCALA_META : 1;
 
   return {
     config: {
       categorias, subs, fora, modo: modo.id,
       metaPontos: (Number.isInteger(metaPontos) ? metaPontos : 120) * escala,
-      segundosPorPergunta, limiteMusica, fimPor, totalMusicas, proporcaoImagem, presencial,
+      segundosPorPergunta, limiteMusica, fimPor, totalMusicas, proporcaoImagem, presencial, resposta,
       ...(faixa ? { faixa } : {}),
       ...bagunca
     }

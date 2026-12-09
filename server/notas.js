@@ -17,6 +17,16 @@
 
 const NOTAS = [
   {
+    versao: '1.37',
+    data: '2026-12-09',
+    titulo: 'Alternativas virou configuracao do Modo Tempo',
+    itens: [
+      'Alternativas nao e mais um modo: e a opcao Como responder, na criacao da sala, com Escrever ou Alternativas.',
+      'Vale no Modo Tempo e nas rodadas de Modo Tempo da Bagunca. O padrao continua sendo escrever a resposta no chat.',
+      'No Modo Tempo por alternativas o acerto vale de 1000 a 100 pelo relogio, e a meta vai vezes 100. Na Bagunca continua valendo ate 10.'
+    ]
+  },
+  {
     versao: '1.36',
     data: '2026-12-08',
     titulo: 'Modo Alternativas e 293 perguntas de Conhecimentos gerais',

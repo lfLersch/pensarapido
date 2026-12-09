@@ -107,8 +107,9 @@ e que a versão do topo seja a do jogo.
 | Ajuste | Opções |
 | --- | --- |
 | Categorias | Bandeiras, Geografia, Matemática, Esportes (com a parte **Fórmula 1**), **Futebol**, Anime (com as partes **Naruto**, **Dragon Ball Z** e **Pokémon**), Música, **Ouvir músicas** (toca a música), Cinema & TV, História (com as partes Mitologia e **Quem dá nome**), **Ciência** (com as partes Botânica, Biologia e Química), Games, **Mainstream**, **Marcas**, **Conhecimentos gerais** |
-| Tipo de jogo | **Modo Tempo**, **Escalada**, **Carrossel** (visível ou às cegas), **Pergunta secreta**, **1 é bom 2 ok 3 é demais**, **Mais ou Menos Pontos**, **Presente Grego**, **Leilão Geral**, **Dando dicas**, **Corrida musical**, **Qual é a música**, **Alternativas** ou **Bagunça**, todos num só (Equipes aparece como *em breve*) |
-| Dificuldade das perguntas | só no Modo Tempo e no Alternativas: uma faixa de **0 a 100** (padrão, *Normal*), que dá o título da sala — ver [Faixa de dificuldade](#faixa-de-dificuldade-modo-tempo) |
+| Tipo de jogo | **Modo Tempo**, **Escalada**, **Carrossel** (visível ou às cegas), **Pergunta secreta**, **1 é bom 2 ok 3 é demais**, **Mais ou Menos Pontos**, **Presente Grego**, **Leilão Geral**, **Dando dicas**, **Corrida musical**, **Qual é a música** ou **Bagunça**, todos num só (Equipes aparece como *em breve*) |
+| Como responder | só no Modo Tempo e na Bagunça: **Escrever** (padrão, no chat) ou **Alternativas** (4 opções, a resposta é o clique) — ver [Alternativas](#alternativas) |
+| Dificuldade das perguntas | só no Modo Tempo: uma faixa de **0 a 100** (padrão, *Normal*), que dá o título da sala — ver [Faixa de dificuldade](#faixa-de-dificuldade-modo-tempo) |
 | Bagunça | só nela: quantas perguntas do Modo Tempo até cada sorteio (0 a 6, **3** de padrão) , quais modos entram no sorteio (**todos** de padrão) e quanto tempo a regra do modo sorteado fica na tela (6 / 10 / 15 / 20 / 30 s, **6 s** de padrão) e se o jogo pausa na primeira vez de cada modo (**não** de padrão) |
 | Pontuação para vencer | 60 / 90 / 120 / 150 / 200 pts, ou um valor livre entre 20 e 500 |
 | Tempo por pergunta | 15s / **20s (padrão)** / 30s / 45s |
@@ -742,8 +743,10 @@ pessoa chega a acertar, e com quatro opções um em cada quatro acerta no chute.
 
 ### Alternativas
 
-As perguntas de sempre, de qualquer categoria, mas cada uma vem com **4
-alternativas** e a resposta é o clique. O chat vira só conversa.
+Não é um modo: é a configuração **Como responder** do Modo Tempo (e das
+rodadas de Modo Tempo da Bagunça). Com **Alternativas**, as perguntas de
+sempre, de qualquer categoria, vêm com **4 opções** e a resposta é o clique. O
+chat vira só conversa. O padrão continua sendo **Escrever**.
 
 - **Pontos pelo relógio**, como no Qual é a música: **1000** no primeiro
   instante, caindo em linha reta até **100** no fim do tempo por pergunta (aos
@@ -751,8 +754,10 @@ alternativas** e a resposta é o clique. O chat vira só conversa.
   vai **vezes 100**: escolher 120 é jogar até 12.000.
 - **Um clique por pergunta**, sem troca. Errado, zero. A certa só aparece no
   resultado, com o que cada um marcou.
-- **Sorteado na Bagunça**, vale o esquema do Modo Tempo (10 pontos no máximo).
-- Usa a **faixa de dificuldade** do Modo Tempo e não alimenta a dificuldade
+- **Na Bagunça**, as rodadas de Modo Tempo vêm com as opções, mas valem o
+  esquema de sempre (10 pontos no máximo), para não destoar dos outros modos.
+  Os modos sorteados continuam com a resposta escrita.
+- A **faixa de dificuldade** do Modo Tempo continua valendo. Não alimenta a dificuldade
   adaptativa: com quatro opções, um em cada quatro acerta no chute.
 - **De onde vêm as erradas** ([`server/alternativas.js`](server/alternativas.js)):
   1. o campo `erradas` da pergunta, quando ela tem (as de Conhecimentos gerais
@@ -766,13 +771,13 @@ alternativas** e a resposta é o clique. O chat vira só conversa.
      e os vizinhos da mesma lista da Escalada.
 - Nenhuma errada pode valer como resposta (nem as formas de `aceita`), nem
   estar escrita no enunciado, nem ser parecida demais com outra opção.
-- Pergunta com `soAlternativas: true` só aparece neste modo — é a que só faz
+- Pergunta com `soAlternativas: true` só aparece nas rodadas por alternativas — é a que só faz
   sentido com as opções na tela (*"Qual destes…"*, a letra que falta).
 - Música, imagem e áudio continuam: pergunta de *Ouvir músicas* usa as opções
   do Qual é a música.
 
 `testes/alternativas.test.js` monta as alternativas de todas as perguntas do
-banco e cobre a sala do modo.
+banco e cobre a sala que responde assim.
 
 ### Eu te conheço
 
@@ -1519,7 +1524,7 @@ server/
   dificuldade.js dificuldade adaptativa e persistência das estatísticas
   questions.js   banco de perguntas por categoria
   questoes-milhao.js as perguntas de Conhecimentos gerais, com as erradas
-  alternativas.js as 4 opções do modo Alternativas
+  alternativas.js as 4 opções de quem responde por alternativas
   musicas.js     duração e estilo de cada música de Ouvir músicas
   coisas.js      as coisas que o Eu te conheço sorteia para rankear
   tops.js        as perguntas de top 5 do Maria vai com as outras
@@ -1689,8 +1694,8 @@ antes do fim da rodada — quem confere é o servidor.
   imagem: 'https://…',     // opcional (ou '/img/arquivo.jpg', de public/img)
   audio: '/audio/….mp3',   // opcional: toca junto com a pergunta
   letra: 'trecho…',        // opcional: mostra um trecho de letra em destaque
-  erradas: ['…', '…', '…'], // opcional: as 3 erradas do modo Alternativas
-  soAlternativas: true     // opcional: só aparece no modo Alternativas
+  erradas: ['…', '…', '…'], // opcional: as 3 erradas, para quem responde por alternativas
+  soAlternativas: true     // opcional: só aparece respondendo por alternativas
 }
 ```
 
@@ -2116,7 +2121,7 @@ ordens, as páginas e a resposta que não sai),
 as **músicas** (arquivo, duração e perguntas que batem, o ponto sorteado longe
 do começo e do fim, a Corrida que fecha no primeiro acerto, as quatro opções
 honestas do Qual é a música e a partida pelo número de músicas),
-o **modo Alternativas** (as 4 opções de toda pergunta do banco, nenhuma errada
+a **resposta por alternativas** (as 4 opções de toda pergunta do banco, nenhuma errada
 que vale como certa, os números vizinhos, os 1000 pontos que caem com o tempo
 e a meta vezes 100),
 a **Bagunça** (o ritmo de Modo Tempo e sorteio, os modos em equipe só com 4

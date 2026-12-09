@@ -305,6 +305,18 @@ const AVATARES = [
   '🦥', '🦓', '🐮', '🐔', '🦜', '🐦', '🐤', '🦭'
 ];
 
+/**
+ * Como se responde no Modo Tempo (e nas rodadas de Modo Tempo da Bagunca):
+ * escrevendo no chat ou clicando numa de quatro alternativas.
+ */
+const FORMAS_RESPOSTA = [
+  { id: 'escrever', nome: 'Escrever', icone: '⌨️',
+    descricao: 'A resposta e escrita no chat, com 5 chances por pergunta.' },
+  { id: 'alternativas', nome: 'Alternativas', icone: '🔠',
+    descricao: 'Cada pergunta vem com 4 alternativas e a resposta e o clique. Vale 1000 pontos no primeiro instante e cai em linha reta ate 100 no fim do tempo; um clique por pergunta, sem troca.' }
+];
+const FORMA_RESPOSTA_PADRAO = 'escrever';
+
 const MODOS = [
   {
     id: 'tempo',
@@ -312,15 +324,6 @@ const MODOS = [
     icone: '⏱',
     descricao: 'Escreva a resposta no chat. A cada 5s de rodada a base cai 1 ponto (10, 9, 8, 7) e cai mais 1 para cada pessoa que acertou antes de voce. Sao 5 chances por pergunta: cada palpite errado gasta uma.',
     disponivel: true
-  },
-  {
-    id: 'alternativas',
-    nome: 'Alternativas',
-    icone: '🔠',
-    descricao: 'As perguntas de sempre, mas com 4 alternativas: a resposta e o clique, e o chat e so conversa. Vale 1000 pontos no primeiro instante e cai em linha reta ate 100 no fim do tempo. So o relogio conta — acertar depois de alguem nao tira nada. Um clique por pergunta, sem troca, e errou e zero.',
-    disponivel: true,
-    // A resposta e o clique numa das quatro opcoes, como no Qual e a musica.
-    opcoes: true
   },
   {
     id: 'escalada',
@@ -1413,9 +1416,12 @@ class Sala {
     return this.modo === 'qual-musica';
   }
 
-  /** Alternativas: qualquer pergunta do banco com quatro opcoes, um clique por pessoa. */
+  /**
+   * Rodada de Modo Tempo numa sala que responde por alternativas: qualquer
+   * pergunta do banco com quatro opcoes, um clique por pessoa.
+   */
   ehAlternativas() {
-    return this.modo === 'alternativas';
+    return this.modo === 'tempo' && this.config.resposta === 'alternativas';
   }
 
   /** Os modos em que a resposta e o clique numa das quatro opcoes. */
@@ -1830,8 +1836,8 @@ class Sala {
     }
     const escolhidas = perguntasEscolhidas(this.config, idCategoria);
     // "Qual destes...", "Nova Caledonia faz parte da:" so fazem sentido com as
-    // opcoes na tela: ficam para a sala de Alternativas.
-    const cabem = this.config.modo === 'alternativas' ? escolhidas : escolhidas.filter((q) => !q.soAlternativas);
+    // opcoes na tela: ficam para a sala que responde por alternativas.
+    const cabem = this.config.resposta === 'alternativas' ? escolhidas : escolhidas.filter((q) => !q.soAlternativas);
     const perguntas = naFaixa(idCategoria, cabem, this.config.faixa);
     // Qual e a musica so faz pergunta que tem opcao: o nome ou quem canta.
     // "De qual anime e esta musica?" nao tem tres erradas para oferecer.
@@ -2896,7 +2902,10 @@ class Sala {
     let opcoes = this.opcoesDe(bruta);
     // Alternativas: pergunta sem tres erradas possiveis da a vez para a
     // seguinte (no banco de hoje nao acontece; testes/alternativas.test.js).
-    for (let tentativa = 0; this.ehAlternativas() && !opcoes && tentativa < 5; tentativa++) {
+    // E na Bagunca, a pergunta que so serve com alternativas nao cai numa
+    // rodada de outro modo (Dando dicas, Leilao...).
+    const naoServe = () => (this.ehAlternativas() ? !opcoes : Boolean(bruta.soAlternativas));
+    for (let tentativa = 0; naoServe() && tentativa < 8; tentativa++) {
       bruta = this.sacarDaFila();
       opcoes = this.opcoesDe(bruta);
     }
@@ -4894,10 +4903,10 @@ class Sala {
       // Bagunca, como no Modo Tempo: o relogio tira 1 a cada 5s, e cada um que
       // acertou antes tira mais 1.
       const posicao = this.acertos.size + 1;
-      // Na sala de Alternativas a reta vai do inicio ao fim do tempo da pergunta.
+      // No Modo Tempo por alternativas a reta vai do inicio ao fim do tempo da pergunta.
       const pontos = this.config.modo === 'qual-musica'
         ? pontosQualMusica(ms, this.limiteMusicaMs())
-        : this.config.modo === 'alternativas'
+        : this.config.modo === 'tempo'
           ? pontosQualMusica(ms, this.duracaoPerguntaMs || this.config.segundosPorPergunta * 1000)
           : calcularPontos(ms, posicao);
       jogador.pontos += pontos;
@@ -5983,7 +5992,7 @@ function naFaixa(categoria, perguntas, faixa) {
 }
 
 module.exports = {
-  Sala, AVATARES, CATEGORIAS, MODOS, MAX_JOGADORES, MAX_TEXTO, CHANCES_POR_PERGUNTA,
+  Sala, AVATARES, CATEGORIAS, MODOS, FORMAS_RESPOSTA, FORMA_RESPOSTA_PADRAO, MAX_JOGADORES, MAX_TEXTO, CHANCES_POR_PERGUNTA,
   LIMITE_MUSICA_PADRAO, TOTAL_MUSICAS_PADRAO,
   MODOS_SORTEAVEIS, PERGUNTAS_ATE_SORTEIO, PERGUNTAS_ATE_SORTEIO_PADRAO, MIN_JOGADORES_EQUIPES,
   SEGUNDOS_SORTEIO, SEGUNDOS_SORTEIO_PADRAO, PROPORCOES_IMAGEM, PROPORCAO_IMAGEM_PADRAO,

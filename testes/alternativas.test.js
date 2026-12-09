@@ -9,7 +9,7 @@
  * perguntas que dependem das opcoes ("Qual destes...") ficam so neste modo.
  */
 
-const { Sala, pontosQualMusica, QUAL_ESCALA_META, MODOS } = require('../server/sala.js');
+const { Sala, pontosQualMusica, QUAL_ESCALA_META, MODOS, FORMAS_RESPOSTA, FORMA_RESPOSTA_PADRAO } = require('../server/sala.js');
 const { CATEGORIAS, QUESTOES } = require('../server/questions.js');
 const { erradasDe, montarAlternativas, numerosVizinhos } = require('../server/alternativas.js');
 const { QUESTOES_MILHAO } = require('../server/questoes-milhao.js');
@@ -100,12 +100,12 @@ const parecidas = (a, b) => {
     montada.opcoes.filter((o) => o !== q.resposta).sort(), q.erradas.slice().sort());
 }
 
-/* ---------------- 4. A sala de Alternativas ---------------- */
+/* ---------------- 4. Modo Tempo respondido por alternativas ---------------- */
 
 function montar(config = {}, jogadores = ['Ana', 'Bia', 'Caio']) {
   const eventos = [];
   const sala = new Sala('ALT1', Object.assign({
-    modo: 'alternativas', categorias: ['geografia', 'gerais'], metaPontos: 999 * QUAL_ESCALA_META, segundosPorPergunta: 20
+    modo: 'tempo', resposta: 'alternativas', categorias: ['geografia', 'gerais'], metaPontos: 999 * QUAL_ESCALA_META, segundosPorPergunta: 20
   }, config), (evento, dados) => eventos.push({ evento, dados }));
   sala.agendado = null;
   sala.agendar = (fn, ms) => { sala.agendado = { fn, ms }; };
@@ -121,7 +121,9 @@ function abrir(sala) {
 }
 
 {
-  conferir('o modo aparece na lista', MODOS.some((m) => m.id === 'alternativas' && m.disponivel), true);
+  conferir('Alternativas e configuracao, nao modo', MODOS.some((m) => m.id === 'alternativas'), false);
+  conferir('  as duas formas de responder', FORMAS_RESPOSTA.map((f) => f.id), ['escrever', 'alternativas']);
+  conferir('  e escrever e o padrao', FORMA_RESPOSTA_PADRAO, 'escrever');
 
   const { sala, ultimo } = montar();
   abrir(sala);
@@ -159,18 +161,24 @@ function abrir(sala) {
   conferir('  100 no fim do tempo', pontosQualMusica(20000, 20000), 100);
 }
 
-/* ---------------- 5. "Qual destes..." so na sala de Alternativas ---------------- */
+/* ---------------- 5. "Qual destes..." so quando se responde por alternativas ---------------- */
 {
   const soAlt = QUESTOES.gerais.filter((q) => q.soAlternativas).map((q) => q.pergunta);
   conferir('ha perguntas que so funcionam com as opcoes', soAlt.length > 0, true);
 
-  const { sala: tempo } = montar({ modo: 'tempo', categorias: ['gerais'], metaPontos: 999 });
+  const { sala: tempo } = montar({ resposta: 'escrever', categorias: ['gerais'], metaPontos: 999 });
   const noTempo = tempo.perguntasDaCategoria('gerais').filter((q) => q.soAlternativas).length;
-  conferir('  no Modo Tempo elas ficam de fora', noTempo, 0);
+  conferir('  escrevendo, elas ficam de fora', noTempo, 0);
+  abrir(tempo);
+  conferir('  e a pergunta vem sem opcoes', tempo.perguntaAtual.opcoes, null);
+
+  const { sala: semCampo } = montar({ resposta: undefined, categorias: ['gerais'], metaPontos: 999 });
+  abrir(semCampo);
+  conferir('  sala sem a configuracao continua escrevendo', semCampo.ehAlternativas(), false);
 
   const { sala: alt } = montar({ categorias: ['gerais'] });
   const naAlt = alt.perguntasDaCategoria('gerais').filter((q) => q.soAlternativas).length;
-  conferir('  na sala de Alternativas elas entram', naAlt, soAlt.length);
+  conferir('  por alternativas elas entram', naAlt, soAlt.length);
 }
 
 /* ---------------- 6. Partida pela meta, na escala x100 ---------------- */
@@ -190,20 +198,23 @@ function abrir(sala) {
   conferir('  com quem clicou certo na frente', eventos.find((e) => e.evento === 'jogo:fim').dados.placar[0].nickname, 'Ana');
 }
 
-/* ---------------- 7. Sorteado na Bagunca, a regra de sempre ---------------- */
+/* ---------------- 7. Na Bagunca, as rodadas de Modo Tempo ---------------- */
 {
-  const { sala } = montar({ modo: 'bagunca', categorias: ['geografia'], subs: [], fora: [], metaPontos: 999,
-    modosBagunca: ['alternativas'], perguntasAteSorteio: 0 });
-  for (let i = 0; i < 30 && !(sala.ehAlternativas() && sala.estado !== 'sorteio'); i++) {
-    if (sala.estado !== 'sorteio') { sala.pularRodada(); sala.agendado.fn(); }
-    if (sala.estado === 'sorteio') sala.agendado.fn();
-  }
-  conferir('Bagunca: o sorteio caiu em Alternativas', sala.modo, 'alternativas');
+  const { sala } = montar({ modo: 'bagunca', resposta: 'alternativas', categorias: ['geografia'], subs: [], fora: [],
+    metaPontos: 999, modosBagunca: ['escalada'], perguntasAteSorteio: 3 });
+  conferir('Bagunca: a partida abre no Modo Tempo', sala.modo, 'tempo');
   abrir(sala);
   conferir('  com quatro opcoes', (sala.perguntaAtual.opcoes || []).length, 4);
   sala.inicioPergunta = Date.now() - 3000;
   sala.escolherOpcao('a', sala.perguntaAtual.opcaoCerta);
-  conferir('  e vale os 10 do Modo Tempo, nao os 1000 da sala do modo', sala.jogadores.get('a').pontos, 10);
+  conferir('  e vale os 10 do Modo Tempo, nao os 1000', sala.jogadores.get('a').pontos, 10);
+
+  for (let i = 0; i < 30 && !(sala.modo === 'escalada' && sala.estado !== 'sorteio'); i++) {
+    if (sala.estado === 'pergunta') sala.pularRodada();
+    if (sala.agendado) sala.agendado.fn();
+  }
+  conferir('  o sorteio caiu na Escalada', sala.modo, 'escalada');
+  conferir('  e la se escreve: nada de alternativas', sala.ehAlternativas(), false);
 }
 
 console.log(falhas ? `\n${falhas} FALHA(S)` : '\nTUDO CERTO');

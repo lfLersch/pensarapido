@@ -20,6 +20,7 @@ const estado = {
     segundosPorPergunta: 20,
     proporcaoImagem: 'livre', // imagem:texto das perguntas ('livre', 'so-imagem', '5-1'...)
     presencial: false,    // todos no mesmo lugar: o lider e a tela, os outros jogam pelo celular
+    resposta: 'escrever', // Modo Tempo: 'escrever' no chat ou clicar numa das 'alternativas'
     faixa: { min: 0, max: 100 },  // Modo Tempo: a faixa de dificuldade das perguntas
     limiteMusica: 30,     // por quanto tempo a musica toca, no maximo
     fimPor: 'pontos',     // modos musicais: 'pontos' ou 'musicas'
@@ -223,7 +224,7 @@ async function carregarSalasAbertas() {
     item.innerHTML = `
       <span class="sala-aberta__lider">${sala.avatar} ${escapar(sala.lider)}</span>
       <span class="sala-aberta__modo">${sala.icone} ${escapar(sala.modo)}${
-        sala.titulo ? ` · ${escapar(sala.titulo)}` : ''} · ${sala.codigo}${quando}</span>
+        sala.titulo ? ` · ${escapar(sala.titulo)}` : ''}${sala.alternativas ? ' · Alternativas' : ''} · ${sala.codigo}${quando}</span>
       <span class="sala-aberta__gente">${sala.jogadores}/${sala.max}</span>
       <button class="btn btn--secundario sala-aberta__entrar" type="button">Entrar</button>`;
     item.querySelector('button').addEventListener('click', () => {
@@ -1111,6 +1112,7 @@ async function carregarConfig() {
   montarTempos();
   montarProporcao();
   montarPresencial();
+  montarFormaResposta();
   montarLimites();
   montarFim();
   montarBagunca();
@@ -1124,9 +1126,14 @@ function modoMusical(id = estado.escolhas.modo) {
   return Boolean(modo && modo.musical);
 }
 
-/** A faixa de dificuldade vale onde a pergunta e a do banco: Modo Tempo e Alternativas. */
+/** A faixa de dificuldade e so do Modo Tempo. */
 function temFaixa(id = estado.escolhas.modo) {
-  return id === 'tempo' || id === 'alternativas';
+  return id === 'tempo';
+}
+
+/** Escrever ou escolher a alternativa: vale no Modo Tempo e nas rodadas dele na Bagunca. */
+function temFormaResposta(id = estado.escolhas.modo) {
+  return id === 'tempo' || id === 'bagunca';
 }
 
 /** Modo que nao usa as perguntas do banco (Eu te conheço): sem categoria, tempo ou imagem. */
@@ -1153,6 +1160,7 @@ function sincronizarModo() {
   $('bloco-fim').hidden = !musical;
   $('bloco-bagunca').hidden = !bagunca;
   $('bloco-faixa').hidden = !temFaixa();
+  $('bloco-resposta').hidden = !temFormaResposta();
   const porMusicas = musical && estado.escolhas.fimPor === 'musicas';
   $('bloco-meta').hidden = porMusicas;
   sincronizarMetas();
@@ -1584,12 +1592,13 @@ function montarModos() {
 }
 
 /**
- * Nas salas de Qual e a musica e de Alternativas cada acerto vale ate 1000, e
- * nao 10: a meta escolhida vale vezes a escala (120 vira 12000). O servidor
- * faz a mesma conta.
+ * No Qual e a musica e no Modo Tempo por alternativas cada acerto vale ate
+ * 1000, e nao 10: a meta escolhida vale vezes a escala (120 vira 12000). O
+ * servidor faz a mesma conta. Na Bagunca nao: la toda rodada vale ate 10.
  */
-function escalaMeta(modo = estado.escolhas.modo) {
-  return modo === 'qual-musica' || modo === 'alternativas' ? (estado.config.meta?.escalaQual || 1) : 1;
+function escalaMeta(modo = estado.escolhas.modo, resposta = estado.escolhas.resposta) {
+  const porReta = modo === 'qual-musica' || (modo === 'tempo' && resposta === 'alternativas');
+  return porReta ? (estado.config.meta?.escalaQual || 1) : 1;
 }
 
 /**
@@ -1706,6 +1715,26 @@ function montarPresencial() {
   $('presencial-dica').textContent = DICAS_PRESENCIAL[estado.escolhas.presencial];
 }
 
+/* Como responder: escrever no chat ou clicar numa das quatro alternativas. */
+function montarFormaResposta() {
+  const formas = estado.config.formasResposta || [];
+  if (formas.length === 0) return;
+  const dica = (id) => formas.find((f) => f.id === id)?.descricao || '';
+  montarPilulas($('resposta-opcoes'), formas.map((f) => f.id),
+    (id) => { const f = formas.find((x) => x.id === id); return `${f.icone} ${f.nome}`; },
+    estado.escolhas.resposta, (id) => {
+      estado.escolhas.resposta = id;
+      $('resposta-dica').textContent = dica(id);
+      // A meta muda de escala: 120 vira 12.000 nas alternativas do Modo Tempo.
+      sincronizarMetas();
+    });
+  $('resposta-dica').textContent = dica(estado.escolhas.resposta);
+}
+
+/** "🔠 Alternativas" no resumo, ou nada quando a resposta e escrita. */
+const resumoDaResposta = (modo, resposta) => (temFormaResposta(modo) && resposta === 'alternativas'
+  ? '<span>🔠 <b>Alternativas</b></span>' : '');
+
 /** "📺 Presencial" no resumo, ou nada quando cada um joga no seu. */
 const resumoDoPresencial = (sim) => (sim ? '<span>📺 <b>Presencial</b>, lider na tela</span>' : '');
 
@@ -1745,6 +1774,7 @@ function atualizarResumo() {
     <span>${plural(total, 'categoria', 'categorias')}</span>
     <span>${modo ? modo.icone + ' ' + modo.nome : '—'}</span>
     ${bagunca ? resumoDaBagunca(estado.escolhas.perguntasAteSorteio, estado.escolhas.modosBagunca.size, estado.escolhas.segundosSorteio, estado.escolhas.pausarModoNovo) : ''}
+    ${modo ? resumoDaResposta(modo.id, estado.escolhas.resposta) : ''}
     ${modo && temFaixa(modo.id) ? resumoDaFaixa(estado.escolhas.faixa) : ''}
     <span>Meta <b>${textoMeta(estado.escolhas.metaPontos)}</b></span>
     <span><b>${estado.escolhas.segundosPorPergunta}s</b> por pergunta</span>
@@ -1794,7 +1824,8 @@ function aplicarConfigNasEscolhas(cfg) {
   if (!modo) return;
   e.modo = cfg.modo;
   // A meta chega do servidor ja multiplicada pela escala do modo.
-  e.metaPontos = Math.round(cfg.metaPontos / escalaMeta(cfg.modo));
+  e.resposta = cfg.resposta || 'escrever';
+  e.metaPontos = Math.round(cfg.metaPontos / escalaMeta(cfg.modo, e.resposta));
   e.segundosPorPergunta = cfg.segundosPorPergunta;
   e.proporcaoImagem = cfg.proporcaoImagem || 'livre';
   e.presencial = Boolean(cfg.presencial);
@@ -1826,6 +1857,8 @@ function aplicarConfigNasEscolhas(cfg) {
   $('proporcao-dica').textContent = dicaDaProporcao(e.proporcaoImagem);
   marcarPilula('presencial-opcoes', e.presencial);
   $('presencial-dica').textContent = DICAS_PRESENCIAL[e.presencial];
+  marcarPilula('resposta-opcoes', e.resposta);
+  $('resposta-dica').textContent = (estado.config.formasResposta || []).find((f) => f.id === e.resposta)?.descricao || '';
   marcarPilula('limite-opcoes', e.limiteMusica);
   marcarPilula('total-opcoes', e.totalMusicas);
   marcarPilula('bagunca-perguntas', e.perguntasAteSorteio);
@@ -1885,6 +1918,7 @@ $('btn-criar').addEventListener('click', () => {
     fimPor: estado.escolhas.fimPor,
     totalMusicas: estado.escolhas.totalMusicas,
     ...(temFaixa() ? { faixa: { ...estado.escolhas.faixa } } : {}),
+    ...(temFormaResposta() ? { resposta: estado.escolhas.resposta } : {}),
     ...(bagunca ? {
       perguntasAteSorteio: estado.escolhas.perguntasAteSorteio,
       segundosSorteio: estado.escolhas.segundosSorteio,
@@ -1947,6 +1981,7 @@ function renderizarSala() {
     : `
     <span>${modo ? modo.icone + ' ' + modo.nome : '—'}</span>
     ${modo && modo.bagunca ? resumoDaBagunca(sala.config.perguntasAteSorteio, (sala.config.modosBagunca || []).length, sala.config.segundosSorteio, sala.config.pausarModoNovo) : ''}
+    ${resumoDaResposta(sala.config.modo, sala.config.resposta)}
     ${resumoDaFaixa(sala.config.faixa)}
     <span>Meta <b>${sala.config.metaPontos} pts</b></span>
     <span><b>${sala.config.segundosPorPergunta}s</b> por pergunta</span>
