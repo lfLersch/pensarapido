@@ -3866,7 +3866,6 @@ select.est-campo option { color: var(--texto); background: var(--fundo-2); }
 .presencial--tela .opcao { min-height: 76px; font-size: clamp(18px, 1.9vw, 26px); }
 .presencial--tela .opcao__letra { width: 40px; height: 40px; font-size: 18px; }
 .presencial--tela .opcao__bicho { width: 42px; height: 42px; font-size: 27px; }
-.presencial--tela .pergunta__figura img { max-height: 58vh; }
 
 /* O celular de quem joga: so o teclado (ou as opcoes). A pergunta, a imagem
    e a musica ficam na tela. O que e particular — o enunciado do leilao, a
@@ -3918,6 +3917,125 @@ select.est-campo option { color: var(--texto); background: var(--fundo-2); }
 .presencial--tela .placar__pontos { font-size: clamp(20px, 2vw, 30px); font-variant-numeric: tabular-nums; }
 .presencial--tela .placar__item.lider-placar .placar__pos::before { content: '👑 '; }
 .presencial--tela .placar__item.lider-placar .placar__pos { width: auto; min-width: 34px; }
+
+/* A tela do presencial nunca rola: e uma TV, ninguem esta com o mouse. O jogo
+   ocupa exatamente a altura da janela e a imagem encolhe para caber no que
+   sobra depois da pergunta, das opcoes e do resultado. */
+@media (min-width: 861px) {
+  body.presencial--tela { overflow: hidden; }
+  .presencial--tela #tela-jogo.ativa {
+    display: flex;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .presencial--tela #tela-jogo > .revelacao { margin: auto; }
+  .presencial--tela .jogo {
+    display: flex;
+    flex-direction: column;
+    max-width: 1600px;
+    height: 100%;
+    min-height: 0;
+  }
+  .presencial--tela .jogo__topo { flex: none; }
+  .presencial--tela .jogo__corpo {
+    flex: 1 1 0;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: 'pergunta placar';
+  }
+  .presencial--tela .pergunta,
+  .presencial--tela .placar {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .presencial--tela .pergunta::-webkit-scrollbar,
+  .presencial--tela .placar::-webkit-scrollbar { display: none; }
+  .presencial--tela .pergunta {
+    display: flex;
+    flex-direction: column;
+  }
+  .presencial--tela .pergunta > * { flex: none; }
+  .presencial--tela .pergunta__categoria { align-self: flex-start; }
+  /* A imagem fica com o espaco que sobrar, e a foto se ajusta dentro dele. */
+  .presencial--tela .pergunta > .pergunta__figura {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 120px;
+  }
+  /* No resultado a lista de quem acertou precisa de lugar: a imagem cede. */
+  .presencial--tela .pergunta:has(> .resultado:not([hidden])) > .pergunta__figura { min-height: 70px; }
+  .presencial--tela .pergunta > .resultado {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    margin-top: clamp(8px, 1.6vh, 20px);
+    padding-top: clamp(8px, 1.6vh, 20px);
+  }
+  /* Na tela, quem acertou vira uma ficha: a borda ja diz quem errou. */
+  .presencial--tela .resultado__lista { display: flex; flex-wrap: wrap; gap: 6px; }
+  .presencial--tela .resultado__item {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: clamp(4px, 0.8vh, 8px) 12px;
+    font-size: clamp(13px, min(1.1vw, 2vh), 17px);
+  }
+  .presencial--tela .resultado__item .jogador__avatar { font-size: 1.3em; }
+  .presencial--tela .resultado__item.errou .resultado__tempo { display: none; }
+  .presencial--tela .resultado__tempo { white-space: nowrap; }
+  .presencial--tela .resultado__nome { white-space: nowrap; }
+
+  /* A classificacao divide a altura entre todos: com muita gente, cada linha
+     encolhe; e, quando nem assim cabe, vira duas colunas. */
+  .presencial--tela .placar {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .presencial--tela .placar__lista {
+    flex: 1 1 0;
+    min-height: 0;
+    grid-auto-rows: minmax(0, max-content);
+    align-content: start;
+    gap: clamp(4px, 1vh, 10px);
+  }
+  .presencial--tela .placar__item {
+    min-height: 0;
+    overflow: hidden;
+    padding: clamp(3px, 1.1vh, 16px) clamp(10px, 1.3vw, 18px);
+    font-size: clamp(14px, min(1.5vw, 2.6vh), 22px);
+  }
+  .presencial--tela .placar__avatar { font-size: clamp(18px, min(2.4vw, 4vh), 36px); }
+  .presencial--tela .placar__pontos { font-size: clamp(16px, min(2vw, 3.4vh), 30px); }
+  /* Duas colunas so quando a altura nao da: numa TV alta cabem mais linhas. */
+  @media (max-height: 899px) {
+    .presencial--tela .placar__lista:has(> :nth-child(11)) { grid-template-columns: 1fr 1fr; }
+    .presencial--tela .placar__lista:has(> :nth-child(11)) .placar__item { gap: 8px; font-size: clamp(13px, min(1vw, 2.2vh), 18px); }
+    .presencial--tela .placar__lista:has(> :nth-child(11)) .placar__pos { display: none; }
+    .presencial--tela .jogo__corpo:has(.placar__lista > :nth-child(11)) { grid-template-columns: minmax(0, 1fr) clamp(360px, 34vw, 560px); }
+    .presencial--tela .placar__lista:has(> :nth-child(11)) .placar__avatar { font-size: clamp(16px, min(1.6vw, 3vh), 26px); }
+    .presencial--tela .placar__lista:has(> :nth-child(11)) .placar__pontos { font-size: clamp(14px, min(1.3vw, 2.6vh), 22px); }
+  }
+  @media (min-height: 900px) {
+    .presencial--tela .placar__lista:has(> :nth-child(17)) { grid-template-columns: 1fr 1fr; }
+    .presencial--tela .placar__lista:has(> :nth-child(17)) .placar__item { gap: 8px; font-size: clamp(13px, min(1vw, 2.2vh), 18px); }
+    .presencial--tela .placar__lista:has(> :nth-child(17)) .placar__pos { display: none; }
+    .presencial--tela .jogo__corpo:has(.placar__lista > :nth-child(17)) { grid-template-columns: minmax(0, 1fr) clamp(360px, 34vw, 560px); }
+    .presencial--tela .placar__lista:has(> :nth-child(17)) .placar__avatar { font-size: clamp(16px, min(1.6vw, 3vh), 26px); }
+    .presencial--tela .placar__lista:has(> :nth-child(17)) .placar__pontos { font-size: clamp(14px, min(1.3vw, 2.6vh), 22px); }
+  }
+
+  .presencial--tela .pergunta__figura img {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+}
 
 .placar__item.pontuou {
   border-color: var(--certo);
