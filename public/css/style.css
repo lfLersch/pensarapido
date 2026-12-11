@@ -690,6 +690,22 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 }
 .codigo-sala__aviso.visivel { opacity: 1; }
 
+.codigo-sala__qr { margin: 4px 0 18px; }
+.codigo-sala__qr img {
+  display: block;
+  width: clamp(170px, 32vw, 240px);
+  height: auto;
+  margin: 0 auto;
+  padding: 10px;
+  background: #fff;
+  border-radius: var(--raio);
+}
+.codigo-sala__qr figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+
 .contador {
   padding: 4px 11px;
   font-size: 13px;

@@ -2049,6 +2049,19 @@ function montarFormaResposta() {
 const resumoDaResposta = (modo, resposta) => (temFormaResposta(modo) && resposta === 'alternativas'
   ? '<span>🔠 <b>Alternativas</b></span>' : '');
 
+/** O link que entra direto na sala: o saguao abre com o codigo preenchido. */
+const linkDaSala = (codigo) => `${location.origin}/?sala=${encodeURIComponent(codigo)}`;
+
+/** Na tela do presencial, o QR code para quem chega entrar pelo celular. */
+function mostrarQrDaSala(sala) {
+  const mostrar = Boolean(sala.config.presencial && estado.eu?.lider);
+  $('codigo-qr').hidden = !mostrar;
+  if (!mostrar) return;
+  const src = `/api/qr?texto=${encodeURIComponent(linkDaSala(sala.codigo))}`;
+  const img = $('codigo-qr-img');
+  if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+}
+
 /** "📺 Presencial" no resumo, ou nada quando cada um joga no seu. */
 const resumoDoPresencial = (sim) => (sim ? '<span>📺 <b>Presencial</b>, lider na tela</span>' : '');
 
@@ -2277,6 +2290,7 @@ function renderizarSala() {
   if (!sala) return;
 
   $('codigo-texto').textContent = sala.codigo;
+  mostrarQrDaSala(sala);
 
   const modo = estado.config.modos.find((m) => m.id === sala.config.modo);
   // Categoria que entrou só com uma parte também conta.
@@ -5650,3 +5664,16 @@ function caiuFora(aviso) {
 carregarConfig().catch(() => {
   avisar('aviso-lobby', 'Nao consegui carregar as configuracoes. Recarregue a pagina.');
 });
+
+// Veio pelo QR code (ou por um link) da sala: abre o "Entrar" com o codigo ja
+// preenchido. Falta so o nickname — se ja tem um guardado, e so tocar em Entrar.
+(function entrarPeloLink() {
+  const params = new URLSearchParams(location.search);
+  const codigo = (params.get('sala') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+  if (!codigo) return;
+  history.replaceState(null, '', location.pathname);
+  inputCodigo.value = codigo;
+  $('painel-entrar').hidden = false;
+  if (inputNickname.value.trim().length < 2) inputNickname.focus();
+  else $('btn-entrar').focus();
+})();

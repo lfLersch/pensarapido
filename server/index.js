@@ -4,6 +4,7 @@ const path = require('path');
 const http = require('http');
 const crypto = require('crypto');
 const express = require('express');
+const QRCode = require('qrcode');
 const { Server } = require('socket.io');
 
 const {
@@ -45,6 +46,19 @@ const servidor = http.createServer(app);
 const io = new Server(servidor);
 
 app.use(express.static(path.join(__dirname, '..', 'public')));
+
+// O QR code da sala no presencial: a tela mostra, o celular aponta e cai no
+// saguao com o codigo ja preenchido. So endereços deste proprio jogo.
+app.get('/api/qr', async (req, res) => {
+  const texto = String(req.query.texto || '');
+  if (!texto || texto.length > 200 || !/^https?:\/\//.test(texto)) return res.status(400).end();
+  try {
+    const svg = await QRCode.toString(texto, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
+    res.type('image/svg+xml').set('Cache-Control', 'public, max-age=86400').send(svg);
+  } catch {
+    res.status(500).end();
+  }
+});
 
 // O cliente monta as telas de configuração a partir daqui.
 app.get('/api/config', (_req, res) => {
