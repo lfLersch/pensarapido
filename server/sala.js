@@ -364,7 +364,7 @@ const MODOS = [
     id: 'presente-grego',
     nome: 'Presente Grego',
     icone: '🎁',
-    descricao: 'Em equipes. Um de cada equipe ve a pergunta e leiloa quantas respostas o PARCEIRO consegue dizer — e o parceiro so descobre a pergunta no fim. O lance sobe ate alguem duvidar. Entregou o que prometeu: 10 para cada um da equipe. Nao entregou: 5 para cada um das outras equipes.',
+    descricao: 'Em equipes. Um de cada equipe ve a pergunta e leiloa quantas respostas os PARCEIROS conseguem dizer — e eles so descobrem a pergunta no fim. Em equipe de tres, os dois respondem juntos e somam. O lance sobe ate alguem duvidar. Entregou o que prometeu: 10 para cada um da equipe. Nao entregou: 5 para cada um das outras equipes.',
     disponivel: true,
     equipes: true
   },
@@ -1786,6 +1786,35 @@ class Sala {
   }
 
   /**
+   * Todos que respondem pela equipe. No Presente Grego e a equipe inteira
+   * menos quem leiloou: numa equipe de tres, quem leiloa aposta por DOIS, e os
+   * dois escrevem ao mesmo tempo — o que cada um acerta soma na mesma conta.
+   * Nos outros leiloes e uma pessoa so.
+   */
+  respondedoresDe(equipe) {
+    const primeiro = this.respondedorDe(equipe);
+    if (!primeiro) return [];
+    if (!this.ehPresenteGrego()) return [primeiro];
+    const leiloeiro = this.leiloeiroDe(equipe);
+    const gente = this.presentesDe(equipe);
+    // Comeca pelo da vez, para a ordem dos nomes acompanhar o giro.
+    const desde = gente.indexOf(primeiro);
+    return gente.slice(desde).concat(gente.slice(0, desde)).filter((id) => id !== leiloeiro);
+  }
+
+  /** Esta pessoa responde na entrega desta rodada? */
+  respondeNaEntrega(socketId) {
+    return Boolean(this.leilao && (this.leilao.respondedores || []).includes(socketId));
+  }
+
+  /** "Ana", "Ana e Bia", "Ana, Bia e Caio": quem responde, para as mensagens. */
+  nomesQueRespondem(ids, padrao) {
+    const nomes = ids.map((id) => this.jogadores.get(id)).filter(Boolean).map((j) => j.nickname);
+    if (!nomes.length) return padrao;
+    return nomes.length === 1 ? nomes[0] : `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}`;
+  }
+
+  /**
    * Alguém saiu no meio da partida: a equipe dele fica capenga e sai do leilão.
    * Se a rodada dependia dessa pessoa, ela não tem como terminar.
    */
@@ -1800,9 +1829,14 @@ class Sala {
 
     equipe.jogadores = equipe.jogadores.filter((id) => id !== socketId);
 
-    // Quem ia entregar o presente sumiu: a rodada não tem como terminar.
-    if (this.leilao && this.leilao.respondedor === socketId) {
-      return this.cancelarRodada('quem tinha sido desafiado saiu da sala');
+    // Quem ia entregar o presente sumiu: se era o unico, a rodada não tem
+    // como terminar. Numa equipe de tres o outro segue sozinho.
+    if (this.respondeNaEntrega(socketId)) {
+      this.leilao.respondedores = this.leilao.respondedores.filter((id) => id !== socketId);
+      if (!this.leilao.respondedores.length) {
+        return this.cancelarRodada('quem tinha sido desafiado saiu da sala');
+      }
+      this.leilao.respondedor = this.leilao.respondedores[0];
     }
     // Dando dicas: sem quem da as dicas a outra metade fica olhando para o teto.
     if (this.ehDandoDicas() && this.leilao && this.leilao.fechado
@@ -3611,6 +3645,7 @@ class Sala {
         ? {
             aposta: this.leilao.aposta,
             respondedor: this.leilao.respondedor,
+            respondedores: this.leilao.respondedores,
             equipeAposta: this.leilao.equipeAposta,
             equipeDuvidou: this.leilao.equipeDuvidou,
             // Dando dicas: aqui a dupla inteira escreve — uma metade manda as
@@ -3650,7 +3685,9 @@ class Sala {
       quemApostou: null,
       equipeDuvidou: null,   // quem chamou o blefe
       quemDuvidou: null,
-      respondedor: null,    // quem vai ter que entregar
+      respondedor: null,    // quem vai ter que entregar (o primeiro, se forem varios)
+      respondedores: [],    // Presente Grego: a equipe toda menos quem leiloou
+      entregues: new Set(), // o que a equipe ja entregou, somando todo mundo
       // O "duvido" fecha o leilão na hora, mas a pergunta só abre alguns
       // segundos depois. Sem esta trava, um lance atrasado entrava nessa
       // brecha e trocava quem tinha sido desafiado.
@@ -3716,7 +3753,8 @@ class Sala {
       icone: equipe.icone,
       cor: equipe.cor,
       leiloeiro: cracha(this.leiloeiroDe(equipe)),
-      respondedor: cracha(this.respondedorDe(equipe))
+      respondedor: cracha(this.respondedorDe(equipe)),
+      respondedores: this.respondedoresDe(equipe).map(cracha).filter(Boolean)
     };
   }
 
@@ -3846,6 +3884,7 @@ class Sala {
     const jogador = this.jogadores.get(socketId);
     const equipe = this.equipePorId(equipeId);
     const parceiro = this.jogadores.get(this.respondedorDe(equipe));
+    const parceiros = this.nomesQueRespondem(this.respondedoresDe(equipe), 'a equipe');
 
     this.emitir('leilao:lance', {
       equipeId,
@@ -3860,7 +3899,7 @@ class Sala {
       ? `${nome} faz ${outro} acertar em ${aposta} ${aposta === 1 ? 'dica' : 'dicas'}.`
       : this.ehLeilaoGeral()
         ? `${nome} apostou que diz ${aposta} sozinho.`
-        : `${nome} apostou que ${outro} diz ${aposta}.`);
+        : `${nome} apostou que ${parceiros} ${this.respondedoresDe(equipe).length > 1 ? 'dizem' : 'diz'} ${aposta}.`);
 
     this.avancarLance();
   }
@@ -3955,6 +3994,7 @@ class Sala {
     this.leilao.quemDuvidou = quemDuvidou;
     this.leilao.equipeDuvidou = equipeDuvidou;
     this.leilao.respondedor = respondedor;
+    this.leilao.respondedores = this.respondedoresDe(desafiada);
     // A rodada passa a pedir exatamente o que foi prometido. No Dando dicas
     // nao: la a rodada pede UMA palavra, e o lance e o teto de dicas que quem
     // ganhou tem para arrancar essa palavra do parceiro.
@@ -3972,7 +4012,8 @@ class Sala {
       quemDuvidou,
       nicknameDuvidou: duvidoso ? duvidoso.nickname : '',
       respondedor,
-      nicknameRespondedor: vitima ? vitima.nickname : '',
+      respondedores: this.leilao.respondedores,
+      nicknameRespondedor: this.nomesQueRespondem(this.leilao.respondedores, vitima ? vitima.nickname : ''),
       // Dando dicas: a mesa acompanha os dois lados da dupla que levou.
       dicador: this.ehDandoDicas() ? this.leilao.quemApostou : null,
       nicknameDicador: dicador ? dicador.nickname : '',
@@ -3984,7 +4025,8 @@ class Sala {
       : this.ehLeilaoGeral()
         ? `Ninguem cobriu! ${vitima ? vitima.nickname : 'Quem levou o leilao'} tem que dizer ${this.leilao.aposta}.`
         : `${duvidoso ? duvidoso.nickname : 'Alguem'} duvidou! ${
-          vitima ? vitima.nickname : 'O parceiro'} tem que dizer ${this.leilao.aposta}.`, true);
+          this.nomesQueRespondem(this.leilao.respondedores, 'O parceiro')} ${
+          this.leilao.respondedores.length > 1 ? 'tem que dizer, juntos,' : 'tem que dizer'} ${this.leilao.aposta}.`, true);
 
     // Agora a pergunta pode ser pública: a mesa inteira assiste à entrega.
     // O desvio do `mostrarPergunta` só vale saindo da tela de categoria, então
@@ -4400,7 +4442,7 @@ class Sala {
     // Nos leilões quem responde é só quem levou o leilão. Se os outros
     // pudessem escrever, soprariam a lista inteira.
     if (this.ehLeilao() && this.estado === 'pergunta') {
-      if (!this.leilao || socketId !== this.leilao.respondedor) {
+      if (!this.respondeNaEntrega(socketId)) {
         return { erro: 'So quem foi desafiado responde esta rodada.' };
       }
     }
@@ -4456,9 +4498,12 @@ class Sala {
     // um item só; na Escalada há vários e cada um conta uma vez.
     // No Carrossel a lista do que já foi dito é de todos: o que um respondeu
     // não serve para o próximo.
+    // Nos leiloes a conta e da equipe: o que um parceiro ja disse nao vale de novo.
     const jaTenho = this.ehCarrossel()
       ? this.itensUsados
-      : (this.progresso.get(socketId) || new Set());
+      : this.ehLeilao() && this.estado === 'pergunta' && this.leilao
+        ? this.leilao.entregues
+        : (this.progresso.get(socketId) || new Set());
     let novoItem = -1;
     let repetido = -1;
     let perto = false;
@@ -4517,10 +4562,12 @@ class Sala {
     // Cada acerto é público, porque a mesa inteira está torcendo.
     if (this.ehLeilao() && this.estado === 'pergunta') {
       if (novoItem >= 0) return this.acertoNoPresente(socketId, jogador, novoItem);
-      if (perto) return { veredito: 'quase', dica: mascaraDeAcerto(limpo, quaseAlvo) };
+      // O que bateu certinho num item ja entregue e repetido, mesmo que
+      // lembre de leve outro item da lista.
       if (repetido >= 0) {
         return { veredito: 'repetido', item: this.perguntaAtual.itens[repetido].oficial };
       }
+      if (perto) return { veredito: 'quase', dica: mascaraDeAcerto(limpo, quaseAlvo) };
       this.publicarChat(jogador, limpo);
       return { veredito: 'chat' };
     }
@@ -4935,6 +4982,8 @@ class Sala {
     meus.add(indice);
     this.progresso.set(socketId, meus);
     this.itensUsados.add(indice);
+    this.leilao.entregues.add(indice);
+    const entregues = this.leilao.entregues.size;
 
     const nomeItem = this.perguntaAtual.itens[indice].oficial;
     const aposta = this.leilao.aposta;
@@ -4949,15 +4998,16 @@ class Sala {
     });
     this.emitir('presente:progresso', {
       jogadorId: socketId,
+      nickname: jogador.nickname,
       item: nomeItem,
-      quantos: meus.size,
+      quantos: entregues,
       aposta
     });
 
     // Entregou o prometido: não faz sentido segurar o resto do relógio.
-    if (meus.size >= aposta) this.agendar(() => this.encerrarRodada(), MS_APOS_ULTIMO);
+    if (entregues >= aposta) this.agendar(() => this.encerrarRodada(), MS_APOS_ULTIMO);
 
-    return { veredito: 'item', item: nomeItem, quantos: meus.size, necessarias: aposta };
+    return { veredito: 'item', item: nomeItem, quantos: entregues, necessarias: aposta };
   }
 
   publicarChat(jogador, texto) {
@@ -5111,7 +5161,7 @@ class Sala {
     const leilao = this.leilao;
     if (!leilao || !leilao.respondedor) return;
 
-    leilao.ditas = (this.progresso.get(leilao.respondedor) || new Set()).size;
+    leilao.ditas = leilao.entregues.size;
     leilao.conseguiu = leilao.ditas >= leilao.aposta;
     leilao.premio = leilao.conseguiu ? PONTOS_LEILAO : CONSOLO_LEILAO;
 
@@ -5121,8 +5171,11 @@ class Sala {
       : this.equipes.filter((e) => e.id !== leilao.equipeAposta).flatMap((e) => e.jogadores);
     this.pagarLeilao(ids, leilao.premio);
 
-    const entregador = this.jogadores.get(leilao.respondedor);
-    if (entregador && leilao.conseguiu) entregador.acertos += 1;
+    if (!leilao.conseguiu) return;
+    for (const id of leilao.respondedores) {
+      const entregador = this.jogadores.get(id);
+      if (entregador) entregador.acertos += 1;
+    }
   }
 
   /**
@@ -5159,7 +5212,7 @@ class Sala {
     const leilao = this.leilao;
     if (!leilao || !leilao.respondedor) return;
 
-    leilao.ditas = (this.progresso.get(leilao.respondedor) || new Set()).size;
+    leilao.ditas = leilao.entregues.size;
     leilao.conseguiu = leilao.ditas >= leilao.aposta;
     leilao.premio = leilao.conseguiu ? PONTOS_LEILAO : 0;
     leilao.consolo = leilao.conseguiu ? 0 : CONSOLO_LEILAO;
@@ -5295,7 +5348,7 @@ class Sala {
       return dupla && this.leilao.fora.includes(dupla.id) ? 'passou' : null;
     }
 
-    if (this.leilao.respondedor === socketId) return 'respondeu';
+    if (this.respondeNaEntrega(socketId)) return 'respondeu';
     if (this.leilao.quemApostou === socketId) return 'apostou';
     if (this.leilao.quemDuvidou === socketId && !this.ehLeilaoGeral()) return 'duvidou';
     if (this.ehLeilaoGeral()) {
@@ -5317,6 +5370,7 @@ class Sala {
       consolo: l.consolo || 0,
       conseguiu: l.conseguiu,
       respondedor: l.respondedor,
+      respondedores: l.respondedores,
       equipeAposta: l.equipeAposta,
       equipeDuvidou: l.equipeDuvidou,
       equipeVencedora: l.conseguiu ? l.equipeAposta : l.equipeDuvidou,
@@ -5597,16 +5651,16 @@ class Sala {
         : `${nome} disse ${l.ditas} de ${l.aposta} — leva ${l.premio} pts, e cada um dos outros leva ${l.consolo}`;
     } else if (this.ehPresenteGrego()) {
       const l = this.leilao;
-      const entregador = this.jogadores.get(l.respondedor);
-      const nome = entregador ? entregador.nickname : 'Quem foi desafiado';
+      const nome = this.nomesQueRespondem(l.respondedores, 'Quem foi desafiado');
+      const varios = l.respondedores.length > 1;
       const dono = this.equipePorId(l.conseguiu ? l.equipeAposta : l.equipeDuvidou);
       listaCompleta = embaralhar(
         pergunta.itens.filter((_, i) => !this.itensUsados.has(i)).map((i) => i.oficial)
       ).slice(0, 12);
       const quantas = `${l.aposta} ${l.aposta === 1 ? 'resposta' : 'respostas'}`;
       textoResposta = l.conseguiu
-        ? `${nome} entregou ${quantas} — a ${dono ? dono.nome : 'equipe'} leva ${l.premio} pts`
-        : `${nome} disse ${l.ditas} de ${l.aposta} — a ${dono ? dono.nome : 'equipe'} leva ${l.premio} pts por ter duvidado`;
+        ? `${nome} ${varios ? 'entregaram' : 'entregou'} ${quantas} — a ${dono ? dono.nome : 'equipe'} leva ${l.premio} pts`
+        : `${nome} ${varios ? 'disseram' : 'disse'} ${l.ditas} de ${l.aposta} — a ${dono ? dono.nome : 'equipe'} leva ${l.premio} pts por ter duvidado`;
     } else if (this.ehRanking()) {
       // A lista ainda tem voltas pela frente: mostrar o topo agora entregaria
       // as respostas das proximas. Entao so sai o que a mesa mesma ja disse,

@@ -2049,6 +2049,19 @@ function montarFormaResposta() {
 const resumoDaResposta = (modo, resposta) => (temFormaResposta(modo) && resposta === 'alternativas'
   ? '<span>🔠 <b>Alternativas</b></span>' : '');
 
+/** O link que entra direto na sala: o saguao abre com o codigo preenchido. */
+const linkDaSala = (codigo) => `${location.origin}/?sala=${encodeURIComponent(codigo)}`;
+
+/** Na tela do presencial, o QR code para quem chega entrar pelo celular. */
+function mostrarQrDaSala(sala) {
+  const mostrar = Boolean(sala.config.presencial && estado.eu?.lider);
+  $('codigo-qr').hidden = !mostrar;
+  if (!mostrar) return;
+  const src = `/api/qr?texto=${encodeURIComponent(linkDaSala(sala.codigo))}`;
+  const img = $('codigo-qr-img');
+  if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+}
+
 /** "📺 Presencial" no resumo, ou nada quando cada um joga no seu. */
 const resumoDoPresencial = (sim) => (sim ? '<span>📺 <b>Presencial</b>, lider na tela</span>' : '');
 
@@ -2277,6 +2290,7 @@ function renderizarSala() {
   if (!sala) return;
 
   $('codigo-texto').textContent = sala.codigo;
+  mostrarQrDaSala(sala);
 
   const modo = estado.config.modos.find((m) => m.id === sala.config.modo);
   // Categoria que entrou só com uma parte também conta.
@@ -4362,7 +4376,8 @@ function desenharEquipes(equipeDaVez, equipeDoLance) {
     if (equipe.id === equipeDaVez) item.classList.add('agora');
     if (equipe.id === equipeDoLance) item.classList.add('topo');
 
-    const meu = [equipe.leiloeiro, equipe.respondedor].some((p) => p && p.id === estado.eu?.id);
+    const quemResponde = equipe.respondedores?.length ? equipe.respondedores : [equipe.respondedor];
+    const meu = [equipe.leiloeiro, ...quemResponde].some((p) => p && p.id === estado.eu?.id);
     if (meu) item.classList.add('minha');
 
     const fora = (estado.presente.fora || []).includes(equipe.id);
@@ -4371,7 +4386,7 @@ function desenharEquipes(equipeDaVez, equipeDoLance) {
     const lance = estado.presente.lances?.[equipe.id];
     const selo = lance ? `<span class="presente__valor">${lance}</span>` : '';
     const nomes = (icone, titulo, pessoa) => `<span class="presente__papel" title="${titulo}">${
-      icone} ${escapar(pessoa ? pessoa.nickname : '—')}</span>`;
+      icone} ${escapar([].concat(pessoa).filter(Boolean).map((p) => p.nickname).join(' e ') || '—')}</span>`;
 
     item.innerHTML = leilaoGeral()
       ? `
@@ -4388,7 +4403,7 @@ function desenharEquipes(equipeDaVez, equipeDoLance) {
         : `
       <span class="presente__equipe-nome">${equipe.icone} ${escapar(equipe.nome)}</span>
       ${nomes('🔨', 'leiloa esta rodada', equipe.leiloeiro)}
-      ${nomes('🎁', 'responde esta rodada, sem ver a pergunta', equipe.respondedor)}
+      ${nomes('🎁', 'responde esta rodada, sem ver a pergunta', quemResponde)}
       ${selo}`;
     lista.appendChild(item);
   }
@@ -4475,6 +4490,7 @@ socket.on('leilao:fim', (dados) => {
   if (!estado.presente) return;
   estado.presente.aposta = dados.aposta;
   estado.presente.respondedor = dados.respondedor;
+  estado.presente.respondedores = dados.respondedores || [dados.respondedor];
 
   $('presente-forma').hidden = true;
   $('presente-fase').textContent = dandoDicas()
@@ -4486,7 +4502,14 @@ socket.on('leilao:fim', (dados) => {
   desenharEquipes(dados.equipeDuvidou, dados.equipeAposta);
 
   const vez = $('presente-vez');
-  const souEu = dados.respondedor === socket.id;
+  const quemResponde = dados.respondedores || [dados.respondedor];
+  const souEu = quemResponde.includes(socket.id);
+  const juntos = quemResponde.length > 1;
+  // Quem responde junto comigo: "Bia" no celular da Ana.
+  const parceiros = juntos
+    ? quemResponde.filter((id) => id !== socket.id)
+      .map((id) => (estado.placar || []).find((j) => j.id === id)?.nickname).filter(Boolean).join(' e ')
+    : '';
   const souODicador = dados.dicador === socket.id;
   vez.classList.toggle('minha', souEu || souODicador);
   vez.textContent = dandoDicas()
@@ -4501,7 +4524,9 @@ socket.on('leilao:fim', (dados) => {
         ? `Voce levou o leilao! Prepare-se para dizer ${dados.aposta}.`
         : `${dados.nicknameRespondedor} levou o leilao e tem que dizer ${dados.aposta}`)
       : (souEu
-        ? `${dados.nicknameDuvidou} duvidou de voce! Prepare-se para dizer ${dados.aposta}.`
+        ? (juntos
+          ? `${dados.nicknameDuvidou} duvidou! Voce e ${parceiros} tem que dizer ${dados.aposta}, juntos.`
+          : `${dados.nicknameDuvidou} duvidou de voce! Prepare-se para dizer ${dados.aposta}.`)
         : `${dados.nicknameDuvidou} duvidou · ${dados.nicknameRespondedor} tem que dizer ${dados.aposta}`);
 
   pararContagem();
@@ -4518,8 +4543,17 @@ function abrirEntregaDoPresente(presente) {
 
   if (dandoDicas()) return abrirEntregaDasDicas(presente);
 
-  const souEu = presente.respondedor === socket.id;
-  const quem = (estado.placar || []).find((j) => j.id === presente.respondedor);
+  const quemResponde = presente.respondedores?.length ? presente.respondedores : [presente.respondedor];
+  estado.presente.respondedores = quemResponde;
+  const souEu = quemResponde.includes(socket.id);
+  const nomeDe = (id) => (estado.placar || []).find((j) => j.id === id)?.nickname;
+  const nomesJuntos = (ids) => {
+    const n = ids.map(nomeDe).filter(Boolean);
+    return n.length > 1 ? `${n.slice(0, -1).join(', ')} e ${n[n.length - 1]}` : (n[0] || '');
+  };
+  const juntos = quemResponde.length > 1;
+  const quem = { nickname: nomesJuntos(quemResponde) };
+  const parceiros = nomesJuntos(quemResponde.filter((id) => id !== socket.id));
 
   $('presente').hidden = false;
   $('presente-forma').hidden = true;
@@ -4530,17 +4564,21 @@ function abrirEntregaDoPresente(presente) {
   const vez = $('presente-vez');
   vez.classList.toggle('minha', souEu);
   vez.textContent = souEu
-    ? `Voce prometeu ${presente.aposta}. Escreva no chat!`
-    : `${quem ? quem.nickname : (leilaoGeral() ? 'Quem levou o leilao' : 'A pessoa desafiada')
-      } tem que dizer ${presente.aposta}`;
+    ? (juntos
+      ? `Voce e ${parceiros}: ${presente.aposta} no total, somando os dois. Escreva no chat!`
+      : `Voce prometeu ${presente.aposta}. Escreva no chat!`)
+    : `${quem.nickname || (leilaoGeral() ? 'Quem levou o leilao' : 'A pessoa desafiada')
+      } ${juntos ? 'tem que dizer, juntos,' : 'tem que dizer'} ${presente.aposta}`;
 
   $('presente-entrega').hidden = false;
   $('presente-itens').innerHTML = '';
-  $('presente-rotulo').textContent = souEu ? 'suas respostas' : `respostas de ${quem ? quem.nickname : '…'}`;
+  $('presente-rotulo').textContent = juntos
+    ? 'respostas da equipe'
+    : souEu ? 'suas respostas' : `respostas de ${quem.nickname || '…'}`;
   atualizarEntrega(0, presente.aposta);
 
   if (souEu) destrancarChat(`Diga ${plural(presente.aposta, 'resposta', 'respostas')}…`);
-  else trancarChat(`${quem ? quem.nickname : 'Quem foi desafiado'} esta respondendo…`);
+  else trancarChat(`${quem.nickname || 'Quem foi desafiado'} ${juntos ? 'estao' : 'esta'} respondendo…`);
 }
 
 /**
@@ -4618,7 +4656,8 @@ function atualizarEntrega(quantos, aposta) {
 
 socket.on('presente:progresso', (dados) => {
   const el = criar('li', 'presente__item');
-  el.textContent = dados.item;
+  const juntos = (estado.presente?.respondedores || []).length > 1;
+  el.textContent = juntos && dados.nickname ? `${dados.item} · ${dados.nickname}` : dados.item;
   $('presente-itens').appendChild(el);
   atualizarEntrega(dados.quantos, dados.aposta);
 });
@@ -5650,3 +5689,16 @@ function caiuFora(aviso) {
 carregarConfig().catch(() => {
   avisar('aviso-lobby', 'Nao consegui carregar as configuracoes. Recarregue a pagina.');
 });
+
+// Veio pelo QR code (ou por um link) da sala: abre o "Entrar" com o codigo ja
+// preenchido. Falta so o nickname — se ja tem um guardado, e so tocar em Entrar.
+(function entrarPeloLink() {
+  const params = new URLSearchParams(location.search);
+  const codigo = (params.get('sala') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+  if (!codigo) return;
+  history.replaceState(null, '', location.pathname);
+  inputCodigo.value = codigo;
+  $('painel-entrar').hidden = false;
+  if (inputNickname.value.trim().length < 2) inputNickname.focus();
+  else $('btn-entrar').focus();
+})();

@@ -17,6 +17,16 @@
 
 const NOTAS = [
   {
+    versao: '1.39',
+    data: '2026-12-12',
+    titulo: 'Presencial com QR code e Presente Grego em trio',
+    itens: [
+      'No modo presencial a tela mostra um QR code na sala de espera: e so apontar a camera do celular para entrar, com o codigo ja preenchido.',
+      'A tela do presencial nao rola mais: a imagem, o resultado e a classificacao se ajustam para caber na altura da TV.',
+      'Presente Grego com equipes de tres: quem leiloa aposta pelos outros dois, e os dois respondem ao mesmo tempo. O que cada um acerta soma na conta da equipe.'
+    ]
+  },
+  {
     versao: '1.38',
     data: '2026-12-09',
     titulo: 'Carrossel alfabetizado, listas maiores e sugestoes',
