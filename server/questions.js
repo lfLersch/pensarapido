@@ -974,7 +974,7 @@ const QUESTOES = {
     { pergunta: 'Qual e o mar mais salgado do mundo?', resposta: 'Mar Morto', dif: 40 },
     { pergunta: 'Qual e o pais mais visitado do mundo por turistas?', resposta: 'Franca', dif: 45 },
     { pergunta: 'Qual e o estado brasileiro com o maior litoral?', resposta: 'Bahia', dif: 55 },
-    { pergunta: 'Qual regiao brasileira tem a menor area?', resposta: 'Sudeste', dif: 60 },
+    { pergunta: 'Qual regiao brasileira tem a menor area?', resposta: 'Sul', dif: 60 },
     { pergunta: 'Qual estado brasileiro faz fronteira com mais paises?', resposta: 'Amazonas', dif: 65 },
     { pergunta: 'Qual rio forma, na fronteira entre Brasil e Argentina, as maiores cataratas da America do Sul?', resposta: 'Rio Iguacu', aceita: ['Iguacu'], dif: 45 },
     { pergunta: 'Entre quais paises ficam as Cataratas do Iguacu?', resposta: 'Brasil e Argentina', dif: 40 },
@@ -6858,6 +6858,11 @@ for (const [categoria, novas] of Object.entries(require('./questoes-temas').QUES
 // Conhecimentos gerais: o banco no estilo do Show do Milhao, com as quatro
 // alternativas de cada pergunta (ver questoes-milhao.js).
 QUESTOES.gerais = require('./questoes-milhao').QUESTOES_MILHAO.slice();
+
+// As tres erradas escritas a mao para o modo Alternativas (ver erradas/).
+// Sem elas a errada sai sorteada do banco, e pergunta avulsa ganhava opcao
+// sem pe nem cabeca: a distancia da maratona com "NBA" e "NFL".
+require('./erradas').aplicar(QUESTOES);
 
 /* ------------------------------------------------------------------ *
  * Sobrenome basta.

@@ -23,11 +23,14 @@ const conferir = (nome, obtido, esperado) => {
     ok ? '' : '<-- esperava ' + JSON.stringify(esperado));
 };
 
-/** O corretor do chat daria as duas como a mesma resposta? */
+/** O corretor do chat daria as duas como a mesma resposta? Numero diferente
+ *  e outra coisa, como no chat: "PlayStation 4" nao acerta "PlayStation 5". */
 const parecidas = (a, b) => {
   const x = normalizar(a);
   const y = normalizar(b);
-  return x === y || distancia(x, y) / Math.max(x.length, y.length) < 0.1;
+  if (x === y) return true;
+  if (x.replace(/\D+/g, '') !== y.replace(/\D+/g, '')) return false;
+  return distancia(x, y) / Math.max(x.length, y.length) < 0.1;
 };
 
 /* ---------------- 1. Toda pergunta sai com quatro opcoes honestas ---------------- */
@@ -61,7 +64,9 @@ const parecidas = (a, b) => {
   conferir('bandeira: as erradas sao outros paises',
     erradasDe('bandeiras', bandeira).every((e) => paises.has(e)), true);
 
-  const capital = QUESTOES.geografia.find((q) => /^Qual e a capital/.test(q.pergunta));
+  // Sem as erradas escritas a mao (erradas/), que poem cidades grandes que nao
+  // sao capitais: o que se confere aqui e o sorteio.
+  const { erradas: _escritas, ...capital } = QUESTOES.geografia.find((q) => /^Qual e a capital/.test(q.pergunta));
   const capitais = new Set(QUESTOES.geografia.filter((q) => /^Qual e a capital/.test(q.pergunta)).map((q) => q.resposta));
   const deCapital = erradasDe('geografia', capital).filter((e) => capitais.has(e)).length;
   conferir('capital: as erradas sao capitais (pelo menos duas)', deCapital >= 2, true);

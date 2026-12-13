@@ -235,7 +235,10 @@ function numerosVizinhos(texto, pergunta, quantos = OPCOES - 1) {
   if (ehAno) {
     passos = [1, 2, 3, 4, 5, 6, 8, 10].map((d) => [d, -d]).flat();
   } else if (casas) {
-    const passo = 10 ** -casas;
+    // O passo vai na casa do numero, nao na ultima decimal: 42,195 da 41,195
+    // e 43,195, e nao 42,196 (que ninguem poe como errada); 3,14 da 3,24.
+    const ordem = Math.floor(Math.log10(Math.abs(valor) || 1));
+    const passo = Math.max(10 ** -casas, 10 ** (ordem - 1), ordem >= 1 ? 1 : 0);
     passos = [1, 2, 3, 5].map((d) => [d * passo, -d * passo]).flat();
   } else if (Math.abs(valor) <= 20) {
     passos = [1, 2, 3, 4].map((d) => [d, -d]).flat();
@@ -266,10 +269,16 @@ function numerosVizinhos(texto, pergunta, quantos = OPCOES - 1) {
 
 /* ------------------------------ As parecidas ------------------------------ */
 
+/** Os algarismos da forma, na ordem: "42,195 km" -> "42195". */
+const algarismos = (forma) => forma.replace(/\D+/g, '');
+
 /** Duas formas que o corretor do chat confundiria. */
 function confunde(a, b) {
   if (!a || !b) return false;
   if (a === b) return true;
+  // Numero diferente e outra coisa, como no chat: "43,195 km" nao e erro de
+  // digitacao de "42,195 km", nem "Toy Story 2" de "Toy Story 3".
+  if (algarismos(a) !== algarismos(b)) return false;
   const maior = Math.max(a.length, b.length);
   if (Math.abs(a.length - b.length) > LIMITE_QUASE * maior) return false;
   return distancia(a, b) / maior <= LIMITE_QUASE;
