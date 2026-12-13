@@ -357,7 +357,32 @@ const SECRETAS = [
   { categoria: 'esportes', pergunta: 'Sete titulos de Mr. Olympia, filmes de acao e governo da California marcam qual fisiculturista nascido na Austria?', resposta: 'Arnold Schwarzenegger', aceita: ['Arnold', 'Schwarzenegger'] },
   { categoria: 'esportes', pergunta: 'Barra nas costas, joelhos dobrados e quadril abaixo da linha do joelho: qual exercicio e chamado de rei da academia?', resposta: 'Agachamento', aceita: ['Agachamento livre'] },
   { categoria: 'esportes', pergunta: 'Proteina do soro do leite batida na coqueteleira depois do treino e o suplemento mais vendido de academia, qual e?', resposta: 'Whey protein', aceita: ['Whey'] },
-  { categoria: 'esportes', pergunta: 'Halteres, esteira, leg press e espelho para tirar foto ficam em qual lugar onde se faz musculacao?', resposta: 'Academia', aceita: [] }
+  { categoria: 'esportes', pergunta: 'Halteres, esteira, leg press e espelho para tirar foto ficam em qual lugar onde se faz musculacao?', resposta: 'Academia', aceita: [] },
+  /* ----------------------- Curiosidades ----------------------- */
+  { categoria: 'historia', pergunta: 'Edwin Hubble, astronomo americano, batiza qual tipo de objeto lancado pela NASA em 1990 que fotografa galaxias distantes da orbita da Terra?', resposta: 'Telescopio espacial', aceita: ['Telescopio', 'Telescopio Hubble'] },
+  { categoria: 'historia', pergunta: 'Harald Dente Azul, rei viking que unificou a Dinamarca, emprestou o apelido a qual tecnologia sem fio que liga fones e celulares?', resposta: 'Bluetooth', aceita: [] },
+  { categoria: 'historia', pergunta: 'Big Ben, em Londres, nao e a torre nem o relogio do Parlamento: o apelido pertence a qual peca de bronze de treze toneladas?', resposta: 'Sino', aceita: ['O sino', 'Grande sino'] },
+  { categoria: 'historia', pergunta: 'Mausolo, rei da Caria, ganhou um tumulo tao gigante em Halicarnasso que o nome dele virou sinonimo de que tipo de construcao funeraria?', resposta: 'Mausoleu', aceita: ['Jazigo'] },
+  { categoria: 'historia', pergunta: 'Zeppelin, conde alemao, batiza qual aeronave mais leve que o ar, cheia de gas, como o Hindenburg que pegou fogo em 1937?', resposta: 'Dirigivel', aceita: ['Balao dirigivel'] },
+  { categoria: 'historia', pergunta: 'Gillette, sobrenome de um empresario americano, virou no Brasil o nome popular de qual objeto descartavel usado para fazer a barba?', resposta: 'Lamina de barbear', aceita: ['Lamina'] },
+  { categoria: 'historia', pergunta: 'Simon Bolivar, o libertador venezuelano que lutou contra a Espanha, empresta o nome a qual pais andino sem saida para o mar, com capital em Sucre?', resposta: 'Bolivia', aceita: [] },
+  { categoria: 'historia', pergunta: 'Alfred Nobel, quimico sueco que criou o premio mais famoso da ciencia, ficou rico inventando qual explosivo de bastao em 1867?', resposta: 'Dinamite', aceita: [] },
+  { categoria: 'historia', pergunta: 'Pinguim de mascote, codigo aberto e servidores do mundo todo: o sistema operacional tirou o nome de qual programador finlandes?', resposta: 'Linus Torvalds', aceita: ['Linus', 'Torvalds'] },
+  { categoria: 'ciencia', pergunta: 'Kelvin, titulo de nobreza de William Thomson, e a unidade do Sistema Internacional que mede qual grandeza, com zero absoluto e tudo?', resposta: 'Temperatura', aceita: ['Temperatura absoluta'] },
+  { categoria: 'ciencia', pergunta: 'Alessandro Volta, italiano que inventou a pilha, batiza a unidade de qual grandeza eletrica medida em tomadas de 127 ou 220?', resposta: 'Tensao eletrica', aceita: ['Tensao', 'Voltagem', 'Diferenca de potencial'] },
+  { categoria: 'ciencia', pergunta: 'Heinrich Hertz, alemao que provou que as ondas de radio existem, batiza a unidade de qual grandeza que diz quantas vezes algo vibra por segundo?', resposta: 'Frequencia', aceita: [] },
+  { categoria: 'ciencia', pergunta: 'Julius Petri, assistente de Robert Koch, batiza qual recipiente redondo e raso de vidro, com tampa, onde se cultivam bacterias no laboratorio?', resposta: 'Placa de Petri', aceita: ['Placa', 'Disco de Petri'] },
+  { categoria: 'ciencia', pergunta: 'Dia mais longo que o ano, nuvens de acido sulfurico e o planeta mais quente do Sistema Solar: qual vizinho da Terra e esse?', resposta: 'Venus', aceita: [] },
+  { categoria: 'ciencia', pergunta: 'Aneis enormes de gelo e uma densidade tao baixa que boiaria numa banheira gigante: qual planeta, o sexto a partir do Sol, e esse?', resposta: 'Saturno', aceita: [] },
+  { categoria: 'ciencia', pergunta: 'Descoberto num eclipse de 1868 no espectro do Sol antes de existir na Terra, qual gas nobre enche baloes e afina a voz?', resposta: 'Helio', aceita: [] },
+  { categoria: 'ciencia', pergunta: 'Ferradura no pescoco, presa aos musculos da lingua: qual e o unico osso humano que nao se encaixa em nenhum outro osso?', resposta: 'Hioide', aceita: ['Osso hioide'] },
+  { categoria: 'animais', pergunta: 'Pavilhao auricular, a orelha que fica para fora da cabeca, aparece em uma unica classe de vertebrados, a que amamenta os filhotes. Qual e ela?', resposta: 'Mamiferos', aceita: ['Mamifero'] },
+  { categoria: 'animais', pergunta: 'Asas batendo mais de cinquenta vezes por segundo, nectar das flores e voo de re: qual passarinho e o unico que voa para tras?', resposta: 'Beija-flor', aceita: ['Colibri', 'Beija flor'] },
+  { categoria: 'animais', pergunta: 'Macho gravido, bolsa na barriga e cabeca de cavalo num corpo de peixe: qual animal marinho da a luz pelo pai?', resposta: 'Cavalo-marinho', aceita: ['Cavalo marinho'] },
+  { categoria: 'animais', pergunta: 'Bico de pato, ovos, nenhum mamilo e esporao venenoso nas patas: qual mamifero australiano estranho e esse?', resposta: 'Ornitorrinco', aceita: [] },
+  { categoria: 'animais', pergunta: 'Urso-d\'agua microscopico de oito patas que aguentou o vacuo e a radiacao do espaco: qual e o nome desse bichinho quase indestrutivel?', resposta: 'Tardigrado', aceita: ['Tardigrados'] },
+  { categoria: 'animais', pergunta: 'Eucalipto o dia inteiro, vinte horas de sono e impressoes digitais quase iguais as humanas: qual marsupial australiano e esse?', resposta: 'Coala', aceita: [] },
+  { categoria: 'comidas', pergunta: 'Abelhas, favo e potes com mais de tres mil anos achados ainda comestiveis em tumbas egipcias: qual alimento quase nunca estraga?', resposta: 'Mel', aceita: [] }
 ];
 
 module.exports = { SECRETAS };
