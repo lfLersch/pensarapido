@@ -6855,6 +6855,13 @@ for (const [categoria, novas] of Object.entries(require('./questoes-temas').QUES
   (QUESTOES[categoria] = QUESTOES[categoria] || []).push(...novas);
 }
 
+// Curiosidades: "o unico que..." e "o nome de fulano batiza o que?"
+// (ver questoes-curiosidades.js), ja com as erradas das Alternativas.
+for (const [categoria, novas] of Object.entries(require('./questoes-curiosidades').QUESTOES_CURIOSIDADES)) {
+  if (!CATEGORIAS.some((c) => c.id === categoria)) throw new Error(`questoes-curiosidades: categoria desconhecida "${categoria}"`);
+  QUESTOES[categoria].push(...novas);
+}
+
 // Conhecimentos gerais: o banco no estilo do Show do Milhao, com as quatro
 // alternativas de cada pergunta (ver questoes-milhao.js).
 QUESTOES.gerais = require('./questoes-milhao').QUESTOES_MILHAO.slice();
