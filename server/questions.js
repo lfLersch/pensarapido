@@ -126,9 +126,8 @@ const CATEGORIAS = [
       { id: 'comida', nome: 'Comida e bebida', icone: '🍔' },
       { id: 'outras', nome: 'Outras', icone: '🏪' }
     ] },
-  // Sem foto em public/img a categoria some (ver CARROS, mais abaixo).
-  { id: 'carros', nome: 'Carros', icone: '🚗', cor: '#0891b2',
-    subs: [{ id: 'lado', nome: 'De lado', icone: '↔️' }, { id: 'frente', nome: 'De frente', icone: '🚘' }] },
+  // Sem foto a categoria some (ver CARROS, mais abaixo).
+  { id: 'carros', nome: 'Carros', icone: '🚗', cor: '#0891b2' },
   { id: 'animais', nome: 'Animais', icone: '🐾', cor: '#84cc16' },
   { id: 'comidas', nome: 'Comidas', icone: '🍔', cor: '#fb7185',
     subs: [
@@ -467,14 +466,13 @@ const LETRAS_MUSICA = [
 /* ------------------------------------------------------------------ *
  * Carros: [modelo, outras formas aceitas, dificuldade].
  *
- * Cada carro vira duas perguntas, uma com a foto de lado e outra com a de
- * frente: /img/carro-lado-<modelo>.jpg e /img/carro-frente-<modelo>.jpg (ou
- * .png, .webp...), o nome que o npm run baixar-imagens da para
- * carros-para-baixar.txt.
+ * Cada carro vira uma pergunta com uma foto dele (de lado, de frente ou na
+ * diagonal). A foto vem de FOTOS_CARROS, um arquivo do Wikimedia Commons, ou
+ * de public/img/carro-<modelo>.jpg (ou .png, .webp...), o nome que o
+ * npm run baixar-imagens da para carros-para-baixar.txt.
  *
- * So entra no jogo a foto que ja esta em public/img: carro sem foto fica de
- * fora, e a categoria so aparece com 15 modelos fotografados (ver o fim do
- * arquivo).
+ * Carro sem foto fica de fora, e a categoria so aparece com 15 modelos
+ * fotografados (ver o fim do arquivo).
  * ------------------------------------------------------------------ */
 const CARROS = [
   ['Volkswagen Fusca', ['Fusca', 'Beetle', 'VW Fusca'], 10],
@@ -525,25 +523,35 @@ const arquivoDoCarro = (modelo) => modelo
   .toLowerCase().replace(/['’]/g, '')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-const VISTAS_DO_CARRO = ['lado', 'frente'];
+// Modelo -> arquivo do Wikimedia Commons escolhido para a pergunta.
+const FOTOS_CARROS = {
+};
 
-/** A foto do carro em public/img, em qualquer extensao, ou null. */
-function fotoDoCarro(vista, modelo) {
-  const base = `carro-${vista}-${arquivoDoCarro(modelo)}`;
+/** Miniatura de 500px de um arquivo do Commons, no formato das outras perguntas. */
+function miniaturaCommons(arquivo) {
+  const nome = arquivo.replace(/ /g, '_');
+  const md5 = require('crypto').createHash('md5').update(nome).digest('hex');
+  const caminho = encodeURIComponent(nome).replace(/%2C/g, ',').replace(/%28/g, '(').replace(/%29/g, ')');
+  return `https://upload.wikimedia.org/wikipedia/commons/thumb/${md5[0]}/${md5.slice(0, 2)}/${caminho}/500px-${caminho}`;
+}
+
+/** A foto do carro: a do Commons, se houver, ou a de public/img em qualquer extensao, ou null. */
+function fotoDoCarro(modelo) {
+  if (FOTOS_CARROS[modelo]) return miniaturaCommons(FOTOS_CARROS[modelo]);
+  const base = `carro-${arquivoDoCarro(modelo)}`;
   const pasta = require('path').join(__dirname, '..', 'public', 'img');
   const ext = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif']
     .find((e) => require('fs').existsSync(require('path').join(pasta, base + e)));
   return ext ? `/img/${base}${ext}` : null;
 }
 
-const perguntasCarros = VISTAS_DO_CARRO.flatMap((vista) => CARROS.map(([modelo, aceita, dif]) => ({
+const perguntasCarros = CARROS.map(([modelo, aceita, dif]) => ({
   pergunta: 'Que carro e este?',
-  sub: vista,
-  imagem: fotoDoCarro(vista, modelo),
+  imagem: fotoDoCarro(modelo),
   resposta: modelo,
   aceita,
   dif
-}))).filter((q) => q.imagem);
+})).filter((q) => q.imagem);
 
 /* ------------------------------------------------------------------ */
 
@@ -7046,14 +7054,12 @@ for (const [idCategoria, perguntas] of Object.entries(QUESTOES)) {
 }
 
 
-// Carros so aparece com foto: a parte (De lado, De frente) sem nenhuma some, e
-// a categoria com menos de MINIMO_DE_CARROS modelos fotografados sai da lista
-// — com poucos, a partida repetiria o mesmo carro.
+// Carros so aparece com MINIMO_DE_CARROS modelos fotografados: com poucos, a
+// partida repetiria o mesmo carro.
 {
   const MINIMO_DE_CARROS = 15;
   const carros = CATEGORIAS.find((c) => c.id === 'carros');
-  carros.subs = carros.subs.filter((s) => perguntasCarros.some((q) => q.sub === s.id));
-  if (new Set(perguntasCarros.map((q) => q.resposta)).size < MINIMO_DE_CARROS) {
+  if (perguntasCarros.length < MINIMO_DE_CARROS) {
     CATEGORIAS.splice(CATEGORIAS.indexOf(carros), 1);
     delete QUESTOES.carros;
   }
