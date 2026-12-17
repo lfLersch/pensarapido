@@ -15,7 +15,8 @@
     "creditos": "node testes/creditos.js",
     "imagens-locais": "node testes/imagens-locais.js",
     "nome-cantado": "node testes/nome-cantado.js",
-    "tempos-audio": "python testes/tempos_audio.py"
+    "tempos-audio": "python testes/tempos_audio.py",
+    "transcrever": "python testes/transcrever_ui.py"
   },
   "dependencies": {
     "express": "^4.19.2",

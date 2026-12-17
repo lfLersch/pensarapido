@@ -258,6 +258,49 @@ def frases(palavras):
                      for l in linhas) + '\n'
 
 
+def processar(caminho, modelo, saida=SAIDA, estilo=None, lingua=None, sensibilidade=0.2,
+              so_vozes=False, sem_texto=False):
+    """Faz uma musica e grava <nome>.json (e .txt) em saida. Devolve os dados.
+
+    modelo: uma funcao que devolve o modelo do whisper (so e chamada se
+    precisar, para nao carregar o modelo a toa no --so-vozes).
+    """
+    nome = nome_de(caminho)
+    audio = ler(caminho)
+    dados = {'arquivo': os.path.relpath(caminho, RAIZ).replace(os.sep, '/'),
+             'duracao': r2(len(audio) / TAXA),
+             'vozes': vozes(audio, sensibilidade)}
+    if not so_vozes:
+        if lingua is None and (estilo or {}).get(nome) in NACIONAIS:
+            lingua = 'pt'
+        palavras, dados['lingua'] = reconhecer(modelo(), audio, lingua)
+        dados['canto'] = juntar(palavras)
+        if not sem_texto:
+            with open(os.path.join(saida, f'{nome}.txt'), 'w', encoding='utf8') as f:
+                f.write(frases(palavras))
+        else:
+            for p in palavras:
+                del p['palavra']
+        dados['palavras'] = palavras
+    destino = os.path.join(saida, f'{nome}.json')
+    with open(destino + '.tmp', 'w', encoding='utf8') as f:
+        json.dump(dados, f, ensure_ascii=False, indent=1)
+    os.replace(destino + '.tmp', destino)
+    return dados
+
+
+class Modelo:
+    """Carrega o modelo na primeira vez que e pedido e guarda."""
+
+    def __init__(self, nome):
+        self.nome, self.modelo = nome, None
+
+    def __call__(self):
+        if self.modelo is None:
+            self.modelo = carregar(self.nome)
+        return self.modelo
+
+
 def main():
     ap = argparse.ArgumentParser(description='Tempo das vozes e das palavras de um audio.')
     ap.add_argument('audios', nargs='*', help='nomes de musica ou caminhos; vazio = todas')
@@ -274,38 +317,16 @@ def main():
     os.makedirs(args.saida, exist_ok=True)
     estilo = estilos()
     lista = arquivos(args.audios)
-    modelo = None
+    modelo = Modelo(args.modelo)
     feitos = 0
 
     for i, caminho in enumerate(lista, 1):
         nome = nome_de(caminho)
-        destino = os.path.join(args.saida, f'{nome}.json')
-        if os.path.exists(destino) and not args.forcar:
+        if os.path.exists(os.path.join(args.saida, f'{nome}.json')) and not args.forcar:
             continue
         inicio = time.time()
-        audio = ler(caminho)
-        dados = {'arquivo': os.path.relpath(caminho, RAIZ).replace(os.sep, '/'),
-                 'duracao': r2(len(audio) / TAXA),
-                 'vozes': vozes(audio, args.sensibilidade)}
-
-        if not args.so_vozes:
-            if modelo is None:
-                modelo = carregar(args.modelo)
-            lingua = args.lingua or ('pt' if estilo.get(nome) in NACIONAIS else None)
-            palavras, dados['lingua'] = reconhecer(modelo, audio, lingua)
-            dados['canto'] = juntar(palavras)
-            if not args.sem_texto:
-                with open(os.path.join(args.saida, f'{nome}.txt'), 'w', encoding='utf8') as f:
-                    f.write(frases(palavras))
-            else:
-                for p in palavras:
-                    del p['palavra']
-            dados['palavras'] = palavras
-
-        tmp = destino + '.tmp'
-        with open(tmp, 'w', encoding='utf8') as f:
-            json.dump(dados, f, ensure_ascii=False, indent=1)
-        os.replace(tmp, destino)
+        dados = processar(caminho, modelo, args.saida, estilo, args.lingua, args.sensibilidade,
+                          args.so_vozes, args.sem_texto)
         feitos += 1
         resumo = f"{len(dados['vozes'])} trechos de voz"
         if 'palavras' in dados:

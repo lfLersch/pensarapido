@@ -1,8 +1,8 @@
 @echo off
-rem Transcreve as musicas de public\audio com o tempo de cada palavra.
-rem Dois cliques e pronto: confere o que precisa, instala o que falta e roda.
-rem Os resultados vao para transcricoes\tempos (fora do repositorio).
-rem Detalhes: testes\tempos_audio.py
+rem Abre a pagina para transcrever as musicas de public\audio com o tempo de
+rem cada palavra. Dois cliques: confere o que precisa, instala o que falta e
+rem abre o navegador. Os resultados vao para transcricoes\tempos (fora do
+rem repositorio). Detalhes: testes\transcrever_ui.py e testes\tempos_audio.py
 
 chcp 65001 >nul
 cd /d "%~dp0"
@@ -42,20 +42,9 @@ if errorlevel 1 (
 )
 
 echo.
-echo Quais musicas? Escreva os nomes separados por espaco, como no arquivo
-echo sem o "musica-" e o ".mp3"  (ex.: in-the-end bad-guy evidencias)
-echo ou so aperte Enter para fazer todas. As que ja foram feitas sao puladas.
+echo Abrindo a pagina no navegador. Escolha a musica e clique em Transcrever.
+echo Na primeira transcricao o modelo (uns 1,5 GB) e baixado da internet.
+echo Deixe esta janela aberta enquanto usa a pagina; fechar ela para tudo.
 echo.
-set "MUSICAS="
-set /p "MUSICAS=Musicas: "
-
-echo.
-echo Na primeira vez o modelo (uns 1,5 GB) e baixado da internet.
-echo Pode fechar a janela no meio: na proxima vez continua de onde parou.
-echo.
-%PY% testes\tempos_audio.py %MUSICAS%
-
-echo.
-echo Resultados em transcricoes\tempos: um .txt para ler e um .json com os tempos.
-if exist transcricoes\tempos start "" transcricoes\tempos
+%PY% testes\transcrever_ui.py
 pause
