@@ -1,0 +1,205 @@
+"""
+Diz em que segundos de um audio tem voz e em que segundos cada palavra e dita.
+
+Para cada arquivo, escreve `transcricoes/tempos/<nome>.json` (pasta fora do
+repositorio, como as transcricoes do `npm run nome-cantado`):
+
+    {
+      "arquivo": "public/audio/musica-hey-jude.mp3",
+      "duracao": 416.5,
+      "lingua": "en",
+      "vozes":   [{"inicio": 12.4, "fim": 48.0}, ...],
+      "canto":   [{"inicio": 12.9, "fim": 47.2}, ...],
+      "palavras": [{"inicio": 12.9, "fim": 13.3, "palavra": "...", "certeza": 0.91}, ...]
+    }
+
+- `vozes`: onde o detector de voz (Silero, que vem junto do faster-whisper)
+  ouviu alguem. E rapido (segundos por musica), mas foi feito para fala: com
+  arranjo cheio ele perde boa parte do canto ("Hey Jude": ~30 s de 416). Serve
+  de estimativa; --sensibilidade (padrao 0.2) muda o quanto ele aceita.
+- `canto`: os trechos em que o whisper reconheceu palavras, juntando as que
+  estao a menos de JUNTAR segundos uma da outra. Costuma ser o mais confiavel,
+  mas deixa de fora o que nao e palavra (o "na na na" do fim de "Hey Jude").
+- `palavras`: cada palavra com inicio, fim e a certeza do whisper (0 a 1).
+  Com --sem-texto sai so o tempo, sem a palavra.
+
+Uso:
+
+    pip install faster-whisper
+    python testes/tempos_audio.py                    # todas de public/audio
+    python testes/tempos_audio.py hey-jude evidencias
+    python testes/tempos_audio.py caminho/qualquer.mp3
+    python testes/tempos_audio.py --so-vozes         # sem whisper, so o detector
+
+Opcoes: --modelo (tiny, base, small, medium, large-v3; padrao small),
+--lingua (pt, en, ...; padrao: pt para estilo nacional, deteccao automatica
+para os internacionais), --sensibilidade (do detector de voz), --forcar
+(refaz o que ja existe), --sem-texto, --saida (outra pasta).
+
+Precisa do ffmpeg no PATH. Na primeira vez o modelo e baixado de
+huggingface.co. Sem placa de video, o small leva ate o tempo da musica (as 629
+juntas: um dia ou mais); com placa de video NVIDIA e bem mais rapido. O tiny e rapido e erra mais. Da para
+interromper e rodar de novo: o que ja tem .json e pulado.
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+import time
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+AUDIO = os.path.join(RAIZ, 'public', 'audio')
+SAIDA = os.path.join(RAIZ, 'transcricoes', 'tempos')
+NACIONAIS = {'sertanejo', 'funk', 'rap', 'nacional', 'pagode', 'forro', 'gaucha'}
+
+# Palavras a menos disso uma da outra ficam no mesmo trecho de canto.
+JUNTAR = 2.0
+TAXA = 16000
+
+
+def estilos():
+    """Nome -> estilo, lido de server/musicas.js (sem rodar o node)."""
+    try:
+        with open(os.path.join(RAIZ, 'server', 'musicas.js'), encoding='utf8') as f:
+            texto = f.read()
+    except OSError:
+        return {}
+    return dict(re.findall(r"'([a-z0-9-]+)':\s*\{[^}]*estilo:\s*'([a-z]+)'", texto))
+
+
+def arquivos(pedidos):
+    """Os caminhos a processar: nomes de musica, caminhos ou, sem nada, todas."""
+    if not pedidos:
+        return sorted(os.path.join(AUDIO, a) for a in os.listdir(AUDIO)
+                      if a.startswith('musica-') and a.endswith('.mp3'))
+    lista = []
+    for p in pedidos:
+        if os.path.isfile(p):
+            lista.append(os.path.abspath(p))
+        elif os.path.isfile(os.path.join(AUDIO, f'musica-{p}.mp3')):
+            lista.append(os.path.join(AUDIO, f'musica-{p}.mp3'))
+        else:
+            sys.exit(f'Nao achei "{p}": nem arquivo, nem public/audio/musica-{p}.mp3')
+    return lista
+
+
+def nome_de(caminho):
+    base = os.path.splitext(os.path.basename(caminho))[0]
+    return base[len('musica-'):] if base.startswith('musica-') else base
+
+
+def r2(x):
+    return round(float(x), 2)
+
+
+def ler(caminho):
+    """O audio como numeros de -1 a 1, mono, 16 kHz, decodificado pelo ffmpeg."""
+    import subprocess
+    import numpy as np
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-i', caminho,
+                        '-ac', '1', '-ar', str(TAXA), '-f', 's16le', '-'],
+                       capture_output=True)
+    if r.returncode != 0:
+        raise RuntimeError(r.stderr.decode('utf8', 'replace')[:300])
+    return np.frombuffer(r.stdout, np.int16).astype(np.float32) / 32768
+
+
+def vozes(audio, sensibilidade):
+    """Trechos com voz segundo o Silero, em segundos."""
+    from faster_whisper.vad import VadOptions, get_speech_timestamps
+    opcoes = VadOptions(threshold=sensibilidade, min_silence_duration_ms=700, speech_pad_ms=200)
+    return [{'inicio': r2(t['start'] / TAXA), 'fim': r2(t['end'] / TAXA)}
+            for t in get_speech_timestamps(audio, opcoes)]
+
+
+def juntar(palavras):
+    """Trechos de canto: palavras proximas viram um trecho so."""
+    trechos = []
+    for p in palavras:
+        if trechos and p['inicio'] - trechos[-1]['fim'] < JUNTAR:
+            trechos[-1]['fim'] = max(trechos[-1]['fim'], p['fim'])
+        else:
+            trechos.append({'inicio': p['inicio'], 'fim': p['fim']})
+    return trechos
+
+
+def reconhecer(modelo, audio, lingua):
+    """Palavras com tempo. Devolve (palavras, lingua detectada)."""
+    segmentos, info = modelo.transcribe(
+        # Sem o filtro de voz do whisper: ele usa o mesmo Silero e, com
+        # instrumento junto, jogava fora quase todo o canto (39 palavras em
+        # "Asa Branca" com ele, 168 sem).
+        audio, language=lingua, word_timestamps=True, vad_filter=False,
+        # Sem isso, um erro numa parte da musica contamina o resto.
+        condition_on_previous_text=False, beam_size=5)
+    palavras = []
+    for s in segmentos:
+        for w in s.words or []:
+            texto = w.word.strip()
+            if texto:
+                palavras.append({'inicio': r2(w.start), 'fim': r2(w.end),
+                                 'palavra': texto, 'certeza': r2(w.probability)})
+    return palavras, info.language
+
+
+def main():
+    ap = argparse.ArgumentParser(description='Tempo das vozes e das palavras de um audio.')
+    ap.add_argument('audios', nargs='*', help='nomes de musica ou caminhos; vazio = todas')
+    ap.add_argument('--modelo', default='small')
+    ap.add_argument('--lingua', default=None)
+    ap.add_argument('--saida', default=SAIDA)
+    ap.add_argument('--sensibilidade', type=float, default=0.2,
+                    help='do detector de voz, de 0 a 1: menor acha mais voz (e mais engano)')
+    ap.add_argument('--forcar', action='store_true')
+    ap.add_argument('--so-vozes', action='store_true', help='so o detector de voz, sem whisper')
+    ap.add_argument('--sem-texto', action='store_true', help='palavras so com o tempo, sem o texto')
+    args = ap.parse_args()
+
+    os.makedirs(args.saida, exist_ok=True)
+    estilo = estilos()
+    lista = arquivos(args.audios)
+    modelo = None
+    feitos = 0
+
+    for i, caminho in enumerate(lista, 1):
+        nome = nome_de(caminho)
+        destino = os.path.join(args.saida, f'{nome}.json')
+        if os.path.exists(destino) and not args.forcar:
+            continue
+        inicio = time.time()
+        audio = ler(caminho)
+        dados = {'arquivo': os.path.relpath(caminho, RAIZ).replace(os.sep, '/'),
+                 'duracao': r2(len(audio) / TAXA),
+                 'vozes': vozes(audio, args.sensibilidade)}
+
+        if not args.so_vozes:
+            if modelo is None:
+                from faster_whisper import WhisperModel
+                print(f'Carregando o modelo {args.modelo}...')
+                modelo = WhisperModel(args.modelo, device='auto', compute_type='int8')
+            lingua = args.lingua or ('pt' if estilo.get(nome) in NACIONAIS else None)
+            palavras, dados['lingua'] = reconhecer(modelo, audio, lingua)
+            dados['canto'] = juntar(palavras)
+            if args.sem_texto:
+                for p in palavras:
+                    del p['palavra']
+            dados['palavras'] = palavras
+
+        tmp = destino + '.tmp'
+        with open(tmp, 'w', encoding='utf8') as f:
+            json.dump(dados, f, ensure_ascii=False, indent=1)
+        os.replace(tmp, destino)
+        feitos += 1
+        resumo = f"{len(dados['vozes'])} trechos de voz"
+        if 'palavras' in dados:
+            resumo += f", {len(dados['palavras'])} palavras"
+        print(f'[{i}/{len(lista)}] {nome}: {resumo} ({time.time() - inicio:.0f}s)')
+
+    print(f'Pronto: {feitos} novos em {os.path.relpath(args.saida, RAIZ)}'
+          f' ({len(lista) - feitos} ja existiam)')
+
+
+if __name__ == '__main__':
+    main()

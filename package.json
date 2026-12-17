@@ -14,7 +14,8 @@
     "checar-letras": "node testes/letras.js",
     "creditos": "node testes/creditos.js",
     "imagens-locais": "node testes/imagens-locais.js",
-    "nome-cantado": "node testes/nome-cantado.js"
+    "nome-cantado": "node testes/nome-cantado.js",
+    "tempos-audio": "python testes/tempos_audio.py"
   },
   "dependencies": {
     "express": "^4.19.2",
