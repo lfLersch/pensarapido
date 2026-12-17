@@ -23,6 +23,11 @@ repositorio, como as transcricoes do `npm run nome-cantado`):
 - `palavras`: cada palavra com inicio, fim e a certeza do whisper (0 a 1).
   Com --sem-texto sai so o tempo, sem a palavra.
 
+Junto, `<nome>.txt` traz o texto para conferir de olho, uma frase por linha:
+`[00:15.34] white shirt, now red, ...`.
+
+No Windows, `transcrever-musicas.bat` (na raiz) faz tudo com dois cliques.
+
 Uso:
 
     pip install faster-whisper
@@ -58,6 +63,8 @@ NACIONAIS = {'sertanejo', 'funk', 'rap', 'nacional', 'pagode', 'forro', 'gaucha'
 JUNTAR = 2.0
 # Trecho sem palavra maior que isso e lido de novo pelo whisper.
 LACUNA = 8.0
+# Pausa entre palavras que quebra a linha no .txt.
+PAUSA = 0.8
 # Palavra sozinha com certeza abaixo disso e descartada.
 DUVIDA = 0.3
 TAXA = 16000
@@ -214,6 +221,43 @@ def reconhecer(modelo, audio, lingua):
     return sem_isoladas(sem_inventadas(palavras)), lingua
 
 
+def carregar(nome):
+    """O modelo do whisper, na placa de video se ela funcionar, senao no processador."""
+    from faster_whisper import WhisperModel
+    import ctranslate2
+    import numpy as np
+    if ctranslate2.get_cuda_device_count() > 0:
+        try:
+            print(f'Carregando o modelo {nome} na placa de video...')
+            modelo = WhisperModel(nome, device='cuda', compute_type='int8_float16')
+            # As bibliotecas da CUDA (cuBLAS, cuDNN) so sao procuradas na
+            # primeira leitura: um segundo de silencio testa se estao la.
+            list(modelo.transcribe(np.zeros(TAXA, np.float32))[0])
+            return modelo
+        except Exception as erro:
+            print(f'  A placa de video nao funcionou ({str(erro)[:120]}); vai no processador.')
+    print(f'Carregando o modelo {nome} no processador...')
+    return WhisperModel(nome, device='cpu', compute_type='int8')
+
+
+def frases(palavras):
+    """Texto para conferir: uma linha por frase, com o tempo em que comeca.
+
+    Quebra a linha numa pausa maior que PAUSA segundos ou com 12 palavras.
+    """
+    linhas, atual = [], []
+    for p in palavras:
+        if atual and (p['inicio'] - atual[-1]['fim'] > PAUSA or len(atual) >= 12):
+            linhas.append(atual)
+            atual = []
+        atual.append(p)
+    if atual:
+        linhas.append(atual)
+    tempo = lambda s: f'{int(s) // 60:02d}:{s % 60:05.2f}'
+    return '\n'.join(f"[{tempo(l[0]['inicio'])}] " + ' '.join(p['palavra'] for p in l)
+                     for l in linhas) + '\n'
+
+
 def main():
     ap = argparse.ArgumentParser(description='Tempo das vozes e das palavras de um audio.')
     ap.add_argument('audios', nargs='*', help='nomes de musica ou caminhos; vazio = todas')
@@ -246,13 +290,14 @@ def main():
 
         if not args.so_vozes:
             if modelo is None:
-                from faster_whisper import WhisperModel
-                print(f'Carregando o modelo {args.modelo}...')
-                modelo = WhisperModel(args.modelo, device='auto', compute_type='int8')
+                modelo = carregar(args.modelo)
             lingua = args.lingua or ('pt' if estilo.get(nome) in NACIONAIS else None)
             palavras, dados['lingua'] = reconhecer(modelo, audio, lingua)
             dados['canto'] = juntar(palavras)
-            if args.sem_texto:
+            if not args.sem_texto:
+                with open(os.path.join(args.saida, f'{nome}.txt'), 'w', encoding='utf8') as f:
+                    f.write(frases(palavras))
+            else:
                 for p in palavras:
                     del p['palavra']
             dados['palavras'] = palavras
