@@ -1,0 +1,95 @@
+# Fotos da categoria Carros. Rode na raiz do projeto:
+#
+#   npm run baixar-imagens -- carros-para-baixar.txt
+#   npm run avaliar-imagens
+#
+# e copie as aprovadas de imagens-para-avaliar/ para public/img/. O nome do
+# arquivo ja sai certo (carro-lado-volkswagen-gol.jpg): cada foto que chega
+# em public/img vira pergunta sozinha (ver CARROS em server/questions.js).
+#
+# Foto errada? Apague o arquivo e ponha #2, #3... no fim da linha.
+# Achou uma boa? Ponha o endereco da imagem no fim da linha.
+
+[carro lado]
+Volkswagen Fusca | side view
+Volkswagen Kombi | side view
+Volkswagen Gol | side view
+Fiat Uno | side view
+Ford Mustang | side view
+Chevrolet Camaro | side view
+Hyundai HB20 | side view
+Chevrolet Onix | side view
+Toyota Corolla | side view
+Honda Civic | side view
+Porsche 911 | side view
+Mini Cooper | side view
+Fiat 500 | side view
+Fiat Strada | side view
+Fiat Palio | side view
+Chevrolet Celta | side view
+Toyota Hilux | side view
+Volkswagen Brasilia | side view
+Volkswagen Polo | side view
+Volkswagen Golf | side view
+Volkswagen Saveiro | side view
+Chevrolet Opala | side view
+Chevrolet Corsa | side view
+Fiat Toro | side view
+Ford Ka | side view
+Jeep Renegade | side view
+Jeep Wrangler | side view
+Lamborghini Aventador | side view
+Fiat Mobi | side view
+Volkswagen T-Cross | side view
+Jeep Compass | side view
+Honda HR-V | side view
+Renault Kwid | side view
+Ford EcoSport | side view
+Nissan Kicks | side view
+Tesla Model 3 | side view
+Land Rover Defender | side view
+Chevrolet S10 | side view
+Renault Sandero | side view
+Chevrolet Chevette | side view
+
+[carro frente]
+Volkswagen Fusca | front view
+Volkswagen Kombi | front view
+Volkswagen Gol | front view
+Fiat Uno | front view
+Ford Mustang | front view
+Chevrolet Camaro | front view
+Hyundai HB20 | front view
+Chevrolet Onix | front view
+Toyota Corolla | front view
+Honda Civic | front view
+Porsche 911 | front view
+Mini Cooper | front view
+Fiat 500 | front view
+Fiat Strada | front view
+Fiat Palio | front view
+Chevrolet Celta | front view
+Toyota Hilux | front view
+Volkswagen Brasilia | front view
+Volkswagen Polo | front view
+Volkswagen Golf | front view
+Volkswagen Saveiro | front view
+Chevrolet Opala | front view
+Chevrolet Corsa | front view
+Fiat Toro | front view
+Ford Ka | front view
+Jeep Renegade | front view
+Jeep Wrangler | front view
+Lamborghini Aventador | front view
+Fiat Mobi | front view
+Volkswagen T-Cross | front view
+Jeep Compass | front view
+Honda HR-V | front view
+Renault Kwid | front view
+Ford EcoSport | front view
+Nissan Kicks | front view
+Tesla Model 3 | front view
+Land Rover Defender | front view
+Chevrolet S10 | front view
+Renault Sandero | front view
+Chevrolet Chevette | front view
