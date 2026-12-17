@@ -523,8 +523,31 @@ const arquivoDoCarro = (modelo) => modelo
   .toLowerCase().replace(/['’]/g, '')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-// Modelo -> arquivo do Wikimedia Commons escolhido para a pergunta.
+// Modelo -> arquivo do Wikimedia Commons escolhido para a pergunta (de lado,
+// de frente ou na diagonal). Modelo fora daqui so entra com foto em public/img.
 const FOTOS_CARROS = {
+  'Volkswagen Fusca': 'Volkswagen Käfer front.jpg',
+  'Volkswagen Kombi': 'VW Kombi Last Edition- Front Edit.jpg',
+  'Volkswagen Gol': 'Volkswagen Gol G8 in Montevideo.jpg',
+  'Ford Mustang': '1966 Ford Mustang coupe white 002.jpg',
+  'Chevrolet Camaro': 'Chevrolet Camaro Hirschaid 2022-20220709-RM-111908.jpg',
+  'Hyundai HB20': '2025 Hyundai HB20 1.6 Comfort Plus.jpg',
+  'Chevrolet Onix': 'Chevrolet Onix (second generation, front view).jpg',
+  'Honda Civic': 'Honda Civic, GIMS 2019, Le Grand-Saconnex (GIMS0704).jpg',
+  'Porsche 911': 'Porsche 911 GT3 Touring, IAA 2017, Frankfurt (1Y7A2766).jpg',
+  'Mini Cooper': 'Mini Cooper (1. Generation).JPG',
+  'Fiat Strada': 'Fiat Strada Adventure visto de frente na Madeira em 2025 (54272745507).jpg',
+  'Fiat Palio': '2007 Fiat Palio 1.8R 5-door (front).jpg',
+  'Chevrolet Celta': 'Chevrolet Celta 2013 in Uruguay.jpg',
+  'Toyota Hilux': 'Toyota Hilux 7th generation.jpg',
+  'Volkswagen Brasilia': 'Volkswagen Brasilia 1600 1982 (14168914833).jpg',
+  'Volkswagen Polo': '2006 SAIC-Volkswagen Polo Jinqu (front).jpg',
+  'Volkswagen Golf': 'Volkswagen Golf Alltrack (2020) 1X7A0289.jpg',
+  'Volkswagen Saveiro': 'Volkswagen Saveiro NF 2010 - front.jpg',
+  'Chevrolet Opala': 'Chevrolet Opala SS - 1978.jpg',
+  'Chevrolet Corsa': 'Chevrolet Corsa 1.4 City 2009 (33816165494).jpg',
+  'Fiat Toro': 'Fiat Toro 2022 1.8 Freedom in Punta del Este (front).jpg',
+  'Ford Ka': '2005 Ford KA 1.3 (Front).jpg'
 };
 
 /** Miniatura de 500px de um arquivo do Commons, no formato das outras perguntas. */
