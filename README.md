@@ -107,7 +107,7 @@ e que a versão do topo seja a do jogo.
 | Ajuste | Opções |
 | --- | --- |
 | Categorias | Bandeiras, Geografia, Matemática, Esportes (com a parte **Fórmula 1**), **Futebol**, Anime (com as partes **Naruto**, **Dragon Ball Z** e **Pokémon**), Música, **Ouvir músicas** (toca a música), Cinema & TV, História (com as partes Mitologia e **Quem dá nome**), **Ciência** (com as partes Botânica, Biologia e Química), Games, **Mainstream**, **Marcas**, **Conhecimentos gerais** |
-| Tipo de jogo | **Modo Tempo**, **Escalada**, **Carrossel** (visível, às cegas ou alfabetizado), **Pergunta secreta**, **1 é bom 2 ok 3 é demais**, **Mais ou Menos Pontos**, **Presente Grego**, **Leilão Geral**, **Dando dicas**, **Corrida musical**, **Qual é a música** ou **Bagunça**, todos num só (Equipes aparece como *em breve*) |
+| Tipo de jogo | **Modo Tempo**, **Escalada**, **Carrossel** (visível, às cegas ou alfabetizado), **Pergunta secreta**, **1 é bom 2 ok 3 é demais**, **O mais perto**, **Presente Grego**, **Leilão Geral**, **Dando dicas**, **Corrida musical**, **Qual é a música** ou **Bagunça**, todos num só (Equipes aparece como *em breve*) |
 | Como responder | só no Modo Tempo e na Bagunça: **Escrever** (padrão, no chat) ou **Alternativas** (4 opções, a resposta é o clique) — ver [Alternativas](#alternativas) |
 | Dificuldade das perguntas | só no Modo Tempo: uma faixa de **0 a 100** (padrão, *Normal*), que dá o título da sala — ver [Faixa de dificuldade](#faixa-de-dificuldade-modo-tempo) |
 | Bagunça | só nela: quantas perguntas do Modo Tempo até cada sorteio (0 a 6, **3** de padrão) , quais modos entram no sorteio (**todos** de padrão) e quanto tempo a regra do modo sorteado fica na tela (6 / 10 / 15 / 20 / 30 s, **6 s** de padrão) e se o jogo pausa na primeira vez de cada modo (**não** de padrão) |
@@ -205,7 +205,7 @@ pergunta**. Sem esse teto, quem não sabia metralhava palpites até um colar.
   as chances.
 
 Os outros modos já tinham regra própria para o palpite e não mudam: a vez do
-Carrossel, o respondedor dos leilões, o palpite único do Mais ou Menos Pontos
+Carrossel, o respondedor dos leilões, o palpite único do O mais perto
 e o palpite fechado do 1 é bom 2 ok 3 é demais. O número fica em
 `CHANCES_POR_PERGUNTA`, no topo de [`server/sala.js`](server/sala.js).
 
@@ -276,7 +276,7 @@ demais) já cabiam nisso. Os outros pagam assim:
   **Empate divide a posição**: dois em 1º levam 10 cada, e o seguinte é o 3º,
   com 8. Quem não fez nada leva 0.
   - **Escalada**: quem lembrou mais itens da lista.
-  - **Mais ou Menos Pontos**: quem disse a resposta que vale mais na lista.
+  - **O mais perto**: quem ficou mais perto da posição de referência.
   - **Carrossel** (visível e às cegas): quem sobra é o 1º; depois, quem saiu
     por último, e assim até o primeiro que saiu.
 - **Leilões** (Presente Grego, Leilão Geral e Dando dicas): **entregou o que
@@ -345,45 +345,42 @@ substantivo, paroxítona, crase e oração de um lado; Bhaskara, incógnita,
 potenciação e hipotenusa do outro. As duas dividem o mesmo `tema`, então
 nunca caem em rodadas seguidas.
 
-### Mais ou Menos Pontos
+### O mais perto
 
-Uma **lista em ordem** — os 100 países mais populosos, as 100 maiores cidades do
-Brasil, os 30 filmes de maior bilheteria. **A posição é o valor da resposta**:
+*(Antes se chamava Mais ou Menos Pontos.)* Uma **lista em ordem** — os 100
+países mais populosos, as 100 maiores cidades do Brasil — e uma **posição de
+referência** sorteada: *"100 paises mais populosos do mundo: o 10o e Mexico.
+Cite o mais perto dele"*. Cada um diz **um item da lista**, e vale a
+**distância** até a referência:
 
-| Resposta | Vale |
+| Resposta (referência no 10º) | Distância |
 | --- | --- |
-| o 1º da lista | **1** |
-| o 30º da lista | **30** |
-| o último da lista | **o tamanho dela** |
-| qualquer coisa fora da lista | **0** |
+| o 9º ou o 11º | **1** — empatam |
+| o 7º ou o 13º | **3** |
+| o 1º | **9** |
+| a própria referência | não vale (não gasta a vez) |
+| qualquer coisa fora da lista | **0 pontos** |
 
-Dizer *Índia* nos países mais populosos vale 1; lembrar da *Eslovênia*, lá no
-fim da lista, vale quase 100. O valor não vira ponto direto: no fim da rodada,
-**quem disse a resposta que vale mais leva 10, o seguinte 9** (ver [Teto de 10
-pontos por rodada](#teto-de-10-pontos-por-rodada)). O óbvio deixa a pessoa lá
-atrás, e o nome que ninguém lembra a põe na frente — daí o nome do modo.
-
-**A mesma lista fica por três rodadas.** Uma lista de 100 nomes morreria com
-quatro respostas; em três voltas a mesa raspa o que sabe, e o que já saiu
-**continua fora** nas voltas seguintes — a tela mostra a lista do que já foi
-dito para ninguém tentar de novo.
+A distância não vira ponto direto: no fim da rodada, **quem ficou mais perto
+leva 10, o seguinte 9**, e distâncias iguais empatam (ver [Teto de 10 pontos
+por rodada](#teto-de-10-pontos-por-rodada)). A referência sai sempre entre o
+2º e o penúltimo, para haver vizinho dos dois lados.
 
 Três regras seguram a esperteza:
 
 - **Cada pessoa responde uma vez por rodada.** A primeira resposta que bate na
   lista é a que conta.
 - **Chutou fora da lista, gastou a vez.** Errar não custa pontos, mas custa a
-  rodada: é um palpite por volta, e esse foi o dele.
-- **Resposta que já saiu não conta de novo** — nem da mesma volta, nem das
-  anteriores. O acerto vai público no chat com a posição ("Mogi das Cruzes —
-  50º da lista"), então copiar do vizinho devolve *"já foi dito"*. Repetir,
-  esse sim, **não gasta a vez**: duas pessoas podem digitar o mesmo nome no
-  mesmo segundo.
+  rodada.
+- **Resposta que já saiu não conta de novo.** O acerto vai público no chat,
+  **só com o nome, sem a posição** (a posição entregaria a vizinhança), e
+  copiar o vizinho devolve *"já foi dito"*. Repetir **não gasta a vez**.
 
-O **topo da lista só abre na terceira volta** — antes disso o resultado mostra
-apenas o que a mesa acertou, senão as duas voltas seguintes seriam cópia da
-tela. Como uma rodada dessas não tem "resposta certa" única, ela **não alimenta
-a dificuldade adaptativa**.
+O resultado mostra **os 5 vizinhos de cada lado** da referência (marcada com
+◀) e o que cada um disse, com a posição e a distância. Por isso **cada rodada
+usa uma lista nova**: na mesma lista, a rodada seguinte já começaria com a
+cola na tela. Como não há "resposta certa" única, o modo **não alimenta a
+dificuldade adaptativa**.
 
 São **25 listas** em [`server/rankings.js`](server/rankings.js), 1.390 itens:
 países por população, área e PIB, cidades do Brasil e do mundo, estados
@@ -955,8 +952,7 @@ cada um.
 
 - a **Escalada** não tem número: *"Cite o máximo de…"*, 30s, e quem lembrar
   mais fica na frente;
-- o **Mais ou Menos Pontos** abre e fecha a lista na mesma rodada, sem as
-  três voltas — e o topo dela aparece no resultado.
+- o **O mais perto** funciona igual: uma lista e uma referência por rodada.
 
 As **rodadas musicais** (Corrida e Qual é a música) tocam música mesmo sem a
 categoria Ouvir músicas marcada, de uma fila só delas: assim Ouvir músicas não
@@ -1237,7 +1233,7 @@ Render o disco zera a cada deploy**, então lá ele vai para o banco de dados
 aparece no campo `usos` de `GET /api/dificuldades`.
 
 É diferente do `vezes` da dificuldade adaptativa: lá o contador só anda nas
-rodadas que alimentam a dificuldade (leilão e Mais ou Menos Pontos ficam de
+rodadas que alimentam a dificuldade (leilão e O mais perto ficam de
 fora, de propósito). Aqui conta toda vez que a pergunta entrou, que é o que o
 rodízio precisa saber.
 
@@ -1360,7 +1356,7 @@ Com nota 50 e já com 10 rodadas jogadas:
 - A dificuldade usada é a de **antes** da rodada, porque a de depois já traz
   o resultado dela.
 - **Contam o Modo Tempo e a Escalada**, em que todos respondem a mesma
-  pergunta. Leilões, Carrossel, Mais ou Menos Pontos e Veni ficam de fora,
+  pergunta. Leilões, Carrossel, O mais perto e Veni ficam de fora,
   porque neles quem não acertou nem sempre errou.
 - **Quem chega no meio da rodada não leva erro:** só conta quem viu a pergunta
   abrir.
@@ -1431,7 +1427,7 @@ formulário vira o formato daquele modo:
 | Escalada | lista de respostas, ou pergunta e resposta (com imagem) |
 | Carrossel (os três), Presente Grego, Leilão Geral | lista de respostas |
 | Pergunta secreta | pergunta e resposta, com 13 palavras ou mais, sem imagem |
-| Mais ou Menos Pontos | lista em ordem (10 itens ou mais) e a fonte |
+| O mais perto | lista em ordem (10 itens ou mais) e a fonte |
 | 1 é bom 2 ok 3 é demais | palavra e três dicas |
 | Dando dicas | palavra secreta |
 | Corrida musical, Qual é a música | nome da música, quem canta e um link |
@@ -1565,8 +1561,8 @@ nova      = atual + peso × (observada − atual)
 - **Onde a nota não entra** — só o Modo Tempo e as perguntas comuns da
   Escalada comparam a sala com as notas, porque neles todo mundo responde a
   mesma pergunta (as listas da Escalada não têm categoria). No Carrossel e no
-  1 é bom 2 ok 3 é demais fica só a conta bruta; leilões e Mais ou Menos
-  Pontos nem registram.
+  1 é bom 2 ok 3 é demais fica só a conta bruta; leilões e O mais perto
+  nem registram.
 
 É um círculo: a dificuldade mexe na nota, e a nota mexe na dificuldade. O
 `testes/circulo.test.js` simula 40 jogadores de força conhecida em 80
@@ -1712,8 +1708,8 @@ const FONTES_POR_LETRA = [
 ];
 ```
 
-**"Top X de Y" — recortadas dos rankings.** Os rankings do Mais ou Menos
-Pontos já guardam as listas em ordem e com fonte, então o topo de cada um vira
+**"Top X de Y" — recortadas dos rankings.** Os rankings do O mais perto
+já guardam as listas em ordem e com fonte, então o topo de cada um vira
 pergunta de Escalada e de Leilão: *"Cite {n} das 20 maiores economias do
 mundo"*, *"Cite {n} dos 10 países mais populosos do mundo"*. A tabela
 `RECORTES_DE_RANKING` diz qual ranking e quais cortes (10, 20, 50); hoje são
