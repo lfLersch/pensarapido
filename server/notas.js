@@ -17,6 +17,17 @@
 
 const NOTAS = [
   {
+    versao: '1.40',
+    data: '2026-12-17',
+    titulo: 'Mais ou Menos Pontos vira O mais perto',
+    itens: [
+      'O modo agora se chama O mais perto: cada rodada sorteia uma lista e uma posicao de referencia, por exemplo "o 10o e Mexico".',
+      'Cada um diz um item da lista, e quem cair mais perto da referencia leva 10, o seguinte 9. O 9o e o 11o estao igualmente perto e empatam.',
+      'A propria referencia nao vale, e o que outra pessoa ja disse tambem nao. Fora da lista continua sendo zero, e cada um responde uma vez por rodada.',
+      'No resultado aparecem os vizinhos da referencia e o que cada um disse, com a posicao. Por isso cada rodada usa uma lista nova.'
+    ]
+  },
+  {
     versao: '1.39',
     data: '2026-12-12',
     titulo: 'Presencial com QR code e Presente Grego em trio',

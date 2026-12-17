@@ -1153,7 +1153,7 @@ const CAMPOS_SUGESTAO = {
 const DICAS_SUGESTAO = {
   'pergunta-secreta': 'A pergunta abre palavra por palavra: precisa de pelo menos 13 palavras, com mais de uma pista espalhada pela frase.',
   'carrossel-alfa': 'Lista grande, com resposta para quase toda letra do alfabeto (pode faltar no maximo 5 letras).',
-  ranking: 'A posicao na lista e a pontuacao: a ordem precisa vir de uma fonte. Pelo menos 10 itens.',
+  ranking: 'O jogo sorteia uma posicao e vale chegar perto dela: a ordem precisa vir de uma fonte. Pelo menos 10 itens.',
   veni: 'As dicas sao soltas, nao frases, e nenhuma pode conter a palavra.',
   'dando-dicas': 'Uma palavra que de para explicar com dicas de uma palavra so.',
   corrida: 'Musica conhecida, que a galera reconheca por um trecho.',
@@ -3060,17 +3060,15 @@ socket.on('rodada:pergunta', (dados) => {
   // chegam sozinhas no meio da rodada.
   mostrarDicas(dados.veni);
 
-  // Mais ou Menos Pontos: a escala fica a vista, senao ninguem sabe se vale
-  // a pena arriscar o nome dificil.
+  // O mais perto: a referencia fica a vista o tempo todo.
   const escala = $('ranking-aviso');
   escala.hidden = !dados.ranking;
   if (dados.ranking) {
-    const ja = dados.ranking.jaDitos || [];
-    escala.textContent = `Volta ${dados.ranking.volta} de ${dados.ranking.voltas} nesta lista. `
-      + `Cada um responde uma vez: o 1o da lista vale 1 ponto e o ${dados.ranking.total}o vale ${
-        dados.ranking.total}. Fora da lista, zero.`
-      + (ja.length ? ` Ja sairam: ${ja.join(', ')}.` : '');
-    escala.title = dados.ranking.fonte || '';
+    const r = dados.ranking;
+    escala.textContent = `Referencia: ${r.posicao}o, ${r.referencia} (a lista tem ${r.total}). `
+      + `Cada um responde uma vez: quem cair mais perto do ${r.posicao}o leva mais — o ${
+        r.posicao - 1}o e o ${r.posicao + 1}o empatam. Fora da lista, zero.`;
+    escala.title = r.fonte || '';
   }
 
   // Modo Escalada: painel com quantas respostas faltam.
@@ -5110,10 +5108,14 @@ function enviarDoChat() {
         : 'Segurei essa mensagem para nao entregar a resposta.');
 
     } else if (resposta.veredito === 'repetido') {
-      avisoParticular(`Voce ja tinha dito "${resposta.item}". Tente outra.`);
+      avisoParticular(resposta.motivo === 'referencia'
+        ? `"${resposta.item}" e a referencia — diga um vizinho dele.`
+        : resposta.motivo === 'dito'
+          ? `"${resposta.item}" ja foi dito. Tente outro — nao gastou a vez.`
+          : `Voce ja tinha dito "${resposta.item}". Tente outra.`);
 
     } else if (resposta.veredito === 'errado') {
-      // Mais ou Menos Pontos: e um palpite por rodada, e esse foi o dele.
+      // O mais perto: e um palpite por rodada, e esse foi o dele.
       // Carrossel às cegas: errar não elimina, só gasta o relógio.
       avisoParticular(resposta.gastou
         ? 'Nao esta na lista — e era o seu palpite desta rodada.'

@@ -35,7 +35,7 @@ const QUAL_ESCALA_META = 100;
 const CHANCES_POR_PERGUNTA = 5;
 
 // Nenhuma rodada paga mais que 10 a uma pessoa, em modo nenhum. Os modos sem
-// relogio (Escalada, Carrossel, Mais ou Menos Pontos) pagam pela colocacao na
+// relogio (Escalada, Carrossel, O mais perto) pagam pela colocacao na
 // rodada: o 1o leva 10, o 2o leva 9 e assim por diante; quem empata divide a
 // posicao (dois em 1o levam 10 cada, e o seguinte e 3o, com 8).
 const PONTOS_MAX_RODADA = 10;
@@ -168,9 +168,11 @@ const MS_TETO_DICAS = 105000;
 // a palavra escapar.
 const MIN_LETRAS_ENTREGA = 3;
 
-/* Mais ou Menos Pontos: a mesma lista rende tres rodadas, uma resposta por
-   pessoa em cada uma. O que ja foi dito continua fora nas rodadas seguintes. */
-const VOLTAS_RANKING = 3;
+/* O mais perto: uma lista em ordem e uma posicao de referencia (o 7o, Mexico).
+   Cada um diz um item, e quem cair mais perto da referencia leva mais. A
+   referencia sai entre o 2o e o penultimo, para sempre haver vizinho dos dois
+   lados. Uma lista por rodada: o resultado mostra a vizinhanca dela. */
+const VIZINHOS_NO_RESULTADO = 5;  // quantos de cada lado o resultado mostra
 
 /* 1 eh bom 2 ok 3 eh demais: uma palavra e tres dicas, da mais vaga para a mais obvia. */
 const PONTOS_VENI = [10, 6, 3];  // quanto vale acertar em cada dica
@@ -370,9 +372,9 @@ const MODOS = [
   },
   {
     id: 'ranking',
-    nome: 'Mais ou Menos Pontos',
+    nome: 'O mais perto',
     icone: '📈',
-    descricao: 'Uma lista em ordem — os 100 paises mais populosos, as 100 maiores cidades do Brasil. A resposta vale a posicao dela na lista: o primeiro vale 1 e o ultimo vale 100. Quem disse a resposta que vale mais leva 10, o segundo 9, e assim por diante. Fora da lista, zero. Cada um responde uma vez por rodada, e a mesma lista rende tres rodadas — o que ja foi dito continua fora.',
+    descricao: 'Uma lista em ordem — os 100 paises mais populosos, as 100 maiores cidades do Brasil — e uma posicao de referencia: "o 7o e Mexico". Cada um diz um item da lista, e quem cair mais perto do 7o leva 10, o seguinte 9, e assim por diante: o 6o e o 8o empatam. A propria referencia nao vale, e o que outro ja disse tambem nao. Fora da lista, zero. Cada um responde uma vez por rodada.',
     disponivel: true
   },
   {
@@ -895,7 +897,7 @@ class Sala {
     this.itensUsados = new Set(); // Carrossel: itens ja ditos por QUALQUER um
     this.pontosRodada = new Map(); // socketId -> pontos feitos nesta rodada
     this.pulos = new Set();        // quem votou para pular a rodada atual
-    this.errouRanking = new Set(); // Mais ou Menos Pontos: quem ja gastou a vez errando
+    this.errouRanking = new Set(); // O mais perto: quem ja gastou a vez errando
     // Modo Tempo e Escalada: palpites errados de cada um nesta rodada. A chave
     // e o nickname, que sobrevive a cair e voltar; o socket muda na volta, e
     // recarregar a pagina devolveria as chances.
@@ -948,11 +950,6 @@ class Sala {
     // daqui e não do `criarEquipes`.
     this.renomearEquipes();
     this.leilao = null;
-
-    // Mais ou Menos Pontos: em qual das tres voltas desta lista a sala está,
-    // e o que já foi dito nas voltas anteriores.
-    this.voltaRanking = 0;
-    this.itensJaDitos = new Set();
 
     // 1 eh bom 2 ok 3 eh demais: qual das tres dicas está na tela agora, e o palpite
     // fechado de cada um nesta janela — ninguem ve ate o tempo acabar.
@@ -1469,14 +1466,6 @@ class Sala {
 
   ehRanking() {
     return this.modo === 'ranking';
-  }
-
-  /**
-   * Mais ou Menos Pontos: quantas rodadas a mesma lista rende. Na Bagunca o
-   * modo sorteado dura uma rodada, entao a lista abre e fecha nela.
-   */
-  voltasRanking() {
-    return this.ehBagunca() ? 1 : VOLTAS_RANKING;
   }
 
   ehLeilaoGeral() {
@@ -2082,11 +2071,11 @@ class Sala {
   }
 
   /**
-   * Mais ou Menos Pontos: uma lista em ordem.
+   * O mais perto: uma lista em ordem e uma posicao de referencia.
    *
-   * A lista inteira vira o repertorio da rodada, e a posicao de cada item e a
-   * pontuacao dele. A pergunta pede UM item, porque cada pessoa responde uma
-   * vez so.
+   * A lista inteira vira o repertorio da rodada; a pergunta diz a posicao e o
+   * item dela ("o 7o e Mexico") e pede UM item, o mais perto possivel. A
+   * referencia ja entra como dita: repeti-la nao vale.
    */
   perguntaRanking() {
     const livres = RANKINGS.filter((r) => !this.listasUsadas.has(r.id));
@@ -2097,10 +2086,16 @@ class Sala {
 
     const id = dificuldade.idDe('ranking', lista.pergunta, lista.id);
     const difBase = lista.dif ?? 35;
+    const n = lista.itens.length;
+    const alvo = 1 + Math.floor(Math.random() * (n - 2));
+    const nomeAlvo = lista.itens[alvo].oficial;
+    // "Cite um dos 100 paises mais populosos do mundo" -> "100 paises mais populosos do mundo"
+    const tema = lista.pergunta.replace(/^Cite (um|uma) d(os|as) /i, '');
 
     return {
       id,
-      pergunta: lista.pergunta,
+      pergunta: `${tema.charAt(0).toUpperCase()}${tema.slice(1)}: o ${alvo + 1}o e ${nomeAlvo}. Cite o mais perto dele`,
+      alvo,
       imagem: null,
       audio: null,
       letra: null,
@@ -2111,7 +2106,7 @@ class Sala {
       fixo: true,
       ranking: true,
       fonte: lista.fonte,
-      categoria: { id: 'ranking', nome: 'Mais ou Menos Pontos', icone: '📈', cor: '#22c55e' },
+      categoria: { id: 'ranking', nome: 'O mais perto', icone: '📈', cor: '#22c55e' },
       difBase,
       dificuldade: dificuldade.dificuldadeDe(id, difBase)
     };
@@ -3374,17 +3369,7 @@ class Sala {
       this.perguntaAtual = this.ehDandoDicas() ? this.perguntaDica() : this.perguntaPresente();
       this.prepararLeilao();
     } else if (this.ehRanking()) {
-      // A mesma lista fica por tres rodadas: cada pessoa responde uma vez em
-      // cada uma, e o que já saiu continua fora.
-      const mesmaLista = this.perguntaAtual
-        && this.perguntaAtual.ranking
-        && this.voltaRanking < this.voltasRanking();
-
-      this.voltaRanking = mesmaLista ? this.voltaRanking + 1 : 1;
-      this.itensJaDitos = mesmaLista ? new Set(this.itensUsados) : new Set();
-      this.perguntaAtual = mesmaLista
-        ? { ...this.perguntaAtual, volta: this.voltaRanking }
-        : this.perguntaRanking();
+      this.perguntaAtual = this.perguntaRanking();
     } else if (this.ehVeni()) {
       this.perguntaAtual = this.perguntaVeni();
     } else if (this.ehCarrossel()) {
@@ -3407,8 +3392,8 @@ class Sala {
     this.sagas = new Map();
     this.progresso = new Map();
     this.itensUsados = new Set();
-    // Mais ou Menos Pontos: a lista continua, e com ela o que já foi dito.
-    if (this.ehRanking()) this.itensUsados = new Set(this.itensJaDitos);
+    // O mais perto: a referencia ja esta dita, ninguem leva com ela.
+    if (this.ehRanking()) this.itensUsados = new Set([this.perguntaAtual.alvo]);
     this.pontosRodada = new Map();
     this.pulos = new Set();
     this.errouRanking = new Set();
@@ -3598,16 +3583,13 @@ class Sala {
       duracaoMs: this.ehCarrossel() || this.ehSecreta() ? null : duracaoMs,
       // Modo Tempo e Escalada: quantos palpites errados cada um pode dar.
       chances: this.usaChances() ? CHANCES_POR_PERGUNTA : null,
-      // Mais ou Menos Pontos: a mesa precisa saber ate onde vai a lista.
+      // O mais perto: a referencia e o tamanho da lista.
       ranking: this.ehRanking()
         ? {
             total: this.perguntaAtual.itens.length,
             fonte: this.perguntaAtual.fonte,
-            volta: this.voltaRanking,
-            voltas: this.voltasRanking(),
-            // O que ja saiu nas voltas anteriores: o chat rolou, e sem isso a
-            // mesa repetiria o que nao vale mais.
-            jaDitos: [...this.itensUsados].map((i) => this.perguntaAtual.itens[i].oficial)
+            posicao: this.perguntaAtual.alvo + 1,
+            referencia: this.perguntaAtual.itens[this.perguntaAtual.alvo].oficial
           }
         : null,
       // 1 eh bom 2 ok 3 eh demais: so a primeira dica; as outras chegam no meio da rodada.
@@ -4572,8 +4554,8 @@ class Sala {
       return { veredito: 'chat' };
     }
 
-    // Mais ou Menos Pontos: a resposta vale a posicao dela na lista, e cada
-    // item conta uma vez so na mesa — copiar do chat nao rende nada.
+    // O mais perto: vale a distancia ate a referencia, e cada item conta uma
+    // vez so na mesa — copiar do chat nao rende nada.
     if (this.ehRanking() && this.estado === 'pergunta') {
       if (this.acertos.has(socketId) || this.errouRanking.has(socketId)) {
         return { veredito: 'bloqueado' };
@@ -4587,7 +4569,11 @@ class Sala {
       // Repetir nao gasta a vez: duas pessoas podem digitar o mesmo nome no
       // mesmo segundo, e quem chegou depois nao tem culpa disso.
       if (repetido >= 0) {
-        return { veredito: 'repetido', item: this.perguntaAtual.itens[repetido].oficial };
+        return {
+          veredito: 'repetido',
+          item: this.perguntaAtual.itens[repetido].oficial,
+          motivo: repetido === this.perguntaAtual.alvo ? 'referencia' : 'dito'
+        };
       }
       if (perto) return { veredito: 'quase', dica: mascaraDeAcerto(limpo, quaseAlvo) };
 
@@ -5027,7 +5013,7 @@ class Sala {
 
   todosAcertaram() {
     if (this.jogam.size === 0) return false;
-    // Mais ou Menos Pontos: quem chutou fora da lista tambem ja jogou a vez
+    // O mais perto: quem chutou fora da lista tambem ja jogou a vez
     // dele, entao nao ha mais o que esperar dele nesta rodada.
     const gastaram = this.ehRanking()
       ? this.acertos.size + this.errouRanking.size
@@ -5060,8 +5046,7 @@ class Sala {
   /**
    * Modo Tempo e Escalada: todos respondem a mesma pergunta ao mesmo tempo,
    * digitando livre. Os outros modos ja tem regra propria para o palpite — a
-   * vez do Carrossel, o respondedor do leilao, a vez unica do Mais ou Menos
-   * Pontos, o palpite fechado do 1 eh bom.
+   * vez do Carrossel, o respondedor do leilao, a vez unica do O mais perto, o palpite fechado do 1 eh bom.
    */
   usaChances() {
     return !this.ehCarrossel() && !this.ehLeilao() && !this.ehRanking() && !this.ehVeni()
@@ -5229,16 +5214,16 @@ class Sala {
   }
 
   /**
-   * Mais ou Menos Pontos: a resposta vale a posicao dela na lista.
+   * O mais perto: a resposta vale pela distancia ate a referencia.
    *
-   * O primeiro da lista vale 1 e o ultimo vale o tamanho dela: dizer o obvio
-   * quase nao vale nada, e lembrar de quem esta la no fim e o que poe a pessoa
-   * na frente. O valor nao vira ponto direto: no fim da rodada, a resposta
-   * que valia mais leva 10, a seguinte 9 (`pagarRanking`). O item dito vai
-   * publico no chat, senao os outros repetiriam.
+   * `distancia` e quantas posicoes separam o item da referencia (o 6o e o 8o,
+   * com referencia no 7o, estao a 1). No fim da rodada quem ficou mais perto
+   * leva 10, o seguinte 9, e distancias iguais empatam (`pagarRanking`). O
+   * item dito vai publico no chat, sem a posicao — senao os outros repetiriam,
+   * e a posicao entregaria a vizinhanca da lista.
    */
   acertoNoRanking(socketId, jogador, indice, agora) {
-    const vale = indice + 1;
+    const distancia = Math.abs(indice - this.perguntaAtual.alvo);
     const nomeItem = this.perguntaAtual.itens[indice].oficial;
     const ms = agora - this.inicioPergunta;
     const posicao = this.acertos.size + 1;
@@ -5247,7 +5232,7 @@ class Sala {
     this.progresso.set(socketId, new Set([indice]));
 
     if (this.primeiroAcertoEm === null) this.primeiroAcertoEm = agora;
-    this.acertos.set(socketId, { ms, pontos: 0, posicao, bonus: 0, vale });
+    this.acertos.set(socketId, { ms, pontos: 0, posicao, bonus: 0, distancia, lugarNaLista: indice + 1 });
     jogador.acertos += 1;
 
     this.emitir('chat:mensagem', {
@@ -5259,7 +5244,7 @@ class Sala {
       posicao,
       ms,
       necessarias: 1,
-      texto: `${nomeItem} — ${vale}o da lista`,
+      texto: nomeItem,
       item: true
     });
 
@@ -5272,7 +5257,7 @@ class Sala {
 
     if (this.todosAcertaram()) this.agendar(() => this.encerrarRodada(), MS_APOS_ULTIMO);
 
-    return { veredito: 'certo', pontos: 0, vale, posicao, item: nomeItem, quantos: 1, necessarias: 1 };
+    return { veredito: 'certo', pontos: 0, distancia, posicao, item: nomeItem, quantos: 1, necessarias: 1 };
   }
 
   /* ------------------------ Pontos pela colocacao ------------------------ */
@@ -5306,10 +5291,17 @@ class Sala {
     this.pagarPorColocacao(marcas);
   }
 
-  /** Mais ou Menos Pontos: a resposta que valia mais na lista fica na frente. */
+  /**
+   * O mais perto: quem ficou mais perto da referencia fica na frente. A marca
+   * e o tamanho da lista menos a distancia, entao e sempre positiva e
+   * distancias iguais empatam.
+   */
   pagarRanking() {
+    const total = this.perguntaAtual.itens.length;
     const marcas = new Map();
-    for (const [id, acerto] of this.acertos) if (acerto.vale) marcas.set(id, acerto.vale);
+    for (const [id, acerto] of this.acertos) {
+      if (acerto.distancia != null) marcas.set(id, total - acerto.distancia);
+    }
     this.pagarPorColocacao(marcas);
   }
 
@@ -5662,19 +5654,24 @@ class Sala {
         ? `${nome} ${varios ? 'entregaram' : 'entregou'} ${quantas} — a ${dono ? dono.nome : 'equipe'} leva ${l.premio} pts`
         : `${nome} ${varios ? 'disseram' : 'disse'} ${l.ditas} de ${l.aposta} — a ${dono ? dono.nome : 'equipe'} leva ${l.premio} pts por ter duvidado`;
     } else if (this.ehRanking()) {
-      // A lista ainda tem voltas pela frente: mostrar o topo agora entregaria
-      // as respostas das proximas. Entao so sai o que a mesa mesma ja disse,
-      // com a posicao de cada um, e o topo fica para a ultima volta.
-      const posicoes = [...this.itensUsados].sort((a, b) => a - b);
-      if (this.voltaRanking < this.voltasRanking()) {
-        listaCompleta = posicoes.slice(0, 12).map((i) => `${i + 1}. ${pergunta.itens[i].oficial}`);
-        textoResposta = `volta ${this.voltaRanking} de ${this.voltasRanking()} — a mesma lista volta na proxima, sem repetir o que ja saiu`;
-      } else {
-        listaCompleta = pergunta.itens.slice(0, 12).map((i, k) => `${k + 1}. ${i.oficial}`);
-        const ultimo = pergunta.itens[pergunta.itens.length - 1].oficial;
-        textoResposta = `a lista tinha ${pergunta.itens.length} nomes — do 1 ponto ate ${
-          pergunta.itens.length} (${ultimo})`;
+      // A vizinhanca da referencia, e o que cada um disse com a posicao.
+      const alvo = pergunta.alvo;
+      const de = Math.max(0, alvo - VIZINHOS_NO_RESULTADO);
+      const ate = Math.min(pergunta.itens.length - 1, alvo + VIZINHOS_NO_RESULTADO);
+      listaCompleta = [];
+      for (let i = de; i <= ate; i++) {
+        listaCompleta.push(`${i + 1}. ${pergunta.itens[i].oficial}${i === alvo ? ' ◀' : ''}`);
       }
+      const ditos = [...this.acertos.entries()]
+        .filter(([, a]) => a.distancia != null)
+        .sort((a, b) => a[1].distancia - b[1].distancia)
+        .map(([id, a]) => {
+          const j = this.jogadores.get(id);
+          const nome = j ? j.nickname : '?';
+          return `${nome}: ${pergunta.itens[a.lugarNaLista - 1].oficial} (${a.lugarNaLista}o, a ${a.distancia})`;
+        });
+      textoResposta = `a referencia era o ${alvo + 1}o, ${pergunta.itens[alvo].oficial}`
+        + (ditos.length ? ` — ${ditos.join('; ')}` : '');
     } else if (this.ehCarrossel()) {
       const sobraram = [...this.vivos].map((id) => this.jogadores.get(id)).filter(Boolean);
       listaCompleta = this.ehAlfa()
@@ -5838,7 +5835,7 @@ class Sala {
    *
    * So quando todos respondem a mesma pergunta ao mesmo tempo (Modo Tempo e
    * Escalada). No leilao responde uma pessoa so, no Carrossel a vez passa e
-   * quem cai nem chega a responder, e as listas de Mais ou Menos Pontos e o
+   * quem cai nem chega a responder, e as listas de O mais perto e o
    * Veni nao sao perguntas de categoria: nesses casos quem nao acertou nao
    * errou, e contar como erro puxaria a nota para baixo sem motivo.
    */
@@ -5911,8 +5908,6 @@ class Sala {
     this.pulos = new Set();
     this.errouRanking = new Set();
     this.chancesGastas = new Map();
-    this.voltaRanking = 0;
-    this.itensJaDitos = new Set();
     this.opcoesEscolhidas = new Map();
     this.eu = null;
     this.secreta = null;

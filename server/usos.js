@@ -150,7 +150,7 @@ function embaralharPorUso(itens, idDe) {
 
 /**
  * Uma das menos usadas do grupo, sorteada entre elas, já contada como usada.
- * É o sorteio de uma pergunta só (Mais ou Menos Pontos, Maria vai com as
+ * É o sorteio de uma pergunta só (O mais perto, Maria vai com as
  * outras, Pergunta secreta...).
  */
 function sortear(itens, idDe) {

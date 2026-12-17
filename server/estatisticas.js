@@ -9,7 +9,7 @@
  *   - `usos.js` conta toda vez que a pergunta entrou em jogo, em qualquer
  *     modo. E o "vezes" da aba;
  *   - `dificuldade.js` guarda, das rodadas que medem a pergunta (os leiloes
- *     e o Mais ou Menos Pontos ficam de fora), quantas pessoas podiam
+ *     e O mais perto ficam de fora), quantas pessoas podiam
  *     responder, quantas acertaram e o tempo medio do acerto.
  *
  * A resposta nao sai daqui: a aba e publica, e aberta noutra guia viraria

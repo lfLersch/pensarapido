@@ -1,13 +1,12 @@
 'use strict';
 
 /*
- * Modo Mais ou Menos Pontos: listas em ordem, e a posicao e a pontuacao.
+ * Modo O mais perto: uma lista em ordem e uma posicao de referencia.
  *
- * O primeiro da lista vale 1 e o ultimo vale o tamanho dela; no fim da
- * rodada, quem disse a resposta que vale mais leva 10, o seguinte 9. A mesma
- * lista rende tres rodadas: em cada uma, cada pessoa responde uma vez so — e
- * quem chuta fora da lista gastou a vez dele. O que ja foi dito nao conta de
- * novo em nenhuma das tres, senao bastava copiar o chat.
+ * A rodada diz "o 7o e Mexico" e cada um diz um item da lista; no fim, quem
+ * caiu mais perto do 7o leva 10, o seguinte 9, e distancias iguais empatam.
+ * Cada pessoa responde uma vez so — quem chuta fora da lista gastou a vez. A
+ * referencia e o que outro ja disse nao contam, senao bastava copiar.
  */
 
 const { Sala } = require('../server/sala.js');
@@ -94,123 +93,119 @@ const ultima = (eventos, nome) => eventos.filter((e) => e.evento === nome).pop()
   conferir('nenhum item repetido dentro da lista', repetidos, []);
 }
 
-/* ---------------- A posicao e a pontuacao ---------------- */
+/** Fixa a referencia da rodada no indice `alvo`, como se o sorteio tivesse dado ele. */
+function fixarAlvo(sala, alvo) {
+  sala.perguntaAtual.alvo = alvo;
+  sala.itensUsados = new Set([alvo]);
+}
+
+/* ---------------- A referencia ---------------- */
 {
   const { sala, eventos } = novaSala();
-  const itens = sala.perguntaAtual.itens;
+  const p = sala.perguntaAtual;
   const pergunta = eventos.find((e) => e.evento === 'rodada:pergunta').dados;
 
-  conferir('a rodada avisa o tamanho da lista', pergunta.ranking.total, itens.length);
-  conferir('  e de onde a lista veio', typeof pergunta.ranking.fonte, 'string');
-  conferir('  e em qual das tres voltas a mesa esta',
-    [pergunta.ranking.volta, pergunta.ranking.voltas], [1, 3]);
+  conferir('a referencia nunca e a primeira nem a ultima',
+    p.alvo >= 1 && p.alvo <= p.itens.length - 2, true);
+  conferir('a mesa recebe a posicao e o item da referencia',
+    [pergunta.ranking.posicao, pergunta.ranking.referencia], [p.alvo + 1, p.itens[p.alvo].oficial]);
+  conferir('  e o tamanho da lista', pergunta.ranking.total, p.itens.length);
+  conferir('o enunciado diz a posicao e o item',
+    p.pergunta.includes(`o ${p.alvo + 1}o e ${p.itens[p.alvo].oficial}`), true);
+  conferir('  sem o "Cite um dos" da lista', /^Cite/.test(p.pergunta), false);
   conferir('a rodada pede uma resposta so', pergunta.necessarias, 1);
 
-  const topo = dizer(sala, 'ana', itens[0].oficial);
-  conferir('o primeiro da lista vale 1', topo.vale, 1);
+  const ref = dizer(sala, 'ana', p.itens[p.alvo].oficial);
+  conferir('dizer a propria referencia nao vale', [ref.veredito, ref.motivo], ['repetido', 'referencia']);
+  conferir('  e nao gasta a vez', dizer(sala, 'ana', p.itens[p.alvo + 1].oficial).distancia, 1);
+  sala.destruir();
+}
 
-  const fundo = dizer(sala, 'bia', itens[itens.length - 1].oficial);
-  conferir('o ultimo da lista vale o tamanho dela', fundo.vale, itens.length);
-  conferir('  mas nada vira ponto na hora', sala.jogadores.get('bia').pontos, 0);
+/* ---------------- Quem chega mais perto ---------------- */
+{
+  const { sala } = novaSala(3);
+  fixarAlvo(sala, 6);                         // o 7o da lista
+  const itens = sala.perguntaAtual.itens;
+
+  conferir('o 8o fica a 1 da referencia', dizer(sala, 'ana', itens[7].oficial).distancia, 1);
+  conferir('o 6o tambem', dizer(sala, 'bia', itens[5].oficial).distancia, 1);
+  conferir('o 10o fica a 3', dizer(sala, 'caio', itens[9].oficial).distancia, 3);
+  conferir('  e nada vira ponto na hora', sala.jogadores.get('ana').pontos, 0);
 
   sala.encerrarRodada();
   sala.limparTemporizador();
-  conferir('no fim, a resposta que vale mais leva 10 e a outra 9',
-    [sala.jogadores.get('bia').pontos, sala.jogadores.get('ana').pontos], [10, 9]);
+  conferir('6o e 8o empatam em 1o com 10, o 10o leva 8',
+    ['ana', 'bia', 'caio'].map((id) => sala.jogadores.get(id).pontos), [10, 10, 8]);
+  sala.destruir();
+}
+
+/* ---------------- Longe tambem pontua, fora nao ---------------- */
+{
+  const { sala } = novaSala(2);
+  fixarAlvo(sala, 1);
+  const itens = sala.perguntaAtual.itens;
+  dizer(sala, 'ana', itens[itens.length - 1].oficial);
+  dizer(sala, 'bia', 'xilofone quadrado de nuvem');
+  sala.encerrarRodada();
+  sala.limparTemporizador();
+  conferir('quem disse o ultimo da lista ainda leva 10 sozinho',
+    [sala.jogadores.get('ana').pontos, sala.jogadores.get('bia').pontos], [10, 0]);
   sala.destruir();
 }
 
 /* ---------------- Uma resposta por pessoa, sem copiar ---------------- */
 {
-  const { sala } = novaSala(3);
+  const { sala, eventos } = novaSala(3);
+  fixarAlvo(sala, 10);
   const itens = sala.perguntaAtual.itens;
 
-  dizer(sala, 'ana', itens[2].oficial);
+  dizer(sala, 'ana', itens[11].oficial);
+  const chat = eventos.filter((e) => e.evento === 'chat:mensagem' && e.dados.tipo === 'acerto').pop().dados;
+  conferir('o acerto vai no chat so com o nome', chat.texto, itens[11].oficial);
   conferir('quem ja respondeu nao responde de novo',
-    dizer(sala, 'ana', itens[3].oficial).veredito, 'bloqueado');
+    dizer(sala, 'ana', itens[9].oficial).veredito, 'bloqueado');
 
-  conferir('copiar a resposta de outro nao conta',
-    dizer(sala, 'bia', itens[2].oficial).veredito, 'repetido');
-
-  conferir('  mas repetir nao gasta a vez',
-    dizer(sala, 'bia', itens[4].oficial).vale, 5);
+  const copia = dizer(sala, 'bia', itens[11].oficial);
+  conferir('copiar a resposta de outro nao conta', [copia.veredito, copia.motivo], ['repetido', 'dito']);
+  conferir('  mas repetir nao gasta a vez', dizer(sala, 'bia', itens[9].oficial).distancia, 1);
 
   const fora = dizer(sala, 'caio', 'xilofone quadrado de nuvem');
   conferir('chutar fora da lista gasta a vez', [fora.veredito, fora.gastou], ['errado', true]);
   conferir('  e depois disso nao da para tentar de novo',
-    dizer(sala, 'caio', itens[9].oficial).veredito, 'bloqueado');
-  conferir('  quem errou segue com zero', sala.jogadores.get('caio').pontos, 0);
+    dizer(sala, 'caio', itens[12].oficial).veredito, 'bloqueado');
   conferir('com todo mundo servido, a rodada fecha sozinha', sala.todosAcertaram(), true);
   sala.destruir();
 }
 
-/* ---------------- A mesma lista rende tres voltas ---------------- */
+/* ---------------- Uma lista por rodada ---------------- */
 {
-  const { sala, eventos } = novaSala(2);
-  const lista = sala.perguntaAtual;
-  const itens = lista.itens;
-
-  dizer(sala, 'ana', itens[0].oficial);
-  dizer(sala, 'bia', itens[1].oficial);
-  virarRodada(sala);
-
-  conferir('a segunda rodada e a mesma lista', sala.perguntaAtual.id, lista.id);
-  let pergunta = ultima(eventos, 'rodada:pergunta');
-  conferir('  e a mesa sabe que e a volta 2', pergunta.ranking.volta, 2);
-  conferir('  com o que ja saiu na tela', pergunta.ranking.jaDitos,
-    [itens[0].oficial, itens[1].oficial]);
-
-  conferir('o que saiu na volta anterior nao conta de novo',
-    dizer(sala, 'ana', itens[0].oficial).veredito, 'repetido');
-  conferir('  mas item novo vale a posicao dele',
-    dizer(sala, 'ana', itens[5].oficial).vale, 6);
-  dizer(sala, 'bia', itens[6].oficial);
-
-  virarRodada(sala);
-  pergunta = ultima(eventos, 'rodada:pergunta');
-  conferir('a terceira rodada ainda e a mesma lista', sala.perguntaAtual.id, lista.id);
-  conferir('  e ja sao quatro nomes fora', pergunta.ranking.jaDitos.length, 4);
-  dizer(sala, 'ana', itens[7].oficial);
-  dizer(sala, 'bia', itens[8].oficial);
-
-  virarRodada(sala);
-  conferir('depois de tres voltas entra outra lista',
-    sala.perguntaAtual.id === lista.id, false);
-  pergunta = ultima(eventos, 'rodada:pergunta');
-  conferir('  e a contagem recomeca do zero',
-    [pergunta.ranking.volta, pergunta.ranking.jaDitos.length], [1, 0]);
+  const { sala } = novaSala(2);
+  const ids = [sala.perguntaAtual.id];
+  for (let i = 0; i < 3; i++) {
+    virarRodada(sala);
+    ids.push(sala.perguntaAtual.id);
+  }
+  conferir('cada rodada traz uma lista nova', new Set(ids).size, ids.length);
   sala.destruir();
 }
 
-/* ---------------- O topo da lista so abre na ultima volta ---------------- */
+/* ---------------- O resultado mostra a vizinhanca ---------------- */
 {
-  const { sala, eventos } = novaSala();
+  const { sala, eventos } = novaSala(2);
+  fixarAlvo(sala, 6);
   const itens = sala.perguntaAtual.itens;
-  dizer(sala, 'ana', itens[1].oficial);
+  dizer(sala, 'ana', itens[8].oficial);
   sala.encerrarRodada();
   sala.limparTemporizador();
 
-  let resultado = ultima(eventos, 'rodada:resultado');
-  conferir('na volta 1 o resultado mostra so o que a mesa disse',
-    resultado.listaCompleta, [`2. ${itens[1].oficial}`]);
-  conferir('  e avisa que a lista continua',
-    resultado.resposta.includes('volta 1 de 3'), true);
-
+  const resultado = ultima(eventos, 'rodada:resultado');
+  conferir('o resultado lista do 2o ao 12o', resultado.listaCompleta.length, 11);
+  conferir('  com a referencia marcada', resultado.listaCompleta[5], `7. ${itens[6].oficial} ◀`);
+  conferir('  e diz qual era a referencia',
+    resultado.resposta.includes(`o 7o, ${itens[6].oficial}`), true);
+  conferir('  e o que cada um disse, com a posicao',
+    resultado.resposta.includes(`Ana: ${itens[8].oficial} (9o, a 2)`), true);
   sala.destruir();
-
-  const fim = novaSala();
-  const finais = fim.sala.perguntaAtual.itens;
-  fim.sala.voltaRanking = 3;                 // a terceira volta desta lista
-  dizer(fim.sala, 'ana', finais[1].oficial);
-  fim.sala.encerrarRodada();
-  fim.sala.limparTemporizador();
-
-  resultado = ultima(fim.eventos, 'rodada:resultado');
-  conferir('na ultima volta o resultado abre o topo da lista',
-    resultado.listaCompleta.slice(0, 3), finais.slice(0, 3).map((i, k) => `${k + 1}. ${i.oficial}`));
-  conferir('  e diz ate onde ia a pontuacao',
-    resultado.resposta.includes(String(finais.length)), true);
-  fim.sala.destruir();
 }
 
 console.log(falhas ? `\n${falhas} FALHA(S)` : '\nTUDO CERTO');

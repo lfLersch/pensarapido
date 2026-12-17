@@ -281,15 +281,14 @@ function ritmo(sala, n) {
   conferir('  e o Modo Tempo do meio continua pedindo uma', [...noTempo], [1]);
   esc.sala.destruir();
 
-  // Mais ou Menos Pontos: a lista abre e fecha na mesma rodada.
+  // O mais perto: a lista abre e fecha na mesma rodada.
   const rank = montar(2, { perguntasAteSorteio: 1, modosBagunca: ['ranking'] });
   const listas = [];
   for (let i = 0; i < 6; i++) {
     proxima(rank.sala);
     if (rank.sala.modo === 'ranking') listas.push(rank.sala.perguntaAtual.id);
   }
-  conferir('Mais ou Menos Pontos sorteado troca de lista a cada vez', new Set(listas).size, listas.length);
-  conferir('  e numa volta so', rank.sala.voltasRanking(), 1);
+  conferir('O mais perto sorteado troca de lista a cada vez', new Set(listas).size, listas.length);
   rank.sala.destruir();
 
   // Carrossel: sem numero de voltas, gira ate sobrar um.
