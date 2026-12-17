@@ -104,13 +104,17 @@ class Fila:
                     self.tem_trabalho.wait()
                 nome = self.fila.pop(0)
                 self.atual = {'nome': nome, 'desde': time.time()}
-            inicio = time.time()
             try:
                 if self.modelo.modelo is None:
                     self.aviso = (f'Carregando o modelo {MODELO} (na primeira vez ele e '
                                   'baixado, uns 1,5 GB)...')
                     self.modelo()
                     self.aviso = ''
+                # O tempo conta so a transcricao: baixar e carregar o modelo,
+                # na primeira musica, ficam de fora.
+                inicio = time.time()
+                with self.trava:
+                    self.atual['desde'] = inicio
                 os.makedirs(ta.SAIDA, exist_ok=True)
                 caminho = os.path.join(ta.AUDIO, f'musica-{nome}.mp3')
                 ta.processar(caminho, self.modelo, ta.SAIDA, ta.estilos())
