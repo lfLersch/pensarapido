@@ -172,6 +172,31 @@ def sem_isoladas(palavras):
     return fica
 
 
+# Frases que o whisper inventa em trecho sem fala: aprendeu com fim de video
+# do YouTube ("Thanks for watching!" no comeco de "In the End").
+INVENTADAS = [
+    'thanks for watching', 'thank you for watching', 'please subscribe',
+    'subscribe to my channel', 'like and subscribe', 'see you next time',
+    'obrigado por assistir', 'obrigada por assistir', 'inscreva-se no canal',
+    'legendas pela comunidade amara.org', 'amara.org',
+]
+
+
+def normal(texto):
+    return re.sub(r"[^a-z0-9.' -]", '', texto.lower()).strip(" .'-")
+
+
+def sem_inventadas(palavras):
+    """Tira as frases de INVENTADAS que aparecem inteiras na sequencia."""
+    tirar = set()
+    for frase in INVENTADAS:
+        alvo = frase.split()
+        for i in range(len(palavras) - len(alvo) + 1):
+            if [normal(p['palavra']) for p in palavras[i:i + len(alvo)]] == alvo:
+                tirar.update(range(i, i + len(alvo)))
+    return [p for i, p in enumerate(palavras) if i not in tirar]
+
+
 def reconhecer(modelo, audio, lingua):
     """Palavras com tempo. Devolve (palavras, lingua detectada).
 
@@ -186,7 +211,7 @@ def reconhecer(modelo, audio, lingua):
         novas, _ = passada(modelo, audio, lingua, (ini, fim))
         palavras += [p for p in novas if ini <= p['inicio'] < fim]
     palavras.sort(key=lambda p: p['inicio'])
-    return sem_isoladas(palavras), lingua
+    return sem_isoladas(sem_inventadas(palavras)), lingua
 
 
 def main():
