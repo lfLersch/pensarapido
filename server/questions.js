@@ -529,6 +529,7 @@ const FOTOS_CARROS = {
   'Volkswagen Fusca': 'Volkswagen Käfer front.jpg',
   'Volkswagen Kombi': 'VW Kombi Last Edition- Front Edit.jpg',
   'Volkswagen Gol': 'Volkswagen Gol G8 in Montevideo.jpg',
+  'Fiat Uno': 'Fiat Uno Sting 3door.JPG',
   'Ford Mustang': '1966 Ford Mustang coupe white 002.jpg',
   'Chevrolet Camaro': 'Chevrolet Camaro Hirschaid 2022-20220709-RM-111908.jpg',
   'Hyundai HB20': '2025 Hyundai HB20 1.6 Comfort Plus.jpg',
@@ -536,6 +537,7 @@ const FOTOS_CARROS = {
   'Honda Civic': 'Honda Civic, GIMS 2019, Le Grand-Saconnex (GIMS0704).jpg',
   'Porsche 911': 'Porsche 911 GT3 Touring, IAA 2017, Frankfurt (1Y7A2766).jpg',
   'Mini Cooper': 'Mini Cooper (1. Generation).JPG',
+  'Fiat 500': 'Fiat 500 Abarth Washington DC Metro Area, USA.jpg',
   'Fiat Strada': 'Fiat Strada Adventure visto de frente na Madeira em 2025 (54272745507).jpg',
   'Fiat Palio': '2007 Fiat Palio 1.8R 5-door (front).jpg',
   'Chevrolet Celta': 'Chevrolet Celta 2013 in Uruguay.jpg',
@@ -547,7 +549,22 @@ const FOTOS_CARROS = {
   'Chevrolet Opala': 'Chevrolet Opala SS - 1978.jpg',
   'Chevrolet Corsa': 'Chevrolet Corsa 1.4 City 2009 (33816165494).jpg',
   'Fiat Toro': 'Fiat Toro 2022 1.8 Freedom in Punta del Este (front).jpg',
-  'Ford Ka': '2005 Ford KA 1.3 (Front).jpg'
+  'Ford Ka': '2005 Ford KA 1.3 (Front).jpg',
+  'Jeep Renegade': 'Jeep Renegade 1.6 MultiJet 2WD Longitude – Frontansicht, 9. November 2014, Düsseldorf.jpg',
+  'Jeep Wrangler': 'Jeep Wrangler Rubicon 392 IMG 7694.jpg',
+  'Lamborghini Aventador': 'Lamborghini Aventador, Motortreff Bella Italia 2024, Munich (P1190389-RR).jpg',
+  'Fiat Mobi': 'Fiat Mobi 002.jpg',
+  'Volkswagen T-Cross': 'Volkswagen T-Cross (front view, Colombia).png',
+  'Jeep Compass': 'Jeep Compass (MP) PHEV Facelift 1X7A0140.jpg',
+  'Honda HR-V': '2025 Honda HR-V Hybrid DSC 7908.jpg',
+  'Renault Kwid': 'Renault Kwid Outsider 2020.jpg',
+  'Ford EcoSport': '2021 Ford EcoSport ST-Line EcoBoost - 998cc 1.0 (125PS) Petrol - Desert Island Blue - 02-2024, Front.jpg',
+  'Nissan Kicks': 'NISSAN KICKS China (8).jpg',
+  'Tesla Model 3': 'Tesla Model 3 (2023) IMG 9488 (cropped).jpg',
+  'Land Rover Defender': 'Land Rover Defender 110 Station Wagon 2016 - left side.jpg',
+  'Chevrolet S10': '2022 Chevrolet S10 Max Crew Cab 2.4 4x2 (Mexico) front view.png',
+  'Renault Sandero': 'Moscow, Renault Sandero silver, Sept 2025 02.jpg',
+  'Chevrolet Chevette': '1981 Chevrolet Chevette Hatchback Sedan, front right, 06-07-2024.jpg'
 };
 
 /** Miniatura de 500px de um arquivo do Commons, no formato das outras perguntas. */
