@@ -31,13 +31,13 @@ Uso:
     python testes/tempos_audio.py caminho/qualquer.mp3
     python testes/tempos_audio.py --so-vozes         # sem whisper, so o detector
 
-Opcoes: --modelo (tiny, base, small, medium, large-v3; padrao small),
+Opcoes: --modelo (tiny, base, small, medium, large-v3; padrao medium),
 --lingua (pt, en, ...; padrao: pt para estilo nacional, deteccao automatica
 para os internacionais), --sensibilidade (do detector de voz), --forcar
 (refaz o que ja existe), --sem-texto, --saida (outra pasta).
 
 Precisa do ffmpeg no PATH. Na primeira vez o modelo e baixado de
-huggingface.co. Sem placa de video, o small leva ate o tempo da musica (as 629
+huggingface.co. Sem placa de video, o medium leva de metade ao tempo inteiro da musica (as 629
 juntas: um dia ou mais); com placa de video NVIDIA e bem mais rapido. O tiny e rapido e erra mais. Da para
 interromper e rodar de novo: o que ja tem .json e pulado.
 """
@@ -56,6 +56,10 @@ NACIONAIS = {'sertanejo', 'funk', 'rap', 'nacional', 'pagode', 'forro', 'gaucha'
 
 # Palavras a menos disso uma da outra ficam no mesmo trecho de canto.
 JUNTAR = 2.0
+# Trecho sem palavra maior que isso e lido de novo pelo whisper.
+LACUNA = 8.0
+# Palavra sozinha com certeza abaixo disso e descartada.
+DUVIDA = 0.3
 TAXA = 16000
 
 
@@ -125,15 +129,16 @@ def juntar(palavras):
     return trechos
 
 
-def reconhecer(modelo, audio, lingua):
-    """Palavras com tempo. Devolve (palavras, lingua detectada)."""
+def passada(modelo, audio, lingua, trecho=None):
+    """Uma leitura do whisper (do audio todo ou so de [inicio, fim])."""
+    extra = {'clip_timestamps': list(trecho)} if trecho else {}
     segmentos, info = modelo.transcribe(
         # Sem o filtro de voz do whisper: ele usa o mesmo Silero e, com
         # instrumento junto, jogava fora quase todo o canto (39 palavras em
         # "Asa Branca" com ele, 168 sem).
         audio, language=lingua, word_timestamps=True, vad_filter=False,
         # Sem isso, um erro numa parte da musica contamina o resto.
-        condition_on_previous_text=False, beam_size=5)
+        condition_on_previous_text=False, beam_size=5, **extra)
     palavras = []
     for s in segmentos:
         for w in s.words or []:
@@ -144,10 +149,50 @@ def reconhecer(modelo, audio, lingua):
     return palavras, info.language
 
 
+def buracos(palavras, duracao):
+    """Trechos sem nenhuma palavra maiores que LACUNA segundos."""
+    lista, ultimo = [], 0.0
+    for p in palavras + [{'inicio': duracao, 'fim': duracao}]:
+        if p['inicio'] - ultimo > LACUNA:
+            lista.append((ultimo, p['inicio']))
+        ultimo = max(ultimo, p['fim'])
+    return lista
+
+
+def sem_isoladas(palavras):
+    """Tira palavra de certeza muito baixa sem vizinha perto: costuma ser o
+    whisper inventando texto num pedaco so instrumental ("AHHHHH" no comeco
+    de "Bad Guy")."""
+    fica = []
+    for i, p in enumerate(palavras):
+        perto = any(abs(q['inicio'] - p['fim']) < JUNTAR or abs(p['inicio'] - q['fim']) < JUNTAR
+                    for q in palavras[max(0, i - 1):i] + palavras[i + 1:i + 2])
+        if p['certeza'] >= DUVIDA or perto:
+            fica.append(p)
+    return fica
+
+
+def reconhecer(modelo, audio, lingua):
+    """Palavras com tempo. Devolve (palavras, lingua detectada).
+
+    O whisper le em janelas de 30 s e as vezes pula o resto de uma janela:
+    em "Bad Guy" escreveu "AHHHHH" aos 0 s e foi direto para os 30 s, sem a
+    primeira estrofe. Por isso cada buraco sem palavras maior que LACUNA e
+    lido de novo, sozinho.
+    """
+    palavras, lingua = passada(modelo, audio, lingua)
+    duracao = len(audio) / TAXA
+    for ini, fim in buracos(palavras, duracao):
+        novas, _ = passada(modelo, audio, lingua, (ini, fim))
+        palavras += [p for p in novas if ini <= p['inicio'] < fim]
+    palavras.sort(key=lambda p: p['inicio'])
+    return sem_isoladas(palavras), lingua
+
+
 def main():
     ap = argparse.ArgumentParser(description='Tempo das vozes e das palavras de um audio.')
     ap.add_argument('audios', nargs='*', help='nomes de musica ou caminhos; vazio = todas')
-    ap.add_argument('--modelo', default='small')
+    ap.add_argument('--modelo', default='medium')
     ap.add_argument('--lingua', default=None)
     ap.add_argument('--saida', default=SAIDA)
     ap.add_argument('--sensibilidade', type=float, default=0.2,
