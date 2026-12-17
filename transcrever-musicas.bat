@@ -8,6 +8,15 @@ chcp 65001 >nul
 cd /d "%~dp0"
 title Transcrever musicas - PensaRapido
 
+rem ---- Atalho na area de trabalho (so na primeira vez) ----
+rem A pasta da area de trabalho vem do Windows: pode estar dentro do OneDrive.
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "$d=[Environment]::GetFolderPath('Desktop'); $l=Join-Path $d 'Transcrever musicas.lnk';" ^
+  "if(-not (Test-Path $l)){ $s=(New-Object -ComObject WScript.Shell).CreateShortcut($l);" ^
+  "$s.TargetPath='%~f0'; $s.WorkingDirectory='%~dp0'; $s.IconLocation='imageres.dll,103';" ^
+  "$s.Description='Transcrever as musicas do PensaRapido'; $s.Save();" ^
+  "Write-Host 'Atalho criado na area de trabalho: Transcrever musicas' }"
+
 rem ---- Python ----
 set "PY="
 py -3 --version >nul 2>nul && set "PY=py -3"
