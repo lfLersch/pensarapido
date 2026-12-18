@@ -112,5 +112,36 @@ function abrir(sala) {
   conferir('sem presencial o lider joga', [sala.ehTela('a'), sala.placar().length], [false, 3]);
 }
 
+/* ---------------- 3. No presencial quem escreve ganha tempo ---------------- */
+{
+  // Modo Tempo escrevendo: 20s viram 22s.
+  const { sala, ultimo } = montar();
+  sala.iniciar();
+  abrir(sala);
+  conferir('Modo Tempo presencial: 20s + 2s', ultimo('rodada:pergunta').dados.duracaoMs, 22000);
+  conferir('  e o relogio da rodada e esse', sala.agendado.ms, 22000);
+
+  const { sala: fora, ultimo: ultimoFora } = montar({ presencial: false });
+  fora.iniciar();
+  abrir(fora);
+  conferir('fora do presencial continua 20s', ultimoFora('rodada:pergunta').dados.duracaoMs, 20000);
+
+  // Varias respostas: 2s, mais 1s por resposta a mais.
+  const { sala: lista } = montar({ presencial: true });
+  lista.perguntaAtual = { necessarias: 5, itens: [] };
+  const semFolga = lista.duracaoSemFolga();
+  conferir('5 respostas: 2s + 4s a mais', lista.duracaoDaRodada() - semFolga, 6000);
+
+  // Clicar numa alternativa nao e escrever.
+  const { sala: alt, ultimo: ultimoAlt } = montar({ resposta: 'alternativas', metaPontos: 999000 });
+  alt.iniciar();
+  abrir(alt);
+  conferir('alternativas: sem folga', ultimoAlt('rodada:pergunta').dados.duracaoMs, 20000);
+
+  // Carrossel: cada vez ganha os 2s.
+  const { sala: car } = montar({ modo: 'carrossel' }, ['Tela', 'Ana', 'Bia', 'Caio']);
+  conferir('carrossel: a vez tem 9s + 2s', car.folgaPresencial(), 2000);
+}
+
 console.log(falhas ? `\n${falhas} FALHA(S)` : '\nTUDO CERTO');
 process.exit(falhas ? 1 : 0);
