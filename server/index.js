@@ -30,7 +30,7 @@ const PORTA = process.env.PORT || 3000;
 const SEGUNDOS_PERMITIDOS = [15, 20, 30, 45];
 // Alternativas: quantos segundos a pergunta fica sozinha antes das opcoes
 // aparecerem. Zero e o de sempre, tudo junto.
-const SEGUNDOS_ALTERNATIVAS = [0, 3, 5, 8, 10];
+const SEGUNDOS_ALTERNATIVAS = [0, 2, 3, 5, 8, 10];
 const META_MIN = 20;
 const META_MAX = 500;
 // Por quanto tempo a musica toca, no maximo, e quantas musicas tem a partida
