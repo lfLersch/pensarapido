@@ -3551,6 +3551,10 @@ class Sala {
 
     const duracaoMs = this.duracaoDaRodada();
     this.duracaoPerguntaMs = duracaoMs;
+    // Alternativas com atraso: primeiro so a pergunta; as opcoes, o relogio
+    // e os pontos comecam quando elas aparecem.
+    const atrasoMs = this.atrasoDasAlternativas();
+    this.alternativasAbertas = !atrasoMs;
 
     this.emitir('rodada:pergunta', {
       rodada: this.rodada,
@@ -3564,7 +3568,9 @@ class Sala {
       audioInicio: this.perguntaAtual.audioInicio ?? null,
       audioLimiteMs: this.perguntaAtual.audio ? this.limiteMusicaMs() : null,
       // Qual e a musica e Alternativas: as quatro opcoes. Qual e a certa so sai no resultado.
-      opcoes: this.perguntaAtual.opcoes || null,
+      // Com atraso, as opcoes ficam para 'rodada:alternativas'.
+      opcoes: atrasoMs ? null : (this.perguntaAtual.opcoes || null),
+      alternativasEmMs: atrasoMs || null,
       letra: this.perguntaAtual.letra,
       necessarias: this.perguntaAtual.necessarias,
       livre: Boolean(this.perguntaAtual.livre),
@@ -3580,7 +3586,7 @@ class Sala {
         && this.perguntaAtual.necessarias === 1 && this.perguntaAtual.resposta
         ? this.perguntaAtual.resposta.replace(/[\p{L}\p{N}]/gu, '•')
         : null,
-      duracaoMs: this.ehCarrossel() || this.ehSecreta() ? null : duracaoMs,
+      duracaoMs: this.ehCarrossel() || this.ehSecreta() || atrasoMs ? null : duracaoMs,
       // Modo Tempo e Escalada: quantos palpites errados cada um pode dar.
       chances: this.usaChances() ? CHANCES_POR_PERGUNTA : null,
       // O mais perto: a referencia e o tamanho da lista.
@@ -3646,7 +3652,23 @@ class Sala {
     else if (this.ehEuTeConheco()) this.abrirEu();
     else if (this.ehMaria()) this.abrirMaria(duracaoMs);
     else if (this.ehSenso()) this.abrirVezSenso(new Set(this.jogam.keys()));
+    else if (atrasoMs) this.agendar(() => this.abrirAlternativas(duracaoMs), atrasoMs);
     else this.agendar(() => this.encerrarRodada(), duracaoMs);
+  }
+
+  /** Quanto a pergunta fica sozinha antes das alternativas. Zero: tudo junto. */
+  atrasoDasAlternativas() {
+    if (!this.ehAlternativas() || !this.perguntaAtual || !this.perguntaAtual.opcoes) return 0;
+    return (Number(this.config.segundosAlternativas) || 0) * 1000;
+  }
+
+  /** O atraso acabou: as opcoes aparecem e o relogio da pergunta comeca dali. */
+  abrirAlternativas(duracaoMs) {
+    if (this.estado !== 'pergunta' || !this.perguntaAtual) return;
+    this.alternativasAbertas = true;
+    this.inicioPergunta = Date.now();
+    this.emitir('rodada:alternativas', { opcoes: this.perguntaAtual.opcoes, duracaoMs });
+    this.agendar(() => this.encerrarRodada(), duracaoMs);
   }
 
   /* ---------------------- Leilão (Presente Grego) ---------------------- */
@@ -5073,6 +5095,7 @@ class Sala {
     if (this.estado !== 'pergunta' || !this.perguntaAtual || !this.perguntaAtual.opcoes) {
       return { erro: this.ehQualMusica() ? 'Nao ha musica tocando agora.' : 'Nao ha pergunta aberta agora.' };
     }
+    if (this.alternativasAbertas === false) return { erro: 'Espere as alternativas aparecerem.' };
     if (!Number.isInteger(indice) || indice < 0 || indice >= this.perguntaAtual.opcoes.length) {
       return { erro: 'Essa opcao nao existe.' };
     }

@@ -311,6 +311,7 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 .bloco__titulo { margin: 0 0 4px; font-size: 17px; font-weight: 700; }
 .bloco__acoes  { display: flex; gap: 14px; }
 .bloco__dica   { margin: 0 0 14px; font-size: 13.5px; color: var(--texto-fraco); }
+.bloco__dica--sub { margin: 16px 0 10px; font-weight: 600; color: var(--texto-suave); }
 
 /* Categorias */
 

@@ -28,6 +28,9 @@ const { NOTAS, VERSAO } = require('./notas');
 
 const PORTA = process.env.PORT || 3000;
 const SEGUNDOS_PERMITIDOS = [15, 20, 30, 45];
+// Alternativas: quantos segundos a pergunta fica sozinha antes das opcoes
+// aparecerem. Zero e o de sempre, tudo junto.
+const SEGUNDOS_ALTERNATIVAS = [0, 3, 5, 8, 10];
 const META_MIN = 20;
 const META_MAX = 500;
 // Por quanto tempo a musica toca, no maximo, e quantas musicas tem a partida
@@ -71,6 +74,7 @@ app.get('/api/config', (_req, res) => {
     maxJogadores: MAX_JOGADORES,
     maxTexto: MAX_TEXTO,
     segundosPermitidos: SEGUNDOS_PERMITIDOS,
+    segundosAlternativas: SEGUNDOS_ALTERNATIVAS,
     // Quanto das perguntas e de imagem e quanto e de texto.
     proporcoesImagem: PROPORCOES_IMAGEM.map(({ id, nome }) => ({ id, nome })),
     proporcaoImagemPadrao: PROPORCAO_IMAGEM_PADRAO,
@@ -385,6 +389,10 @@ function validarConfig(bruta) {
     return { erro: `A meta deve ser um número entre ${META_MIN} e ${META_MAX}.` };
   }
 
+  // Alternativas: a pergunta sai antes, e as opcoes depois desse tanto.
+  const atraso = Number(bruta.segundosAlternativas);
+  const segundosAlternativas = resposta === 'alternativas' && SEGUNDOS_ALTERNATIVAS.includes(atraso) ? atraso : 0;
+
   const segundos = Number(bruta.segundosPorPergunta);
   const segundosPorPergunta = SEGUNDOS_PERMITIDOS.includes(segundos) ? segundos : 20;
 
@@ -411,7 +419,7 @@ function validarConfig(bruta) {
     config: {
       categorias, subs, fora, modo: modo.id,
       metaPontos: (Number.isInteger(metaPontos) ? metaPontos : 120) * escala,
-      segundosPorPergunta, limiteMusica, fimPor, totalMusicas, proporcaoImagem, presencial, resposta,
+      segundosPorPergunta, limiteMusica, fimPor, totalMusicas, proporcaoImagem, presencial, resposta, segundosAlternativas,
       ...(faixa ? { faixa } : {}),
       ...bagunca
     }
