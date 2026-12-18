@@ -13064,7 +13064,7 @@ for (const [enunciadoFonte, rotulo, tema] of FONTES_POR_TAMANHO) {
 }
 
 /* ------------------------------------------------------------------ *
- * "Top X de Y", recortado dos rankings do Mais ou Menos Pontos.
+ * "Top X de Y", recortado dos rankings do O mais perto.
  *
  * Os rankings ja guardam as listas em ordem e com fonte: "as 100 maiores
  * economias", "os 100 paises mais populosos". O topo de cada uma vira

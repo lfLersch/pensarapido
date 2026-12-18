@@ -21,6 +21,7 @@ const estado = {
     proporcaoImagem: 'livre', // imagem:texto das perguntas ('livre', 'so-imagem', '5-1'...)
     presencial: false,    // todos no mesmo lugar: o lider e a tela, os outros jogam pelo celular
     resposta: 'escrever', // Modo Tempo: 'escrever' no chat ou clicar numa das 'alternativas'
+    segundosAlternativas: 0, // Alternativas: quantos segundos a pergunta fica sozinha antes delas
     faixa: { min: 0, max: 100 },  // Modo Tempo: a faixa de dificuldade das perguntas
     limiteMusica: 30,     // por quanto tempo a musica toca, no maximo
     fimPor: 'pontos',     // modos musicais: 'pontos' ou 'musicas'
@@ -59,6 +60,9 @@ const criar = (tag, classe) => {
 
 function mostrarTela(id) {
   document.querySelectorAll('.tela').forEach((t) => t.classList.toggle('ativa', t.id === id));
+  // No celular a tela de jogo fica travada no tamanho da tela (ver "Celular").
+  document.documentElement.classList.toggle('jogando', id === 'tela-jogo');
+  if (id !== 'tela-jogo') document.documentElement.classList.remove('so-alternativas');
   sincronizarPresencial();
   // Voltou ao saguao: a lista de salas abertas atualiza na hora.
   if (id === 'tela-lobby') carregarSalasAbertas();
@@ -1153,7 +1157,7 @@ const CAMPOS_SUGESTAO = {
 const DICAS_SUGESTAO = {
   'pergunta-secreta': 'A pergunta abre palavra por palavra: precisa de pelo menos 13 palavras, com mais de uma pista espalhada pela frase.',
   'carrossel-alfa': 'Lista grande, com resposta para quase toda letra do alfabeto (pode faltar no maximo 5 letras).',
-  ranking: 'A posicao na lista e a pontuacao: a ordem precisa vir de uma fonte. Pelo menos 10 itens.',
+  ranking: 'O jogo sorteia uma posicao e vale chegar perto dela: a ordem precisa vir de uma fonte. Pelo menos 10 itens.',
   veni: 'As dicas sao soltas, nao frases, e nenhuma pode conter a palavra.',
   'dando-dicas': 'Uma palavra que de para explicar com dicas de uma palavra so.',
   corrida: 'Musica conhecida, que a galera reconheca por um trecho.',
@@ -2039,15 +2043,22 @@ function montarFormaResposta() {
     estado.escolhas.resposta, (id) => {
       estado.escolhas.resposta = id;
       $('resposta-dica').textContent = dica(id);
+      $('atraso-alternativas').hidden = id !== 'alternativas';
       // A meta muda de escala: 120 vira 12.000 nas alternativas do Modo Tempo.
       sincronizarMetas();
     });
   $('resposta-dica').textContent = dica(estado.escolhas.resposta);
+  $('atraso-alternativas').hidden = estado.escolhas.resposta !== 'alternativas';
+
+  // Primeiro a pergunta, depois as alternativas: quanto tempo a pergunta fica sozinha.
+  montarPilulas($('atraso-opcoes'), estado.config.segundosAlternativas || [0],
+    (s) => (s === 0 ? 'Junto com a pergunta' : `${s}s depois`),
+    estado.escolhas.segundosAlternativas, (s) => { estado.escolhas.segundosAlternativas = s; });
 }
 
 /** "🔠 Alternativas" no resumo, ou nada quando a resposta e escrita. */
-const resumoDaResposta = (modo, resposta) => (temFormaResposta(modo) && resposta === 'alternativas'
-  ? '<span>🔠 <b>Alternativas</b></span>' : '');
+const resumoDaResposta = (modo, resposta, atraso = 0) => (temFormaResposta(modo) && resposta === 'alternativas'
+  ? `<span>🔠 <b>Alternativas</b>${atraso ? ` ${atraso}s depois` : ''}</span>` : '');
 
 /** O link que entra direto na sala: o saguao abre com o codigo preenchido. */
 const linkDaSala = (codigo) => `${location.origin}/?sala=${encodeURIComponent(codigo)}`;
@@ -2101,7 +2112,7 @@ function atualizarResumo() {
     <span>${plural(total, 'categoria', 'categorias')}</span>
     <span>${modo ? modo.icone + ' ' + modo.nome : '—'}</span>
     ${bagunca ? resumoDaBagunca(estado.escolhas.perguntasAteSorteio, estado.escolhas.modosBagunca.size, estado.escolhas.segundosSorteio, estado.escolhas.pausarModoNovo) : ''}
-    ${modo ? resumoDaResposta(modo.id, estado.escolhas.resposta) : ''}
+    ${modo ? resumoDaResposta(modo.id, estado.escolhas.resposta, estado.escolhas.segundosAlternativas) : ''}
     ${modo && temFaixa(modo.id) ? resumoDaFaixa(estado.escolhas.faixa) : ''}
     <span>Meta <b>${textoMeta(estado.escolhas.metaPontos)}</b></span>
     <span><b>${estado.escolhas.segundosPorPergunta}s</b> por pergunta</span>
@@ -2152,6 +2163,7 @@ function aplicarConfigNasEscolhas(cfg) {
   e.modo = cfg.modo;
   // A meta chega do servidor ja multiplicada pela escala do modo.
   e.resposta = cfg.resposta || 'escrever';
+  e.segundosAlternativas = cfg.segundosAlternativas || 0;
   e.metaPontos = Math.round(cfg.metaPontos / escalaMeta(cfg.modo, e.resposta));
   e.segundosPorPergunta = cfg.segundosPorPergunta;
   e.proporcaoImagem = cfg.proporcaoImagem || 'livre';
@@ -2185,6 +2197,8 @@ function aplicarConfigNasEscolhas(cfg) {
   marcarPilula('presencial-opcoes', e.presencial);
   $('presencial-dica').textContent = DICAS_PRESENCIAL[e.presencial];
   marcarPilula('resposta-opcoes', e.resposta);
+  marcarPilula('atraso-opcoes', e.segundosAlternativas);
+  $('atraso-alternativas').hidden = e.resposta !== 'alternativas';
   $('resposta-dica').textContent = (estado.config.formasResposta || []).find((f) => f.id === e.resposta)?.descricao || '';
   marcarPilula('limite-opcoes', e.limiteMusica);
   marcarPilula('total-opcoes', e.totalMusicas);
@@ -2245,7 +2259,10 @@ $('btn-criar').addEventListener('click', () => {
     fimPor: estado.escolhas.fimPor,
     totalMusicas: estado.escolhas.totalMusicas,
     ...(temFaixa() ? { faixa: { ...estado.escolhas.faixa } } : {}),
-    ...(temFormaResposta() ? { resposta: estado.escolhas.resposta } : {}),
+    ...(temFormaResposta() ? {
+      resposta: estado.escolhas.resposta,
+      segundosAlternativas: estado.escolhas.resposta === 'alternativas' ? estado.escolhas.segundosAlternativas : 0
+    } : {}),
     ...(bagunca ? {
       perguntasAteSorteio: estado.escolhas.perguntasAteSorteio,
       segundosSorteio: estado.escolhas.segundosSorteio,
@@ -2309,7 +2326,7 @@ function renderizarSala() {
     : `
     <span>${modo ? modo.icone + ' ' + modo.nome : '—'}</span>
     ${modo && modo.bagunca ? resumoDaBagunca(sala.config.perguntasAteSorteio, (sala.config.modosBagunca || []).length, sala.config.segundosSorteio, sala.config.pausarModoNovo) : ''}
-    ${resumoDaResposta(sala.config.modo, sala.config.resposta)}
+    ${resumoDaResposta(sala.config.modo, sala.config.resposta, sala.config.segundosAlternativas)}
     ${resumoDaFaixa(sala.config.faixa)}
     <span>Meta <b>${sala.config.metaPontos} pts</b></span>
     <span><b>${sala.config.segundosPorPergunta}s</b> por pergunta</span>
@@ -3021,6 +3038,12 @@ socket.on('rodada:pergunta', (dados) => {
 
   estado.acertou = false;
 
+  // Rodada de clicar numa alternativa (Alternativas, Qual e a musica): nao ha o
+  // que escrever, entao o chat some e o teclado do celular fecha.
+  const soCliques = Boolean(dados.opcoes || dados.alternativasEmMs);
+  document.documentElement.classList.toggle('so-alternativas', soCliques);
+  if (soCliques && document.activeElement === inputChat) inputChat.blur();
+
   // Qual e a musica: a barra das fotos de quem ja escolheu comeca vazia.
   estado.duracaoOpcoes = dados.opcoes ? dados.duracaoMs : null;
   const marcas = $('barra-marcas');
@@ -3060,17 +3083,15 @@ socket.on('rodada:pergunta', (dados) => {
   // chegam sozinhas no meio da rodada.
   mostrarDicas(dados.veni);
 
-  // Mais ou Menos Pontos: a escala fica a vista, senao ninguem sabe se vale
-  // a pena arriscar o nome dificil.
+  // O mais perto: a referencia fica a vista o tempo todo.
   const escala = $('ranking-aviso');
   escala.hidden = !dados.ranking;
   if (dados.ranking) {
-    const ja = dados.ranking.jaDitos || [];
-    escala.textContent = `Volta ${dados.ranking.volta} de ${dados.ranking.voltas} nesta lista. `
-      + `Cada um responde uma vez: o 1o da lista vale 1 ponto e o ${dados.ranking.total}o vale ${
-        dados.ranking.total}. Fora da lista, zero.`
-      + (ja.length ? ` Ja sairam: ${ja.join(', ')}.` : '');
-    escala.title = dados.ranking.fonte || '';
+    const r = dados.ranking;
+    escala.textContent = `Referencia: ${r.posicao}o, ${r.referencia} (a lista tem ${r.total}). `
+      + `Cada um responde uma vez: quem cair mais perto do ${r.posicao}o leva mais — o ${
+        r.posicao - 1}o e o ${r.posicao + 1}o empatam. Fora da lista, zero.`;
+    escala.title = r.fonte || '';
   }
 
   // Modo Escalada: painel com quantas respostas faltam.
@@ -3175,6 +3196,21 @@ socket.on('rodada:pergunta', (dados) => {
   // Senso Comum: o quadro fechado. A vez de chutar chega logo depois, em senso:vez.
   mostrarSenso(dados.senso);
 
+  // Alternativas com atraso: so a pergunta por enquanto. As opcoes chegam em
+  // 'rodada:alternativas', e o relogio da resposta comeca com elas.
+  if (dados.alternativasEmMs) {
+    inputChat.placeholder = 'As alternativas ja vem. Aqui e so conversa…';
+    $('status-respostas').innerHTML = 'Alternativas em <b id="alternativas-num"></b>s';
+    pararContagem();
+    $('cronometro-num').textContent = '…';
+    // O relogio da resposta ainda nao comecou: a barra fica cheia e parada.
+    relogio.barra = null;
+    barraTempo.style.transition = 'none';
+    barraTempo.style.transform = 'scaleX(1)';
+    contarSegundos($('alternativas-num'), dados.alternativasEmMs);
+    return;
+  }
+
   // Qual e a musica: a resposta e o clique, o chat e so conversa.
   if (dados.opcoes) {
     inputChat.placeholder = 'Clique numa das opcoes. Aqui e so conversa…';
@@ -3187,6 +3223,20 @@ socket.on('rodada:pergunta', (dados) => {
   // No carrossel o relógio é de cada vez, não da rodada: quem conta é
   // 'carrossel:vez'.
   if (dados.duracaoMs) contarTempo(barraTempo, dados.duracaoMs, true);
+});
+
+/** Alternativas com atraso: a pergunta ja esta na tela, e agora vem as opcoes. */
+socket.on('rodada:alternativas', ({ opcoes, duracaoMs } = {}) => {
+  if (!opcoes) return;
+  estado.duracaoOpcoes = duracaoMs;
+  const marcas = $('barra-marcas');
+  marcas.innerHTML = '';
+  marcas.hidden = false;
+  desenharOpcoes(opcoes);
+  inputChat.placeholder = 'Clique numa das opcoes. Aqui e so conversa…';
+  $('status-respostas').textContent = 'Ninguem escolheu ainda.';
+  pararContagem();
+  if (duracaoMs) contarTempo(barraTempo, duracaoMs, true);
 });
 
 /** Deixa o campo de resposta indisponível com um aviso no lugar. */
@@ -5090,6 +5140,149 @@ formChat.querySelector('.chat__enviar').addEventListener('touchstart', (evento) 
   enviarDoChat();
 }, { passive: false });
 
+/*
+ * Celular: a tela de jogo travada.
+ *
+ * No celular a tela de jogo ocupa exatamente a area visivel — a que sobra
+ * acima do teclado — e nao rola, nem para os lados nem para cima e para
+ * baixo: o placar fica numa faixa no topo, a pergunta rola por dentro se for
+ * grande, e o campo de resposta fica grudado embaixo, colado no teclado.
+ *
+ * O Safari do iPhone nao encolhe a pagina quando o teclado abre: ele desliza a
+ * pagina para cima. Entao a altura e o topo da area visivel (visualViewport)
+ * vao para o CSS, e a tela acompanha.
+ */
+const celular = window.matchMedia('(max-width: 860px)');
+const telaTravada = () => celular.matches && document.documentElement.classList.contains('jogando');
+const ehCampo = (el) => Boolean(el && el.closest && el.closest('input, textarea, select, [contenteditable="true"]'));
+
+let alturaCheia = 0;
+function ajustarAreaVisivel() {
+  const vv = window.visualViewport;
+  const altura = vv ? vv.height : window.innerHeight;
+  const topo = vv ? vv.offsetTop : 0;
+  const raiz = document.documentElement;
+  raiz.style.setProperty('--vv-altura', `${Math.round(altura)}px`);
+  raiz.style.setProperty('--vv-topo', `${Math.round(topo)}px`);
+  // O teclado aberto rouba bem mais que a barra do navegador.
+  alturaCheia = Math.max(alturaCheia, altura);
+  raiz.classList.toggle('teclado-aberto', altura < alturaCheia - 140);
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', ajustarAreaVisivel);
+  window.visualViewport.addEventListener('scroll', ajustarAreaVisivel);
+}
+window.addEventListener('resize', ajustarAreaVisivel);
+window.addEventListener('orientationchange', () => { alturaCheia = 0; setTimeout(ajustarAreaVisivel, 300); });
+ajustarAreaVisivel();
+
+// Por baixo da tela travada a pagina nao rola: se o Safari a deslizou, volta.
+window.addEventListener('scroll', () => {
+  if (telaTravada() && !document.documentElement.classList.contains('teclado-aberto')) window.scrollTo(0, 0);
+});
+
+/*
+ * Nada de arrastar a tela. So rola o que tem rolagem propria e algo a rolar
+ * (a pergunta grande, o chat, a faixa do placar); o resto do dedo nao mexe
+ * a pagina. Pinca tambem nao: a tela nao da zoom.
+ */
+let toqueRola = false;
+function temRolagem(el) {
+  for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+    const estilo = getComputedStyle(el);
+    if (/(auto|scroll)/.test(estilo.overflowY) && el.scrollHeight > el.clientHeight + 1) return true;
+    if (/(auto|scroll)/.test(estilo.overflowX) && el.scrollWidth > el.clientWidth + 1) return true;
+  }
+  return false;
+}
+document.addEventListener('touchstart', (evento) => {
+  if (!telaTravada()) return;
+  toqueRola = ehCampo(evento.target) || temRolagem(evento.target);
+}, { passive: true, capture: true });
+document.addEventListener('touchmove', (evento) => {
+  if (!telaTravada() || !evento.cancelable) return;
+  if (evento.touches.length > 1 || !toqueRola) evento.preventDefault();
+}, { passive: false });
+document.addEventListener('gesturestart', (evento) => {
+  if (telaTravada()) evento.preventDefault();
+});
+
+/*
+ * O teclado nao fecha.
+ *
+ * Tocar num botao (pular, uma opcao, uma carta) tiraria o foco do campo e o
+ * teclado fecharia — e reabriria no proximo toque no campo, empurrando a tela.
+ * Com o campo em foco, o toque fora dele nao leva o foco embora (o clique
+ * continua valendo). So outro campo de texto pode pegar o foco.
+ */
+document.addEventListener('mousedown', (evento) => {
+  if (!telaTravada() || document.activeElement !== inputChat) return;
+  if (ehCampo(evento.target) || evento.target.closest('label')) return;
+  evento.preventDefault();
+}, true);
+inputChat.addEventListener('blur', (evento) => {
+  if (!telaTravada() || ehCampo(evento.relatedTarget)) return;
+  if (!inputChat.offsetParent) return; // o campo sumiu da tela (saiu da sala)
+  inputChat.focus({ preventScroll: true });
+});
+
+/*
+ * Pelo mesmo motivo, no aparelho de toque o campo nunca fica "disabled" de
+ * verdade: campo desabilitado perde o foco e o teclado fecha a cada pergunta.
+ * Trancado, ele so fica apagado e nao envia (enviarDoChat confere o
+ * inputChat.disabled) — da ate para ir escrevendo enquanto a pergunta nao vem.
+ */
+if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+  let trancado = inputChat.hasAttribute('disabled');
+  inputChat.removeAttribute('disabled');
+  Object.defineProperty(inputChat, 'disabled', {
+    configurable: true,
+    get: () => trancado,
+    set(valor) {
+      trancado = Boolean(valor);
+      inputChat.classList.toggle('trancado', trancado);
+      inputChat.setAttribute('aria-disabled', String(trancado));
+    },
+  });
+}
+
+/*
+ * A categoria (e a roleta da Bagunca) cobre a pergunta, mas o chat continua
+ * embaixo, com o teclado: o CSS precisa saber a altura dele para centralizar
+ * a categoria no espaco que sobra.
+ */
+if (window.ResizeObserver) {
+  const chatJogo = document.querySelector('#tela-jogo .chat');
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--altura-chat', `${chatJogo.offsetHeight}px`);
+  }).observe(chatJogo);
+}
+
+/*
+ * No celular, com o teclado aberto, o resultado nasce abaixo da dobra da
+ * caixa da pergunta: ela rola sozinha ate a resposta certa aparecer.
+ */
+function mostrarResultadoNoCelular() {
+  if (!telaTravada()) return;
+  // Depois que o resto da tela do resultado se arrumou. offsetTop (a caixa e
+  // position: relative no celular) nao conta o deslize de entrada.
+  setTimeout(() => {
+    const caixa = document.querySelector('#jogo .pergunta');
+    const topo = $('resultado').offsetTop - 10;
+    if (topo - caixa.scrollTop > caixa.clientHeight * 0.45) caixa.scrollTo({ top: topo, behavior: 'smooth' });
+  }, 60);
+}
+
+// Pergunta comprida ganha letra menor no celular, para caber sem rolar.
+const textoPergunta = $('pergunta-texto');
+function medirPergunta() {
+  const tamanho = textoPergunta.textContent.length;
+  textoPergunta.classList.toggle('pergunta__texto--longa', tamanho > 90);
+  textoPergunta.classList.toggle('pergunta__texto--enorme', tamanho > 170);
+}
+new MutationObserver(medirPergunta).observe(textoPergunta, { childList: true, characterData: true, subtree: true });
+medirPergunta();
+
 function enviarDoChat() {
   const texto = inputChat.value.trim();
   if (!texto || inputChat.disabled) return;
@@ -5110,10 +5303,14 @@ function enviarDoChat() {
         : 'Segurei essa mensagem para nao entregar a resposta.');
 
     } else if (resposta.veredito === 'repetido') {
-      avisoParticular(`Voce ja tinha dito "${resposta.item}". Tente outra.`);
+      avisoParticular(resposta.motivo === 'referencia'
+        ? `"${resposta.item}" e a referencia — diga um vizinho dele.`
+        : resposta.motivo === 'dito'
+          ? `"${resposta.item}" ja foi dito. Tente outro — nao gastou a vez.`
+          : `Voce ja tinha dito "${resposta.item}". Tente outra.`);
 
     } else if (resposta.veredito === 'errado') {
-      // Mais ou Menos Pontos: e um palpite por rodada, e esse foi o dele.
+      // O mais perto: e um palpite por rodada, e esse foi o dele.
       // Carrossel às cegas: errar não elimina, só gasta o relógio.
       avisoParticular(resposta.gastou
         ? 'Nao esta na lista — e era o seu palpite desta rodada.'
@@ -5312,6 +5509,7 @@ socket.on('rodada:resultado', (dados) => {
   }
 
   $('resultado').hidden = false;
+  mostrarResultadoNoCelular();
   $('proxima').hidden = Boolean(dados.acabou);
   if (!dados.acabou) contarSegundos($('resultado-num'), dados.duracaoMs);
   $('status-respostas').textContent = dados.acabou ? 'Alguem bateu a meta!' : '';
@@ -5456,7 +5654,9 @@ function renderizarFim(placar, meta, rodadas) {
     lista.appendChild(item);
   });
 
-  const souLider = placar.some((j) => j.id === estado.eu?.id && j.lider);
+  // A tela do presencial e o lider mas nao joga, entao nao esta no placar:
+  // sem olhar o `estado.eu`, ninguem via o "Jogar de novo".
+  const souLider = Boolean(estado.eu?.lider) || placar.some((j) => j.id === estado.eu?.id && j.lider);
   $('btn-novo-jogo').hidden = !souLider;
   $('btn-fim-regras').hidden = !souLider;
   $('fim-espera').hidden = souLider;

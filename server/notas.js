@@ -17,6 +17,28 @@
 
 const NOTAS = [
   {
+    versao: '1.41',
+    data: '2026-12-18',
+    titulo: 'Alternativas depois da pergunta e mais tempo no presencial',
+    itens: [
+      'Com Alternativas da para escolher quando elas aparecem: junto com a pergunta, ou 2, 3, 5, 8 ou 10 segundos depois. Antes delas ninguem clica, e o relogio so comeca quando elas aparecem.',
+      'Rodada so de alternativas nao mostra o chat, e o teclado do celular fica fechado.',
+      'No presencial, quem escreve ganha 2 segundos a mais em cada pergunta, e mais 1 segundo por resposta a mais nos modos que pedem varias.',
+      'No fim de uma partida presencial a tela voltou a ter o Jogar de novo.'
+    ]
+  },
+  {
+    versao: '1.40',
+    data: '2026-12-17',
+    titulo: 'Mais ou Menos Pontos vira O mais perto',
+    itens: [
+      'O modo agora se chama O mais perto: cada rodada sorteia uma lista e uma posicao de referencia, por exemplo "o 10o e Mexico".',
+      'Cada um diz um item da lista, e quem cair mais perto da referencia leva 10, o seguinte 9. O 9o e o 11o estao igualmente perto e empatam.',
+      'A propria referencia nao vale, e o que outra pessoa ja disse tambem nao. Fora da lista continua sendo zero, e cada um responde uma vez por rodada.',
+      'No resultado aparecem os vizinhos da referencia e o que cada um disse, com a posicao. Por isso cada rodada usa uma lista nova.'
+    ]
+  },
+  {
     versao: '1.39',
     data: '2026-12-12',
     titulo: 'Presencial com QR code e Presente Grego em trio',

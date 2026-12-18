@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>PensaRapido</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -180,8 +180,8 @@
 
       <p class="perfil-explica est-explica">
         Vezes conta toda vez que a pergunta entrou em jogo, em qualquer modo. O acerto e o tempo vem das
-        rodadas que medem a pergunta (os leiloes — Presente Grego, Leilao Geral e Dando dicas — e o Mais ou Menos
-        Pontos ficam de fora): acerto e a parte de quem
+        rodadas que medem a pergunta (os leiloes — Presente Grego, Leilao Geral e Dando dicas — e O mais perto
+        ficam de fora): acerto e a parte de quem
         estava na rodada que acertou, e o tempo e quanto levou, em media, do relogio abrir ate o acerto.
         Com poucas respostas o numero ainda balanca. As respostas nao aparecem aqui, para a aba nao virar cola.
       </p>
@@ -297,6 +297,11 @@
         <h3 class="bloco__titulo">Como responder</h3>
         <p class="bloco__dica" id="resposta-dica"></p>
         <div class="meta__opcoes" id="resposta-opcoes"></div>
+        <!-- Alternativas: a pergunta sai sozinha e as opcoes vem depois. -->
+        <div id="atraso-alternativas" hidden>
+          <p class="bloco__dica bloco__dica--sub">Alternativas aparecem</p>
+          <div class="meta__opcoes" id="atraso-opcoes"></div>
+        </div>
       </div>
 
       <!-- Modo Tempo: de que faixa de dificuldade saem as perguntas. A faixa
