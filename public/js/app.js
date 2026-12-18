@@ -5604,7 +5604,9 @@ function renderizarFim(placar, meta, rodadas) {
     lista.appendChild(item);
   });
 
-  const souLider = placar.some((j) => j.id === estado.eu?.id && j.lider);
+  // A tela do presencial e o lider mas nao joga, entao nao esta no placar:
+  // sem olhar o `estado.eu`, ninguem via o "Jogar de novo".
+  const souLider = Boolean(estado.eu?.lider) || placar.some((j) => j.id === estado.eu?.id && j.lider);
   $('btn-novo-jogo').hidden = !souLider;
   $('btn-fim-regras').hidden = !souLider;
   $('fim-espera').hidden = souLider;
