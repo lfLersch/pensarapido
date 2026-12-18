@@ -665,12 +665,42 @@ const FOTOS_PLANTAS = {
 
 const MUSCULOS = [
   ['Biceps', ['Biceps braquial'], 15],
-  ['Deltoide', ['Deltoides'], 30]
+  ['Deltoide', ['Deltoides'], 30],
+  ['Peitoral maior', ['Peitoral', 'Peito'], 20],
+  ['Reto abdominal', ['Abdominal', 'Abdomen', 'Tanquinho'], 20],
+  ['Gluteo maximo', ['Gluteo', 'Gluteos'], 25],
+  ['Gastrocnemio', ['Panturrilha', 'Batata da perna'], 35],
+  ['Trapezio', [], 35],
+  ['Latissimo do dorso', ['Grande dorsal', 'Dorsal'], 40],
+  ['Obliquo externo', ['Obliquo'], 50],
+  ['Tibial anterior', ['Tibial'], 55],
+  ['Esternocleidomastoideo', [], 60],
+  ['Sartorio', [], 60],
+  ['Serratil anterior', ['Serratil'], 60],
+  ['Romboide maior', ['Romboide', 'Romboides'], 60]
 ];
 
+/*
+ * Arquivo do Commons de cada musculo. Os que tinham o nome do musculo escrito
+ * na figura foram editados (rotulo apagado) e ficam em public/img: ai o valor e
+ * [imagem local, arquivo original no Commons], e o original vai para os
+ * creditos pelo campo `credito` da pergunta.
+ */
 const FOTOS_MUSCULOS = {
   'Biceps': 'Biceps brachii muscle01.png',
-  'Deltoide': 'Deltoid muscle top8.png'
+  'Deltoide': 'Deltoid muscle top8.png',
+  'Gluteo maximo': 'Gluteus maximus.png',
+  'Tibial anterior': 'Tibialis anterior muscle - anteriror view.png',
+  'Peitoral maior': ['/img/musculo-peitoral-maior.jpg', 'Pectoralis major.png'],
+  'Reto abdominal': ['/img/musculo-reto-abdominal.jpg', 'Rectus abdominis.png'],
+  'Gastrocnemio': ['/img/musculo-gastrocnemio.jpg', 'Gastrocnemius.png'],
+  'Trapezio': ['/img/musculo-trapezio.jpg', 'Trapezius.png'],
+  'Latissimo do dorso': ['/img/musculo-latissimo-do-dorso.jpg', 'Latissimus dorsi.png'],
+  'Obliquo externo': ['/img/musculo-obliquo-externo.jpg', 'External oblique posterior.PNG'],
+  'Esternocleidomastoideo': ['/img/musculo-esternocleidomastoideo.jpg', 'Sternocleidomastoideus.png'],
+  'Sartorio': ['/img/musculo-sartorio.jpg', 'Sartorius.png'],
+  'Serratil anterior': ['/img/musculo-serratil-anterior.jpg', 'Serratus anterior.png'],
+  'Romboide maior': ['/img/musculo-romboide-maior.jpg', 'Rhomboideus major.png']
 };
 
 /*
@@ -7207,9 +7237,11 @@ QUESTOES.ciencia.push(
   ...PLANTAS.filter(([nome]) => FOTOS_PLANTAS[nome]).map(([nome, aceita, dif]) => ({
     pergunta: 'Que planta e esta?', sub: 'botanica', imagem: miniaturaCommons(FOTOS_PLANTAS[nome]), resposta: nome, aceita, dif
   })),
-  ...MUSCULOS.filter(([nome]) => FOTOS_MUSCULOS[nome]).map(([nome, aceita, dif]) => ({
-    pergunta: 'Que musculo esta destacado?', sub: 'biologia', imagem: miniaturaCommons(FOTOS_MUSCULOS[nome]), resposta: nome, aceita, dif
-  }))
+  ...MUSCULOS.filter(([nome]) => FOTOS_MUSCULOS[nome]).map(([nome, aceita, dif]) => {
+    const foto = FOTOS_MUSCULOS[nome];
+    const [imagem, credito] = Array.isArray(foto) ? foto : [miniaturaCommons(foto)];
+    return { pergunta: 'Que musculo esta destacado?', sub: 'biologia', imagem, ...(credito && { credito }), resposta: nome, aceita, dif };
+  })
 );
 QUESTOES.matematica.push(...FORMULAS.map(([slug, nome, aceita, dif]) => ({
   pergunta: 'Que formula e esta?', imagem: `/img/formula-${slug}.png`, resposta: nome, aceita, dif

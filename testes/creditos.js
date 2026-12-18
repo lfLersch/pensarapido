@@ -85,8 +85,10 @@ function escapar(t) {
     for (const q of QUESTOES[categoria.id] || []) {
       if (!q.imagem) continue;
       if (q.imagem.includes('flagcdn.com')) { deFlagcdn++; continue; }
-      if (!q.imagem.startsWith('http')) { locais++; continue; }
-      const arquivo = arquivoDe(q.imagem);
+      // Imagem local editada a partir de um arquivo do Commons: o credito vai
+      // para o original, que vem no campo `credito` da pergunta.
+      if (!q.imagem.startsWith('http') && !q.credito) { locais++; continue; }
+      const arquivo = q.credito || arquivoDe(q.imagem);
       if (!arquivo) continue;
       if (!usados.has(arquivo)) usados.set(arquivo, new Set());
       usados.get(arquivo).add(categoria.nome);
