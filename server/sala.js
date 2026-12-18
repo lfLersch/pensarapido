@@ -2165,11 +2165,11 @@ class Sala {
         indice,
         dica: this.perguntaAtual.dicas[indice],
         vale: PONTOS_VENI[indice],
-        duracaoMs: MS_FASE_VENI
+        duracaoMs: MS_FASE_VENI + this.folgaPresencial()
       });
     }
 
-    this.agendar(() => this.fecharFaseVeni(), MS_FASE_VENI);
+    this.agendar(() => this.fecharFaseVeni(), MS_FASE_VENI + this.folgaPresencial());
   }
 
   /**
@@ -2560,7 +2560,7 @@ class Sala {
       pontosIgual: PONTOS_IGUAL_MARIA,
       pontosLugar: PONTOS_LUGAR_MARIA,
       maxLetras: MAX_ITEM_MARIA,
-      duracaoMs: MS_MARIA,
+      duracaoMs: MS_MARIA + this.folgaPresencial(ITENS_MARIA),
       // Quem esta na sala quando a pergunta abre e quem escreve.
       escrevem: this.jogam.size,
       quem: [...this.jogam.keys()]
@@ -2794,7 +2794,7 @@ class Sala {
     s.vez = new Set([...quem].filter((id) => this.jogam.has(id)));
     s.chutes = new Map();
     s.aberta = true;
-    const duracaoMs = s.numero === 1 ? MS_PRIMEIRO_CHUTE_SENSO : MS_CHUTE_SENSO;
+    const duracaoMs = (s.numero === 1 ? MS_PRIMEIRO_CHUTE_SENSO : MS_CHUTE_SENSO) + this.folgaPresencial();
     this.inicioPergunta = Date.now();
     this.duracaoPerguntaMs = duracaoMs;
     this.emitir('senso:vez', { numero: s.numero, vez: [...s.vez], duracaoMs });
@@ -3502,7 +3502,35 @@ class Sala {
   }
 
   /** Quanto tempo a rodada atual fica no ar. */
+  /**
+   * Presencial: quem joga olha a pergunta na TV e escreve no celular, e isso
+   * custa tempo. Cada relogio de escrever ganha 2s, e mais 1s por resposta a
+   * mais que o modo pede. Nos modos de clicar nao muda nada.
+   */
+  folgaPresencial(itens = 1) {
+    if (!this.config.presencial) return 0;
+    return 2000 + 1000 * Math.max(0, itens - 1);
+  }
+
+  /** O relogio da rodada, com a folga do presencial quando ha o que escrever. */
   duracaoDaRodada() {
+    return this.duracaoSemFolga() + this.folgaDaRodada();
+  }
+
+  /** Quanto o presencial acrescenta no relogio da rodada que esta no ar. */
+  folgaDaRodada() {
+    if (!this.config.presencial || !this.perguntaAtual) return 0;
+    // Clicar numa opcao ou arrastar cartas nao e escrever.
+    if (this.ehOpcoes() || this.ehEuTeConheco()) return 0;
+    if (this.ehDandoDicas()) return this.folgaPresencial((this.leilao && this.leilao.aposta) || 1);
+    if (this.ehMaria()) return this.folgaPresencial(ITENS_MARIA);
+    // Veni, Senso e Pergunta secreta: a folga vai em cada janela (abaixo).
+    if (this.ehVeni() || this.ehSenso() || this.ehSecreta()) return this.folgaPresencial(1);
+    if (this.perguntaAtual.livre) return this.folgaPresencial(1);
+    return this.folgaPresencial(this.perguntaAtual.necessarias || 1);
+  }
+
+  duracaoSemFolga() {
     const base = this.config.segundosPorPergunta * 1000;
     const extras = Math.max(0, (this.perguntaAtual.necessarias || 1) - 1);
 
@@ -3551,6 +3579,10 @@ class Sala {
 
     const duracaoMs = this.duracaoDaRodada();
     this.duracaoPerguntaMs = duracaoMs;
+    // Alternativas com atraso: primeiro so a pergunta; as opcoes, o relogio
+    // e os pontos comecam quando elas aparecem.
+    const atrasoMs = this.atrasoDasAlternativas();
+    this.alternativasAbertas = !atrasoMs;
 
     this.emitir('rodada:pergunta', {
       rodada: this.rodada,
@@ -3564,7 +3596,9 @@ class Sala {
       audioInicio: this.perguntaAtual.audioInicio ?? null,
       audioLimiteMs: this.perguntaAtual.audio ? this.limiteMusicaMs() : null,
       // Qual e a musica e Alternativas: as quatro opcoes. Qual e a certa so sai no resultado.
-      opcoes: this.perguntaAtual.opcoes || null,
+      // Com atraso, as opcoes ficam para 'rodada:alternativas'.
+      opcoes: atrasoMs ? null : (this.perguntaAtual.opcoes || null),
+      alternativasEmMs: atrasoMs || null,
       letra: this.perguntaAtual.letra,
       necessarias: this.perguntaAtual.necessarias,
       livre: Boolean(this.perguntaAtual.livre),
@@ -3580,7 +3614,7 @@ class Sala {
         && this.perguntaAtual.necessarias === 1 && this.perguntaAtual.resposta
         ? this.perguntaAtual.resposta.replace(/[\p{L}\p{N}]/gu, '•')
         : null,
-      duracaoMs: this.ehCarrossel() || this.ehSecreta() ? null : duracaoMs,
+      duracaoMs: this.ehCarrossel() || this.ehSecreta() || atrasoMs ? null : duracaoMs,
       // Modo Tempo e Escalada: quantos palpites errados cada um pode dar.
       chances: this.usaChances() ? CHANCES_POR_PERGUNTA : null,
       // O mais perto: a referencia e o tamanho da lista.
@@ -3600,12 +3634,12 @@ class Sala {
             total: DICAS_POR_RODADA,
             vale: PONTOS_VENI[0],
             valores: PONTOS_VENI,
-            duracaoMs: MS_FASE_VENI
+            duracaoMs: MS_FASE_VENI + this.folgaPresencial()
           }
         : null,
       carrossel: this.ehCarrossel()
         ? {
-            voltas: this.voltasAlvo, msPorVez: MS_POR_VEZ, ordem: this.ordem, visivel: this.mostraDitos(),
+            voltas: this.voltasAlvo, msPorVez: MS_POR_VEZ + this.folgaPresencial(), ordem: this.ordem, visivel: this.mostraDitos(),
             // Alfabetizado: o quadro ja abre com as letras sem resposta riscadas.
             letras: this.ehAlfa() ? this.quadroDasLetras() : null
           }
@@ -3613,7 +3647,7 @@ class Sala {
       // Pergunta secreta: quantas palavras tem e a ordem da roda. Nenhuma
       // palavra vai aqui: a primeira abre junto com a primeira vez.
       secreta: this.ehSecreta() && this.secreta
-        ? { total: this.perguntaAtual.palavras.length, ordem: this.secreta.ordem, msPorVez: MS_VEZ_SECRETA }
+        ? { total: this.perguntaAtual.palavras.length, ordem: this.secreta.ordem, msPorVez: MS_VEZ_SECRETA + this.folgaPresencial() }
         : null,
       // Eu te conheço: quem rankeia e as coisas. O ranking dele so sai no resultado.
       eu: this.ehEuTeConheco() && this.eu ? this.publicoEu() : null,
@@ -3646,7 +3680,23 @@ class Sala {
     else if (this.ehEuTeConheco()) this.abrirEu();
     else if (this.ehMaria()) this.abrirMaria(duracaoMs);
     else if (this.ehSenso()) this.abrirVezSenso(new Set(this.jogam.keys()));
+    else if (atrasoMs) this.agendar(() => this.abrirAlternativas(duracaoMs), atrasoMs);
     else this.agendar(() => this.encerrarRodada(), duracaoMs);
+  }
+
+  /** Quanto a pergunta fica sozinha antes das alternativas. Zero: tudo junto. */
+  atrasoDasAlternativas() {
+    if (!this.ehAlternativas() || !this.perguntaAtual || !this.perguntaAtual.opcoes) return 0;
+    return (Number(this.config.segundosAlternativas) || 0) * 1000;
+  }
+
+  /** O atraso acabou: as opcoes aparecem e o relogio da pergunta comeca dali. */
+  abrirAlternativas(duracaoMs) {
+    if (this.estado !== 'pergunta' || !this.perguntaAtual) return;
+    this.alternativasAbertas = true;
+    this.inicioPergunta = Date.now();
+    this.emitir('rodada:alternativas', { opcoes: this.perguntaAtual.opcoes, duracaoMs });
+    this.agendar(() => this.encerrarRodada(), duracaoMs);
   }
 
   /* ---------------------- Leilão (Presente Grego) ---------------------- */
@@ -4084,7 +4134,7 @@ class Sala {
 
     const jogadorId = this.ordem[this.vez];
     this.inicioVez = Date.now();
-    const msVez = MS_POR_VEZ + (this.primeiraVez ? MS_EXTRA_PRIMEIRA_VEZ : 0);
+    const msVez = MS_POR_VEZ + this.folgaPresencial() + (this.primeiraVez ? MS_EXTRA_PRIMEIRA_VEZ : 0);
     this.primeiraVez = false;
 
     this.emitir('carrossel:vez', {
@@ -4256,7 +4306,7 @@ class Sala {
       palavras: palavras.map((p, i) => (abertas.has(i) ? p : null)),
       nova: s.reveladas ? s.sorteio[s.reveladas - 1] : null,
       valendo: palavras.length - s.reveladas,
-      msPorVez: MS_VEZ_SECRETA
+      msPorVez: MS_VEZ_SECRETA + this.folgaPresencial()
     };
   }
 
@@ -4284,7 +4334,7 @@ class Sala {
     s.daVez = daVez;
     this.inicioVez = Date.now();
     this.emitir('secreta:vez', this.publicoSecreta());
-    this.agendarVez(() => this.passarVezSecreta(daVez, 'tempo'), MS_VEZ_SECRETA);
+    this.agendarVez(() => this.passarVezSecreta(daVez, 'tempo'), MS_VEZ_SECRETA + this.folgaPresencial());
   }
 
   /**
@@ -5073,6 +5123,7 @@ class Sala {
     if (this.estado !== 'pergunta' || !this.perguntaAtual || !this.perguntaAtual.opcoes) {
       return { erro: this.ehQualMusica() ? 'Nao ha musica tocando agora.' : 'Nao ha pergunta aberta agora.' };
     }
+    if (this.alternativasAbertas === false) return { erro: 'Espere as alternativas aparecerem.' };
     if (!Number.isInteger(indice) || indice < 0 || indice >= this.perguntaAtual.opcoes.length) {
       return { erro: 'Essa opcao nao existe.' };
     }

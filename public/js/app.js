@@ -21,6 +21,7 @@ const estado = {
     proporcaoImagem: 'livre', // imagem:texto das perguntas ('livre', 'so-imagem', '5-1'...)
     presencial: false,    // todos no mesmo lugar: o lider e a tela, os outros jogam pelo celular
     resposta: 'escrever', // Modo Tempo: 'escrever' no chat ou clicar numa das 'alternativas'
+    segundosAlternativas: 0, // Alternativas: quantos segundos a pergunta fica sozinha antes delas
     faixa: { min: 0, max: 100 },  // Modo Tempo: a faixa de dificuldade das perguntas
     limiteMusica: 30,     // por quanto tempo a musica toca, no maximo
     fimPor: 'pontos',     // modos musicais: 'pontos' ou 'musicas'
@@ -61,6 +62,7 @@ function mostrarTela(id) {
   document.querySelectorAll('.tela').forEach((t) => t.classList.toggle('ativa', t.id === id));
   // No celular a tela de jogo fica travada no tamanho da tela (ver "Celular").
   document.documentElement.classList.toggle('jogando', id === 'tela-jogo');
+  if (id !== 'tela-jogo') document.documentElement.classList.remove('so-alternativas');
   sincronizarPresencial();
   // Voltou ao saguao: a lista de salas abertas atualiza na hora.
   if (id === 'tela-lobby') carregarSalasAbertas();
@@ -2041,15 +2043,22 @@ function montarFormaResposta() {
     estado.escolhas.resposta, (id) => {
       estado.escolhas.resposta = id;
       $('resposta-dica').textContent = dica(id);
+      $('atraso-alternativas').hidden = id !== 'alternativas';
       // A meta muda de escala: 120 vira 12.000 nas alternativas do Modo Tempo.
       sincronizarMetas();
     });
   $('resposta-dica').textContent = dica(estado.escolhas.resposta);
+  $('atraso-alternativas').hidden = estado.escolhas.resposta !== 'alternativas';
+
+  // Primeiro a pergunta, depois as alternativas: quanto tempo a pergunta fica sozinha.
+  montarPilulas($('atraso-opcoes'), estado.config.segundosAlternativas || [0],
+    (s) => (s === 0 ? 'Junto com a pergunta' : `${s}s depois`),
+    estado.escolhas.segundosAlternativas, (s) => { estado.escolhas.segundosAlternativas = s; });
 }
 
 /** "🔠 Alternativas" no resumo, ou nada quando a resposta e escrita. */
-const resumoDaResposta = (modo, resposta) => (temFormaResposta(modo) && resposta === 'alternativas'
-  ? '<span>🔠 <b>Alternativas</b></span>' : '');
+const resumoDaResposta = (modo, resposta, atraso = 0) => (temFormaResposta(modo) && resposta === 'alternativas'
+  ? `<span>🔠 <b>Alternativas</b>${atraso ? ` ${atraso}s depois` : ''}</span>` : '');
 
 /** O link que entra direto na sala: o saguao abre com o codigo preenchido. */
 const linkDaSala = (codigo) => `${location.origin}/?sala=${encodeURIComponent(codigo)}`;
@@ -2103,7 +2112,7 @@ function atualizarResumo() {
     <span>${plural(total, 'categoria', 'categorias')}</span>
     <span>${modo ? modo.icone + ' ' + modo.nome : '—'}</span>
     ${bagunca ? resumoDaBagunca(estado.escolhas.perguntasAteSorteio, estado.escolhas.modosBagunca.size, estado.escolhas.segundosSorteio, estado.escolhas.pausarModoNovo) : ''}
-    ${modo ? resumoDaResposta(modo.id, estado.escolhas.resposta) : ''}
+    ${modo ? resumoDaResposta(modo.id, estado.escolhas.resposta, estado.escolhas.segundosAlternativas) : ''}
     ${modo && temFaixa(modo.id) ? resumoDaFaixa(estado.escolhas.faixa) : ''}
     <span>Meta <b>${textoMeta(estado.escolhas.metaPontos)}</b></span>
     <span><b>${estado.escolhas.segundosPorPergunta}s</b> por pergunta</span>
@@ -2154,6 +2163,7 @@ function aplicarConfigNasEscolhas(cfg) {
   e.modo = cfg.modo;
   // A meta chega do servidor ja multiplicada pela escala do modo.
   e.resposta = cfg.resposta || 'escrever';
+  e.segundosAlternativas = cfg.segundosAlternativas || 0;
   e.metaPontos = Math.round(cfg.metaPontos / escalaMeta(cfg.modo, e.resposta));
   e.segundosPorPergunta = cfg.segundosPorPergunta;
   e.proporcaoImagem = cfg.proporcaoImagem || 'livre';
@@ -2187,6 +2197,8 @@ function aplicarConfigNasEscolhas(cfg) {
   marcarPilula('presencial-opcoes', e.presencial);
   $('presencial-dica').textContent = DICAS_PRESENCIAL[e.presencial];
   marcarPilula('resposta-opcoes', e.resposta);
+  marcarPilula('atraso-opcoes', e.segundosAlternativas);
+  $('atraso-alternativas').hidden = e.resposta !== 'alternativas';
   $('resposta-dica').textContent = (estado.config.formasResposta || []).find((f) => f.id === e.resposta)?.descricao || '';
   marcarPilula('limite-opcoes', e.limiteMusica);
   marcarPilula('total-opcoes', e.totalMusicas);
@@ -2247,7 +2259,10 @@ $('btn-criar').addEventListener('click', () => {
     fimPor: estado.escolhas.fimPor,
     totalMusicas: estado.escolhas.totalMusicas,
     ...(temFaixa() ? { faixa: { ...estado.escolhas.faixa } } : {}),
-    ...(temFormaResposta() ? { resposta: estado.escolhas.resposta } : {}),
+    ...(temFormaResposta() ? {
+      resposta: estado.escolhas.resposta,
+      segundosAlternativas: estado.escolhas.resposta === 'alternativas' ? estado.escolhas.segundosAlternativas : 0
+    } : {}),
     ...(bagunca ? {
       perguntasAteSorteio: estado.escolhas.perguntasAteSorteio,
       segundosSorteio: estado.escolhas.segundosSorteio,
@@ -2311,7 +2326,7 @@ function renderizarSala() {
     : `
     <span>${modo ? modo.icone + ' ' + modo.nome : '—'}</span>
     ${modo && modo.bagunca ? resumoDaBagunca(sala.config.perguntasAteSorteio, (sala.config.modosBagunca || []).length, sala.config.segundosSorteio, sala.config.pausarModoNovo) : ''}
-    ${resumoDaResposta(sala.config.modo, sala.config.resposta)}
+    ${resumoDaResposta(sala.config.modo, sala.config.resposta, sala.config.segundosAlternativas)}
     ${resumoDaFaixa(sala.config.faixa)}
     <span>Meta <b>${sala.config.metaPontos} pts</b></span>
     <span><b>${sala.config.segundosPorPergunta}s</b> por pergunta</span>
@@ -3023,6 +3038,12 @@ socket.on('rodada:pergunta', (dados) => {
 
   estado.acertou = false;
 
+  // Rodada de clicar numa alternativa (Alternativas, Qual e a musica): nao ha o
+  // que escrever, entao o chat some e o teclado do celular fecha.
+  const soCliques = Boolean(dados.opcoes || dados.alternativasEmMs);
+  document.documentElement.classList.toggle('so-alternativas', soCliques);
+  if (soCliques && document.activeElement === inputChat) inputChat.blur();
+
   // Qual e a musica: a barra das fotos de quem ja escolheu comeca vazia.
   estado.duracaoOpcoes = dados.opcoes ? dados.duracaoMs : null;
   const marcas = $('barra-marcas');
@@ -3175,6 +3196,21 @@ socket.on('rodada:pergunta', (dados) => {
   // Senso Comum: o quadro fechado. A vez de chutar chega logo depois, em senso:vez.
   mostrarSenso(dados.senso);
 
+  // Alternativas com atraso: so a pergunta por enquanto. As opcoes chegam em
+  // 'rodada:alternativas', e o relogio da resposta comeca com elas.
+  if (dados.alternativasEmMs) {
+    inputChat.placeholder = 'As alternativas ja vem. Aqui e so conversa…';
+    $('status-respostas').innerHTML = 'Alternativas em <b id="alternativas-num"></b>s';
+    pararContagem();
+    $('cronometro-num').textContent = '…';
+    // O relogio da resposta ainda nao comecou: a barra fica cheia e parada.
+    relogio.barra = null;
+    barraTempo.style.transition = 'none';
+    barraTempo.style.transform = 'scaleX(1)';
+    contarSegundos($('alternativas-num'), dados.alternativasEmMs);
+    return;
+  }
+
   // Qual e a musica: a resposta e o clique, o chat e so conversa.
   if (dados.opcoes) {
     inputChat.placeholder = 'Clique numa das opcoes. Aqui e so conversa…';
@@ -3187,6 +3223,20 @@ socket.on('rodada:pergunta', (dados) => {
   // No carrossel o relógio é de cada vez, não da rodada: quem conta é
   // 'carrossel:vez'.
   if (dados.duracaoMs) contarTempo(barraTempo, dados.duracaoMs, true);
+});
+
+/** Alternativas com atraso: a pergunta ja esta na tela, e agora vem as opcoes. */
+socket.on('rodada:alternativas', ({ opcoes, duracaoMs } = {}) => {
+  if (!opcoes) return;
+  estado.duracaoOpcoes = duracaoMs;
+  const marcas = $('barra-marcas');
+  marcas.innerHTML = '';
+  marcas.hidden = false;
+  desenharOpcoes(opcoes);
+  inputChat.placeholder = 'Clique numa das opcoes. Aqui e so conversa…';
+  $('status-respostas').textContent = 'Ninguem escolheu ainda.';
+  pararContagem();
+  if (duracaoMs) contarTempo(barraTempo, duracaoMs, true);
 });
 
 /** Deixa o campo de resposta indisponível com um aviso no lugar. */

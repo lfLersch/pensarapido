@@ -17,6 +17,17 @@
 
 const NOTAS = [
   {
+    versao: '1.41',
+    data: '2026-12-18',
+    titulo: 'Alternativas depois da pergunta e mais tempo no presencial',
+    itens: [
+      'Com Alternativas da para escolher quando elas aparecem: junto com a pergunta, ou 2, 3, 5, 8 ou 10 segundos depois. Antes delas ninguem clica, e o relogio so comeca quando elas aparecem.',
+      'Rodada so de alternativas nao mostra o chat, e o teclado do celular fica fechado.',
+      'No presencial, quem escreve ganha 2 segundos a mais em cada pergunta, e mais 1 segundo por resposta a mais nos modos que pedem varias.',
+      'No fim de uma partida presencial a tela voltou a ter o Jogar de novo.'
+    ]
+  },
+  {
     versao: '1.40',
     data: '2026-12-17',
     titulo: 'Mais ou Menos Pontos vira O mais perto',

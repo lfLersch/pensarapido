@@ -166,6 +166,36 @@ function abrir(sala) {
   conferir('  100 no fim do tempo', pontosQualMusica(20000, 20000), 100);
 }
 
+/* ---------------- 4b. Primeiro a pergunta, depois as alternativas ---------------- */
+{
+  const { sala, ultimo } = montar({ segundosAlternativas: 5 });
+  abrir(sala);
+  const pergunta = ultimo('rodada:pergunta').dados;
+  conferir('com atraso a pergunta sai sem as opcoes', pergunta.opcoes, null);
+  conferir('  avisa quando elas vem', pergunta.alternativasEmMs, 5000);
+  conferir('  e o relogio da resposta ainda nao corre', pergunta.duracaoMs, null);
+  conferir('  o que esta agendado e abrir as opcoes, em 5s', sala.agendado.ms, 5000);
+  const certa = sala.perguntaAtual.opcaoCerta;
+  conferir('antes delas ninguem clica', /Espere/.test(sala.escolherOpcao('a', certa).erro || ''), true);
+
+  sala.agendado.fn();
+  const abertas = ultimo('rodada:alternativas').dados;
+  conferir('as opcoes aparecem', abertas.opcoes, sala.perguntaAtual.opcoes);
+  conferir('  com o tempo inteiro da pergunta', abertas.duracaoMs, 20000);
+  conferir('  e o fim da rodada fica para depois dele', sala.agendado.ms, 20000);
+  conferir('o clique na hora em que abre vale 1000', (sala.escolherOpcao('a', certa), sala.jogadores.get('a').pontos), 1000);
+
+  // Sem atraso, tudo junto, como sempre foi.
+  const { sala: junto, ultimo: ultimoJunto } = montar({ segundosAlternativas: 0 });
+  abrir(junto);
+  conferir('sem atraso as opcoes vem com a pergunta', ultimoJunto('rodada:pergunta').dados.opcoes.length, 4);
+
+  // Quem escreve a resposta nao tem alternativas para esperar.
+  const { sala: escrita, ultimo: ultimoEscrita } = montar({ resposta: 'escrever', segundosAlternativas: 5, metaPontos: 999 });
+  abrir(escrita);
+  conferir('escrevendo, o atraso nao vale', ultimoEscrita('rodada:pergunta').dados.alternativasEmMs, null);
+}
+
 /* ---------------- 5. "Qual destes..." so quando se responde por alternativas ---------------- */
 {
   const soAlt = QUESTOES.gerais.filter((q) => q.soAlternativas).map((q) => q.pergunta);
