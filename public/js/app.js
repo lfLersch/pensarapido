@@ -62,6 +62,7 @@ function mostrarTela(id) {
   document.querySelectorAll('.tela').forEach((t) => t.classList.toggle('ativa', t.id === id));
   // No celular a tela de jogo fica travada no tamanho da tela (ver "Celular").
   document.documentElement.classList.toggle('jogando', id === 'tela-jogo');
+  if (id !== 'tela-jogo') document.documentElement.classList.remove('so-alternativas');
   sincronizarPresencial();
   // Voltou ao saguao: a lista de salas abertas atualiza na hora.
   if (id === 'tela-lobby') carregarSalasAbertas();
@@ -3036,6 +3037,12 @@ socket.on('rodada:pergunta', (dados) => {
   mostrarTela('tela-jogo');
 
   estado.acertou = false;
+
+  // Rodada de clicar numa alternativa (Alternativas, Qual e a musica): nao ha o
+  // que escrever, entao o chat some e o teclado do celular fecha.
+  const soCliques = Boolean(dados.opcoes || dados.alternativasEmMs);
+  document.documentElement.classList.toggle('so-alternativas', soCliques);
+  if (soCliques && document.activeElement === inputChat) inputChat.blur();
 
   // Qual e a musica: a barra das fotos de quem ja escolheu comeca vazia.
   estado.duracaoOpcoes = dados.opcoes ? dados.duracaoMs : null;

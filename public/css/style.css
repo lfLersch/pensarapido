@@ -3852,6 +3852,9 @@ select.est-campo option { color: var(--texto); background: var(--fundo-2); }
 .opcao__bicho:nth-child(n+4) { animation-delay: 0.15s; }
 @keyframes bichoEntra { from { opacity: 0; transform: scale(0.3) translateY(8px); } }
 
+/* Rodada so de alternativas: nada para escrever, entao o chat (e o teclado) some. */
+html.jogando.so-alternativas #tela-jogo .chat { display: none !important; }
+
 /* ------------------------------ Presencial ------------------------------ */
 
 /* Fora do celular do presencial o aviso "olhe a tela" nao aparece. */
