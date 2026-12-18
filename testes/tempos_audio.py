@@ -221,8 +221,29 @@ def reconhecer(modelo, audio, lingua):
     return sem_isoladas(sem_inventadas(palavras)), lingua
 
 
-def carregar(nome):
-    """O modelo do whisper, na placa de video se ela funcionar, senao no processador."""
+# Nucleos que cada musica usa no processador (o padrao do faster-whisper).
+NUCLEOS_POR_MUSICA = 4
+
+
+def paralelas_no_pc():
+    """Quantas musicas cabem ao mesmo tempo no processador: uma a cada
+    NUCLEOS_POR_MUSICA processadores logicos, de 1 a 4 (cada uma a mais usa
+    mais memoria). TRANSCREVER_PARALELAS no ambiente escolhe outro numero."""
+    pedido = os.environ.get('TRANSCREVER_PARALELAS', '')
+    if pedido.isdigit() and int(pedido) > 0:
+        return int(pedido)
+    return max(1, min(4, (os.cpu_count() or 1) // NUCLEOS_POR_MUSICA))
+
+
+def carregar(nome, paralelas=1):
+    """O modelo do whisper, na placa de video se ela funcionar, senao no
+    processador. Devolve (modelo, dispositivo, quantas musicas por vez).
+
+    No processador, paralelas > 1 deixa varias threads transcreverem ao mesmo
+    tempo, cada uma com NUCLEOS_POR_MUSICA nucleos: duas musicas com 4 nucleos
+    rendem mais que uma com 8. Na placa de video fica uma por vez: ela ja
+    trabalha em paralelo por dentro.
+    """
     from faster_whisper import WhisperModel
     import ctranslate2
     import numpy as np
@@ -233,11 +254,14 @@ def carregar(nome):
             # As bibliotecas da CUDA (cuBLAS, cuDNN) so sao procuradas na
             # primeira leitura: um segundo de silencio testa se estao la.
             list(modelo.transcribe(np.zeros(TAXA, np.float32))[0])
-            return modelo
+            return modelo, 'placa de video', 1
         except Exception as erro:
             print(f'  A placa de video nao funcionou ({str(erro)[:120]}); vai no processador.')
-    print(f'Carregando o modelo {nome} no processador...')
-    return WhisperModel(nome, device='cpu', compute_type='int8')
+    print(f'Carregando o modelo {nome} no processador'
+          + (f' ({paralelas} musicas por vez)...' if paralelas > 1 else '...'))
+    modelo = WhisperModel(nome, device='cpu', compute_type='int8',
+                          cpu_threads=NUCLEOS_POR_MUSICA, num_workers=paralelas)
+    return modelo, 'processador', paralelas
 
 
 def frases(palavras):
@@ -290,14 +314,19 @@ def processar(caminho, modelo, saida=SAIDA, estilo=None, lingua=None, sensibilid
 
 
 class Modelo:
-    """Carrega o modelo na primeira vez que e pedido e guarda."""
+    """Carrega o modelo na primeira vez que e pedido e guarda. Pode ser pedido
+    de varias threads ao mesmo tempo: so a primeira carrega."""
 
-    def __init__(self, nome):
-        self.nome, self.modelo = nome, None
+    def __init__(self, nome, paralelas=1):
+        import threading
+        self.nome, self.paralelas = nome, paralelas
+        self.modelo, self.dispositivo = None, ''
+        self.trava = threading.Lock()
 
     def __call__(self):
-        if self.modelo is None:
-            self.modelo = carregar(self.nome)
+        with self.trava:
+            if self.modelo is None:
+                self.modelo, self.dispositivo, self.paralelas = carregar(self.nome, self.paralelas)
         return self.modelo
 
 

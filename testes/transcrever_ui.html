@@ -29,6 +29,7 @@
            background: var(--acento-claro); }
   .aviso:empty { display: none; }
 
+  #agora { display: grid; gap: 8px; }
   .agora { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px;
            padding: 16px 18px; display: flex; align-items: center; gap: 14px; }
   .agora .giro { width: 22px; height: 22px; border-radius: 50%; flex: none;
@@ -85,10 +86,7 @@
   <div class="aviso" id="aviso"></div>
 
   <h2>Agora</h2>
-  <div class="agora parado" id="agora">
-    <div class="giro"></div>
-    <div><b id="agora-titulo">Nada transcrevendo</b><small id="agora-info">Escolha uma música na lista.</small></div>
-  </div>
+  <div id="agora"></div>
 
   <details id="caixa-feitas">
     <summary><h2 id="titulo-feitas">Transcritas</h2></summary>
@@ -140,13 +138,13 @@ function desenhar() {
   const feitas = new Set(estado.feitas);
   const textos = new Set(estado.textos);
   const fila = new Set(estado.fila);
-  const atual = estado.atual && estado.atual.nome;
+  const atuais = new Set(estado.atuais.map((a) => a.nome));
   const busca = semAcento($('busca').value.trim());
   const estilo = $('estilo').value;
   const porNome = Object.fromEntries(estado.musicas.map((m) => [m.nome, m]));
 
   // A lista so e refeita quando algo muda: assim nao pula enquanto se rola.
-  const nova = JSON.stringify([estado.feitas, estado.fila, atual, estado.erros, busca, estilo, tocando]);
+  const nova = JSON.stringify([estado.feitas, estado.fila, [...atuais], estado.erros, busca, estilo, tocando]);
   if (nova !== assinatura) {
     assinatura = nova;
     const pendentes = estado.musicas.filter((m) => !feitas.has(m.nome)
@@ -155,7 +153,7 @@ function desenhar() {
     $('lista').innerHTML = pendentes.length ? pendentes.map((m) => {
       const erro = estado.erros[m.nome];
       let acao = `<button data-transcrever="${m.nome}">Transcrever</button>`;
-      if (m.nome === atual) acao = '<span class="estado">Transcrevendo…</span>';
+      if (atuais.has(m.nome)) acao = '<span class="estado">Transcrevendo…</span>';
       else if (fila.has(m.nome)) {
         acao = `<span class="estado">Na fila (${estado.fila.indexOf(m.nome) + 1}º)</span>
                 <button class="leve" data-tirar="${m.nome}">Tirar</button>`;
@@ -180,18 +178,23 @@ function desenhar() {
   const total = estado.musicas.length;
   $('resumo').textContent = `${total - feitas.size} de ${total} músicas para transcrever · modelo ${estado.modelo}`;
   $('aviso').textContent = estado.aviso || '';
-  const caixa = $('agora');
-  if (atual) {
-    const m = porNome[atual];
-    caixa.classList.remove('parado');
-    $('agora-titulo').textContent = m ? `${m.titulo}${m.artista ? ' · ' + m.artista : ''}` : atual;
-    $('agora-info').textContent = `Transcrevendo há ${tempo(estado.atual.segundos)}`
-      + (estado.fila.length ? ` · mais ${estado.fila.length} na fila` : '');
-  } else {
-    caixa.classList.add('parado');
-    $('agora-titulo').textContent = 'Nada transcrevendo';
-    $('agora-info').textContent = 'Escolha uma música na lista.';
+  const ondeRoda = estado.dispositivo
+    ? ` · no ${estado.dispositivo}, ${estado.paralelas} por vez`
+    : (estado.paralelas > 1 ? ` · até ${estado.paralelas} por vez` : '');
+  $('resumo').textContent += ondeRoda;
+  const caixas = estado.atuais.map((a) => {
+    const m = porNome[a.nome];
+    const titulo = m ? `${m.titulo}${m.artista ? ' · ' + m.artista : ''}` : a.nome;
+    return `<div class="agora"><div class="giro"></div><div><b>${esc(titulo)}</b>
+      <small>Transcrevendo há ${tempo(a.segundos)}</small></div></div>`;
+  });
+  if (!caixas.length) {
+    caixas.push(`<div class="agora parado"><div class="giro"></div><div><b>Nada transcrevendo</b>
+      <small>Escolha uma ou mais músicas na lista.</small></div></div>`);
+  } else if (estado.fila.length) {
+    caixas.push(`<small class="sub">Mais ${estado.fila.length} na fila.</small>`);
   }
+  $('agora').innerHTML = caixas.join('');
 }
 
 async function atualizar() {

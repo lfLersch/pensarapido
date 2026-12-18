@@ -72,49 +72,57 @@ def catalogo():
 
 
 class Fila:
-    """A fila de musicas e o trabalhador que transcreve uma por vez."""
+    """A fila de musicas e os trabalhadores que transcrevem.
+
+    No processador, varias musicas andam ao mesmo tempo (ta.paralelas_no_pc,
+    pelos nucleos do PC); na placa de video, uma por vez.
+    """
 
     def __init__(self):
         self.trava = threading.Lock()
         self.tem_trabalho = threading.Condition(self.trava)
         self.fila = []          # nomes esperando
-        self.atual = None       # {'nome', 'desde'}
+        self.atuais = {}        # nome -> desde quando esta transcrevendo
         self.erros = {}         # nome -> mensagem
         self.recentes = {}      # nome -> segundos que levou
         self.aviso = ''         # o que o modelo esta fazendo (carregando...)
-        self.modelo = ta.Modelo(MODELO)
-        threading.Thread(target=self.trabalhar, daemon=True).start()
+        self.modelo = ta.Modelo(MODELO, ta.paralelas_no_pc())
+        for i in range(self.modelo.paralelas):
+            threading.Thread(target=self.trabalhar, args=(i,), daemon=True).start()
 
     def pedir(self, nome):
         with self.trava:
-            if nome not in self.fila and (not self.atual or self.atual['nome'] != nome):
+            if nome not in self.fila and nome not in self.atuais:
                 self.fila.append(nome)
                 self.erros.pop(nome, None)
-                self.tem_trabalho.notify()
+                self.tem_trabalho.notify_all()
 
     def tirar(self, nome):
         with self.trava:
             if nome in self.fila:
                 self.fila.remove(nome)
 
-    def trabalhar(self):
+    def trabalhar(self, numero):
         while True:
             with self.trava:
-                while not self.fila:
+                # Depois de carregado, o modelo pode ter ficado com menos
+                # musicas por vez (na placa de video, uma): os trabalhadores
+                # a mais ficam parados.
+                while not self.fila or numero >= self.modelo.paralelas:
                     self.tem_trabalho.wait()
                 nome = self.fila.pop(0)
-                self.atual = {'nome': nome, 'desde': time.time()}
+                self.atuais[nome] = time.time()
             try:
                 if self.modelo.modelo is None:
                     self.aviso = (f'Carregando o modelo {MODELO} (na primeira vez ele e '
                                   'baixado, uns 1,5 GB)...')
-                    self.modelo()
-                    self.aviso = ''
+                self.modelo()
+                self.aviso = ''
                 # O tempo conta so a transcricao: baixar e carregar o modelo,
                 # na primeira musica, ficam de fora.
                 inicio = time.time()
                 with self.trava:
-                    self.atual['desde'] = inicio
+                    self.atuais[nome] = inicio
                 os.makedirs(ta.SAIDA, exist_ok=True)
                 caminho = os.path.join(ta.AUDIO, f'musica-{nome}.mp3')
                 ta.processar(caminho, self.modelo, ta.SAIDA, ta.estilos())
@@ -128,7 +136,8 @@ class Fila:
                     self.erros[nome] = str(erro)[:300] or erro.__class__.__name__
             finally:
                 with self.trava:
-                    self.atual = None
+                    self.atuais.pop(nome, None)
+                    self.tem_trabalho.notify_all()
 
 
 def feitas(extensao='.json'):
@@ -198,15 +207,17 @@ class Pedido(BaseHTTPRequestHandler):
     def estado(self):
         prontas = feitas()
         with FILA.trava:
-            atual = dict(FILA.atual) if FILA.atual else None
-            if atual:
-                atual['segundos'] = round(time.time() - atual.pop('desde'))
+            agora = time.time()
+            atuais = [{'nome': n, 'segundos': round(agora - desde)}
+                      for n, desde in sorted(FILA.atuais.items(), key=lambda x: x[1])]
             return {
                 'musicas': list(MUSICAS.values()),
                 'feitas': sorted(n for n in prontas if n in MUSICAS),
                 'textos': sorted(feitas('.txt')),
                 'fila': list(FILA.fila),
-                'atual': atual,
+                'atuais': atuais,
+                'paralelas': FILA.modelo.paralelas,
+                'dispositivo': FILA.modelo.dispositivo,
                 'erros': dict(FILA.erros),
                 'recentes': dict(FILA.recentes),
                 'aviso': FILA.aviso,
@@ -225,6 +236,8 @@ def main():
     endereco = f'http://127.0.0.1:{porta}'
     print(f'Pagina aberta em {endereco}  (feche esta janela para parar)')
     print(f'{len(MUSICAS)} musicas, {len(feitas() & set(MUSICAS))} ja transcritas.')
+    print(f'{os.cpu_count()} processadores logicos: ate {FILA.modelo.paralelas} musicas ao mesmo '
+          'tempo no processador (TRANSCREVER_PARALELAS muda isso).')
     threading.Timer(0.5, webbrowser.open, [endereco]).start()
     try:
         servidor.serve_forever()
