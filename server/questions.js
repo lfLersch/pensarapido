@@ -593,6 +593,114 @@ const perguntasCarros = CARROS.map(([modelo, aceita, dif]) => ({
   dif
 })).filter((q) => q.imagem);
 
+/*
+ * Plantas e musculos: uma foto escolhida do Wikimedia Commons para cada um.
+ * So entra quem tem foto em FOTOS_PLANTAS / FOTOS_MUSCULOS.
+ */
+const PLANTAS = [
+  ['Girassol', [], 10],
+  ['Rosa', [], 10],
+  ['Orquidea', ['Orquidea phalaenopsis'], 25],
+  ['Tulipa', [], 20],
+  ['Margarida', [], 25],
+  ['Lirio', ['Lirio branco', 'Lirios'], 35],
+  ['Ipe-amarelo', ['Ipe', 'Ipe amarelo'], 30],
+  ['Vitoria-regia', ['Vitoria regia'], 30],
+  ['Hibisco', [], 30],
+  ['Lavanda', ['Alfazema'], 30],
+  ['Copo-de-leite', ['Copo de leite'], 40],
+  ['Flor de lotus', ['Lotus'], 35],
+  ['Dente-de-leao', ['Dente de leao'], 30],
+  ['Violeta', ['Violeta africana'], 45],
+  ['Azaleia', [], 45],
+  ['Primavera', ['Buganvilia', 'Bougainvillea', 'Tres-marias'], 45],
+  ['Espada-de-sao-jorge', ['Espada de Sao Jorge'], 35],
+  ['Costela-de-adao', ['Costela de adao', 'Monstera'], 35],
+  ['Babosa', ['Aloe vera', 'Aloe'], 30],
+  ['Samambaia', [], 30],
+  ['Bromelia', [], 45],
+  ['Araucaria', ['Pinheiro-do-parana', 'Pinheiro do parana'], 40],
+  ['Anturio', [], 40],
+  ['Crisantemo', [], 45],
+  ['Jasmim', [], 50],
+  ['Begonia', [], 50],
+  ['Hortensia', [], 40],
+  ['Coqueiro', ['Pe de coco'], 20],
+  ['Papoula', ['Papoila'], 45],
+  ['Narciso', [], 50]
+];
+
+const FOTOS_PLANTAS = {
+  'Girassol': 'Sunflower head 2026 G1.jpg',
+  'Rosa': 'Red rose with black background.jpg',
+  'Orquidea': 'Phalaenopsis Cultivar Mini 01.jpg',
+  'Tulipa': 'Tulipa subpraestans.jpg',
+  'Margarida': 'Leucanthemum vulgare, the ox-eye daisy from Kanthalloor, Idukki district, Kerala 06.jpg',
+  'Lirio': 'Lilium candidum (P1080411).jpg',
+  'Ipe-amarelo': 'Ipe-amarelo curitiba.jpg',
+  'Vitoria-regia': 'Victoria amazonica 001.jpg',
+  'Hibisco': 'Chinese Hibiscus.JPG',
+  'Lavanda': 'LAVANDULA ANGUSTIFOLIA - BÒFIA - IB-409 (Espígol).JPG',
+  'Copo-de-leite': '2004-02-14 Zantedeschia aethiopica.jpg',
+  'Flor de lotus': 'Lotus Nelumbo nucifera Flower 3264px.jpg',
+  'Dente-de-leao': 'A Taraxacum Ruderalia dandelion clock.jpg',
+  'Violeta': 'Streptocarpus parviflorus 1.jpg',
+  'Azaleia': 'RhododendronSimsiiFlowers2.jpg',
+  'Primavera': 'Bougainvillea glabra.JPG',
+  'Espada-de-sao-jorge': 'Sansevieria trifasciata Laurentii pm 4.jpg',
+  'Costela-de-adao': 'Monstera deliciosa A.jpg',
+  'Babosa': 'Aloe Vera plant in Harmattan.jpg',
+  'Samambaia': 'Nephrolepis exaltata indoor0705f.jpg',
+  'Bromelia': '9870Pothos and Bromeliaceae in the Philippines 12.jpg',
+  'Araucaria': 'Araucária brasileira Araucaria angustifolia.jpg',
+  'Anturio': 'AnthuriumAndraenum.jpg',
+  'Crisantemo': 'Chrysanthemum makinoi 1.JPG',
+  'Jasmim': 'Jasminum fruticans FlowersCloseup 2009May10 SierraMadrona.jpg',
+  'Begonia': 'Begonia-3.jpg',
+  'Hortensia': 'Daniel Fuchs.CC-BY-SA.Hydrangea macrophylla.JPG',
+  'Coqueiro': 'Coconut trees along salty inland water.jpg',
+  'Papoula': '20050613-019-poppy.jpg',
+  'Narciso': '03270001 Welsh Daffodils.jpg'
+};
+
+const MUSCULOS = [
+  ['Biceps', ['Biceps braquial'], 15],
+  ['Deltoide', ['Deltoides'], 30]
+];
+
+const FOTOS_MUSCULOS = {
+  'Biceps': 'Biceps brachii muscle01.png',
+  'Deltoide': 'Deltoid muscle top8.png'
+};
+
+/*
+ * Formulas: imagens desenhadas com o KaTeX, em public/img/formula-<slug>.png.
+ */
+const FORMULAS = [
+  ['pitagoras', 'Teorema de Pitagoras', ['Pitagoras'], 15],
+  ['bhaskara', 'Formula de Bhaskara', ['Bhaskara', 'Formula quadratica'], 20],
+  ['delta', 'Delta', ['Discriminante'], 35],
+  ['area-circulo', 'Area do circulo', ['Area da circunferencia'], 25],
+  ['comprimento-circunferencia', 'Comprimento da circunferencia', ['Perimetro do circulo', 'Perimetro da circunferencia'], 35],
+  ['euler', 'Identidade de Euler', ['Euler'], 50],
+  ['trigonometria', 'Relacao fundamental da trigonometria', ['Relacao fundamental'], 40],
+  ['lei-cossenos', 'Lei dos cossenos', [], 45],
+  ['lei-senos', 'Lei dos senos', [], 45],
+  ['funcao-afim', 'Funcao afim', ['Funcao do primeiro grau', 'Equacao da reta', 'Funcao linear'], 30],
+  ['termo-pa', 'Termo geral da PA', ['PA', 'Progressao aritmetica'], 40],
+  ['termo-pg', 'Termo geral da PG', ['PG', 'Progressao geometrica'], 45],
+  ['soma-pa', 'Soma da PA', ['Soma dos termos da PA'], 50],
+  ['volume-esfera', 'Volume da esfera', [], 40],
+  ['area-triangulo', 'Area do triangulo', [], 20],
+  ['juros-compostos', 'Juros compostos', ['Montante'], 30],
+  ['juros-simples', 'Juros simples', [], 30],
+  ['euler-poliedros', 'Relacao de Euler', ['Relacao de Euler dos poliedros', 'Euler'], 45],
+  ['quadrado-soma', 'Quadrado da soma', ['Produto notavel', 'Quadrado da soma de dois termos'], 35],
+  ['diferenca-quadrados', 'Diferenca de quadrados', ['Produto da soma pela diferenca', 'Produto notavel'], 40],
+  ['distancia-pontos', 'Distancia entre dois pontos', ['Distancia entre pontos'], 50],
+  ['heron', 'Formula de Heron', ['Heron'], 60]
+];
+
 /* ------------------------------------------------------------------ */
 
 const QUESTOES = {
@@ -7093,6 +7201,19 @@ for (const [idCategoria, perguntas] of Object.entries(QUESTOES)) {
   });
 }
 
+
+// Plantas e musculos entram em Ciencia; formulas, em Matematica.
+QUESTOES.ciencia.push(
+  ...PLANTAS.filter(([nome]) => FOTOS_PLANTAS[nome]).map(([nome, aceita, dif]) => ({
+    pergunta: 'Que planta e esta?', sub: 'botanica', imagem: miniaturaCommons(FOTOS_PLANTAS[nome]), resposta: nome, aceita, dif
+  })),
+  ...MUSCULOS.filter(([nome]) => FOTOS_MUSCULOS[nome]).map(([nome, aceita, dif]) => ({
+    pergunta: 'Que musculo esta destacado?', sub: 'biologia', imagem: miniaturaCommons(FOTOS_MUSCULOS[nome]), resposta: nome, aceita, dif
+  }))
+);
+QUESTOES.matematica.push(...FORMULAS.map(([slug, nome, aceita, dif]) => ({
+  pergunta: 'Que formula e esta?', imagem: `/img/formula-${slug}.png`, resposta: nome, aceita, dif
+})));
 
 // Carros so aparece com MINIMO_DE_CARROS modelos fotografados: com poucos, a
 // partida repetiria o mesmo carro.

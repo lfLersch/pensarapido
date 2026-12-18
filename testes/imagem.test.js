@@ -108,7 +108,7 @@ function montar(config = {}) {
 
 /* ---------------- 7. Sem imagem, nada muda ---------------- */
 {
-  const { sala, ultimo } = montar({ categorias: ['matematica'] });
+  const { sala, ultimo } = montar({ categorias: ['historia'] });
   conferir('pergunta sem imagem: a categoria nao leva nada', ultimo('rodada:categoria').dados.imagem, null);
   sala.agendado.fn();
   conferir('  e a pergunta abre direto, como antes', sala.estado, 'pergunta');
