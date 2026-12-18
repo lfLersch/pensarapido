@@ -4331,3 +4331,36 @@ textarea.est-campo { display: block; }
   html.jogando .chat__enviar { width: 44px; }
 
 }
+
+/* ---------------------- Cante o refrao ---------------------- */
+.cante {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 16px;
+  padding: 14px 18px;
+  background: rgba(225, 29, 72, 0.12);
+  border: 1px solid rgba(225, 29, 72, 0.4);
+  border-radius: var(--raio);
+}
+.cante__botao,
+.cante__pronto {
+  flex-shrink: 0;
+  padding: 12px 18px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: #e11d48;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.cante__pronto { background: #16a34a; }
+.cante__botao:disabled { opacity: 0.4; cursor: default; }
+.cante--gravando .cante__botao { animation: cante-pulso 1s ease-in-out infinite; opacity: 1; }
+@keyframes cante-pulso {
+  50% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0.25); }
+}
+.cante__texto { flex: 1; min-width: 0; }
+.cante__status { margin: 0; font-weight: 600; }
+.cante__ouvido { margin: 4px 0 0; font-style: italic; opacity: 0.85; min-height: 1.2em; }

@@ -14,6 +14,7 @@ const { SECRETAS } = require('./secretas');
 const { TOPS } = require('./tops');
 const senso = require('./senso');
 const { montarAlternativas } = require('./alternativas');
+const cante = require('./cante');
 
 /* ---------------------------- Regras do jogo ---------------------------- */
 
@@ -415,6 +416,17 @@ const MODOS = [
     descricao: 'Toca um pedaco sorteado de uma musica e aparecem 4 opcoes. Clique na certa: vale 1000 pontos no primeiro instante e cai em linha reta ate 100 no fim do tempo. So o relogio conta — acertar depois de alguem nao tira nada. Um clique por musica, e errou e zero. Pode cair o nome da musica ou quem canta.',
     disponivel: true,
     musical: true
+  },
+  {
+    id: 'cante',
+    nome: 'Cante o refrao',
+    icone: '🎤',
+    descricao: 'A musica toca ate o refrao e para. Quem apertar primeiro o microfone canta a primeira frase do refrao — o celular ouve e confere. Cantou certo, leva 10 pontos. Errou ou deixou o tempo passar, a vez abre para os outros, e cada um tenta uma vez por musica. Da para apertar antes de a musica parar. Precisa de microfone.',
+    disponivel: true,
+    musical: true,
+    // Precisa do microfone de todo mundo, e so tem as musicas com refrao em
+    // refroes.js: fica fora da roleta por enquanto.
+    foraDaBagunca: true
   },
   {
     id: 'eu-te-conheco',
@@ -927,6 +939,9 @@ class Sala {
     this.audiosUsados = new Set();
     // Qual e a musica: a opcao que cada um clicou nesta rodada, e quando.
     this.opcoesEscolhidas = new Map(); // socketId -> { indice, ms }
+    // Cante o refrao: de quem e a vez de cantar, quem ja tentou e o que cada
+    // um cantou. Montado de novo a cada musica, em abrirCante.
+    this.cante = null;
 
     // Carrossel: de quem é a vez e quem já saiu desta rodada.
     this.ordem = [];            // socketIds na ordem em que o carrossel gira
@@ -1415,6 +1430,11 @@ class Sala {
   /** Corrida musical: o primeiro que acerta leva, e a musica para ali. */
   ehCorrida() {
     return this.modo === 'corrida';
+  }
+
+  /** Cante o refrao: quem aperta primeiro canta a primeira frase do refrao. */
+  ehCante() {
+    return this.modo === 'cante';
   }
 
   /** Qual e a musica: quatro opcoes, um clique por pessoa. */
@@ -3378,6 +3398,8 @@ class Sala {
     } else if (this.ehSecreta()) {
       this.perguntaAtual = this.perguntaSecreta();
       this.prepararSecreta();
+    } else if (this.ehCante()) {
+      this.perguntaAtual = this.perguntaCante();
     } else if (this.modo === 'escalada') {
       // Na Bagunca a Escalada nao tem numero: 30s para lembrar o maximo que
       // der, e quem lembrou mais fica na frente.
@@ -3594,7 +3616,8 @@ class Sala {
       audio: this.perguntaAtual.audio,
       // De que segundo a musica toca e por quanto tempo, no maximo.
       audioInicio: this.perguntaAtual.audioInicio ?? null,
-      audioLimiteMs: this.perguntaAtual.audio ? this.limiteMusicaMs() : null,
+      // Cante o refrao: o pedaco acaba onde o refrao comeca.
+      audioLimiteMs: this.perguntaAtual.audio ? (this.perguntaAtual.audioLimiteMs || this.limiteMusicaMs()) : null,
       // Qual e a musica e Alternativas: as quatro opcoes. Qual e a certa so sai no resultado.
       // Com atraso, as opcoes ficam para 'rodada:alternativas'.
       opcoes: atrasoMs ? null : (this.perguntaAtual.opcoes || null),
@@ -3610,11 +3633,21 @@ class Sala {
       // No Dando dicas a mascara entregaria o tamanho da palavra que o
       // parceiro esta tentando arrancar a duras penas.
       // No Qual e a musica ela apontaria a opcao certa pelo tamanho.
-      mascara: !this.ehVeni() && !this.ehDandoDicas() && !this.ehOpcoes() && !this.ehSecreta()
+      mascara: !this.ehVeni() && !this.ehDandoDicas() && !this.ehOpcoes() && !this.ehSecreta() && !this.ehCante()
         && this.perguntaAtual.necessarias === 1 && this.perguntaAtual.resposta
         ? this.perguntaAtual.resposta.replace(/[\p{L}\p{N}]/gu, '•')
         : null,
-      duracaoMs: this.ehCarrossel() || this.ehSecreta() || atrasoMs ? null : duracaoMs,
+      duracaoMs: this.ehCarrossel() || this.ehSecreta() || this.ehCante() || atrasoMs ? null : duracaoMs,
+      // Cante o refrao: a lingua do reconhecimento de voz e os relogios. A
+      // frase NAO vai: e a resposta.
+      cante: this.ehCante()
+        ? {
+            lingua: this.perguntaAtual.cante.lingua,
+            trechoMs: this.perguntaAtual.audioLimiteMs,
+            janelaMs: cante.MS_JANELA_CANTE,
+            msPorVez: cante.MS_VEZ_CANTE + this.folgaPresencial()
+          }
+        : null,
       // Modo Tempo e Escalada: quantos palpites errados cada um pode dar.
       chances: this.usaChances() ? CHANCES_POR_PERGUNTA : null,
       // O mais perto: a referencia e o tamanho da lista.
@@ -3676,6 +3709,7 @@ class Sala {
     // se entra outra dica ou se a rodada acabou.
     if (this.ehCarrossel()) this.iniciarVez();
     else if (this.ehSecreta()) this.iniciarVezSecreta();
+    else if (this.ehCante()) this.abrirCante();
     else if (this.ehVeni()) this.abrirFaseVeni(0);
     else if (this.ehEuTeConheco()) this.abrirEu();
     else if (this.ehMaria()) this.abrirMaria(duracaoMs);
@@ -4410,6 +4444,181 @@ class Sala {
     return { veredito: 'certo', pontos, posicao: 1, necessarias: 1 };
   }
 
+  /* ----------------------------- Cante o refrao ----------------------------- */
+
+  /**
+   * A musica da rodada: uma das que tem refrao em refroes.js, sem repetir na
+   * partida enquanto houver outra. A frase e a resposta e fica so aqui.
+   */
+  perguntaCante() {
+    const todas = cante.musicasComRefrao();
+    if (!todas.length) throw new Error('Nenhuma musica com refrao em server/refroes.js.');
+    let livres = todas.filter((n) => !this.audiosUsados.has(`/audio/musica-${n}.mp3`));
+    if (!livres.length) {
+      for (const n of todas) this.audiosUsados.delete(`/audio/musica-${n}.mp3`);
+      livres = todas;
+    }
+    const r = cante.rodadaDe(livres[Math.floor(Math.random() * livres.length)]);
+    this.audiosUsados.add(r.audio);
+    const id = `cante:${r.nome}`;
+    return {
+      id,
+      pergunta: 'Cante a primeira frase do refrao!',
+      imagem: null,
+      audio: r.audio,
+      audioInicio: r.audioInicio,
+      audioLimiteMs: r.audioLimiteMs,
+      opcoes: null,
+      opcaoCerta: null,
+      letra: null,
+      resposta: r.frase,
+      aceita: [],
+      itens: [{ oficial: r.frase, variantes: [] }],
+      saga: null,
+      necessarias: 1,
+      fixo: true,
+      categoria: cante.CATEGORIA_CANTE,
+      difBase: 40,
+      dificuldade: dificuldade.dificuldadeDe(id, 40),
+      cante: { frase: r.frase, lingua: r.lingua, titulo: r.titulo, artista: r.artista }
+    };
+  }
+
+  /** A musica comecou a tocar. Ja da para apertar; quando ela para, abre a janela. */
+  abrirCante() {
+    this.cante = { vez: null, tentaram: new Set(), cantaram: [], fase: 'tocando' };
+    this.agendar(() => this.abrirJanelaCante(), this.perguntaAtual.audioLimiteMs);
+  }
+
+  /**
+   * Ninguem esta cantando: a mesa tem um tempo para apertar. Sem ninguem,
+   * a rodada acaba.
+   */
+  abrirJanelaCante() {
+    if (this.estado !== 'pergunta' || !this.cante || this.cante.vez) return;
+    this.cante.fase = 'janela';
+    this.inicioVez = Date.now();
+    this.emitir('cante:janela', { duracaoMs: cante.MS_JANELA_CANTE, tentaram: [...this.cante.tentaram] });
+    this.agendar(() => this.encerrarRodada(), cante.MS_JANELA_CANTE);
+  }
+
+  /**
+   * Apertou o microfone. O primeiro leva a vez: a musica para para todo mundo
+   * e ele tem MS_VEZ_CANTE para cantar. Cada um tenta uma vez por musica.
+   */
+  pedirVezCante(socketId) {
+    const jogador = this.jogadores.get(socketId);
+    if (!jogador) return { erro: 'Voce nao esta nesta sala.' };
+    if (!this.ehCante()) return { erro: 'Esta rodada nao e de cantar.' };
+    if (this.ehTela(socketId)) return { erro: 'No jogo presencial o lider e a tela: ele nao canta.' };
+    if (this.pausa) return { erro: 'O jogo esta pausado.' };
+    if (this.estado !== 'pergunta' || !this.cante) return { erro: 'Nao ha musica tocando agora.' };
+    if (!this.jogam.has(socketId)) return { erro: 'Voce entra na proxima musica.' };
+    const c = this.cante;
+    // Alguem ja acertou, ou todo mundo ja tentou: a rodada esta fechando.
+    if (c.fase === 'acabou') return { erro: 'Esta musica ja acabou.' };
+    if (c.vez) {
+      const quem = this.jogadores.get(c.vez);
+      return { erro: c.vez === socketId ? 'Ja e a sua vez: cante!' : `${quem ? quem.nickname : 'Alguem'} apertou antes.` };
+    }
+    if (c.tentaram.has(socketId)) return { erro: 'Voce ja tentou nesta musica.' };
+
+    c.vez = socketId;
+    c.fase = 'cantando';
+    this.inicioVez = Date.now();
+    const duracaoMs = cante.MS_VEZ_CANTE + this.folgaPresencial();
+    // O relogio da rodada vira o da vez: se o texto nao chegar, a vez passa.
+    this.agendar(() => this.fimVezCante(socketId, null, 'tempo'), duracaoMs);
+    this.emitir('cante:vez', {
+      jogadorId: socketId,
+      nickname: jogador.nickname,
+      avatar: jogador.avatar,
+      duracaoMs
+    });
+    return { ok: true, lingua: this.perguntaAtual.cante.lingua, duracaoMs };
+  }
+
+  /**
+   * O que quem esta na vez cantou, ja transcrito pelo navegador (ou escrito,
+   * em navegador sem reconhecimento de voz). Uma resposta por vez.
+   */
+  respostaCante(socketId, texto, como = 'voz') {
+    const jogador = this.jogadores.get(socketId);
+    if (!jogador) return { erro: 'Voce nao esta nesta sala.' };
+    if (this.estado !== 'pergunta' || !this.cante || this.cante.vez !== socketId) {
+      return { erro: 'Nao e a sua vez de cantar.' };
+    }
+    const ouvido = String(texto || '').replace(/\s+/g, ' ').trim().slice(0, MAX_TEXTO);
+    const r = cante.compararFrase(ouvido, this.perguntaAtual.cante.frase);
+    this.cante.cantaram.push({
+      jogadorId: socketId, nickname: jogador.nickname, avatar: jogador.avatar,
+      texto: ouvido, certo: r.certo, fracao: Math.round(r.fracao * 100) / 100, como
+    });
+    this.emitir('cante:cantou', {
+      jogadorId: socketId, nickname: jogador.nickname, texto: ouvido, certo: r.certo, como
+    });
+    if (!r.certo) {
+      this.fimVezCante(socketId, ouvido, 'errou');
+      return { veredito: 'errou', fracao: r.fracao };
+    }
+
+    this.cante.vez = null;
+    this.cante.fase = 'acabou';
+    const agora = Date.now();
+    const ms = agora - this.inicioPergunta;
+    const pontos = cante.PONTOS_CANTE;
+    jogador.pontos += pontos;
+    jogador.acertos += 1;
+    this.pontosRodada.set(socketId, pontos);
+    this.primeiroAcertoEm = agora;
+    this.acertos.set(socketId, { ms, pontos, posicao: 1, bonus: 0 });
+    this.emitir('chat:mensagem', {
+      tipo: 'acerto',
+      jogadorId: socketId,
+      nickname: jogador.nickname,
+      avatar: jogador.avatar,
+      pontos,
+      posicao: 1,
+      ms,
+      necessarias: 1
+    });
+    this.emitir('rodada:acertou', {
+      jogadorId: socketId,
+      totalAcertos: this.acertos.size,
+      totalJogadores: this.jogam.size,
+      placar: this.placar()
+    });
+    this.agendar(() => this.encerrarRodada(), MS_ENTRE_VEZES);
+    return { veredito: 'certo', pontos, posicao: 1, necessarias: 1 };
+  }
+
+  /**
+   * A vez acabou sem acerto: cantou errado ou o tempo passou. Se ainda tem
+   * quem nao tentou, a janela abre de novo; senao, a rodada acaba.
+   */
+  fimVezCante(socketId, texto, motivo) {
+    const c = this.cante;
+    if (this.estado !== 'pergunta' || !c || c.vez !== socketId) return;
+    c.vez = null;
+    c.tentaram.add(socketId);
+    const jogador = this.jogadores.get(socketId);
+    if (motivo === 'tempo') {
+      if (jogador) this.avisar(`${jogador.nickname} deixou o tempo passar.`);
+      c.cantaram.push({
+        jogadorId: socketId, nickname: jogador ? jogador.nickname : '?', avatar: jogador ? jogador.avatar : '',
+        texto: '', certo: false, fracao: 0, como: 'tempo'
+      });
+    }
+    this.emitir('cante:passou', { jogadorId: socketId, motivo });
+    const faltam = [...this.jogam.keys()].some((id) => !c.tentaram.has(id) && !this.ehTela(id));
+    if (!faltam) {
+      c.fase = 'acabou';
+      this.agendar(() => this.encerrarRodada(), MS_ENTRE_VEZES);
+      return;
+    }
+    this.agendar(() => this.abrirJanelaCante(), MS_ENTRE_VEZES);
+  }
+
   /**
    * Toda mensagem digitada passa por aqui: pode ser um acerto, um "quase" ou
    * uma mensagem de chat comum.
@@ -4440,6 +4649,15 @@ class Sala {
     // A tela do presencial nao joga: o que ela escreve e so conversa.
     // Eu te conheço: a resposta e o arrasto das cartas, o chat e so conversa.
     if (!rodadaViva || this.ehTela(socketId) || this.ehEuTeConheco()) {
+      this.publicarChat(jogador, limpo);
+      return { veredito: 'chat' };
+    }
+
+    // Cante o refrao: a resposta e cantada, o chat e conversa. So quem esta
+    // na vez e escreve vale como resposta: e o caminho de quem esta num
+    // navegador sem reconhecimento de voz.
+    if (this.ehCante() && this.estado === 'pergunta') {
+      if (this.cante && this.cante.vez === socketId) return this.respostaCante(socketId, limpo, 'escrita');
       this.publicarChat(jogador, limpo);
       return { veredito: 'chat' };
     }
@@ -5082,7 +5300,8 @@ class Sala {
     // Eu te conheço: quem fecha a rodada sao as confirmacoes, nao os acertos.
     if (this.ehEuTeConheco() || this.ehMaria() || this.ehSenso()) return false;
     // Pergunta secreta: quem fecha e a roda — um acerto, ou a palavras acabando.
-    if (this.ehSecreta()) return false;
+    // Cante o refrao: quem fecha e a vez — um acerto, ou todo mundo tentou.
+    if (this.ehSecreta() || this.ehCante()) return false;
     // Corrida musical: o primeiro acerto leva a rodada inteira.
     if (this.ehCorrida() && this.acertos.size > 0) return true;
     // Qual e a musica e Alternativas: cada um clica uma vez, certo ou errado.
@@ -5100,7 +5319,8 @@ class Sala {
    */
   usaChances() {
     return !this.ehCarrossel() && !this.ehLeilao() && !this.ehRanking() && !this.ehVeni()
-      && !this.ehOpcoes() && !this.ehEuTeConheco() && !this.ehSecreta() && !this.ehMaria() && !this.ehSenso();
+      && !this.ehOpcoes() && !this.ehEuTeConheco() && !this.ehSecreta() && !this.ehMaria() && !this.ehSenso()
+      && !this.ehCante();
   }
 
   /**
@@ -5614,6 +5834,7 @@ class Sala {
     // Pergunta secreta tambem: so uma pessoa acerta, e com a pergunta pela metade.
     // Alternativas tambem: com quatro opcoes, um em cada quatro acerta no chute.
     const novaDificuldade = this.ehLeilao() || this.ehRanking() || this.ehMusical() || this.ehSecreta() || this.ehAlternativas()
+      || this.ehCante()
       ? dificuldade.dificuldadeDe(this.perguntaAtual.id, this.perguntaAtual.difBase)
       : dificuldade.registrar(this.perguntaAtual.id, this.perguntaAtual.difBase, {
           jogadores: participantes,
@@ -5732,6 +5953,9 @@ class Sala {
       textoResposta = sobraram.length
         ? `${sobraram.length > 1 ? 'sobraram' : 'sobrou'}: ${nomes}`
         : 'ninguem sobrou';
+    } else if (this.ehCante()) {
+      const c = pergunta.cante;
+      textoResposta = `"${c.frase}" — ${c.titulo}${c.artista ? ` (${c.artista})` : ''}`;
     } else if (pergunta.necessarias === 1 && pergunta.resposta) {
       textoResposta = pergunta.resposta;
     } else if (pergunta.fixo) {
@@ -5763,6 +5987,15 @@ class Sala {
       opcoes: pergunta.opcoes ? { lista: pergunta.opcoes, certa: pergunta.opcaoCerta } : null,
       // Pergunta secreta: a pergunta inteira, ate as palavras que nao abriram.
       secreta: pergunta.palavras ? { palavras: pergunta.palavras } : null,
+      // Cante o refrao: a musica, a frase e o que o microfone ouviu de cada um.
+      cante: this.ehCante() && pergunta.cante
+        ? {
+            titulo: pergunta.cante.titulo,
+            artista: pergunta.cante.artista,
+            frase: pergunta.cante.frase,
+            cantaram: this.cante ? this.cante.cantaram : []
+          }
+        : null,
       listaCompleta,
       listaParcial: !pergunta.fixo && pergunta.necessarias > 1,
       necessarias: pergunta.necessarias,

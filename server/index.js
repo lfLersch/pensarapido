@@ -531,6 +531,20 @@ io.on('connection', (socket) => {
     responder(callback, sala.escolherOpcao(socket.id, Number(indice)));
   });
 
+  // Cante o refrao: apertar o microfone (o primeiro leva a vez) e mandar o
+  // que foi cantado, ja transcrito pelo navegador.
+  socket.on('cante:pedir', (_dados, callback) => {
+    const sala = salaDoSocket();
+    if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
+    responder(callback, sala.pedirVezCante(socket.id));
+  });
+
+  socket.on('cante:resposta', ({ texto } = {}, callback) => {
+    const sala = salaDoSocket();
+    if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
+    responder(callback, sala.respostaCante(socket.id, texto, 'voz'));
+  });
+
   // Eu te conheço: a ordem das cartas. `final` confirma; sem ele e o rascunho.
   socket.on('eu:ordem', ({ ordem, final } = {}, callback) => {
     const sala = salaDoSocket();

@@ -3172,6 +3172,10 @@ socket.on('rodada:pergunta', (dados) => {
     trancarChat('Espere a sua vez…');
   }
 
+  // Cante o refrao: o botao do microfone, e o relogio ate o refrao.
+  mostrarCante(dados.cante);
+  if (dados.cante) inputChat.placeholder = 'Aperte 🎤 Cantar quando souber. Aqui e so conversa…';
+
   // Presente Grego: o leilao acabou, a pergunta abriu para a mesa inteira e
   // agora so quem foi desafiado escreve.
   if (dados.presente) abrirEntregaDoPresente(dados.presente);
@@ -5394,6 +5398,188 @@ socket.on('rodada:acertou', (dados) => {
   if (dados.placar) renderizarPlacar(dados.placar);
 });
 
+/* ------------------------ 4b2. Cante o refrao ------------------------ */
+
+// O navegador transcreve a voz (Chrome, Edge, Safari). Sem ele, quem esta na
+// vez escreve a frase no chat: o servidor confere do mesmo jeito.
+const Reconhecedor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+function mostrarCante(info) {
+  pararGravacao();
+  const caixa = $('cante');
+  estado.cante = info ? { ...info, tentei: false, vez: null } : null;
+  caixa.hidden = !info || souTela();
+  caixa.classList.remove('cante--gravando');
+  if (!info) return;
+  $('cante-botao').disabled = false;
+  $('cante-pronto').hidden = true;
+  $('cante-ouvido').textContent = '';
+  $('cante-status').textContent = 'A musica para no refrao. Sabe a primeira frase? Aperte e cante!';
+  $('status-respostas').textContent = 'Quem apertar primeiro canta.';
+  pararContagem();
+  if (info.trechoMs) contarTempo(barraTempo, info.trechoMs, true);
+}
+
+/** A musica para onde esta, para todo mundo: o refrao nao pode vazar. */
+function congelarMusicaCante() {
+  pararAudio();
+  if (estado.musica) estado.musica.limite = Math.max(0, musicaDecorrida() - 0.01);
+  $('tocador').classList.add('acabou');
+  $('tocador-aviso').textContent = 'Parou no refrao';
+}
+
+$('cante-botao').addEventListener('click', () => {
+  const c = estado.cante;
+  if (!c || c.vez || c.tentei) return;
+  // O microfone abre aqui, no clique: fora dele o navegador pode recusar.
+  const ouvindo = comecarGravacao(c.lingua);
+  $('cante-botao').disabled = true;
+  socket.emit('cante:pedir', {}, (r = {}) => {
+    if (r.erro) {
+      if (ouvindo) pararGravacao();
+      $('cante-status').textContent = r.erro;
+      $('cante-botao').disabled = Boolean(estado.cante && (estado.cante.tentei || estado.cante.vez));
+      return;
+    }
+    estado.gravacao && (estado.gravacao.ateMs = Date.now() + (r.duracaoMs || 15000) - 900);
+  });
+});
+
+$('cante-pronto').addEventListener('click', () => enviarCanto());
+
+/**
+ * Liga o reconhecimento de voz. Devolve false se o navegador nao ouve; ai a
+ * pessoa escreve no chat.
+ */
+function comecarGravacao(lingua) {
+  pararGravacao();
+  if (!Reconhecedor) return false;
+  const rec = new Reconhecedor();
+  rec.lang = lingua || 'pt-BR';
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  const g = { rec, finais: '', parcial: '', enviado: false, ateMs: Date.now() + 15000, vivo: true };
+  estado.gravacao = g;
+
+  rec.onresult = (ev) => {
+    let finais = '';
+    let parcial = '';
+    for (let i = 0; i < ev.results.length; i++) {
+      const t = ev.results[i][0].transcript;
+      if (ev.results[i].isFinal) finais += ' ' + t;
+      else parcial += ' ' + t;
+    }
+    g.finais = finais.trim();
+    g.parcial = parcial.trim();
+    $('cante-ouvido').textContent = `${g.finais} ${g.parcial}`.trim() || '…';
+  };
+  rec.onerror = (ev) => {
+    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+      g.vivo = false;
+      $('cante-status').textContent = 'Sem microfone: escreva a frase no chat e aperte Enter.';
+      destrancarChat('Escreva a frase do refrao…');
+    }
+  };
+  // O Chrome encerra sozinho depois de um silencio: se ainda ha tempo e nada
+  // foi ouvido, volta a ouvir; se ja ouviu algo, manda.
+  rec.onend = () => {
+    if (estado.gravacao !== g || g.enviado || !g.vivo) return;
+    if (`${g.finais} ${g.parcial}`.trim()) return enviarCanto();
+    if (Date.now() < g.ateMs) { try { rec.start(); } catch (_) { /* ja ligado */ } }
+  };
+  g.relogio = setInterval(() => {
+    if (Date.now() >= g.ateMs) enviarCanto();
+  }, 250);
+  try { rec.start(); } catch (_) { return false; }
+  $('cante').classList.add('cante--gravando');
+  return true;
+}
+
+function pararGravacao() {
+  const g = estado.gravacao;
+  if (!g) return;
+  estado.gravacao = null;
+  g.vivo = false;
+  clearInterval(g.relogio);
+  try { g.rec.abort(); } catch (_) { /* ja parado */ }
+  $('cante').classList.remove('cante--gravando');
+}
+
+/** Manda o que o navegador ouviu. Uma vez por vez. */
+function enviarCanto() {
+  const g = estado.gravacao;
+  if (!g || g.enviado) return;
+  g.enviado = true;
+  const texto = `${g.finais} ${g.parcial}`.replace(/\s+/g, ' ').trim();
+  pararGravacao();
+  $('cante-pronto').hidden = true;
+  $('cante-status').textContent = 'Conferindo…';
+  socket.emit('cante:resposta', { texto }, (r = {}) => {
+    if (r.erro) $('cante-status').textContent = r.erro;
+  });
+}
+
+socket.on('cante:vez', (dados) => {
+  const c = estado.cante;
+  if (!c) return;
+  c.vez = dados.jogadorId;
+  congelarMusicaCante();
+  pararContagem();
+  contarTempo(barraTempo, dados.duracaoMs, true);
+  $('cante-botao').disabled = true;
+  if (dados.jogadorId === socket.id) {
+    $('cante-pronto').hidden = !estado.gravacao;
+    $('cante-status').textContent = estado.gravacao
+      ? 'Sua vez! Cante a primeira frase do refrao e aperte Pronto.'
+      : 'Sua vez! Escreva a primeira frase do refrao no chat.';
+    if (!estado.gravacao) destrancarChat('Escreva a frase do refrao…');
+    $('status-respostas').textContent = 'Voce esta cantando.';
+  } else {
+    $('cante-pronto').hidden = true;
+    $('cante-ouvido').textContent = '';
+    $('cante-status').textContent = `🎤 ${dados.nickname} esta cantando…`;
+    $('status-respostas').textContent = `${dados.nickname} apertou primeiro.`;
+  }
+});
+
+socket.on('cante:cantou', (dados) => {
+  if (!estado.cante) return;
+  const minha = dados.jogadorId === socket.id;
+  $('cante-ouvido').textContent = dados.texto ? `"${dados.texto}"` : '(nada foi ouvido)';
+  $('cante-status').textContent = dados.certo
+    ? `✓ ${minha ? 'Voce acertou' : dados.nickname + ' acertou'}!`
+    : `✗ ${minha ? 'Nao foi dessa vez' : dados.nickname + ' errou'}.`;
+  mensagemSistema(`🎤 ${dados.nickname}: "${dados.texto || '…'}" ${dados.certo ? '✓' : '✗'}`, dados.certo);
+});
+
+socket.on('cante:passou', (dados) => {
+  const c = estado.cante;
+  if (!c) return;
+  c.vez = null;
+  if (dados.jogadorId === socket.id) {
+    c.tentei = true;
+    pararGravacao();
+    $('cante-pronto').hidden = true;
+  }
+});
+
+socket.on('cante:janela', (dados) => {
+  const c = estado.cante;
+  if (!c) return;
+  c.vez = null;
+  congelarMusicaCante();
+  const jaTentei = c.tentei || (dados.tentaram || []).includes(socket.id);
+  c.tentei = jaTentei;
+  $('cante-botao').disabled = jaTentei;
+  $('cante-status').textContent = jaTentei
+    ? 'Voce ja tentou. Os outros ainda podem cantar…'
+    : 'Parou no refrao! Quem sabe a primeira frase? Aperte e cante!';
+  $('status-respostas').textContent = 'Valendo: quem apertar primeiro canta.';
+  pararContagem();
+  contarTempo(barraTempo, dados.duracaoMs, true);
+});
+
 /* --------------------------- 4c. Resultado --------------------------- */
 
 socket.on('rodada:resultado', (dados) => {
@@ -5411,6 +5597,7 @@ socket.on('rodada:resultado', (dados) => {
   revelarMaria(dados.maria, dados.detalhes);
   revelarSenso(dados.senso);
   $('escalada').hidden = true;
+  mostrarCante(null);
   // Fim da rodada do Carrossel: a fila some e o chat volta para todos.
   if (estado.carrossel) {
     $('carrossel').hidden = true;
@@ -5457,6 +5644,10 @@ socket.on('rodada:resultado', (dados) => {
     rodape.push('Algumas que valiam: ' + dados.listaCompleta.join(', '));
   } else if (dados.aceita && dados.aceita.length) {
     rodape.push('Tambem valia: ' + dados.aceita.join(', '));
+  }
+  if (dados.cante && dados.cante.cantaram && dados.cante.cantaram.length) {
+    rodape.push('Cantaram: ' + dados.cante.cantaram
+      .map((c) => `${c.nickname} ${c.certo ? '✓' : '✗'} "${c.texto || '…'}"`).join(' · '));
   }
   $('resultado-aceita').textContent = rodape.join(' — ');
 

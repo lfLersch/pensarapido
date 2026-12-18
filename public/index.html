@@ -583,6 +583,16 @@
 
           <p class="regra-rodada" id="ranking-aviso" hidden></p>
 
+          <!-- Cante o refrao: quem aperta primeiro canta; o navegador transcreve. -->
+          <div class="cante" id="cante" hidden>
+            <button class="cante__botao" id="cante-botao" type="button">🎤 Cantar</button>
+            <div class="cante__texto">
+              <p class="cante__status" id="cante-status"></p>
+              <p class="cante__ouvido" id="cante-ouvido"></p>
+            </div>
+            <button class="cante__pronto" id="cante-pronto" type="button" hidden>Pronto</button>
+          </div>
+
           <div class="tocador" id="tocador" hidden>
             <button class="tocador__botao" id="tocador-botao" type="button"
                     aria-label="Tocar o audio">&#9654;</button>
