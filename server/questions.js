@@ -677,7 +677,10 @@ const MUSCULOS = [
   ['Esternocleidomastoideo', [], 60],
   ['Sartorio', [], 60],
   ['Serratil anterior', ['Serratil'], 60],
-  ['Romboide maior', ['Romboide', 'Romboides'], 60]
+  ['Romboide maior', ['Romboide', 'Romboides'], 60],
+  ['Quadriceps', ['Quadriceps femoral'], 30],
+  ['Masseter', [], 55],
+  ['Biceps femoral', ['Isquiotibiais', 'Posterior da coxa'], 50]
 ];
 
 /*
@@ -696,11 +699,14 @@ const FOTOS_MUSCULOS = {
   'Gastrocnemio': ['/img/musculo-gastrocnemio.jpg', 'Gastrocnemius.png'],
   'Trapezio': ['/img/musculo-trapezio.jpg', 'Trapezius.png'],
   'Latissimo do dorso': ['/img/musculo-latissimo-do-dorso.jpg', 'Latissimus dorsi.png'],
-  'Obliquo externo': ['/img/musculo-obliquo-externo.jpg', 'External oblique posterior.PNG'],
+  'Obliquo externo': ['/img/musculo-obliquo-externo.jpg', 'Grays Anatomy Muscle oblique externe.png'],
   'Esternocleidomastoideo': ['/img/musculo-esternocleidomastoideo.jpg', 'Sternocleidomastoideus.png'],
   'Sartorio': ['/img/musculo-sartorio.jpg', 'Sartorius.png'],
   'Serratil anterior': ['/img/musculo-serratil-anterior.jpg', 'Serratus anterior.png'],
-  'Romboide maior': ['/img/musculo-romboide-maior.jpg', 'Rhomboideus major.png']
+  'Romboide maior': ['/img/musculo-romboide-maior.jpg', 'Rhomboideus major.png'],
+  'Quadriceps': ['/img/musculo-quadriceps.jpg', 'Quadriceps.png'],
+  'Masseter': 'Masseter muscle - lateral view.png',
+  'Biceps femoral': ['/img/musculo-biceps-femoral.jpg', 'Biceps femoris muscle long head.PNG']
 };
 
 /*
