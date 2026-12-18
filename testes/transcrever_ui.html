@@ -45,6 +45,8 @@
     font: inherit; color: inherit; background: var(--cartao); border: 1px solid var(--linha);
     border-radius: 10px; padding: 9px 12px; }
   .filtros input { flex: 1; min-width: 200px; }
+  .massa { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .massa button:disabled { opacity: .45; cursor: default; filter: none; }
 
   ul { list-style: none; margin: 0; padding: 0; background: var(--cartao);
        border: 1px solid var(--linha); border-radius: 14px; overflow: hidden; }
@@ -98,6 +100,10 @@
     <input id="busca" type="search" placeholder="Buscar por nome ou artista" autocomplete="off">
     <select id="estilo"><option value="">Todos os estilos</option></select>
   </div>
+  <div class="massa">
+    <button id="todas">Transcrever todas</button>
+    <button id="esvaziar" class="leve">Esvaziar fila</button>
+  </div>
   <ul id="lista"></ul>
 
 </main>
@@ -118,12 +124,23 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
 const tempo = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const semAcento = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-async function api(caminho, nome) {
-  const r = await fetch(caminho, nome ? {
+async function api(caminho, corpo) {
+  if (typeof corpo === 'string') corpo = { nome: corpo };
+  const r = await fetch(caminho, corpo ? {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ nome })
+    body: JSON.stringify(corpo)
   } : undefined);
   return r.json();
+}
+
+/** As musicas que a lista mostra agora (busca e estilo aplicados), ainda sem transcricao. */
+function visiveis() {
+  const feitas = new Set(estado.feitas);
+  const busca = semAcento($('busca').value.trim());
+  const estilo = $('estilo').value;
+  return estado.musicas.filter((m) => !feitas.has(m.nome)
+    && (!estilo || m.estilo === estilo)
+    && (!busca || semAcento(`${m.titulo} ${m.artista} ${m.nome}`).includes(busca)));
 }
 
 function linha(m, extra) {
@@ -147,9 +164,7 @@ function desenhar() {
   const nova = JSON.stringify([estado.feitas, estado.fila, [...atuais], estado.erros, busca, estilo, tocando]);
   if (nova !== assinatura) {
     assinatura = nova;
-    const pendentes = estado.musicas.filter((m) => !feitas.has(m.nome)
-      && (!estilo || m.estilo === estilo)
-      && (!busca || semAcento(`${m.titulo} ${m.artista} ${m.nome}`).includes(busca)));
+    const pendentes = visiveis();
     $('lista').innerHTML = pendentes.length ? pendentes.map((m) => {
       const erro = estado.erros[m.nome];
       let acao = `<button data-transcrever="${m.nome}">Transcrever</button>`;
@@ -174,6 +189,16 @@ function desenhar() {
         ${textos.has(m.nome) ? `<a class="botao leve" href="/texto/${m.nome}.txt" target="_blank">Ver texto</a>` : ''}</li>`;
     }).join('') : '<li class="vazio">Nenhuma ainda.</li>';
   }
+
+  // "Transcrever todas" vale para o que a lista mostra: com o filtro
+  // "Sertanejo", so as de sertanejo.
+  const livres = visiveis().filter((m) => !fila.has(m.nome) && !atuais.has(m.nome)).length;
+  const filtrado = $('busca').value.trim() || $('estilo').value;
+  $('todas').textContent = livres
+    ? `Transcrever ${filtrado ? 'estas' : 'todas'} (${livres})` : 'Todas já estão na fila';
+  $('todas').disabled = !livres;
+  $('esvaziar').textContent = `Esvaziar fila (${estado.fila.length})`;
+  $('esvaziar').disabled = !estado.fila.length;
 
   const total = estado.musicas.length;
   $('resumo').textContent = `${total - feitas.size} de ${total} músicas para transcrever · modelo ${estado.modelo}`;
@@ -210,6 +235,14 @@ document.addEventListener('click', async (ev) => {
   const b = ev.target.closest('button');
   if (!b) return;
   if (b.dataset.transcrever) { estado = await api('/api/transcrever', b.dataset.transcrever); desenhar(); }
+  if (b.id === 'todas') {
+    const nomes = visiveis().map((m) => m.nome);
+    if (nomes.length > 10 && !confirm(`Colocar ${nomes.length} músicas na fila?\n\n`
+      + 'Elas vão sendo transcritas uma atrás da outra; dá para esvaziar a fila quando quiser.')) return;
+    estado = await api('/api/transcrever', { nomes });
+    desenhar();
+  }
+  if (b.id === 'esvaziar') { estado = await api('/api/tirar', { todas: true }); desenhar(); }
   if (b.dataset.tirar) { estado = await api('/api/tirar', b.dataset.tirar); desenhar(); }
   if (b.dataset.ouvir) {
     const player = $('player');

@@ -90,17 +90,20 @@ class Fila:
         for i in range(self.modelo.paralelas):
             threading.Thread(target=self.trabalhar, args=(i,), daemon=True).start()
 
-    def pedir(self, nome):
+    def pedir(self, nomes):
+        """Poe na fila, na ordem dada, as que nao estao na fila, andando ou prontas."""
+        prontas = feitas()
         with self.trava:
-            if nome not in self.fila and nome not in self.atuais:
-                self.fila.append(nome)
-                self.erros.pop(nome, None)
-                self.tem_trabalho.notify_all()
+            for nome in nomes:
+                if nome not in self.fila and nome not in self.atuais and nome not in prontas:
+                    self.fila.append(nome)
+                    self.erros.pop(nome, None)
+            self.tem_trabalho.notify_all()
 
-    def tirar(self, nome):
+    def tirar(self, nomes):
         with self.trava:
-            if nome in self.fila:
-                self.fila.remove(nome)
+            fora = set(nomes)
+            self.fila = [n for n in self.fila if n not in fora]
 
     def trabalhar(self, numero):
         while True:
@@ -190,16 +193,24 @@ class Pedido(BaseHTTPRequestHandler):
 
     def do_POST(self):
         tamanho = int(self.headers.get('Content-Length') or 0)
+        # {"nome": "x"} para uma, {"nomes": [...]} para varias; /api/tirar
+        # com {"todas": true} esvazia a fila.
         try:
-            nome = json.loads(self.rfile.read(tamanho) or b'{}').get('nome', '')
+            corpo = json.loads(self.rfile.read(tamanho) or b'{}')
         except ValueError:
-            nome = ''
-        if nome not in MUSICAS:
+            corpo = {}
+        if not isinstance(corpo, dict):
+            corpo = {}
+        nomes = corpo.get('nomes') if isinstance(corpo.get('nomes'), list) else [corpo.get('nome')]
+        if self.path == '/api/tirar' and corpo.get('todas') is True:
+            nomes = list(FILA.fila)
+        nomes = [n for n in nomes if n in MUSICAS]
+        if not nomes and not corpo.get('todas'):
             return self.responder(400, {'erro': 'musica desconhecida'})
         if self.path == '/api/transcrever':
-            FILA.pedir(nome)
+            FILA.pedir(nomes)
         elif self.path == '/api/tirar':
-            FILA.tirar(nome)
+            FILA.tirar(nomes)
         else:
             return self.responder(404, {'erro': 'nao achei'})
         self.responder(200, self.estado())
