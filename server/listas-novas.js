@@ -448,7 +448,18 @@ const LISTAS_NOVAS = [
       ['MasterChef Brasil', 'MasterChef'], ['Cassino do Chacrinha', 'Chacrinha', 'Discoteca do Chacrinha'],
       'Planeta Xuxa', 'Sessao da Tarde', 'Tela Quente', 'Vale a Pena Ver de Novo',
       ['Hebe', 'Programa Hebe', 'Programa da Hebe'], ['Programa Eliana', 'Eliana'], 'Os Normais',
-      ['A Turma do Didi', 'Turma do Didi'], 'Aqui Agora', ['Novela', 'Novelas', 'Telenovela']
+      ['A Turma do Didi', 'Turma do Didi'], 'Aqui Agora', ['Novela', 'Novelas', 'Telenovela'],
+      ['Topa Tudo por Dinheiro', 'Topa Tudo'], 'Show de Calouros',
+      ['Programa do Gugu', 'Viva a Noite'], ['The Noite', 'The Noite com Danilo Gentili'],
+      ['Esquenta', 'Esquenta!'], 'Superpop', 'TV Pirata', 'Viva o Gordo',
+      ['Chico Anysio Show', 'Chico Anisio Show'], 'Jornal da Globo', 'Balanco Geral',
+      'Domingo Espetacular', 'Hoje em Dia', 'Globo Rural', 'Roda Viva', 'Sabado Animado',
+      ['Ra-Tim-Bum', 'Ra Tim Bum'], 'Cocorico', 'Mundo da Lua', ['Telecurso 2000', 'Telecurso'],
+      'Casa dos Artistas', 'No Limite', 'Idolos', 'Danca dos Famosos',
+      ['Tapas & Beijos', 'Tapas e Beijos'], ['Toma La Da Ca', 'Toma La, Da Ca'], 'Vai que Cola',
+      'Mesa Redonda', 'Bem Amigos', 'Jogo Aberto', ['Os Donos da Bola', 'Donos da Bola'],
+      // Mexicano, mas passou a vida inteira no SBT: quem diz nao pode ouvir que errou.
+      ['Chaves', 'El Chavo', 'Chaves do 8']
     ]
   }
 ];
