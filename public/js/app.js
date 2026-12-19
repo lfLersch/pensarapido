@@ -5439,40 +5439,45 @@ function congelarMusicaCante() {
 }
 
 /*
- * A letra do trecho, como na Pergunta secreta: cada linha aparece em • e cada
- * palavra abre quando e cantada. Na pausa ficam a ultima linha cantada e a
- * frase do refrao em •; no resultado, a frase abre. Sem transcricao no
- * servidor (`trecho` null), so a frase em • na pausa.
+ * A letra do trecho, linha a linha: cada linha entra inteira quando comeca a
+ * ser cantada e empurra as de cima (a letra sobe, animada). A linha da vez
+ * fica em negrito. Na pausa entra a frase do refrao em *; no resultado, a
+ * frase aparece no lugar. Sem transcricao no servidor (`trecho` null), so a
+ * frase em * na pausa.
  */
-const mascarar = (texto) => String(texto).replace(/[\p{L}\p{N}]/gu, '•');
-// Uma linha aparece em • um pouco antes de comecar a ser cantada.
-const LINHA_ANTES_MS = 1500;
+// A linha entra um pouco antes da primeira palavra, para dar tempo de ler.
+const LINHA_ANTES_MS = 150;
+// Quantas linhas ficam na caixa; as de cima saem.
+const LINHAS_NA_CAIXA = 6;
 
 function montarLetraCante(info) {
   const caixa = $('cante-letra');
   caixa.innerHTML = '';
-  estado.letraCante = info ? {
-    linhas: info.trecho || [], mascara: info.mascara || '', parou: false, frase: null, chave: ''
-  } : null;
-  caixa.hidden = true;
+  estado.letraCante = info
+    ? { linhas: info.trecho || [], mascara: info.mascara || '', mostradas: 0, parou: false, refrao: null }
+    : null;
+  // Com letra, a caixa ja aparece vazia: a primeira linha nao empurra a tela.
+  caixa.hidden = !(info && info.trecho && info.trecho.length);
   if (info) desenharLetraCante();
 }
 
+/** A musica parou: as linhas que ja comecaram, e a frase do refrao em *. */
 function pararLetraCante() {
   const l = estado.letraCante;
   if (!l || l.parou) return;
-  l.parou = true;
-  l.parouEm = msDaLetra();
   desenharLetraCante();
+  l.parou = true;
+  if (l.mascara) l.refrao = entrarLinha(l.mascara, 'cante-letra__refrao');
 }
 
-/** No resultado: a frase do refrao abre no lugar dos •. */
+/** No resultado: a frase do refrao aparece no lugar dos *. */
 function revelarLetraCante(frase) {
   const l = estado.letraCante;
   if (!l || !frase) return;
-  if (!l.parou) { l.parou = true; l.parouEm = msDaLetra(); }
-  l.frase = frase;
-  desenharLetraCante();
+  pararLetraCante();
+  if (!l.refrao) l.refrao = entrarLinha(frase, 'cante-letra__refrao');
+  l.refrao.textContent = frase;
+  l.refrao.classList.add('cante-letra__refrao--aberto');
 }
 
 /** Quanto do trecho ja tocou, em ms: o tocador, ou o relogio da sala se ele nao toca. */
@@ -5484,48 +5489,44 @@ function msDaLetra() {
   return Math.max(0, s * 1000);
 }
 
+/** Entra cada linha cuja vez chegou. */
 function desenharLetraCante() {
   const l = estado.letraCante;
-  if (!l) return;
-  const ms = l.parou ? l.parouEm : msDaLetra();
-  // A linha da vez: a ultima que ja comecou (ou esta para comecar).
-  let atual = -1;
-  l.linhas.forEach((linha, i) => { if (linha[0].t <= ms + LINHA_ANTES_MS) atual = i; });
-  const abertas = l.linhas.reduce((n, linha) => n + linha.filter((w) => w.t <= ms).length, 0);
-  const chave = `${atual}|${abertas}|${l.parou}|${Boolean(l.frase)}`;
-  if (chave === l.chave) return;
-  l.chave = chave;
+  if (!l || l.parou) return;
+  const ms = msDaLetra();
+  while (l.mostradas < l.linhas.length && l.linhas[l.mostradas][0].t <= ms + LINHA_ANTES_MS) {
+    entrarLinha(l.linhas[l.mostradas].map((w) => w.p).join(' '));
+    l.mostradas++;
+  }
+}
 
+/** Uma linha nova embaixo, em negrito; a letra sobe para abrir lugar. */
+function entrarLinha(texto, classe) {
   const caixa = $('cante-letra');
-  caixa.innerHTML = '';
-  // Tocando: a linha anterior (apagada) e a da vez. Parado: so a ultima cantada.
-  const mostrar = l.parou ? [atual] : [atual - 1, atual];
-  for (const i of mostrar) {
-    if (i < 0 || !l.linhas[i]) continue;
-    const div = criar('div', 'cante-letra__linha');
-    if (!l.parou && i < atual) div.classList.add('cante-letra__linha--antes');
-    for (const w of l.linhas[i]) {
-      const aberta = w.t <= ms;
-      const span = criar('span', aberta ? 'cante-letra__palavra--aberta' : 'cante-letra__palavra--fechada');
-      span.textContent = aberta ? w.p : mascarar(w.p);
-      div.appendChild(span);
-    }
-    caixa.appendChild(div);
-  }
-  if (l.parou && (l.frase || l.mascara)) {
-    const refrao = criar('div', 'cante-letra__linha cante-letra__refrao');
-    if (l.frase) refrao.classList.add('cante-letra__refrao--aberto');
-    refrao.textContent = l.frase || l.mascara;
-    caixa.appendChild(refrao);
-  }
-  caixa.hidden = !caixa.childElementCount;
+  let rolo = caixa.firstElementChild;
+  if (!rolo) { rolo = criar('div', 'cante-letra__rolo'); caixa.appendChild(rolo); }
+  caixa.hidden = false;
+  const antes = rolo.querySelector('.cante-letra__linha--atual');
+  if (antes) antes.classList.remove('cante-letra__linha--atual');
+  const div = criar('div', `cante-letra__linha cante-letra__linha--atual${classe ? ` ${classe}` : ''}`);
+  div.textContent = texto;
+  rolo.appendChild(div);
+  // O rolo comeca uma linha abaixo e desliza para o lugar: a letra sobe.
+  const altura = div.offsetHeight;
+  rolo.style.transition = 'none';
+  rolo.style.transform = `translateY(${altura}px)`;
+  void rolo.offsetHeight;
+  rolo.style.transition = '';
+  rolo.style.transform = '';
+  while (rolo.children.length > LINHAS_NA_CAIXA) rolo.firstElementChild.remove();
+  return div;
 }
 
 // Enquanto a musica toca, a letra acompanha.
 setInterval(() => {
   const l = estado.letraCante;
   if (l && !l.parou && l.linhas.length && estado.musica) desenharLetraCante();
-}, 100);
+}, 50);
 
 $('cante-botao').addEventListener('click', () => {
   const c = estado.cante;

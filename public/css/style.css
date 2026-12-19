@@ -4365,24 +4365,45 @@ textarea.est-campo { display: block; }
 .cante__status { margin: 0; font-weight: 600; }
 .cante__ouvido { margin: 4px 0 0; font-style: italic; opacity: 0.85; min-height: 1.2em; }
 
-/* A letra do trecho: duas linhas por vez, cada palavra em • ate ser cantada.
-   Na pausa, a ultima linha cantada e, embaixo, a frase do refrao em •. */
+/* A letra do trecho, linha a linha: a da vez embaixo, em negrito; as de
+   cima sobem e apagam. Na pausa, a frase do refrao entra em *. */
 .cante-letra {
   margin: 0 0 16px;
-  padding: 14px 18px;
-  text-align: center;
+  padding: 12px 18px;
+  height: calc(4 * 1.5em + 24px);
+  overflow: hidden;
+  /* O rolo fica preso embaixo: o que passa do topo some. */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-align: left;
   font-size: clamp(18px, 2.6vw, 24px);
-  font-weight: 700;
   line-height: 1.5;
   background: var(--superficie-2);
   border-radius: var(--raio);
 }
-.cante-letra__linha { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.4em; min-height: 1.5em; }
-.cante-letra__linha--antes { opacity: 0.55; font-size: 0.85em; }
-.cante-letra__palavra--fechada { color: var(--texto-fraco); letter-spacing: 2px; }
-.cante-letra__palavra--aberta { animation: palavraAbre 300ms ease-out; }
-.cante-letra__refrao { margin-top: 6px; color: #fb7185; letter-spacing: 4px; }
-.cante-letra__refrao--aberto { letter-spacing: normal; }
+.cante-letra__rolo { transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.cante-letra__linha {
+  min-height: 1.5em;
+  font-weight: 500;
+  color: var(--texto-suave);
+  transition: opacity 260ms ease, color 260ms ease;
+}
+.cante-letra__linha:nth-last-child(2) { opacity: 0.7; }
+.cante-letra__linha:nth-last-child(3) { opacity: 0.4; }
+.cante-letra__linha:nth-last-child(n+4) { opacity: 0.2; }
+.cante-letra__linha--atual {
+  font-weight: 800;
+  color: var(--texto);
+  animation: cante-linha-entra 260ms ease-out;
+}
+@keyframes cante-linha-entra {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.cante-letra__refrao { color: #fb7185; letter-spacing: 3px; }
+.cante-letra__refrao--aberto { letter-spacing: normal; animation: cante-linha-entra 260ms ease-out; }
 @media (prefers-reduced-motion: reduce) {
-  .cante-letra__palavra--aberta { animation: none; }
+  .cante-letra__rolo { transition: none; }
+  .cante-letra__linha--atual,
+  .cante-letra__refrao--aberto { animation: none; }
 }

@@ -94,7 +94,7 @@ function adiantar(sala) {
   conferir('  tocando no maximo 15s antes', p.audioLimiteMs <= cante.MS_ANTES_REFRAO, true);
   conferir('a frase nao vai para o navegador', JSON.stringify(p).includes(r.frase), false);
   conferir('  nem mascara', p.mascara, null);
-  conferir('  so a frase em •, no formato das respostas', p.cante.mascara, cante.mascaraDaFrase(r.frase));
+  conferir('  so a frase em *', p.cante.mascara, cante.mascaraDaFrase(r.frase));
   conferir('  e a mascara nao tem letra nenhuma', /[\p{L}\p{N}]/u.test(p.cante.mascara), false);
   conferir('vai a lingua do reconhecimento de voz', /^(pt-BR|en-US|es-ES)$/.test(p.cante.lingua), true);
 
@@ -205,23 +205,47 @@ function adiantar(sala) {
 
 /* ---------------- A letra do trecho ---------------- */
 {
-  conferir('mascara troca letra e numero, deixa o resto', cante.mascaraDaFrase("I'm a 1, ok?"), "•'• • •, ••?");
-  const palavras = [
+  conferir('mascara troca letra e numero, deixa o resto', cante.mascaraDaFrase("I'm a 1, ok?"), "*'* * *, **?");
+  // Uma letra de mentira, palavra a palavra: um verso a cada ~0,3 s de pausa.
+  const cantar = (texto, comeco = 10, passo = 0.3) => texto.split(' ').map((palavra, i) => ({
+    inicio: comeco + i * passo, fim: comeco + i * passo + 0.25, palavra: ` ${palavra}`
+  }));
+  const versos = (palavras, inicio = 0, corte = 99) =>
+    (cante.linhasDoTrecho(palavras, inicio, corte) || []).map((l) => l.map((w) => w.p).join(' '));
+  const pausa = [
     { inicio: 9, fim: 9.4, palavra: 'antes' },
     { inicio: 10, fim: 10.3, palavra: ' Era' },
     { inicio: 10.3, fim: 10.6, palavra: 'uma' },
-    { inicio: 10.6, fim: 11, palavra: 'vez,' },
-    { inicio: 12.5, fim: 12.9, palavra: 'depois' },
+    { inicio: 10.6, fim: 11, palavra: 'vez' },
+    { inicio: 12.6, fim: 12.9, palavra: 'depois' },
     { inicio: 13, fim: 13.4, palavra: 'da' },
     { inicio: 20, fim: 20.5, palavra: 'refrao' }
   ];
-  const linhas = cante.linhasDoTrecho(palavras, 10, 19.4);
-  conferir('o trecho fica entre o comeco e o corte, em linhas pela pausa',
-    linhas.map((l) => l.map((w) => w.p).join(' ')), ['Era uma vez,', 'depois da']);
-  conferir('  com o tempo de cada palavra desde o comeco do trecho', linhas[1].map((w) => w.t), [2500, 3000]);
-  conferir('  linha comprida quebra', cante.linhasDoTrecho(
-    Array.from({ length: 10 }, (_, i) => ({ inicio: 10 + i * 0.3, fim: 10.2 + i * 0.3, palavra: `p${i}` })), 10, 19)
-    .map((l) => l.length), [8, 2]);
+  conferir('o trecho fica entre o comeco e o corte; pausa longa fecha o verso',
+    versos(pausa, 10, 19.4), ['Era uma vez', 'depois da']);
+  conferir('  com o tempo de cada palavra desde o comeco do trecho',
+    cante.linhasDoTrecho(pausa, 10, 19.4)[1].map((w) => w.t), [2600, 3000]);
+  conferir('o verso comeca na maiuscula, mesmo cantado sem pausa',
+    versos(cantar('nao me deixa feliz E sim a forca do samba O MC que e partideiro')),
+    ['nao me deixa feliz', 'E sim a forca do samba', 'O MC que e partideiro']);
+  conferir('  nome proprio no meio do verso nao quebra',
+    versos(cantar('Iate em Botafogo apartamento em Ipanema')), ['Iate em Botafogo apartamento em Ipanema']);
+  conferir('  nem o "I" do ingles cantado direto',
+    versos(cantar('Roses on both my knees I do what I want')), ['Roses on both my knees I do what I want']);
+  conferir('  nem palavra toda em maiuscula', versos(cantar('ACEITA AS PESSOAS COMO ELAS SAO')),
+    ['ACEITA AS PESSOAS COMO ELAS SAO']);
+  conferir('  ponto final fecha o verso', versos(cantar('foi assim. e depois voltou')), ['foi assim.', 'e depois voltou']);
+  const comprido = versos(cantar('um dois tres quatro cinco seis, sete oito nove dez onze doze treze catorze'));
+  conferir('verso comprido demais parte na virgula', comprido,
+    ['um dois tres quatro cinco seis,', 'sete oito nove dez onze doze treze catorze']);
+  const faltou = cante.acrescentar(cantar('a forca do O MC'), [{ depois: 10.6, palavra: 'rap' }]);
+  conferir('palavra que faltou entra no lugar', faltou.map((w) => w.palavra.trim()).join(' '), 'a forca do rap O MC');
+  conferir('  na folga ate a proxima, sem passar dela', [faltou[3].inicio >= faltou[2].fim, faltou[3].fim <= faltou[4].inicio], [true, true]);
+  const colada = cante.acrescentar([{ inicio: 1, fim: 1.4, palavra: 'do' }, { inicio: 1.4, fim: 1.6, palavra: 'O' }],
+    [{ depois: 1, palavra: 'rap' }]);
+  conferir('  sem folga, divide o tempo da de antes', colada.map((w) => [w.palavra, w.inicio, w.fim]),
+    [['do', 1, 1.22], ['rap', 1.22, 1.4], ['O', 1.4, 1.6]]);
+  conferir('  depois de uma palavra que nao existe, nada muda', cante.acrescentar(cantar('a b'), [{ depois: 50, palavra: 'x' }]).length, 2);
   conferir('  sem transcricao, sem trecho', cante.trechoCantado('nao-existe-esta-musica', 0, 10), null);
 }
 
