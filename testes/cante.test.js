@@ -58,6 +58,11 @@ function adiantar(sala) {
     nomes.filter((n) => REFROES[n].frase.split(/\s+/).length > 12), []);
   conferir('lingua conhecida', nomes.filter((n) => !['pt', 'en', 'es'].includes(REFROES[n].lingua)), []);
   conferir('sem acentos', nomes.filter((n) => /[^\x00-\x7f]/.test(REFROES[n].frase)), []);
+  const jogaveis = cante.musicasComRefrao();
+  conferir('as marcadas fora nao entram na rodada',
+    nomes.filter((n) => REFROES[n].fora && jogaveis.includes(n)), []);
+  conferir('  e as outras entram', nomes.filter((n) => !REFROES[n].fora && !jogaveis.includes(n)), []);
+  conferir('  fora so depois de conferida', nomes.filter((n) => REFROES[n].fora && !REFROES[n].conferido), []);
 }
 
 /* ---------------- Comparar o que foi cantado ---------------- */

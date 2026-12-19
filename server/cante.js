@@ -90,9 +90,12 @@ function fichaDa(nome) {
   };
 }
 
-/** As musicas que tem refrao e arquivo de audio. */
+/**
+ * As musicas que tem refrao e arquivo de audio. As marcadas `fora` foram
+ * conferidas e a frase nao deu para confirmar: ficam de fora da rodada.
+ */
 function musicasComRefrao() {
-  return Object.keys(REFROES).filter((nome) => MUSICAS[nome] && REFROES[nome].inicio > 1);
+  return Object.keys(REFROES).filter((nome) => MUSICAS[nome] && REFROES[nome].inicio > 1 && !REFROES[nome].fora);
 }
 
 /**

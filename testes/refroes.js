@@ -168,7 +168,7 @@ function lerGravados() {
 function gravar(refroes) {
   const linhas = Object.keys(refroes).sort().map((nome) => {
     const r = refroes[nome];
-    const extra = r.conferido ? ', conferido: true' : '';
+    const extra = (r.conferido ? ', conferido: true' : '') + (r.fora ? ', fora: true' : '');
     // Sem acento, como o resto dos dados do jogo: a comparacao ignora acento.
     const frase = String(r.frase).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     return `  ${JSON.stringify(nome).replace(/"/g, "'")}: { inicio: ${r.inicio}, frase: ${
@@ -182,7 +182,8 @@ function gravar(refroes) {
  * lingua (para o reconhecimento de voz do navegador).
  *
  * Gerado por \`npm run refroes\` a partir das transcricoes do whisper. Linha
- * com \`conferido: true\` foi corrigida a mao e o script nao mexe nela.
+ * com \`conferido: true\` foi corrigida a mao e o script nao mexe nela; com
+ * \`fora: true\` foi conferida e nao deu para confirmar a frase, e o jogo nao usa.
  * So a primeira frase: a letra inteira nao fica aqui.
  */
 
@@ -192,6 +193,16 @@ ${linhas.join('\n')}
 
 module.exports = { REFROES };
 `);
+}
+
+// O whisper as vezes erra a lingua de musica em ingles ("ru", "ko"). Fora de
+// pt, en e es, vale o estilo da musica: pop, rock e hiphop sao em ingles.
+const LINGUAS = ['pt', 'en', 'es'];
+const INTERNACIONAIS = new Set(['pop', 'rock', 'hiphop']);
+function linguaDe(nome, lingua) {
+  if (LINGUAS.includes(lingua)) return lingua;
+  const { MUSICAS } = require('../server/musicas');
+  return MUSICAS[nome] && INTERNACIONAIS.has(MUSICAS[nome].estilo) ? 'en' : 'pt';
 }
 
 function main() {
@@ -214,7 +225,7 @@ function main() {
       console.log(`  ${nome}: nao achei refrao`);
       continue;
     }
-    refroes[nome] = { inicio: r.inicio, frase: r.frase, lingua: dados.lingua || 'pt' };
+    refroes[nome] = { inicio: r.inicio, frase: r.frase, lingua: linguaDe(nome, dados.lingua) };
     novos += 1;
     console.log(`  ${nome}: ${r.inicio}s, repete ${r.repete}x — "${r.frase}"`);
   }
@@ -225,4 +236,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { acharRefrao, normal, parecidas };
+module.exports = { acharRefrao, normal, parecidas, lerGravados, gravar };
