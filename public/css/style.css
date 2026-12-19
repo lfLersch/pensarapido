@@ -4364,3 +4364,25 @@ textarea.est-campo { display: block; }
 .cante__texto { flex: 1; min-width: 0; }
 .cante__status { margin: 0; font-weight: 600; }
 .cante__ouvido { margin: 4px 0 0; font-style: italic; opacity: 0.85; min-height: 1.2em; }
+
+/* A letra do trecho: duas linhas por vez, cada palavra em • ate ser cantada.
+   Na pausa, a ultima linha cantada e, embaixo, a frase do refrao em •. */
+.cante-letra {
+  margin: 0 0 16px;
+  padding: 14px 18px;
+  text-align: center;
+  font-size: clamp(18px, 2.6vw, 24px);
+  font-weight: 700;
+  line-height: 1.5;
+  background: var(--superficie-2);
+  border-radius: var(--raio);
+}
+.cante-letra__linha { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.4em; min-height: 1.5em; }
+.cante-letra__linha--antes { opacity: 0.55; font-size: 0.85em; }
+.cante-letra__palavra--fechada { color: var(--texto-fraco); letter-spacing: 2px; }
+.cante-letra__palavra--aberta { animation: palavraAbre 300ms ease-out; }
+.cante-letra__refrao { margin-top: 6px; color: #fb7185; letter-spacing: 4px; }
+.cante-letra__refrao--aberto { letter-spacing: normal; }
+@media (prefers-reduced-motion: reduce) {
+  .cante-letra__palavra--aberta { animation: none; }
+}

@@ -3639,9 +3639,12 @@ class Sala {
         : null,
       duracaoMs: this.ehCarrossel() || this.ehSecreta() || this.ehCante() || atrasoMs ? null : duracaoMs,
       // Cante o refrao: a lingua do reconhecimento de voz e os relogios. A
-      // frase NAO vai: e a resposta.
+      // frase NAO vai: e a resposta. Vai so a mascara dela (•) e o trecho
+      // cantado antes da pausa, para a tela ir revelando no tempo da musica.
       cante: this.ehCante()
         ? {
+            mascara: this.perguntaAtual.cante.mascara,
+            trecho: this.perguntaAtual.cante.trecho,
             lingua: this.perguntaAtual.cante.lingua,
             trechoMs: this.perguntaAtual.audioLimiteMs,
             janelaMs: cante.MS_JANELA_CANTE,
@@ -4480,7 +4483,10 @@ class Sala {
       categoria: cante.CATEGORIA_CANTE,
       difBase: 40,
       dificuldade: dificuldade.dificuldadeDe(id, 40),
-      cante: { frase: r.frase, lingua: r.lingua, titulo: r.titulo, artista: r.artista }
+      cante: {
+        frase: r.frase, mascara: r.mascara, trecho: r.trecho,
+        lingua: r.lingua, titulo: r.titulo, artista: r.artista
+      }
     };
   }
 

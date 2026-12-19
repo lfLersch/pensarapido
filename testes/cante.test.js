@@ -94,6 +94,8 @@ function adiantar(sala) {
   conferir('  tocando no maximo 15s antes', p.audioLimiteMs <= cante.MS_ANTES_REFRAO, true);
   conferir('a frase nao vai para o navegador', JSON.stringify(p).includes(r.frase), false);
   conferir('  nem mascara', p.mascara, null);
+  conferir('  so a frase em •, no formato das respostas', p.cante.mascara, cante.mascaraDaFrase(r.frase));
+  conferir('  e a mascara nao tem letra nenhuma', /[\p{L}\p{N}]/u.test(p.cante.mascara), false);
   conferir('vai a lingua do reconhecimento de voz', /^(pt-BR|en-US|es-ES)$/.test(p.cante.lingua), true);
 
   // A musica acaba: abre a janela para apertar.
@@ -199,6 +201,28 @@ function adiantar(sala) {
   const r = acharRefrao(palavras);
   conferir('acha o bloco que repete inteiro', r && r.frase.split(' ').slice(0, 4).join(' '), 'esse e o refrao');
   conferir('  na primeira vez que ele aparece', r && r.inicio < 20, true);
+}
+
+/* ---------------- A letra do trecho ---------------- */
+{
+  conferir('mascara troca letra e numero, deixa o resto', cante.mascaraDaFrase("I'm a 1, ok?"), "•'• • •, ••?");
+  const palavras = [
+    { inicio: 9, fim: 9.4, palavra: 'antes' },
+    { inicio: 10, fim: 10.3, palavra: ' Era' },
+    { inicio: 10.3, fim: 10.6, palavra: 'uma' },
+    { inicio: 10.6, fim: 11, palavra: 'vez,' },
+    { inicio: 12.5, fim: 12.9, palavra: 'depois' },
+    { inicio: 13, fim: 13.4, palavra: 'da' },
+    { inicio: 20, fim: 20.5, palavra: 'refrao' }
+  ];
+  const linhas = cante.linhasDoTrecho(palavras, 10, 19.4);
+  conferir('o trecho fica entre o comeco e o corte, em linhas pela pausa',
+    linhas.map((l) => l.map((w) => w.p).join(' ')), ['Era uma vez,', 'depois da']);
+  conferir('  com o tempo de cada palavra desde o comeco do trecho', linhas[1].map((w) => w.t), [2500, 3000]);
+  conferir('  linha comprida quebra', cante.linhasDoTrecho(
+    Array.from({ length: 10 }, (_, i) => ({ inicio: 10 + i * 0.3, fim: 10.2 + i * 0.3, palavra: `p${i}` })), 10, 19)
+    .map((l) => l.length), [8, 2]);
+  conferir('  sem transcricao, sem trecho', cante.trechoCantado('nao-existe-esta-musica', 0, 10), null);
 }
 
 if (falhas) {

@@ -3174,6 +3174,7 @@ socket.on('rodada:pergunta', (dados) => {
 
   // Cante o refrao: o botao do microfone, e o relogio ate o refrao.
   mostrarCante(dados.cante);
+  montarLetraCante(dados.cante);
   if (dados.cante) inputChat.placeholder = 'Aperte 🎤 Cantar quando souber. Aqui e so conversa…';
 
   // Presente Grego: o leilao acabou, a pergunta abriu para a mesa inteira e
@@ -5434,7 +5435,97 @@ function congelarMusicaCante() {
   if (estado.musica) estado.musica.limite = Math.max(0, musicaDecorrida() - 0.01);
   $('tocador').classList.add('acabou');
   $('tocador-aviso').textContent = 'Parou no refrao';
+  pararLetraCante();
 }
+
+/*
+ * A letra do trecho, como na Pergunta secreta: cada linha aparece em • e cada
+ * palavra abre quando e cantada. Na pausa ficam a ultima linha cantada e a
+ * frase do refrao em •; no resultado, a frase abre. Sem transcricao no
+ * servidor (`trecho` null), so a frase em • na pausa.
+ */
+const mascarar = (texto) => String(texto).replace(/[\p{L}\p{N}]/gu, '•');
+// Uma linha aparece em • um pouco antes de comecar a ser cantada.
+const LINHA_ANTES_MS = 1500;
+
+function montarLetraCante(info) {
+  const caixa = $('cante-letra');
+  caixa.innerHTML = '';
+  estado.letraCante = info ? {
+    linhas: info.trecho || [], mascara: info.mascara || '', parou: false, frase: null, chave: ''
+  } : null;
+  caixa.hidden = true;
+  if (info) desenharLetraCante();
+}
+
+function pararLetraCante() {
+  const l = estado.letraCante;
+  if (!l || l.parou) return;
+  l.parou = true;
+  l.parouEm = msDaLetra();
+  desenharLetraCante();
+}
+
+/** No resultado: a frase do refrao abre no lugar dos •. */
+function revelarLetraCante(frase) {
+  const l = estado.letraCante;
+  if (!l || !frase) return;
+  if (!l.parou) { l.parou = true; l.parouEm = msDaLetra(); }
+  l.frase = frase;
+  desenharLetraCante();
+}
+
+/** Quanto do trecho ja tocou, em ms: o tocador, ou o relogio da sala se ele nao toca. */
+function msDaLetra() {
+  const m = estado.musica;
+  if (!m) return 0;
+  const player = $('tocador-audio');
+  const s = player && !player.paused ? player.currentTime - m.inicio : musicaDecorrida();
+  return Math.max(0, s * 1000);
+}
+
+function desenharLetraCante() {
+  const l = estado.letraCante;
+  if (!l) return;
+  const ms = l.parou ? l.parouEm : msDaLetra();
+  // A linha da vez: a ultima que ja comecou (ou esta para comecar).
+  let atual = -1;
+  l.linhas.forEach((linha, i) => { if (linha[0].t <= ms + LINHA_ANTES_MS) atual = i; });
+  const abertas = l.linhas.reduce((n, linha) => n + linha.filter((w) => w.t <= ms).length, 0);
+  const chave = `${atual}|${abertas}|${l.parou}|${Boolean(l.frase)}`;
+  if (chave === l.chave) return;
+  l.chave = chave;
+
+  const caixa = $('cante-letra');
+  caixa.innerHTML = '';
+  // Tocando: a linha anterior (apagada) e a da vez. Parado: so a ultima cantada.
+  const mostrar = l.parou ? [atual] : [atual - 1, atual];
+  for (const i of mostrar) {
+    if (i < 0 || !l.linhas[i]) continue;
+    const div = criar('div', 'cante-letra__linha');
+    if (!l.parou && i < atual) div.classList.add('cante-letra__linha--antes');
+    for (const w of l.linhas[i]) {
+      const aberta = w.t <= ms;
+      const span = criar('span', aberta ? 'cante-letra__palavra--aberta' : 'cante-letra__palavra--fechada');
+      span.textContent = aberta ? w.p : mascarar(w.p);
+      div.appendChild(span);
+    }
+    caixa.appendChild(div);
+  }
+  if (l.parou && (l.frase || l.mascara)) {
+    const refrao = criar('div', 'cante-letra__linha cante-letra__refrao');
+    if (l.frase) refrao.classList.add('cante-letra__refrao--aberto');
+    refrao.textContent = l.frase || l.mascara;
+    caixa.appendChild(refrao);
+  }
+  caixa.hidden = !caixa.childElementCount;
+}
+
+// Enquanto a musica toca, a letra acompanha.
+setInterval(() => {
+  const l = estado.letraCante;
+  if (l && !l.parou && l.linhas.length && estado.musica) desenharLetraCante();
+}, 100);
 
 $('cante-botao').addEventListener('click', () => {
   const c = estado.cante;
@@ -5661,6 +5752,7 @@ socket.on('rodada:resultado', (dados) => {
   revelarSenso(dados.senso);
   $('escalada').hidden = true;
   mostrarCante(null);
+  revelarLetraCante(dados.cante && dados.cante.frase);
   // Fim da rodada do Carrossel: a fila some e o chat volta para todos.
   if (estado.carrossel) {
     $('carrossel').hidden = true;

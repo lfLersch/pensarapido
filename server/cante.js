@@ -9,9 +9,20 @@
  * outros modos; aqui fica o que e so deste modo e da para testar sozinho.
  */
 
+const fs = require('fs');
+const path = require('path');
 const { REFROES } = require('./refroes');
 const { MUSICAS } = require('./musicas');
 const { QUESTOES } = require('./questions');
+
+// As transcricoes (testes/tempos_audio.py) ficam fora do repositorio: a letra
+// nao e publicada. Onde a pasta existe (no computador de quem transcreveu), o
+// trecho antes do refrao aparece palavra a palavra; sem ela, so a mascara.
+const PASTA_TRANSCRICOES = process.env.PASTA_TRANSCRICOES
+  || path.join(__dirname, '..', 'transcricoes', 'tempos');
+// Uma linha da letra acaba numa pausa maior que isso, ou com tantas palavras.
+const PAUSA_LINHA = 0.7;
+const MAX_LINHA = 8;
 
 // Quanto da musica toca antes do refrao.
 const MS_ANTES_REFRAO = 15000;
@@ -121,15 +132,71 @@ function rodadaDe(nome) {
     audioInicio,
     audioLimiteMs: Math.round((corte - audioInicio) * 1000),
     frase: r.frase,
+    mascara: mascaraDaFrase(r.frase),
+    trecho: trechoCantado(nome, audioInicio, corte),
     lingua: LINGUAS_VOZ[r.lingua] || 'pt-BR',
     titulo: ficha.titulo,
     artista: ficha.artista
   };
 }
 
+/** A frase do refrao sem as letras: o formato das respostas, com • no lugar. */
+function mascaraDaFrase(frase) {
+  return String(frase).replace(/[\p{L}\p{N}]/gu, '•');
+}
+
+// As palavras de cada transcricao, lidas uma vez. null: nao tem o arquivo.
+const transcricoes = new Map();
+
+function palavrasDaTranscricao(nome) {
+  if (transcricoes.has(nome)) return transcricoes.get(nome);
+  let palavras = null;
+  try {
+    const dados = JSON.parse(fs.readFileSync(path.join(PASTA_TRANSCRICOES, `${nome}.json`), 'utf8'));
+    if (Array.isArray(dados.palavras) && dados.palavras.length && dados.palavras[0].palavra) {
+      palavras = dados.palavras;
+    }
+  } catch (_) { /* sem transcricao: so a mascara */ }
+  transcricoes.set(nome, palavras);
+  return palavras;
+}
+
+/**
+ * O que e cantado no trecho que toca (de `inicio` ate `corte`, em segundos no
+ * arquivo), em linhas: [[{ t, p }]], `t` em ms desde o comeco do trecho. A
+ * tela mostra cada palavra quando ela e cantada. null sem a transcricao.
+ */
+function trechoCantado(nome, inicio, corte) {
+  const palavras = palavrasDaTranscricao(nome);
+  return palavras ? linhasDoTrecho(palavras, inicio, corte) : null;
+}
+
+/** As palavras ({ inicio, fim, palavra }) entre `inicio` e `corte`, em linhas. */
+function linhasDoTrecho(palavras, inicio, corte) {
+  const linhas = [];
+  let linha = [];
+  let fimAnterior = null;
+  for (const w of palavras) {
+    if (w.inicio < inicio || w.inicio >= corte) continue;
+    const texto = String(w.palavra).trim();
+    if (!texto) continue;
+    if (linha.length && (w.inicio - fimAnterior > PAUSA_LINHA || linha.length >= MAX_LINHA)) {
+      linhas.push(linha);
+      linha = [];
+    }
+    linha.push({ t: Math.round((w.inicio - inicio) * 1000), p: texto });
+    fimAnterior = w.fim;
+  }
+  if (linha.length) linhas.push(linha);
+  return linhas.length ? linhas : null;
+}
+
 module.exports = {
   compararFrase,
   rodadaDe,
+  mascaraDaFrase,
+  trechoCantado,
+  linhasDoTrecho,
   musicasComRefrao,
   palavrasDe,
   CATEGORIA_CANTE,
