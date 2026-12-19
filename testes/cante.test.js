@@ -88,7 +88,9 @@ function adiantar(sala) {
   const p = ultimo(eventos, 'rodada:pergunta').dados;
   const r = REFROES[sala.perguntaAtual.cante && Object.keys(REFROES).find((n) => sala.perguntaAtual.audio.endsWith(`musica-${n}.mp3`))];
   conferir('toca uma musica com refrao', Boolean(r), true);
-  conferir('  e para onde o refrao comeca', Math.round((p.audioInicio + p.audioLimiteMs / 1000) * 10) / 10, r.inicio);
+  conferir('  e para um pouco antes de o refrao comecar',
+    Math.round((p.audioInicio + p.audioLimiteMs / 1000) * 10) / 10,
+    Math.round((r.inicio - cante.MS_FOLGA_REFRAO / 1000) * 10) / 10);
   conferir('  tocando no maximo 15s antes', p.audioLimiteMs <= cante.MS_ANTES_REFRAO, true);
   conferir('a frase nao vai para o navegador', JSON.stringify(p).includes(r.frase), false);
   conferir('  nem mascara', p.mascara, null);

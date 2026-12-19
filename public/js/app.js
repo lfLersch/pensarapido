@@ -4893,6 +4893,14 @@ $('tocador-audio').addEventListener('timeupdate', () => {
   const player = $('tocador-audio');
   if (m && !player.paused && player.currentTime >= m.inicio + m.limite) musicaAcabou();
 });
+// O timeupdate so vem a cada ~250 ms: o trecho passava do limite e, no Cante
+// o refrao, vazava o comeco da frase. Enquanto toca, confere a cada 50 ms.
+setInterval(() => {
+  const m = estado.musica;
+  const player = $('tocador-audio');
+  if (m && m.limite !== Infinity && player && !player.paused &&
+    player.currentTime >= m.inicio + m.limite) musicaAcabou();
+}, 50);
 
 /*
  * Destrava o som no primeiro toque na pagina.
@@ -5441,11 +5449,27 @@ $('cante-botao').addEventListener('click', () => {
       $('cante-botao').disabled = Boolean(estado.cante && (estado.cante.tentei || estado.cante.vez));
       return;
     }
-    estado.gravacao && (estado.gravacao.ateMs = Date.now() + (r.duracaoMs || 15000) - 900);
+    // Para de ouvir antes do fim da vez: sobra tempo para o navegador entregar
+    // o ultimo pedaco (ESPERA_FIM_CANTO) e o texto chegar ao servidor.
+    estado.gravacao && (estado.gravacao.ateMs = Date.now() + (r.duracaoMs || 15000) - ESPERA_FIM_CANTO - 1000);
   });
 });
 
 $('cante-pronto').addEventListener('click', () => enviarCanto());
+
+// Quanto esperar o navegador entregar o fim do canto depois de mandar parar.
+// O reconhecimento manda o texto alguns instantes depois da voz, e no celular
+// as vezes so quando para: cortar na hora (abort) jogava esse texto fora.
+const ESPERA_FIM_CANTO = 2000;
+
+// Erros do reconhecimento que nao passam tentando de novo: a pessoa escreve.
+const ERROS_VOZ = {
+  'not-allowed': 'O navegador nao deixou usar o microfone',
+  'service-not-allowed': 'Este navegador nao transcreve voz',
+  'audio-capture': 'Nao achei o microfone',
+  network: 'O reconhecimento de voz precisa de internet e nao respondeu',
+  'language-not-supported': 'Este navegador nao transcreve esta lingua'
+};
 
 /**
  * Liga o reconhecimento de voz. Devolve false se o navegador nao ouve; ai a
@@ -5459,9 +5483,15 @@ function comecarGravacao(lingua) {
   rec.continuous = true;
   rec.interimResults = true;
   rec.maxAlternatives = 1;
-  const g = { rec, finais: '', parcial: '', enviado: false, ateMs: Date.now() + 15000, vivo: true };
+  // `antes`: o que ja foi ouvido em ligadas anteriores (o Chrome desliga
+  // sozinho no silencio e cada ligada recomeca a lista de resultados).
+  const g = {
+    rec, antes: '', finais: '', parcial: '', enviado: false, fechando: false,
+    ligado: false, ateMs: Date.now() + 15000, vivo: true
+  };
   estado.gravacao = g;
 
+  rec.onstart = () => { g.ligado = true; };
   rec.onresult = (ev) => {
     let finais = '';
     let parcial = '';
@@ -5470,23 +5500,33 @@ function comecarGravacao(lingua) {
       if (ev.results[i].isFinal) finais += ' ' + t;
       else parcial += ' ' + t;
     }
-    g.finais = finais.trim();
+    g.finais = `${g.antes} ${finais}`.trim();
     g.parcial = parcial.trim();
-    $('cante-ouvido').textContent = `${g.finais} ${g.parcial}`.trim() || '…';
+    $('cante-ouvido').textContent = textoOuvido(g) || '…';
   };
   rec.onerror = (ev) => {
-    if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
-      g.vivo = false;
-      $('cante-status').textContent = 'Sem microfone: escreva a frase no chat e aperte Enter.';
-      destrancarChat('Escreva a frase do refrao…');
-    }
+    const motivo = ERROS_VOZ[ev.error];
+    if (!motivo || g.enviado || estado.gravacao !== g) return;
+    // Sem gravacao, a vez (cante:vez) ja cai no caminho do chat.
+    pararGravacao();
+    if (estado.cante) estado.cante.semVoz = motivo;
+    $('cante-pronto').hidden = true;
+    $('cante-status').textContent = `${motivo}: escreva a frase no chat e aperte Enter.`;
+    destrancarChat('Escreva a frase do refrao…');
   };
-  // O Chrome encerra sozinho depois de um silencio: se ainda ha tempo e nada
-  // foi ouvido, volta a ouvir; se ja ouviu algo, manda.
   rec.onend = () => {
+    g.ligado = false;
     if (estado.gravacao !== g || g.enviado || !g.vivo) return;
-    if (`${g.finais} ${g.parcial}`.trim()) return enviarCanto();
-    if (Date.now() < g.ateMs) { try { rec.start(); } catch (_) { /* ja ligado */ } }
+    // Mandou parar (Pronto ou fim do tempo): agora o texto esta completo.
+    if (g.fechando || textoOuvido(g)) return mandarCanto(g);
+    // O Chrome encerra sozinho depois de um silencio: se ainda ha tempo e
+    // nada foi ouvido, volta a ouvir.
+    if (Date.now() < g.ateMs) {
+      g.antes = g.finais;
+      try { rec.start(); } catch (_) { /* ja ligado */ }
+    } else {
+      mandarCanto(g);
+    }
   };
   g.relogio = setInterval(() => {
     if (Date.now() >= g.ateMs) enviarCanto();
@@ -5496,22 +5536,42 @@ function comecarGravacao(lingua) {
   return true;
 }
 
+const textoOuvido = (g) => `${g.finais} ${g.parcial}`.replace(/\s+/g, ' ').trim();
+
 function pararGravacao() {
   const g = estado.gravacao;
   if (!g) return;
   estado.gravacao = null;
   g.vivo = false;
   clearInterval(g.relogio);
+  clearTimeout(g.espera);
   try { g.rec.abort(); } catch (_) { /* ja parado */ }
   $('cante').classList.remove('cante--gravando');
 }
 
-/** Manda o que o navegador ouviu. Uma vez por vez. */
+/**
+ * Pronto ou fim do tempo: para de ouvir e espera o navegador entregar o
+ * ultimo pedaco (o onend chama mandarCanto). Se ele nao avisar a tempo, manda
+ * o que tiver.
+ */
 function enviarCanto() {
   const g = estado.gravacao;
-  if (!g || g.enviado) return;
+  if (!g || g.enviado || g.fechando || !g.vivo) return;
+  g.fechando = true;
+  clearInterval(g.relogio);
+  $('cante-pronto').hidden = true;
+  $('cante').classList.remove('cante--gravando');
+  $('cante-status').textContent = 'Conferindo…';
+  if (!g.ligado) return mandarCanto(g);
+  g.espera = setTimeout(() => mandarCanto(g), ESPERA_FIM_CANTO);
+  try { g.rec.stop(); } catch (_) { mandarCanto(g); }
+}
+
+/** Manda o que o navegador ouviu. Uma vez por vez. */
+function mandarCanto(g) {
+  if (g.enviado || estado.gravacao !== g) return;
   g.enviado = true;
-  const texto = `${g.finais} ${g.parcial}`.replace(/\s+/g, ' ').trim();
+  const texto = textoOuvido(g);
   pararGravacao();
   $('cante-pronto').hidden = true;
   $('cante-status').textContent = 'Conferindo…';
@@ -5532,7 +5592,7 @@ socket.on('cante:vez', (dados) => {
     $('cante-pronto').hidden = !estado.gravacao;
     $('cante-status').textContent = estado.gravacao
       ? 'Sua vez! Cante a primeira frase do refrao e aperte Pronto.'
-      : 'Sua vez! Escreva a primeira frase do refrao no chat.';
+      : `Sua vez! ${c.semVoz ? c.semVoz + '. ' : ''}Escreva a primeira frase do refrao no chat.`;
     if (!estado.gravacao) destrancarChat('Escreva a frase do refrao…');
     $('status-respostas').textContent = 'Voce esta cantando.';
   } else {

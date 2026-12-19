@@ -15,6 +15,10 @@ const { QUESTOES } = require('./questions');
 
 // Quanto da musica toca antes do refrao.
 const MS_ANTES_REFRAO = 15000;
+// A musica para um pouco antes do segundo marcado: o tempo de cada palavra
+// vem da transcricao e a voz costuma entrar antes ("Chor..." escapava em
+// Chora, me liga). Assim o comeco da frase nao vaza.
+const MS_FOLGA_REFRAO = 600;
 // Depois que a musica para (ou que alguem errou), quanto tempo a mesa tem para apertar.
 const MS_JANELA_CANTE = 15000;
 // Quanto tempo quem apertou tem para cantar e o texto chegar.
@@ -104,13 +108,15 @@ function musicasComRefrao() {
  */
 function rodadaDe(nome) {
   const r = REFROES[nome];
-  const antes = Math.min(MS_ANTES_REFRAO / 1000, r.inicio - 1);
+  const corte = r.inicio - MS_FOLGA_REFRAO / 1000;
+  const antes = Math.min(MS_ANTES_REFRAO / 1000, corte - 0.5);
   const ficha = fichaDa(nome);
+  const audioInicio = Math.round((corte - antes) * 10) / 10;
   return {
     nome,
     audio: `/audio/musica-${nome}.mp3`,
-    audioInicio: Math.round((r.inicio - antes) * 10) / 10,
-    audioLimiteMs: Math.round(antes * 1000),
+    audioInicio,
+    audioLimiteMs: Math.round((corte - audioInicio) * 1000),
     frase: r.frase,
     lingua: LINGUAS_VOZ[r.lingua] || 'pt-BR',
     titulo: ficha.titulo,
@@ -125,6 +131,7 @@ module.exports = {
   palavrasDe,
   CATEGORIA_CANTE,
   MS_ANTES_REFRAO,
+  MS_FOLGA_REFRAO,
   MS_JANELA_CANTE,
   MS_VEZ_CANTE,
   PONTOS_CANTE,
