@@ -422,6 +422,34 @@ const LISTAS_NOVAS = [
       ['Arroz integral'], ['Tapioca'], ['Cottage', 'Queijo cottage'], ['Iogurte grego'], ['Atum'], ['Colageno'],
       ['Termogenico'], ['Caseina'], ['Vitamina D'], ['Magnesio'], ['Coqueteleira'], ['Maltodextrina', 'Malto']
     ]
+  },
+  {
+    // Novela entra como um item so: cada novela tem a lista dela.
+    pergunta: 'Cite {n} programas da televisao brasileira',
+    tema: 'mainstream', dif: 35,
+    respostas: [
+      ['Jornal Nacional', 'JN'], ['TV Globinho', 'Globinho'], ['Bom Dia e Cia', 'Bom Dia & Cia'],
+      ['Panico na TV', 'Panico', 'Panico na Band'], ['Fantastico', 'Show da Vida'],
+      ['Domingao do Faustao', 'Domingao', 'Domingao com Huck'], ['Caldeirao do Huck', 'Caldeirao', 'Caldeirao com Mion'],
+      ['Big Brother Brasil', 'BBB', 'Big Brother'], ['Programa Silvio Santos', 'Silvio Santos'],
+      ['Xou da Xuxa', 'Show da Xuxa'], 'Mais Voce', ['Encontro', 'Encontro com Fatima Bernardes'],
+      'Domingo Legal', ['Programa do Ratinho', 'Ratinho'], ['A Praca e Nossa', 'Praca e Nossa'],
+      ['Zorra Total', 'Zorra'], ['Os Trapalhoes', 'Trapalhoes'], ['Casseta e Planeta', 'Casseta & Planeta', 'Casseta'],
+      'Sai de Baixo', ['A Grande Familia', 'Grande Familia'], 'Malhacao',
+      ['Sitio do Picapau Amarelo', 'Sitio do Pica-Pau Amarelo', 'Sitio do Picapau'],
+      ['Castelo Ra-Tim-Bum', 'Castelo Ra Tim Bum', 'Castelo'], 'Video Show', 'Globo Reporter',
+      'Profissao Reporter', 'Jornal Hoje', 'Bom Dia Brasil', 'Esporte Espetacular', 'Globo Esporte',
+      'Altas Horas', ['Programa do Jo', 'Jo Soares Onze e Meia', 'Programa do Jo Soares'],
+      'Crianca Esperanca', 'Linha Direta', 'Cidade Alerta', 'Brasil Urgente', 'Casos de Familia',
+      ['CQC', 'Custe o Que Custar'], 'A Fazenda', ['Programa Raul Gil', 'Raul Gil'],
+      ['Show do Milhao', 'Show do Milhao do SBT'], 'Roda a Roda', 'Porta da Esperanca',
+      ['Qual e a Musica', 'Qual e a Musica?'], 'Passa ou Repassa', 'TV Colosso',
+      ['Escolinha do Professor Raimundo', 'Escolinha'], ['The Voice Brasil', 'The Voice'],
+      ['MasterChef Brasil', 'MasterChef'], ['Cassino do Chacrinha', 'Chacrinha', 'Discoteca do Chacrinha'],
+      'Planeta Xuxa', 'Sessao da Tarde', 'Tela Quente', 'Vale a Pena Ver de Novo',
+      ['Hebe', 'Programa Hebe', 'Programa da Hebe'], ['Programa Eliana', 'Eliana'], 'Os Normais',
+      ['A Turma do Didi', 'Turma do Didi'], 'Aqui Agora', ['Novela', 'Novelas', 'Telenovela']
+    ]
   }
 ];
 
