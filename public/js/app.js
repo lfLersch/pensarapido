@@ -5449,9 +5449,9 @@ $('cante-botao').addEventListener('click', () => {
       $('cante-botao').disabled = Boolean(estado.cante && (estado.cante.tentei || estado.cante.vez));
       return;
     }
-    // Para de ouvir antes do fim da vez: sobra tempo para o navegador entregar
-    // o ultimo pedaco (ESPERA_FIM_CANTO) e o texto chegar ao servidor.
-    estado.gravacao && (estado.gravacao.ateMs = Date.now() + (r.duracaoMs || 15000) - ESPERA_FIM_CANTO - 1000);
+    // Ouve a vez inteira: depois dela o servidor ainda espera o texto alguns
+    // segundos (MS_ESPERA_TEXTO_CANTE), tempo do navegador transcrever.
+    estado.gravacao && (estado.gravacao.ateMs = Date.now() + (r.duracaoMs || 15000) - 500);
   });
 });
 
@@ -5459,8 +5459,10 @@ $('cante-pronto').addEventListener('click', () => enviarCanto());
 
 // Quanto esperar o navegador entregar o fim do canto depois de mandar parar.
 // O reconhecimento manda o texto alguns instantes depois da voz, e no celular
-// as vezes so quando para: cortar na hora (abort) jogava esse texto fora.
-const ESPERA_FIM_CANTO = 2000;
+// as vezes so quando para: cortar na hora (abort) jogava esse texto fora. O
+// Firefox transcreve no proprio computador e leva segundos. Quem entrega antes
+// (o onend chega) manda na hora. Fica abaixo da espera do servidor (8s).
+const ESPERA_FIM_CANTO = 7000;
 
 // Erros do reconhecimento que nao passam tentando de novo: a pessoa escreve.
 const ERROS_VOZ = {
@@ -5523,7 +5525,7 @@ function comecarGravacao(lingua) {
     // nada foi ouvido, volta a ouvir.
     if (Date.now() < g.ateMs) {
       g.antes = g.finais;
-      try { rec.start(); } catch (_) { /* ja ligado */ }
+      try { rec.start(); g.ligado = true; } catch (_) { /* ja ligado */ }
     } else {
       mandarCanto(g);
     }
@@ -5531,7 +5533,8 @@ function comecarGravacao(lingua) {
   g.relogio = setInterval(() => {
     if (Date.now() >= g.ateMs) enviarCanto();
   }, 250);
-  try { rec.start(); } catch (_) { return false; }
+  // Ligado desde o start(): nem todo navegador avisa com onstart.
+  try { rec.start(); g.ligado = true; } catch (_) { return false; }
   $('cante').classList.add('cante--gravando');
   return true;
 }
@@ -5561,7 +5564,7 @@ function enviarCanto() {
   clearInterval(g.relogio);
   $('cante-pronto').hidden = true;
   $('cante').classList.remove('cante--gravando');
-  $('cante-status').textContent = 'Conferindo…';
+  $('cante-status').textContent = 'Transcrevendo o que voce cantou…';
   if (!g.ligado) return mandarCanto(g);
   g.espera = setTimeout(() => mandarCanto(g), ESPERA_FIM_CANTO);
   try { g.rec.stop(); } catch (_) { mandarCanto(g); }

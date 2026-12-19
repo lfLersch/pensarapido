@@ -21,8 +21,11 @@ const MS_ANTES_REFRAO = 15000;
 const MS_FOLGA_REFRAO = 600;
 // Depois que a musica para (ou que alguem errou), quanto tempo a mesa tem para apertar.
 const MS_JANELA_CANTE = 15000;
-// Quanto tempo quem apertou tem para cantar e o texto chegar.
+// Quanto tempo quem apertou tem para cantar.
 const MS_VEZ_CANTE = 15000;
+// Depois do canto, quanto o servidor ainda espera o texto: o Firefox
+// transcreve no proprio computador e leva alguns segundos para entregar.
+const MS_ESPERA_TEXTO_CANTE = 8000;
 // Quem canta certo leva isto.
 const PONTOS_CANTE = 10;
 // Fracao das palavras da frase que tem que aparecer, na ordem, no que foi cantado.
@@ -134,6 +137,7 @@ module.exports = {
   MS_FOLGA_REFRAO,
   MS_JANELA_CANTE,
   MS_VEZ_CANTE,
+  MS_ESPERA_TEXTO_CANTE,
   PONTOS_CANTE,
   ACERTO_MINIMO
 };

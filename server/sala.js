@@ -4528,7 +4528,9 @@ class Sala {
     this.inicioVez = Date.now();
     const duracaoMs = cante.MS_VEZ_CANTE + this.folgaPresencial();
     // O relogio da rodada vira o da vez: se o texto nao chegar, a vez passa.
-    this.agendar(() => this.fimVezCante(socketId, null, 'tempo'), duracaoMs);
+    // `duracaoMs` e o tempo de cantar; depois dele o texto ainda tem
+    // MS_ESPERA_TEXTO_CANTE para chegar (o navegador transcreve devagar).
+    this.agendar(() => this.fimVezCante(socketId, null, 'tempo'), duracaoMs + cante.MS_ESPERA_TEXTO_CANTE);
     this.emitir('cante:vez', {
       jogadorId: socketId,
       nickname: jogador.nickname,
