@@ -9,7 +9,8 @@
  * identificador fixo da conta, que não muda nem se a pessoa trocar de e-mail.
  *
  * Sem `GOOGLE_CLIENT_ID` o login fica desligado e o botão nem aparece.
- * O e-mail e a foto não são guardados: o jogo só precisa saber que é a mesma
+ * O e-mail é conferido na hora (para reconhecer o dono do jogo) e a foto é
+ * ignorada; nenhum dos dois é guardado: o jogo só precisa saber que é a mesma
  * pessoa, e do primeiro nome para mostrar no perfil.
  */
 
@@ -41,7 +42,10 @@ async function verificar(credencial) {
 
   return {
     conta: `g:${dados.sub}`,
-    nome: String(dados.given_name || dados.name || '').slice(0, 40)
+    nome: String(dados.given_name || dados.name || '').slice(0, 40),
+    // So para conferir, na hora, se e o dono do jogo (quem cria campeonato).
+    // Nao e guardado em lugar nenhum.
+    email: dados.email_verified ? String(dados.email || '').toLowerCase() : ''
   };
 }
 

@@ -1,0 +1,363 @@
+'use strict';
+
+/*
+ * Modo competitivo: a chave dupla da Copa (com vaga vazia e final unica),
+ * os bans, a configuracao da partida que sai deles, o campeonato andando do
+ * sorteio ao campeao, e a sala do Tradicional pagando so pelo relogio.
+ */
+
+delete process.env.DATABASE_URL;
+
+const chave = require('../server/chave.js');
+const {
+  Campeonato, limparBan, configDaPartida, validarCriacao, MODOS_COMPETITIVOS, FORA_DO_COMPETITIVO
+} = require('../server/campeonato.js');
+const { Sala, AVATARES } = require('../server/sala.js');
+
+let falhas = 0;
+const conferir = (nome, obtido, esperado) => {
+  const ok = JSON.stringify(obtido) === JSON.stringify(esperado);
+  if (!ok) falhas++;
+  console.log((ok ? 'ok   ' : 'FALHA'), nome.padEnd(62), JSON.stringify(obtido),
+    ok ? '' : '<-- esperava ' + JSON.stringify(esperado));
+};
+
+/* ---------------- A chave ---------------- */
+
+/** Joga a chave inteira, com o vencedor escolhido por `quem`. */
+function jogarTudo(partidas, quem) {
+  let jogos = 0;
+  for (let guarda = 0; guarda < 500 && !chave.campeao(partidas); guarda++) {
+    const p = chave.prontas(partidas)[0];
+    if (!p) return { travou: true, jogos };
+    p.estado = 'jogando';
+    chave.registrarResultado(partidas, p.id, quem(p));
+    jogos++;
+  }
+  return { travou: false, jogos };
+}
+
+for (const n of [2, 3, 4, 5, 6, 7, 8, 9, 13, 16]) {
+  const ids = [...Array(n).keys()].map((i) => `j${i}`);
+  const partidas = chave.montarChave(ids);
+  const { travou, jogos } = jogarTudo(partidas, (p) => (Math.random() < 0.5 ? p.a : p.b));
+  const campeao = chave.campeao(partidas);
+  const derrotas = chave.derrotas(partidas);
+  const vidas = chave.vidas(partidas, ids);
+  const vivos = ids.filter((id) => vidas.get(id) > 0);
+  const classificacao = chave.classificacao(partidas, ids);
+  conferir(`${String(n).padStart(2)} jogadores: chave anda ate o campeao`, !travou && Boolean(campeao), true);
+  conferir(`${String(n).padStart(2)} jogadores: so o campeao sobra com vida`, vivos, [campeao]);
+  conferir(`${String(n).padStart(2)} jogadores: campeao perdeu no maximo 1`, (derrotas.get(campeao) || 0) <= 1, true);
+  conferir(`${String(n).padStart(2)} jogadores: 2n-2 jogos`, jogos, 2 * n - 2);
+  conferir(`${String(n).padStart(2)} jogadores: sem final de novo`, partidas.filter((p) => p.chave === 'F').length, 1);
+  conferir(`${String(n).padStart(2)} jogadores: classificacao tem todos`, classificacao.length, n);
+  const vice = partidas.find((p) => p.chave === 'F').perdedor;
+  conferir(`${String(n).padStart(2)} jogadores: quem perdeu a final e o 2o`, classificacao[1], { id: vice, posicao: 2 });
+}
+
+// Com 3: uma vaga vazia, e quem caiu contra ela passou direto sem derrota.
+{
+  const partidas = chave.montarChave(['a', 'b', 'c']);
+  const byes = partidas.filter((p) => p.bye && p.chave === 'W');
+  conferir('3 jogadores: uma vaga vazia na primeira rodada', byes.length, 1);
+  conferir('3 jogadores: quem pegou a vaga vazia passa sem derrota', byes[0].perdedor, null);
+}
+
+// Quem cai da W aparece na partida da repescagem antes de o adversario dela sair.
+{
+  const ps = chave.montarChave(['a', 'b', 'c', 'd']);
+  const w1 = ps.find((p) => p.id === 'W1-1');
+  chave.registrarResultado(ps, w1.id, w1.a);
+  const l1 = ps.find((p) => p.id === 'L1-1');
+  conferir('4 jogadores: o perdedor ja aparece na repescagem, esperando', [l1.estado, l1.a, l1.b], ['espera', w1.b, null]);
+}
+
+// Grande final: uma partida so, sem vantagem para quem vem da W.
+{
+  const ps = chave.montarChave(['a', 'b']);
+  const f1 = ps.find((p) => p.id === 'F1-1');
+  // A W1 decide quem vai para a final pelo lado dos vencedores.
+  const w = ps.find((p) => p.id === 'W1-1');
+  chave.registrarResultado(ps, w.id, w.a);
+  conferir('2 jogadores: final fica pronta com os dois', [f1.estado, f1.a, f1.b], ['pronta', w.a, w.b]);
+  const vidas = chave.vidas(ps, ['a', 'b']);
+  conferir('na final os dois tem uma vida so', [vidas.get(w.a), vidas.get(w.b)], [1, 1]);
+  chave.registrarResultado(ps, f1.id, f1.b);
+  conferir('campeao da repescagem ganhou a final: e o campeao', chave.campeao(ps), w.b);
+  conferir('quem veio da W e perdeu a final esta fora', chave.vidas(ps, ['a', 'b']).get(w.a), 0);
+  conferir('classificacao: quem perdeu a final e o 2o', chave.classificacao(ps, ['a', 'b']), [{ id: w.b, posicao: 1 }, { id: w.a, posicao: 2 }]);
+}
+{
+  const ps = chave.montarChave(['a', 'b']);
+  const w = ps.find((p) => p.id === 'W1-1');
+  chave.registrarResultado(ps, w.id, w.a);
+  chave.registrarResultado(ps, 'F1-1', w.a);
+  conferir('campeao da W ganhou a final: e o campeao', chave.campeao(ps), w.a);
+}
+
+/* ---------------- Os modos ---------------- */
+
+conferir('modos de equipe fora do competitivo', MODOS_COMPETITIVOS.filter((id) => ['presente-grego', 'dando-dicas'].includes(id)), []);
+conferir('Cante o refrao fora (beta)', Boolean(FORA_DO_COMPETITIVO.cante), true);
+conferir('Modo Tempo entra no competitivo', MODOS_COMPETITIVOS.includes('tempo'), true);
+conferir('Bagunca e Senso nao sao modo para banir', MODOS_COMPETITIVOS.filter((id) => ['bagunca', 'senso-comum'].includes(id)), []);
+
+/* ---------------- Os bans ---------------- */
+
+conferir('ban vazio vale', limparBan({}).ban, { modo: null, categoria: null, subs: [] });
+conferir('ban de modo e categoria', limparBan({ modo: 'escalada', categoria: 'futebol' }).ban,
+  { modo: 'escalada', categoria: 'futebol', subs: [] });
+conferir('ban de duas partes', limparBan({ subs: ['esportes:nba', 'anime:naruto'] }).ban.subs, ['esportes:nba', 'anime:naruto']);
+conferir('tres partes: recusa', Boolean(limparBan({ subs: ['esportes:nba', 'anime:naruto', 'esportes:f1'] }).erro), true);
+conferir('categoria e parte juntas: recusa', Boolean(limparBan({ categoria: 'futebol', subs: ['esportes:nba'] }).erro), true);
+conferir('modo de equipe: recusa', Boolean(limparBan({ modo: 'presente-grego' }).erro), true);
+conferir('modo em beta: recusa', Boolean(limparBan({ modo: 'cante' }).erro), true);
+
+const regras = { metaPontos: 90, segundosPorPergunta: 20 };
+{
+  const { config, semTempo } = configDaPartida([
+    { modo: 'escalada', categoria: 'futebol', subs: [] },
+    { modo: 'ranking', categoria: null, subs: ['esportes:nba', 'anime:naruto'] }
+  ], regras);
+  conferir('partida: Bagunca', config.modo, 'bagunca');
+  conferir('partida: sem os modos banidos', config.modosBagunca.filter((id) => ['escalada', 'ranking'].includes(id)), []);
+  conferir('partida: sem a categoria banida', config.categorias.includes('futebol'), false);
+  conferir('partida: partes banidas saem', config.fora, ['esportes:nba', 'anime:naruto']);
+  conferir('partida: com Modo Tempo entre os sorteios', [config.perguntasAteSorteio > 0, semTempo], [true, false]);
+}
+{
+  const { config, semTempo } = configDaPartida([{ modo: 'tempo' }, {}], regras);
+  conferir('Modo Tempo banido: todo rodada e sorteio, sem ele', [config.perguntasAteSorteio, semTempo], [0, true]);
+}
+{
+  // Todo mundo banindo tudo (Tradicional cheio): fica o menos banido.
+  const bans = MODOS_COMPETITIVOS.map((modo) => ({ modo }));
+  bans.push({ modo: 'escalada' });
+  const { modos } = configDaPartida(bans, regras);
+  conferir('tudo banido: sobra o que foi menos banido', modos.includes('escalada'), false);
+  conferir('tudo banido: ainda sobra modo', modos.length > 0, true);
+}
+
+/* ---------------- Icone fixo ---------------- */
+{
+  const sala = new Sala('ICON', { competitivo: { campeonato: 'X' } }, () => {}, () => {});
+  conferir('icones: 80, sem repetir', [AVATARES.length, new Set(AVATARES).size], [80, 80]);
+  const pedido = AVATARES[7];
+  conferir('sala: entra com o icone do campeonato', sala.entrar('s1', 'Ana', 'cli-a', { avatar: pedido }).jogador.avatar, pedido);
+  conferir('sala: icone ja usado pega outro', sala.entrar('s2', 'Bia', 'cli-b', { avatar: pedido }).jogador.avatar !== pedido, true);
+  conferir('sala: icone que nao existe e ignorado', AVATARES.includes(sala.entrar('s3', 'Caio', 'cli-c', { avatar: 'x' }).jogador.avatar), true);
+
+  const { camp } = campeonatoDeTeste('copa');
+  camp.inscrever('cli-a', 'Ana');
+  camp.trocarAvatar('cli-a', AVATARES[20]);
+  conferir('campeonato: trocar o icone na partida vale dali em diante', camp.participanteDe('cli-a').avatar, AVATARES[20]);
+  camp.trocarAvatar('cli-a', 'nao-existe');
+  conferir('campeonato: icone invalido nao troca', camp.participanteDe('cli-a').avatar, AVATARES[20]);
+}
+
+/* ---------------- Criacao ---------------- */
+
+conferir('criar: nome curto recusa', Boolean(validarCriacao({ nome: 'a', tipo: 'copa' }).erro), true);
+conferir('criar: tipo invalido recusa', Boolean(validarCriacao({ nome: 'Copa X', tipo: 'liga' }).erro), true);
+conferir('criar: meta fora da lista vira a padrao', validarCriacao({ nome: 'Copa X', tipo: 'copa', metaPontos: 7 }).dados.metaPontos, 90);
+conferir('criar: tema de Natal', validarCriacao({ nome: 'Copa Pensinha de Natal', tipo: 'copa', tema: 'natal' }).dados.tema, 'natal');
+conferir('criar: tema desconhecido vira o classico', validarCriacao({ nome: 'Copa X', tipo: 'copa', tema: 'pascoa' }).dados.tema, 'classico');
+
+/* ---------------- O campeonato andando ---------------- */
+
+function campeonatoDeTeste(tipo) {
+  const relogios = [];
+  const abertas = [];
+  const fechadas = [];
+  const acabados = [];
+  let n = 0;
+  const camp = new Campeonato({ codigo: 'TEST', nome: 'Teste', tipo, tema: 'natal', metaPontos: 90, segundosPorPergunta: 20, dono: 'dono' }, {
+    acabou: (c) => acabados.push(c.medalhas().map((m) => [m.nickname, m.posicao])),
+    agendar: (fn) => { relogios.push(fn); return relogios.length; },
+    cancelar: () => {},
+    abrirSala: (_c, alvo, cru, jogadores) => {
+      const codigo = `S${++n}`;
+      abertas.push({ codigo, alvo, cru, jogadores: jogadores.map((j) => j.id) });
+      return codigo;
+    },
+    fecharSala: (codigo) => fechadas.push(codigo)
+  });
+  return { camp, relogios, abertas, fechadas, acabados };
+}
+
+{
+  const { camp, abertas, acabados } = campeonatoDeTeste('copa');
+  for (const nome of ['Ana', 'Bia', 'Caio', 'Duda']) camp.inscrever(`cli-${nome}`, nome);
+  const icones = [...camp.participantes.values()].map((p) => p.avatar);
+  conferir('copa: cada inscrito ganha um icone so dele', new Set(icones).size, 4);
+  conferir('copa: o icone vai para a tela', camp.publico().participantes.map((p) => p.avatar), icones);
+  conferir('copa: o tema vai para a tela', camp.publico().tema, 'natal');
+  conferir('copa: inscricao com nome repetido ganha numero', camp.inscrever('cli-x', 'Ana').participante.nickname, 'Ana (2)');
+  camp.desinscrever('cli-x');
+  conferir('copa: comeca com 4', camp.iniciar().ok, true);
+  conferir('copa: comeca pelo intervalo da fase 1', [camp.fase.numero, camp.fase.estado], [1, 'intervalo']);
+  conferir('copa: no intervalo ninguem bane ainda', camp.partidas.filter((p) => p.estado === 'bans').length, 0);
+  conferir('copa: no intervalo da para ver o adversario', Boolean(camp.adversarioDe('cli-Ana')), true);
+  camp.abrirFase();
+  conferir('copa: nao entra mais ninguem', Boolean(camp.inscrever('cli-y', 'Zeca').erro), true);
+  const banindo = camp.partidas.filter((p) => p.estado === 'bans');
+  conferir('copa: duas partidas banindo', banindo.length, 2);
+
+  // Os dois de uma partida banem: ela abre a sala na hora.
+  const p = banindo[0];
+  const cliente = (id) => camp.participantes.get(id).cliente;
+  camp.banir(cliente(p.a), { modo: 'escalada', categoria: 'futebol' });
+  conferir('copa: um baniu, a partida espera o outro', p.estado, 'bans');
+  conferir('copa: ban fica escondido ate fechar', camp.publico().partidas.find((x) => x.id === p.id).bans, null);
+  camp.banir(cliente(p.b), { modo: 'ranking', subs: ['esportes:nba'] });
+  conferir('copa: os dois baniram, abre a sala', [p.estado, abertas.length], ['jogando', 1]);
+  conferir('copa: a sala nao tem os modos banidos', abertas[0].cru.config.modosBagunca.includes('escalada'), false);
+  conferir('copa: pontos normais (nao e o Tradicional)', abertas[0].cru.porTempo, false);
+  conferir('copa: quem nao joga a partida nao bane', Boolean(camp.banir(cliente(p.a), {}).erro), true);
+
+  // Fim da sala: o primeiro do placar ganha.
+  camp.fimDaSala('S1', [{ cliente: cliente(p.b), pontos: 90 }, { cliente: cliente(p.a), pontos: 40 }]);
+  conferir('copa: o fim da sala registra o vencedor', [p.estado, p.vencedor, p.pontos], ['fim', p.b, { a: 40, b: 90 }]);
+
+  // O dono da W.O. na outra partida, ainda banindo.
+  const outra = banindo[1];
+  conferir('copa: W.O.', camp.darVitoria(outra.id, outra.a).ok, true);
+  conferir('copa: a fase 1 acabou, vem o intervalo da 2', [camp.fase.numero, camp.fase.estado], [2, 'intervalo']);
+  conferir('copa: o adversario mostra o que ele ja fez', camp.adversarioDe(cliente(outra.a)).historico.map((h) => [h.venceu, h.placar]), [[true, [90, 40]]]);
+  camp.abrirFase();
+  conferir('copa: a W2 e a L1 abrem os bans juntas', camp.partidas.filter((x) => x.estado === 'bans').map((x) => x.id).sort(), ['L1-1', 'W2-1']);
+
+  // Joga o resto por W.O. ate o campeao.
+  for (let guarda = 0; guarda < 20 && camp.estado !== 'fim'; guarda++) {
+    if (camp.fase.estado === 'intervalo') camp.abrirFase();
+    const proxima = camp.partidas.find((x) => x.estado === 'bans');
+    camp.darVitoria(proxima.id, proxima.a);
+  }
+  conferir('copa: acaba com campeao e classificacao', [camp.estado, camp.classificacao.length], ['fim', 4]);
+  conferir('copa: avisa o fim uma vez so', acabados.length, 1);
+  conferir('copa: medalha para o 1o, o 2o e o 3o', acabados[0].map(([, pos]) => pos), [1, 2, 3]);
+  const podio = camp.classificacao.slice(0, 3).map((l) => camp.participantes.get(l.id).nickname);
+  conferir('copa: as medalhas sao de quem subiu no podio', acabados[0].map(([nome]) => nome), podio);
+}
+
+{
+  const { camp, abertas, relogios } = campeonatoDeTeste('tradicional');
+  for (const nome of ['Ana', 'Bia', 'Caio']) camp.inscrever(`cli-${nome}`, nome);
+  camp.iniciar();
+  conferir('tradicional: todo mundo bane junto', camp.geral.estado, 'bans');
+  camp.banir('cli-Ana', { modo: 'tempo' });
+  // O relogio dos bans acaba: abre com o que foi banido ate ali.
+  relogios[0]();
+  conferir('tradicional: o tempo acabou, abre a sala com todos', [camp.geral.estado, abertas[0].jogadores.length], ['jogando', 3]);
+  conferir('tradicional: pontos pelo tempo', abertas[0].cru.porTempo, true);
+  conferir('tradicional: Modo Tempo banido sai da roleta', abertas[0].cru.semTempo, true);
+  camp.fimDaSala('S1', [{ cliente: 'cli-Caio', pontos: 90 }, { cliente: 'cli-Ana', pontos: 50 }]);
+  conferir('tradicional: classificacao pelo placar, quem saiu embaixo',
+    camp.classificacao.map((l) => [camp.participantes.get(l.id).nickname, l.posicao]),
+    [['Caio', 1], ['Ana', 2], ['Bia', 3]]);
+}
+
+/* ---------------- Fases, hora marcada, teste ---------------- */
+
+// As fases: ninguem joga duas vezes na mesma, e tudo de que uma partida depende vem antes.
+for (const n of [2, 3, 4, 5, 6, 8, 11, 16]) {
+  const ps = chave.montarChave([...Array(n).keys()].map((i) => `j${i}`));
+  chave.marcarFases(ps);
+  const porId = new Map(ps.map((p) => [p.id, p]));
+  const antes = ps.every((p) => [p.origem.a, p.origem.b].every((lado) => {
+    const fonte = lado && (lado.vencedorDe || lado.perdedorDe);
+    return !fonte || porId.get(fonte).fase < p.fase;
+  }));
+  conferir(`${String(n).padStart(2)} jogadores: cada partida vem depois do que ela espera`, antes, true);
+}
+{
+  const ps = chave.montarChave([...Array(8).keys()].map((i) => `j${i}`));
+  chave.marcarFases(ps);
+  const fase = (id) => ps.find((p) => p.id === id).fase;
+  conferir('8 jogadores: final dos vencedores junto com a semi da repescagem', fase('W3-1'), fase('L3-1'));
+  conferir('8 jogadores: W2 junto com a L1', fase('W2-1'), fase('L1-1'));
+  conferir('8 jogadores: a grande final e a ultima', fase('F1-1'), Math.max(...ps.map((p) => p.fase)));
+}
+
+conferir('criar: hora no passado recusa', Boolean(validarCriacao({ nome: 'Copa X', tipo: 'copa', inicioEm: Date.now() - 60000 }).erro), true);
+conferir('criar: hora daqui a 8 dias recusa', Boolean(validarCriacao({ nome: 'Copa X', tipo: 'copa', inicioEm: Date.now() + 8 * 864e5 }).erro), true);
+{
+  const quando = Date.now() + 3600e3;
+  const { dados } = validarCriacao({ nome: 'Copa X', tipo: 'copa', inicioEm: quando, valendo: false, intervaloMin: 3 });
+  conferir('criar: hora, teste e intervalo', [dados.inicioEm, dados.valendo, dados.intervaloMin], [quando, false, 3]);
+  const padrao = validarCriacao({ nome: 'Copa X', tipo: 'copa' }).dados;
+  conferir('criar: sem dizer, vale, 1 minuto de intervalo e sem hora', [padrao.valendo, padrao.intervaloMin, padrao.inicioEm], [true, 1, null]);
+}
+
+// Hora marcada: comeca sozinho; com menos de 2, espera quem organiza.
+function campeonatoComHora(extra = {}) {
+  const relogios = [];
+  const camp = new Campeonato({ codigo: 'HORA', nome: 'Na hora', tipo: 'copa', metaPontos: 90, segundosPorPergunta: 20, dono: 'dono', inicioEm: Date.now() + 60000, ...extra }, {
+    agendar: (fn, ms) => { relogios.push({ fn, ms }); return relogios.length; },
+    cancelar: () => {}
+  });
+  return { camp, relogios };
+}
+{
+  const { camp, relogios } = campeonatoComHora();
+  conferir('hora marcada: agenda o comeco', relogios.length === 1 && relogios[0].ms > 50000, true);
+  camp.inscrever('cli-a', 'Ana');
+  relogios[0].fn();
+  conferir('hora marcada: com 1 inscrito nao comeca', [camp.estado, camp.horaPassou], ['inscricao', true]);
+  camp.inscrever('cli-b', 'Bia');
+  conferir('hora marcada: quem organiza ainda comeca na mao', camp.iniciar().ok, true);
+}
+{
+  const { camp, relogios } = campeonatoComHora({ intervaloMin: 2 });
+  for (const nome of ['Ana', 'Bia', 'Caio']) camp.inscrever(`cli-${nome}`, nome);
+  relogios[0].fn();
+  conferir('hora marcada: deu a hora, sorteia sozinho', camp.estado, 'andamento');
+  conferir('hora marcada: o intervalo e o escolhido', relogios[1].ms, 2 * 60000);
+}
+
+// De teste: acaba igual, mas sem medalha.
+{
+  const acabados = [];
+  const camp = new Campeonato({ codigo: 'TSTE', nome: 'Treino', tipo: 'copa', metaPontos: 90, segundosPorPergunta: 20, dono: 'dono', valendo: false }, {
+    agendar: () => 1, cancelar: () => {}, acabou: (c) => acabados.push(c.medalhas())
+  });
+  camp.inscrever('cli-a', 'Ana');
+  camp.inscrever('cli-b', 'Bia');
+  camp.iniciar();
+  for (let guarda = 0; guarda < 10 && camp.estado !== 'fim'; guarda++) {
+    if (camp.fase.estado === 'intervalo') camp.abrirFase();
+    const p = camp.partidas.find((x) => x.estado === 'bans');
+    camp.darVitoria(p.id, p.a);
+  }
+  conferir('teste: acaba com classificacao', [camp.estado, camp.classificacao.length], ['fim', 2]);
+  conferir('teste: nao da medalha', acabados, [[]]);
+  conferir('teste: a tela sabe que e de teste', camp.publico().valendo, false);
+}
+
+/* ---------------- A sala do competitivo ---------------- */
+
+{
+  const sala = new Sala('TT01', {
+    modo: 'tempo', categorias: ['futebol'], subs: [], fora: [], metaPontos: 90, segundosPorPergunta: 20,
+    porTempo: true, competitivo: { campeonato: 'TEST' }
+  }, () => {}, () => {});
+  sala.entrar('s1', 'Ana', 'c1');
+  conferir('sala do campeonato: ninguem e lider', sala.ehLider('s1'), false);
+  conferir('Tradicional: o terceiro a acertar nao perde ponto', sala.posicaoQueConta(3), 1);
+  sala.destruir();
+}
+{
+  const sala = new Sala('TT02', {
+    modo: 'bagunca', categorias: ['futebol'], subs: [], fora: [], metaPontos: 90, segundosPorPergunta: 20,
+    modosBagunca: ['escalada'], perguntasAteSorteio: 0, semTempo: true, competitivo: { campeonato: 'TEST' }
+  }, () => {}, () => {});
+  sala.entrar('s1', 'Ana', 'c1');
+  sala.entrar('s2', 'Bia', 'c2');
+  conferir('Modo Tempo banido: fora da roleta da Bagunca', sala.modosQueCabem(), ['escalada']);
+  conferir('Copa: a posicao continua pesando', sala.posicaoQueConta(2), 2);
+  sala.destruir();
+}
+
+console.log(falhas ? `\n${falhas} falha(s).` : '\nTudo certo.');
+process.exit(falhas ? 1 : 0);

@@ -17,14 +17,30 @@
 
 const NOTAS = [
   {
-    versao: '1.42',
-    data: '2026-12-19',
+    versao: '1.43',
+    data: '2026-12-20',
     titulo: 'Programas da TV brasileira',
     itens: [
       'Nova lista com 92 programas da televisao brasileira, como Jornal Nacional, TV Globinho, Bom Dia e Cia, Panico na TV, Topa Tudo por Dinheiro e Os Donos da Bola.',
       'Novela vale como uma resposta so: nao adianta citar uma novela por vez.',
       'Categoria nova: Televisao brasileira, com 133 perguntas sobre programas, apresentadores e bordoes. As perguntas de TV brasileira que estavam em Cinema & TV e em Brasil e nostalgia mudaram para ela.',
       'Dentro dela, Rostos da TV junta as fotos de apresentadores e comentaristas.'
+    ]
+  },
+  {
+    versao: '1.42',
+    data: '2026-12-20',
+    titulo: 'Modo competitivo: campeonatos',
+    itens: [
+      'Chegou o Competitivo, no saguao: campeonatos com inscricao, bans e um campeao no fim.',
+      'Na Copa a chave e sorteada e cada partida e 1 contra 1. Quem perde cai para a repescagem, a vida extra; perdeu de novo, esta fora. A grande final e uma partida so, sem vantagem para ninguem: quem ganhar leva.',
+      'No Tradicional todo mundo joga junto numa partida so, e os pontos saem so do tempo da resposta: acertar depois de alguem nao tira nada.',
+      'Antes de cada partida, cada um bane 1 modo e 1 categoria (ou ate 2 partes de categorias) em 1 minuto. A partida e uma Bagunca com os modos que sobraram, e os bans so aparecem quando ela comeca.',
+      'A Copa anda por fases: as partidas equivalentes acontecem no mesmo horario (a final dos vencedores junto com a semifinal da repescagem). Entre uma fase e outra ha um intervalo, e nele da para ver os numeros do proximo adversario e o que ele ja baniu.',
+      'O campeonato pode ter hora marcada para o sorteio, e pode ser valendo ou de teste: o de teste joga igual, mas sem taca e sem medalha.',
+      'Os modos em equipe, o Eu te conheço e o Maria vai com as outras ficam fora do competitivo.',
+      'No fim, um podio com a taca e o icone que cada um usou no campeonato. Do 1o ao 3o levam uma medalha para o perfil, e a Copa de Natal tem taca e medalhas de Natal.',
+      'Mais icones para escolher: 80 no total, com bichos novos e personagens, Papai Noel e boneco de neve inclusos.'
     ]
   },
   {

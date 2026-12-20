@@ -1,0 +1,870 @@
+'use strict';
+
+/* ============================================================
+   PensaRápido — competitivo (campeonatos)
+
+   Roda depois do app.js e usa o que ele deixa no escopo: o socket, o
+   `estado`, as telas e os atalhos ($, criar, avisar, brindar, escapar).
+
+   A partida do campeonato e uma sala como as outras, aberta pelo servidor:
+   quando ela comeca chega 'camp:partida' e a tela do jogo assume; quando
+   acaba, 'camp:voltar' traz de volta para a chave.
+   ============================================================ */
+
+const CAMP_LEMBRADO = 'pensarapido:campeonato';
+const campLembrado = {
+  guardar: (codigo) => { try { localStorage.setItem(CAMP_LEMBRADO, codigo); } catch { /* sem armazenamento */ } },
+  ler: () => { try { return localStorage.getItem(CAMP_LEMBRADO) || ''; } catch { return ''; } },
+  esquecer: () => { try { localStorage.removeItem(CAMP_LEMBRADO); } catch { /* sem armazenamento */ } }
+};
+
+const METAS_CAMP = [60, 90, 120, 150, 200];
+const SEGUNDOS_CAMP = [15, 20, 30];
+const TEMAS_CAMP = [
+  { id: 'natal', nome: '🎄 Natal' },
+  { id: 'classico', nome: '🏆 Classico' }
+];
+const NOMES_POSICAO = { 1: 'ouro', 2: 'prata', 3: 'bronze' };
+const INTERVALOS_CAMP = [1, 2, 3, 5, 10];
+/** A taca e a medalha de cada tema (as imagens moram em /img/copa). */
+const imagemDaTaca = (tema) => `/img/copa/taca-${tema === 'natal' ? 'natal' : 'classica'}.svg`;
+const imagemDaMedalha = (tema, posicao) => `/img/copa/medalha-${tema === 'natal' ? 'natal' : 'classica'}-${posicao}.svg`;
+const iconeDoTema = (c) => (c.tipo !== 'copa' ? '👥' : c.tema === 'natal' ? '🎄' : '🏆');
+
+const comp = {
+  tipo: 'copa',
+  meta: 90,
+  segundos: 20,
+  // Em dezembro a copa ja nasce de Natal.
+  tema: new Date().getMonth() === 11 ? 'natal' : 'classico',
+  valendo: true,
+  intervalo: 1,
+  // O relogio da barra da fase (intervalo ou hora marcada).
+  prazoDaFase: null,
+  tiqueDaFase: null,
+  // O adversario ja buscado, para nao pedir de novo a cada estado.
+  chaveDoAdversario: null,
+  // O ban sendo montado agora, e de que fase ele e (muda a fase, zera).
+  ban: { modo: null, categoria: null, subs: [] },
+  faseDoBan: null,
+  prazoLocal: null,
+  relogio: null
+};
+estado.campeonato = null;
+
+const nicknameDoSaguao = () => {
+  const nome = inputNickname.value.trim();
+  return nome.length >= 2 ? nome : null;
+};
+
+/* ----------------------------- Tela da lista ----------------------------- */
+
+function abrirCompetitivo() {
+  mostrarTela('tela-competitivo');
+  // A hora de comecar nao pode ser no passado (o servidor confere de novo).
+  const agora = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
+  $('camp-inicio').min = agora.toISOString().slice(0, 16);
+  avisar('aviso-competitivo', '');
+  carregarCampeonatos();
+  // So o dono ve o formulario. Quem decide de verdade e o servidor, na criacao.
+  socket.emit('camp:possoCriar', { cliente: carteirinha() }, (r) => {
+    $('camp-criar').hidden = !(r && r.pode);
+  });
+}
+
+$('btn-abrir-competitivo').addEventListener('click', abrirCompetitivo);
+$('btn-voltar-competitivo').addEventListener('click', () => mostrarTela('tela-lobby'));
+
+function montarPilulasCamp(caixa, valores, rotulo, atual, escolher) {
+  caixa.innerHTML = '';
+  for (const valor of valores) {
+    const pilula = criar('button', 'pilula');
+    pilula.type = 'button';
+    pilula.textContent = rotulo(valor);
+    pilula.classList.toggle('escolhida', valor === atual);
+    pilula.addEventListener('click', () => {
+      escolher(valor);
+      caixa.querySelectorAll('.pilula').forEach((p) => p.classList.toggle('escolhida', p === pilula));
+    });
+    caixa.appendChild(pilula);
+  }
+}
+
+montarPilulasCamp($('camp-metas'), METAS_CAMP, (n) => `${n} pts`, comp.meta, (n) => { comp.meta = n; });
+montarPilulasCamp($('camp-segundos'), SEGUNDOS_CAMP, (n) => `${n}s`, comp.segundos, (n) => { comp.segundos = n; });
+montarPilulasCamp($('camp-valendo'), [true, false], (v) => (v ? '🏅 Valendo' : '🧪 Teste'), comp.valendo, (v) => { comp.valendo = v; });
+montarPilulasCamp($('camp-intervalos'), INTERVALOS_CAMP, (n) => `${n} min`, comp.intervalo, (n) => { comp.intervalo = n; });
+montarPilulasCamp($('camp-temas'), TEMAS_CAMP.map((t) => t.id), (id) => TEMAS_CAMP.find((t) => t.id === id).nome,
+  comp.tema, (id) => { comp.tema = id; });
+document.querySelectorAll('#camp-tipos .modo').forEach((botao) => {
+  botao.addEventListener('click', () => {
+    comp.tipo = botao.dataset.tipo;
+    // O Tradicional e uma partida so: nao tem fases, nem intervalo.
+    $('camp-linha-intervalo').hidden = comp.tipo !== 'copa';
+    document.querySelectorAll('#camp-tipos .modo').forEach((b) => b.classList.toggle('escolhido', b === botao));
+  });
+});
+
+$('btn-camp-criar').addEventListener('click', () => {
+  const joga = $('camp-joga').checked;
+  const nickname = nicknameDoSaguao();
+  if (joga && !nickname) return avisar('aviso-competitivo', 'Escreva seu nickname no inicio antes de criar (ou desmarque "Eu tambem jogo").');
+  socket.emit('camp:criar', {
+    cliente: carteirinha(),
+    nickname: nickname || '',
+    joga,
+    nome: $('camp-nome').value,
+    tipo: comp.tipo,
+    metaPontos: comp.meta,
+    segundosPorPergunta: comp.segundos,
+    tema: comp.tema,
+    valendo: comp.valendo,
+    intervaloMin: comp.intervalo,
+    // O campo e no horario do navegador: vira o instante certo aqui mesmo.
+    inicioEm: $('camp-inicio').value ? new Date($('camp-inicio').value).getTime() : null
+  }, (r) => {
+    if (r?.erro) return avisar('aviso-competitivo', r.erro);
+    $('camp-nome').value = '';
+    $('camp-inicio').value = '';
+    abrirCampeonato(r);
+  });
+});
+
+const NOMES_ESTADO_CAMP = {
+  inscricao: 'inscricoes abertas',
+  andamento: 'em andamento',
+  fim: 'encerrado',
+  cancelado: 'cancelado'
+};
+
+/** "hoje 20:00", "amanha 19:30" ou "24/12 20:00". */
+function quandoCurto(ms) {
+  const d = new Date(ms);
+  const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const hoje = new Date();
+  const amanha = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1);
+  if (d.toDateString() === hoje.toDateString()) return `hoje ${hora}`;
+  if (d.toDateString() === amanha.toDateString()) return `amanha ${hora}`;
+  return `${d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} ${hora}`;
+}
+
+/** Quanto falta, curto: "45s", "3:05", "1h 20min", "2 dias". */
+function faltaCurto(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  if (s < 60) return `${s}s`;
+  if (s < 3600) return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}min`;
+  const dias = Math.round(s / 86400);
+  return `${dias} ${dias === 1 ? 'dia' : 'dias'}`;
+}
+
+async function carregarCampeonatos() {
+  if (!$('tela-competitivo').classList.contains('ativa')) return;
+  let lista;
+  try {
+    lista = await (await fetch('/api/campeonatos')).json();
+  } catch {
+    return;
+  }
+  const ul = $('camp-lista');
+  ul.innerHTML = '';
+  for (const c of lista) {
+    const item = criar('li', 'sala-aberta');
+    item.innerHTML = `
+      <span class="sala-aberta__lider">${iconeDoTema(c)} ${escapar(c.nome)}</span>
+      <span class="sala-aberta__modo">${c.valendo ? '' : '🧪 Teste · '}${c.tipo === 'copa' ? 'Copa' : 'Tradicional'} · ${
+        c.estado === 'inscricao' && c.inicioEm ? `comeca ${quandoCurto(c.inicioEm)}` : NOMES_ESTADO_CAMP[c.estado] || c.estado} · por ${escapar(c.donoNome)}</span>
+      <span class="sala-aberta__gente">${c.inscritos}</span>
+      <button class="btn btn--secundario sala-aberta__entrar" type="button">${c.estado === 'inscricao' ? 'Entrar' : 'Ver'}</button>`;
+    item.querySelector('button').addEventListener('click', () => entrarNoCampeonato(c.codigo));
+    ul.appendChild(item);
+  }
+  $('camp-vazio').hidden = lista.length > 0;
+  $('camp-contagem').textContent = lista.length ? String(lista.length) : '';
+}
+setInterval(carregarCampeonatos, 4000);
+
+function entrarNoCampeonato(codigo, { inscrever = false, quieto = false } = {}) {
+  socket.emit('camp:entrar', {
+    codigo, cliente: carteirinha(), nickname: nicknameDoSaguao() || '', inscrever
+  }, (r) => {
+    if (r?.erro) {
+      if (quieto) return campLembrado.esquecer();
+      return avisar($('tela-campeonato').classList.contains('ativa') ? 'aviso-campeonato' : 'aviso-competitivo', r.erro);
+    }
+    // Voltando sozinho (pagina recarregada): so se eu jogo e o campeonato segue.
+    if (quieto && (!r.campeonato.eu || ['fim', 'cancelado'].includes(r.campeonato.estado))) {
+      socket.emit('camp:sair', {});
+      return campLembrado.esquecer();
+    }
+    abrirCampeonato(r);
+  });
+}
+
+function abrirCampeonato(r) {
+  estado.campeonato = r.campeonato;
+  campLembrado.guardar(r.campeonato.codigo);
+  avisar('aviso-campeonato', r.aviso || '');
+  renderizarCampeonato();
+  // Com partida rolando (voltei depois de cair ou recarregar), direto para ela.
+  if (r.salaAtiva && !estado.sala) return voltarParaPartida(r.salaAtiva);
+  mostrarTela('tela-campeonato');
+}
+
+$('btn-voltar-campeonato').addEventListener('click', () => {
+  const c = estado.campeonato;
+  // Quem joga continua ouvindo o campeonato: a partida dele chega mesmo com
+  // a pessoa olhando outra tela. Quem so assistia sai.
+  const jogoAinda = c && c.eu && (c.estado === 'inscricao' || c.estado === 'andamento');
+  if (!jogoAinda) {
+    socket.emit('camp:sair', {});
+    estado.campeonato = null;
+    campLembrado.esquecer();
+  }
+  abrirCompetitivo();
+});
+
+/* ------------------------------ Acoes ------------------------------ */
+
+function emitirCamp(evento, dados = {}, aoDarCerto = null) {
+  socket.emit(evento, dados, (r) => {
+    if (r?.erro) return avisar('aviso-campeonato', r.erro);
+    avisar('aviso-campeonato', '');
+    if (aoDarCerto) aoDarCerto(r);
+  });
+}
+
+$('btn-camp-inscrever').addEventListener('click', () => {
+  if (!nicknameDoSaguao()) return avisar('aviso-campeonato', 'Escreva seu nickname na tela inicial antes de se inscrever.');
+  entrarNoCampeonato(estado.campeonato.codigo, { inscrever: true });
+});
+$('btn-camp-desinscrever').addEventListener('click', () => emitirCamp('camp:desinscrever'));
+$('btn-camp-iniciar').addEventListener('click', () => emitirCamp('camp:iniciar'));
+$('btn-camp-pular-intervalo').addEventListener('click', () => emitirCamp('camp:pularIntervalo'));
+$('btn-camp-cancelar').addEventListener('click', () => {
+  if (confirm('Cancelar o campeonato? As partidas rolando param.')) emitirCamp('camp:cancelar');
+});
+$('btn-camp-voltar-partida').addEventListener('click', () => {
+  const sala = minhaSalaAtiva();
+  if (sala) voltarParaPartida(sala);
+});
+
+function voltarParaPartida(codigo) {
+  const eu = estado.campeonato && estado.campeonato.participantes.find((p) => p.id === estado.campeonato.eu);
+  socket.emit('sala:entrar', { nickname: eu ? eu.nickname : nicknameDoSaguao() || 'Jogador', codigo, cliente: carteirinha() }, (r) => {
+    if (r?.erro) {
+      mostrarTela('tela-campeonato');
+      return avisar('aviso-campeonato', r.erro);
+    }
+    estado.eu = r.eu;
+    estado.sala = r.sala;
+    salaLembrada.guardar(r.codigo);
+    abrirTelaDaSala(r.sala);
+  });
+}
+
+/* --------------------------- O servidor fala --------------------------- */
+
+socket.on('camp:estado', (c) => {
+  if (!estado.campeonato || estado.campeonato.codigo !== c.codigo) return;
+  const antes = estado.campeonato;
+  estado.campeonato = c;
+  renderizarCampeonato();
+  if (antes.estado !== 'fim' && c.estado === 'fim') {
+    const campeao = (c.classificacao || []).find((l) => l.posicao === 1);
+    const nome = campeao && c.participantes.find((p) => p.id === campeao.id);
+    if (nome) brindar(`${iconeDoTema(c)} ${nome.nickname} e o campeao de ${c.nome}!`);
+    // Subi no podio: a medalha ja esta no perfil (o de teste nao da).
+    const minha = c.valendo && c.eu && (c.classificacao || []).find((l) => l.id === c.eu && l.posicao <= 3);
+    if (minha) setTimeout(() => brindar(`🏅 Medalha de ${NOMES_POSICAO[minha.posicao]} no seu perfil!`), 1800);
+  }
+});
+
+// A sala da minha partida abriu: a tela do jogo assume.
+socket.on('camp:partida', ({ codigo, eu, sala } = {}) => {
+  estado.eu = eu;
+  estado.sala = sala;
+  salaLembrada.guardar(codigo);
+  pararRelogioDosBans();
+  abrirTelaDaSala(sala);
+  brindar('Sua partida vai comecar!');
+});
+
+// A partida acabou e o podio ja ficou na tela: de volta para a chave.
+socket.on('camp:voltar', () => {
+  salaLembrada.esquecer();
+  estado.sala = null;
+  estado.eu = null;
+  pararAnimacao();
+  pararAudio();
+  if (estado.campeonato) {
+    renderizarCampeonato();
+    mostrarTela('tela-campeonato');
+  } else {
+    mostrarTela('tela-lobby');
+  }
+});
+
+// Reconexao (ou pagina recarregada): volta a ouvir o campeonato.
+socket.on('connect', () => {
+  const codigo = (estado.campeonato && estado.campeonato.codigo) || campLembrado.ler();
+  if (!codigo) return;
+  const recarregou = !estado.campeonato;
+  socket.emit('camp:entrar', { codigo, cliente: carteirinha(), nickname: '', inscrever: false }, (r) => {
+    if (r?.erro) {
+      estado.campeonato = null;
+      return campLembrado.esquecer();
+    }
+    if (recarregou) {
+      if (!r.campeonato.eu || ['fim', 'cancelado'].includes(r.campeonato.estado)) {
+        socket.emit('camp:sair', {});
+        return campLembrado.esquecer();
+      }
+      return abrirCampeonato(r);
+    }
+    estado.campeonato = r.campeonato;
+    renderizarCampeonato();
+    // O app.js ja esta voltando para a sala que lembrava; so entro se for outra.
+    if (r.salaAtiva && !estado.sala && salaLembrada.ler() !== r.salaAtiva) voltarParaPartida(r.salaAtiva);
+  });
+});
+
+/* ------------------------------- Desenho ------------------------------- */
+
+const participanteCamp = (id) => (estado.campeonato?.participantes || []).find((p) => p.id === id) || null;
+const nomeCamp = (id) => (participanteCamp(id) || {}).nickname || '?';
+
+/** A partida (ou a fase do Tradicional) em que eu estou agora. */
+function minhaFase() {
+  const c = estado.campeonato;
+  if (!c || !c.eu) return null;
+  if (c.geral && c.geral.jogadores.includes(c.eu) && ['bans', 'jogando'].includes(c.geral.estado)) {
+    return { id: 'geral', ...c.geral };
+  }
+  return c.partidas.find((p) => (p.a === c.eu || p.b === c.eu) && ['bans', 'jogando'].includes(p.estado)) || null;
+}
+
+function minhaSalaAtiva() {
+  const fase = minhaFase();
+  return fase && fase.estado === 'jogando' ? fase.sala : null;
+}
+
+/** A minha proxima partida da Copa que ja tem os dois lados (a da vez ou a que vem). */
+function minhaProximaPartida(c) {
+  if (!c || !c.eu || c.tipo !== 'copa') return null;
+  return c.partidas
+    .filter((p) => (p.a === c.eu || p.b === c.eu) && p.a && p.b && p.estado !== 'fim')
+    .sort((x, y) => x.fase - y.fase)[0] || null;
+}
+
+function textoDoStatus(c) {
+  if (c.estado === 'cancelado') return 'Este campeonato foi cancelado.';
+  if (c.estado === 'inscricao') {
+    if (c.horaPassou) {
+      return `Passou da hora marcada e ainda falta gente: com ${plural(c.participantes.length, 'inscrito', 'inscritos')}, quem organiza sorteia quando der.`;
+    }
+    const quem = `Inscricoes abertas: ${plural(c.participantes.length, 'inscrito', 'inscritos')}.`;
+    if (c.inicioEm) return `${quem} O sorteio sai sozinho ${quandoCurto(c.inicioEm)}.`;
+    return `${quem} Quem organiza sorteia ${c.tipo === 'copa' ? 'a chave' : 'o comeco'} quando todo mundo estiver dentro.`;
+  }
+  if (c.estado === 'fim') {
+    const campeao = (c.classificacao || []).find((l) => l.posicao === 1);
+    return campeao ? `🏆 Campeao: ${nomeCamp(campeao.id)}` : 'Campeonato encerrado.';
+  }
+  const fase = minhaFase();
+  if (fase && c.tipo === 'copa') {
+    const outro = nomeCamp(fase.a === c.eu ? fase.b : fase.a);
+    return fase.estado === 'bans' ? `Sua partida contra ${outro}: hora dos bans!` : `Sua partida contra ${outro} esta rolando.`;
+  }
+  if (fase) return fase.estado === 'bans' ? 'Hora dos bans! Todo mundo bane junto.' : 'A partida esta rolando.';
+  const eu = participanteCamp(c.eu);
+  if (c.tipo === 'copa' && eu && eu.vidas === 0) return 'Voce esta fora. Acompanhe a chave ate o fim.';
+  const proxima = minhaProximaPartida(c);
+  if (proxima && c.fase && proxima.fase === c.fase.numero && c.fase.estado === 'intervalo') {
+    return `Sua proxima partida e contra ${nomeCamp(proxima.a === c.eu ? proxima.b : proxima.a)}. Aproveite o intervalo para ver como ele joga.`;
+  }
+  if (proxima) return `Sua proxima partida e contra ${nomeCamp(proxima.a === c.eu ? proxima.b : proxima.a)}, numa fase mais para frente.`;
+  if (c.tipo === 'copa' && eu) return 'Esperando sua proxima partida: ela comeca na proxima fase em que voce tiver adversario.';
+  return 'Campeonato em andamento.';
+}
+
+function renderizarCampeonato() {
+  const c = estado.campeonato;
+  if (!c) return;
+  $('camp-titulo').textContent = `${iconeDoTema(c)} ${c.nome}`;
+  $('tela-campeonato').classList.toggle('camp--natal', c.tema === 'natal');
+  $('camp-sub').textContent = [
+    c.tipo === 'copa' ? 'Copa' : 'Tradicional',
+    c.valendo ? 'valendo' : '🧪 de teste',
+    `meta de ${c.metaPontos} pts`,
+    `${c.segundosPorPergunta}s por pergunta`,
+    c.tipo === 'copa' ? `${c.intervaloMin} min entre as fases` : null,
+    `organizado por ${c.donoNome}`
+  ].filter(Boolean).join(' · ');
+  $('camp-status').textContent = textoDoStatus(c);
+  // Com o podio na tela, a faixa do campeao so repetiria o que ele ja mostra.
+  $('camp-status').hidden = c.estado === 'fim' && Boolean((c.classificacao || []).length);
+
+  const inscricao = c.estado === 'inscricao';
+  $('btn-camp-inscrever').hidden = !inscricao || Boolean(c.eu);
+  $('btn-camp-desinscrever').hidden = !inscricao || !c.eu;
+  $('btn-camp-iniciar').hidden = !(c.souDono && inscricao);
+  $('btn-camp-cancelar').hidden = !(c.souDono && (inscricao || c.estado === 'andamento'));
+  $('btn-camp-voltar-partida').hidden = !minhaSalaAtiva() || Boolean(estado.sala);
+  $('btn-camp-pular-intervalo').hidden = !(c.souDono && c.fase && c.fase.estado === 'intervalo');
+
+  desenharFase(c);
+  desenharAdversario(c);
+  desenharBans(c);
+  desenharPodio(c);
+  desenharClassificacao(c);
+  desenharChave(c);
+  desenharInscritos(c);
+}
+
+/** O numero da fase como as pessoas contam: so as fases com partida de verdade. */
+function numeroDaFase(c, fase) {
+  const reais = [...new Set(c.partidas.filter((p) => !p.bye).map((p) => p.fase))].sort((a, b) => a - b);
+  return reais.indexOf(fase) + 1;
+}
+
+/**
+ * A barra com relogio: a hora marcada (na inscricao) ou a fase da vez da
+ * Copa — o intervalo contando para os bans, ou as partidas rolando.
+ */
+function desenharFase(c) {
+  let texto = '';
+  let prazo = null;
+  if (c.estado === 'inscricao' && c.inicioEm && !c.horaPassou) {
+    texto = `⏰ Sorteio ${quandoCurto(c.inicioEm)}`;
+    prazo = Date.now() + (c.inicioRestaMs || 0);
+  } else if (c.estado === 'andamento' && c.fase) {
+    const qual = `Fase ${c.fase.atual} de ${c.fase.total}`;
+    if (c.fase.estado === 'intervalo') {
+      texto = `☕ ${qual} · intervalo: os bans abrem em`;
+      prazo = Date.now() + (c.fase.restaMs || 0);
+    } else {
+      texto = `🎮 ${qual} · partidas rolando`;
+    }
+  }
+  $('camp-fase').hidden = !texto;
+  $('camp-fase-texto').textContent = texto;
+  comp.prazoDaFase = prazo;
+  $('camp-fase-relogio').hidden = !prazo;
+  if (prazo && !comp.tiqueDaFase) {
+    const tique = () => {
+      if (!comp.prazoDaFase) return;
+      $('camp-fase-relogio').textContent = faltaCurto(comp.prazoDaFase - Date.now());
+    };
+    tique();
+    comp.tiqueDaFase = setInterval(tique, 500);
+  } else if (!prazo && comp.tiqueDaFase) {
+    clearInterval(comp.tiqueDaFase);
+    comp.tiqueDaFase = null;
+  }
+  if (prazo) $('camp-fase-relogio').textContent = faltaCurto(prazo - Date.now());
+}
+
+/**
+ * O proximo adversario, enquanto a minha partida nao comeca: os numeros do
+ * perfil dele, as categorias em que ele e forte e o que ele ja baniu aqui.
+ */
+function desenharAdversario(c) {
+  const proxima = c.estado === 'andamento' ? minhaProximaPartida(c) : null;
+  const mostra = proxima && proxima.estado !== 'jogando';
+  $('camp-adversario').hidden = !mostra;
+  if (!mostra) {
+    comp.chaveDoAdversario = null;
+    return;
+  }
+  // Pede de novo quando muda a partida ou a fase (o historico dele cresce).
+  const chaveAgora = `${c.codigo}:${proxima.id}:${c.fase ? c.fase.numero : ''}`;
+  if (comp.chaveDoAdversario === chaveAgora) return;
+  comp.chaveDoAdversario = chaveAgora;
+  $('camp-adv-corpo').innerHTML = '<p class="bloco__dica">Carregando…</p>';
+  socket.emit('camp:adversario', {}, (r) => {
+    if (comp.chaveDoAdversario !== chaveAgora) return;
+    const a = r && r.adversario;
+    if (!a) {
+      $('camp-adversario').hidden = true;
+      return;
+    }
+    $('camp-adv-corpo').innerHTML = htmlDoAdversario(a);
+  });
+}
+
+function htmlDoAdversario(a) {
+  const numeros = a.partidas
+    ? `${plural(a.partidas, 'partida', 'partidas')} · ${plural(a.vitorias, 'vitoria', 'vitorias')} · nota geral ${a.geral.nota}${
+      a.geral.provisoria ? ' (ainda provisoria)' : ` (${escapar(a.geral.nivel)})`}${a.medalhas ? ` · 🏅 ${a.medalhas}` : ''}`
+    : 'Ainda sem partidas no perfil: ninguem sabe como ele joga.';
+  const linhaCat = (d) => `
+    <li class="camp-adv__cat">
+      <span class="camp-adv__cat-nome">${escapar(iconeDaCategoria(d.id))}</span>
+      <span class="camp-adv__barra"><span style="width:${Math.max(4, Math.min(100, d.nota))}%"></span></span>
+      <b>${d.nota}</b>
+      <small>${d.aproveitamento === null ? '' : `${d.aproveitamento}% de acerto`}${d.provisoria ? ' · poucas rodadas' : ''}</small>
+    </li>`;
+  const firmes = a.categorias.filter((d) => !d.provisoria);
+  const fortes = (firmes.length ? firmes : a.categorias).slice(0, 5);
+  const fracas = firmes.length > 5 ? firmes.slice(-3).reverse() : [];
+  const historico = a.historico.length
+    ? a.historico.map((h) => {
+      const baniu = h.baniu
+        ? [h.baniu.modo && iconeDoModo(h.baniu.modo), h.baniu.categoria && iconeDaCategoria(h.baniu.categoria),
+          ...(h.baniu.subs || []).map(iconeDaCategoria)].filter(Boolean).join(', ')
+        : '';
+      const placar = h.wo ? 'W.O.' : h.placar ? `${h.placar[0]} x ${h.placar[1]}` : '';
+      return `<li>${h.venceu ? '✅ Venceu' : '❌ Perdeu de'} ${escapar(h.contra || '?')}${placar ? ` · ${placar}` : ''}${
+        baniu ? ` · baniu ${escapar(baniu)}` : ''}</li>`;
+    }).join('')
+    : '<li>Ainda nao jogou neste campeonato.</li>';
+  return `
+    <div class="camp-adv__topo">
+      <span class="camp-adv__icone" aria-hidden="true">${a.avatar || '👤'}</span>
+      <div><b class="camp-adv__nome">${escapar(a.nickname)}</b><small>${numeros}</small></div>
+    </div>
+    ${fortes.length ? `<h4 class="camp-subtitulo">Onde ele e mais forte</h4><ul class="camp-adv__cats">${fortes.map(linhaCat).join('')}</ul>` : ''}
+    ${fracas.length ? `<h4 class="camp-subtitulo">Onde ele e mais fraco</h4><ul class="camp-adv__cats">${fracas.map(linhaCat).join('')}</ul>` : ''}
+    <h4 class="camp-subtitulo">Neste campeonato</h4>
+    <ul class="camp-adv__historico">${historico}</ul>`;
+}
+
+function desenharInscritos(c) {
+  const ul = $('camp-inscritos');
+  ul.innerHTML = '';
+  for (const p of c.participantes) {
+    const li = criar('li', 'jogador camp-inscrito');
+    if (!p.online) li.classList.add('camp-inscrito--fora');
+    const vidas = c.tipo === 'copa' && c.estado !== 'inscricao'
+      ? `<span class="camp-vidas" title="Vidas">${p.vidas === 0 ? '💀' : '❤️'.repeat(p.vidas)}</span>` : '';
+    li.innerHTML = `
+      <span class="camp-ponto ${p.online ? 'camp-ponto--on' : ''}" title="${p.online ? 'Online' : 'Fora'}"></span>
+      <span class="camp-inscrito__avatar" aria-hidden="true">${p.avatar || '👤'}</span>
+      <span class="jogador__nome">${escapar(p.nickname)}${p.id === c.eu ? ' <small>(voce)</small>' : ''}</span>
+      ${vidas}`;
+    ul.appendChild(li);
+  }
+  $('camp-contador').textContent = String(c.participantes.length);
+}
+
+/** Quantos do comeco da classificacao sobem no podio (os 3 primeiros lugares). */
+const NO_PODIO = 3;
+
+/**
+ * O fim do campeonato: a taca do tema, o campeao com o icone que usou o
+ * campeonato inteiro e os degraus do 1o ao 3o, com a medalha de cada um.
+ */
+function desenharPodio(c) {
+  const caixa = $('camp-podio');
+  const linhas = c.estado === 'fim' ? (c.classificacao || []).slice(0, NO_PODIO) : [];
+  caixa.hidden = !linhas.length;
+  if (!linhas.length) return;
+  caixa.classList.toggle('camp-podio--natal', c.tema === 'natal');
+
+  const campeoes = linhas.filter((l) => l.posicao === 1).map((l) => participanteCamp(l.id)).filter(Boolean);
+  // O de teste nao tem taca nem medalha: so o podio.
+  $('camp-podio-taca').hidden = !c.valendo;
+  if (c.valendo) {
+    $('camp-podio-taca').src = imagemDaTaca(c.tema);
+    $('camp-podio-taca').alt = c.tema === 'natal' ? 'Taca de Natal' : 'Taca';
+  }
+  $('camp-podio-rotulo').textContent = !c.valendo ? 'Venceu o teste'
+    : campeoes.length > 1 ? 'Campeoes' : (c.tema === 'natal' ? 'Campeao de Natal' : 'Campeao');
+  $('camp-podio-campeao').innerHTML = campeoes.map((p) => `
+    <span class="camp-podio__quem"><span class="camp-podio__icone">${p.avatar || '👤'}</span>${escapar(p.nickname)}</span>`).join('');
+
+  // No meio o 1o, a esquerda o 2o, a direita o 3o (como no podio de verdade).
+  const ordem = [linhas[1], linhas[0], linhas[2]].filter(Boolean);
+  const ol = $('camp-podio-degraus');
+  ol.innerHTML = '';
+  for (const linha of ordem) {
+    const p = participanteCamp(linha.id) || { nickname: '?', avatar: '👤' };
+    const li = criar('li', `camp-degrau camp-degrau--${linha.posicao}`);
+    if (linha.id === c.eu) li.classList.add('camp-degrau--eu');
+    const pontos = linha.pontos === null || linha.pontos === undefined ? '' : `<span class="camp-degrau__pontos">${linha.pontos} pts</span>`;
+    li.innerHTML = `
+      ${c.valendo ? `<img class="camp-degrau__medalha" src="${imagemDaMedalha(c.tema, linha.posicao)}" alt="Medalha de ${NOMES_POSICAO[linha.posicao]}" />` : ''}
+      <span class="camp-degrau__icone" aria-hidden="true">${p.avatar || '👤'}</span>
+      <span class="camp-degrau__nome">${escapar(p.nickname)}</span>
+      ${pontos}
+      <span class="camp-degrau__bloco"><span class="camp-degrau__lugar">${linha.posicao}º</span></span>`;
+    ol.appendChild(li);
+  }
+  const subiu = c.eu && linhas.some((l) => l.id === c.eu);
+  $('camp-podio-nota').textContent = !c.valendo
+    ? 'Campeonato de teste: sem taca e sem medalha no perfil.'
+    : subiu
+    ? 'Sua medalha ja esta no seu perfil.'
+    : 'Do 1º ao 3º, a medalha vai para o perfil.';
+}
+
+function desenharClassificacao(c) {
+  const bloco = $('camp-classificacao-bloco');
+  // Com o podio na tela, a lista fica com quem nao subiu nele.
+  const resto = c.estado === 'fim' ? (c.classificacao || []).slice(NO_PODIO) : (c.classificacao || []);
+  bloco.hidden = !c.classificacao || !resto.length;
+  if (bloco.hidden) return;
+  $('camp-classificacao-titulo').textContent = c.estado === 'fim' ? 'Demais colocados' : 'Classificacao';
+  const medalhas = { 1: '🥇', 2: '🥈', 3: '🥉' };
+  const ol = $('camp-classificacao');
+  ol.innerHTML = '';
+  for (const linha of resto) {
+    const li = criar('li', 'placar__item');
+    if (linha.id === c.eu) li.classList.add('eu');
+    li.innerHTML = `
+      <span class="placar__pos">${medalhas[linha.posicao] || `${linha.posicao}º`}</span>
+      <span class="placar__nome">${(participanteCamp(linha.id) || {}).avatar || ''} ${escapar(nomeCamp(linha.id))}</span>
+      <span class="placar__pontos">${linha.pontos === null || linha.pontos === undefined ? '' : linha.pontos}</span>`;
+    ol.appendChild(li);
+  }
+}
+
+/* --------------------------------- Bans --------------------------------- */
+
+function iconeDoModo(id) {
+  const m = (estado.campeonato?.modosParaBanir || []).find((x) => x.id === id);
+  return m ? `${m.icone} ${m.nome}` : id;
+}
+function iconeDaCategoria(id) {
+  const [cat, sub] = String(id).split(':');
+  const c = (estado.config?.categorias || []).find((x) => x.id === cat);
+  if (!c) return id;
+  if (!sub) return `${c.icone} ${c.nome}`;
+  const s = (c.subs || []).find((x) => x.id === sub);
+  return `${c.icone} ${s ? s.nome : sub}`;
+}
+
+/** Os bans revelados de uma partida, em texto curto. */
+function textoDosBans(bans) {
+  if (!bans || !bans.length) return '';
+  return bans.map((b) => {
+    const coisas = [b.modo && iconeDoModo(b.modo), b.categoria && iconeDaCategoria(b.categoria),
+      ...(b.subs || []).map(iconeDaCategoria)].filter(Boolean);
+    return `${escapar(nomeCamp(b.id))}: ${coisas.length ? escapar(coisas.join(', ')) : 'nada'}`;
+  }).join(' · ');
+}
+
+function pararRelogioDosBans() {
+  clearInterval(comp.relogio);
+  comp.relogio = null;
+}
+
+function desenharBans(c) {
+  const fase = minhaFase();
+  const banindo = fase && fase.estado === 'bans';
+  $('camp-bans').hidden = !banindo;
+  if (!banindo) {
+    comp.faseDoBan = null;
+    return pararRelogioDosBans();
+  }
+
+  // As categorias vem do /api/config: se ele ainda nao chegou, tenta de novo ja ja.
+  if (!estado.config) {
+    setTimeout(renderizarCampeonato, 400);
+    return;
+  }
+  const chaveDaFase = `${c.codigo}:${fase.id}`;
+  if (comp.faseDoBan !== chaveDaFase) {
+    comp.faseDoBan = chaveDaFase;
+    comp.ban = { modo: null, categoria: null, subs: [] };
+    montarBans(c);
+  }
+  const jaBani = fase.baniram.includes(c.eu);
+  $('camp-bans-titulo').textContent = jaBani ? 'Seus bans (enviados — ainda da para trocar)' : 'Seus bans';
+  $('btn-camp-banir').textContent = jaBani ? 'Trocar bans' : 'Confirmar bans';
+
+  comp.prazoLocal = Date.now() + (fase.restaMs || 0);
+  if (!comp.relogio) {
+    const tique = () => {
+      const s = Math.max(0, Math.ceil((comp.prazoLocal - Date.now()) / 1000));
+      $('camp-bans-relogio').textContent = `${s}s`;
+      $('camp-bans-relogio').classList.toggle('camp-relogio--urgente', s <= 10);
+    };
+    tique();
+    comp.relogio = setInterval(tique, 250);
+  }
+  sincronizarBans();
+}
+
+function montarBans(c) {
+  const modos = $('camp-bans-modos');
+  modos.innerHTML = '';
+  for (const m of c.modosParaBanir) {
+    const b = criar('button', 'camp-ban-modo');
+    b.type = 'button';
+    b.dataset.id = m.id;
+    b.disabled = !m.liberado;
+    b.innerHTML = `<span class="camp-ban-modo__icone">${m.icone}</span><span>${escapar(m.nome)}</span>${
+      m.liberado ? '' : `<small class="camp-ban-modo__motivo">${escapar(m.motivo || 'Fora')}</small>`}`;
+    if (m.liberado) {
+      b.addEventListener('click', () => {
+        comp.ban.modo = comp.ban.modo === m.id ? null : m.id;
+        sincronizarBans();
+      });
+    }
+    modos.appendChild(b);
+  }
+
+  const grade = $('camp-bans-categorias');
+  grade.innerHTML = '';
+  for (const categoria of estado.config.categorias) {
+    const item = criar('button', 'categoria');
+    item.type = 'button';
+    item.dataset.id = categoria.id;
+    item.style.setProperty('--cor', categoria.cor);
+    item.innerHTML = `
+      <span class="categoria__icone">${categoria.icone}</span>
+      <span class="categoria__nome">${categoria.nome}</span>
+      <span class="categoria__check">🚫</span>`;
+    item.addEventListener('click', () => {
+      comp.ban.categoria = comp.ban.categoria === categoria.id ? null : categoria.id;
+      comp.ban.subs = [];
+      sincronizarBans();
+    });
+    grade.appendChild(item);
+
+    if (categoria.subs && categoria.subs.length) {
+      const caixa = criar('div', 'subcategorias');
+      for (const sub of categoria.subs) {
+        const id = `${categoria.id}:${sub.id}`;
+        const chip = criar('button', 'subchip');
+        chip.type = 'button';
+        chip.dataset.id = id;
+        chip.innerHTML = `${sub.icone} ${sub.nome}`;
+        chip.addEventListener('click', () => {
+          comp.ban.categoria = null;
+          if (comp.ban.subs.includes(id)) comp.ban.subs = comp.ban.subs.filter((s) => s !== id);
+          else comp.ban.subs = [...comp.ban.subs, id].slice(-(c.maxPartes || 2));
+          sincronizarBans();
+        });
+        caixa.appendChild(chip);
+      }
+      grade.appendChild(caixa);
+    }
+  }
+}
+
+function sincronizarBans() {
+  document.querySelectorAll('#camp-bans-modos .camp-ban-modo').forEach((b) => {
+    b.classList.toggle('banido', b.dataset.id === comp.ban.modo);
+  });
+  document.querySelectorAll('#camp-bans-categorias .categoria').forEach((b) => {
+    b.classList.toggle('marcada', b.dataset.id === comp.ban.categoria);
+  });
+  document.querySelectorAll('#camp-bans-categorias .subchip').forEach((b) => {
+    b.classList.toggle('marcada', comp.ban.subs.includes(b.dataset.id));
+  });
+  const coisas = [comp.ban.modo && iconeDoModo(comp.ban.modo), comp.ban.categoria && iconeDaCategoria(comp.ban.categoria),
+    ...comp.ban.subs.map(iconeDaCategoria)].filter(Boolean);
+  $('camp-bans-resumo').textContent = coisas.length ? `Banindo: ${coisas.join(' · ')}` : 'Nada banido ainda.';
+}
+
+$('btn-camp-banir').addEventListener('click', () => {
+  emitirCamp('camp:banir', { ban: { ...comp.ban } }, () => brindar('Bans enviados'));
+});
+
+/* --------------------------------- Chave --------------------------------- */
+
+function tituloDaColuna(chave, rodada, ultimaW) {
+  if (chave === 'W') return rodada === ultimaW ? 'Final dos vencedores' : `Vencedores · rodada ${rodada}`;
+  if (chave === 'L') return `Repescagem · rodada ${rodada}`;
+  return 'Grande final';
+}
+
+function desenharChave(c) {
+  const bloco = $('camp-chave-bloco');
+  const area = $('camp-chave');
+  area.innerHTML = '';
+
+  // Tradicional: uma partida so — mostra os bans dela quando abrirem.
+  if (c.tipo !== 'copa') {
+    const bans = c.geral && textoDosBans(c.geral.bans);
+    bloco.hidden = !bans;
+    if (bans) area.innerHTML = `<p class="camp-bans-revelados">Bans: ${bans}</p>`;
+    return;
+  }
+  bloco.hidden = !c.partidas.length;
+  if (!c.partidas.length) return;
+
+  const ultimaW = Math.max(...c.partidas.filter((p) => p.chave === 'W').map((p) => p.rodada));
+  for (const chave of ['W', 'L', 'F']) {
+    const daChave = c.partidas.filter((p) => p.chave === chave);
+    if (!daChave.length) continue;
+    const linha = criar('div', 'camp-chave__linha');
+    const rodadas = [...new Set(daChave.map((p) => p.rodada))].sort((a, b) => a - b);
+    for (const rodada of rodadas) {
+      // Vaga vazia contra vaga vazia nao aparece.
+      const partidas = daChave.filter((p) => p.rodada === rodada && !(p.bye && !p.vencedor));
+      if (!partidas.length) continue;
+      const coluna = criar('div', 'camp-chave__coluna');
+      coluna.innerHTML = `<span class="camp-chave__titulo">${tituloDaColuna(chave, rodada, ultimaW)}</span>`;
+      for (const p of partidas) coluna.appendChild(cartaoDaPartida(c, p));
+      linha.appendChild(coluna);
+    }
+    if (!linha.children.length) continue;
+    const titulo = criar('h4', 'camp-subtitulo');
+    titulo.textContent = { W: 'Chave dos vencedores', L: 'Repescagem (vida extra)', F: 'Final' }[chave];
+    const secao = criar('div', 'camp-chave__secao');
+    secao.appendChild(titulo);
+    secao.appendChild(linha);
+    area.appendChild(secao);
+  }
+}
+
+const ESTADOS_DA_PARTIDA = {
+  espera: 'A definir',
+  pronta: 'Vai comecar',
+  bans: 'Banindo…',
+  jogando: 'Jogando',
+  fim: 'Fim'
+};
+
+function cartaoDaPartida(c, p) {
+  const cartao = criar('div', `camp-partida camp-partida--${p.estado}`);
+  if (p.a === c.eu || p.b === c.eu) cartao.classList.add('camp-partida--minha');
+  const daVez = c.fase && p.fase === c.fase.numero && p.estado !== 'fim';
+  if (daVez) cartao.classList.add('camp-partida--da-vez');
+
+  const lado = (id, pontos) => {
+    const nome = id ? escapar(nomeCamp(id)) : (p.estado === 'espera' ? '<i>a definir</i>' : '<i>vaga vazia</i>');
+    const venceu = p.estado === 'fim' && id && p.vencedor === id;
+    const perdeu = p.estado === 'fim' && id && p.vencedor && p.vencedor !== id;
+    return `<div class="camp-partida__lado${venceu ? ' venceu' : ''}${perdeu ? ' perdeu' : ''}">
+      <span>${nome}</span><b>${pontos === null || pontos === undefined ? '' : pontos}</b></div>`;
+  };
+  const rotulo = p.bye ? 'Passou direto' : p.wo ? 'W.O.'
+    : p.estado === 'pronta' ? (daVez ? 'Intervalo' : 'Esperando a fase')
+      : ESTADOS_DA_PARTIDA[p.estado] || p.estado;
+  cartao.innerHTML = `
+    ${lado(p.a, p.pontos && p.pontos.a)}
+    ${lado(p.b, p.pontos && p.pontos.b)}
+    <div class="camp-partida__estado">${rotulo}${p.bye ? '' : `<span class="camp-partida__fase">fase ${numeroDaFase(c, p.fase)}</span>`}</div>
+    ${p.bans ? `<div class="camp-partida__bans">${textoDosBans(p.bans)}</div>` : ''}`;
+
+  // Quem organiza decide a partida que travou ou o W.O. de quem nao veio.
+  if (c.souDono && (p.estado === 'bans' || p.estado === 'jogando' || (p.estado === 'pronta' && daVez)) && p.a && p.b) {
+    const acoes = criar('div', 'camp-partida__acoes');
+    for (const id of [p.a, p.b]) {
+      const b = criar('button', 'link');
+      b.type = 'button';
+      b.textContent = `Vitoria de ${nomeCamp(id)}`;
+      b.addEventListener('click', () => {
+        if (confirm(`Dar a vitoria desta partida para ${nomeCamp(id)}? (W.O.)`)) {
+          emitirCamp('camp:vitoria', { partida: p.id, jogador: id });
+        }
+      });
+      acoes.appendChild(b);
+    }
+    cartao.appendChild(acoes);
+  }
+  return cartao;
+}
+
+/* ------------------------------- Inicio ------------------------------- */
+
+// Pagina recarregada no meio do campeonato: o 'connect' acima volta para ele.
+// Se o socket ja conectou antes deste script rodar, tenta agora.
+if (socket.connected && campLembrado.ler() && !estado.campeonato) {
+  entrarNoCampeonato(campLembrado.ler(), { quieto: true });
+}

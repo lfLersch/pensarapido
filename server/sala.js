@@ -8,6 +8,8 @@ const { RANKINGS } = require('./rankings');
 const dificuldade = require('./dificuldade');
 const usos = require('./usos');
 const perfis = require('./perfis');
+const insignias = require('./insignias');
+const registro = require('./registro');
 const { musicaDe } = require('./musicas');
 const { COISAS } = require('./coisas');
 const { SECRETAS } = require('./secretas');
@@ -305,7 +307,14 @@ const AVATARES = [
   '🦊', '🐼', '🐸', '🦁', '🐧', '🐙', '🦄', '🐨',
   '🦉', '🐝', '🐬', '🦖', '🐯', '🐷', '🐵', '🐺',
   '🦈', '🦋', '🐢', '🦩', '🦚', '🐳', '🦌', '🐿',
-  '🦥', '🦓', '🐮', '🐔', '🦜', '🐦', '🐤', '🦭'
+  '🦥', '🦓', '🐮', '🐔', '🦜', '🐦', '🐤', '🦭',
+  // Os de cima saem primeiro para quem entra; estes ficam para escolher.
+  '🐶', '🐱', '🐭', '🐹', '🐰', '🐻', '🐗', '🐴',
+  '🦒', '🐘', '🦏', '🦛', '🐪', '🦘', '🦬', '🐊',
+  '🦎', '🐍', '🦕', '🐡', '🐠', '🦀', '🦞', '🦑',
+  '🐌', '🐞', '🦔', '🦦', '🦨', '🦡', '🦫', '🦢',
+  '🦅', '🦆', '🐲', '🦃', '🎅', '🤶', '⛄', '🧝',
+  '👻', '👽', '🤖', '🎃', '🧙', '🦸', '🥷', '🧛'
 ];
 
 /**
@@ -856,6 +865,14 @@ function indicePerguntas() {
 /* -------------------------------- Sala ---------------------------------- */
 
 class Sala {
+  /** Toda troca de estado guarda quando foi: o registro da partida diz quanto tempo depois algo aconteceu. */
+  get estado() { return this._estado; }
+
+  set estado(valor) {
+    if (valor !== this._estado) this.estadoDesde = Date.now();
+    this._estado = valor;
+  }
+
   /**
    * @param {string} codigo
    * @param {{categorias:string[], modo:string, metaPontos:number, segundosPorPergunta:number}} config
@@ -1012,7 +1029,7 @@ class Sala {
    * pontos, os acertos, o icone e a equipe que eram dele. Internet caindo no
    * meio de uma partida e coisa demais para custar o jogo inteiro.
    */
-  entrar(socketId, nickname, cliente) {
+  entrar(socketId, nickname, cliente, { avatar: preferido = null } = {}) {
     if (this.jogadores.size >= MAX_JOGADORES) {
       return { erro: 'Esta sala ja esta cheia.' };
     }
@@ -1039,9 +1056,10 @@ class Sala {
     }
 
     const avataresUsados = new Set([...this.jogadores.values()].map((j) => j.avatar));
-    const avatar = (guardado && !avataresUsados.has(guardado.avatar))
-      ? guardado.avatar
-      : (AVATARES.find((a) => !avataresUsados.has(a)) || AVATARES[0]);
+    // O de quem voltou, senao o que a pessoa ja usa fora daqui (o do
+    // campeonato), senao o primeiro livre.
+    const avatar = [guardado && guardado.avatar, preferido].find((a) => a && AVATARES.includes(a) && !avataresUsados.has(a))
+      || AVATARES.find((a) => !avataresUsados.has(a)) || AVATARES[0];
 
     const jogador = {
       id: socketId,
@@ -1052,7 +1070,9 @@ class Sala {
       cliente: cliente || (guardado && guardado.cliente) || null,
       pontos: guardado ? guardado.pontos : 0,
       acertos: guardado ? guardado.acertos : 0,
-      lider: this.jogadores.size === 0,
+      // Sala de partida do campeonato nao tem lider: ninguem pausa, muda
+      // regra ou expulsa — quem manda e o campeonato.
+      lider: this.jogadores.size === 0 && !this.config.competitivo,
       ultimaMensagem: 0
     };
 
@@ -1283,6 +1303,14 @@ class Sala {
     return AVATARES.filter((a) => !usados.has(a));
   }
 
+  /**
+   * A posicao que pesa nos pontos do relogio. No campeonato Tradicional, com
+   * a sala cheia, so o tempo conta: acertar depois de alguem nao tira nada.
+   */
+  posicaoQueConta(posicao) {
+    return this.config.porTempo ? 1 : posicao;
+  }
+
   ehLider(socketId) {
     const jogador = this.jogadores.get(socketId);
     return Boolean(jogador && jogador.lider);
@@ -1383,6 +1411,7 @@ class Sala {
     this.bagunca = this.ehBagunca() ? { desdeSorteio: 0, vezes: {}, ultimo: null } : null;
     if (this.ehLeilao()) this.formarEquipes();
     this.montarFila();
+    this.registro = registro.novo(this);
     this.proximaRodada();
     return { ok: true };
   }
@@ -3231,7 +3260,8 @@ class Sala {
     const marcados = this.config.modosBagunca || MODOS_SORTEAVEIS;
     // Sem Modo Tempo no meio (0 perguntas ate o sorteio), ele entra na roleta
     // como mais um modo — senao sumiria da partida.
-    const roleta = this.perguntasAteSorteio() === 0 ? [...marcados, 'tempo'] : marcados;
+    // No competitivo o Modo Tempo pode ter sido banido: ai ele nao entra.
+    const roleta = this.perguntasAteSorteio() === 0 && !this.config.semTempo ? [...marcados, 'tempo'] : marcados;
     return roleta.filter((id) => {
       const modo = MODOS.find((m) => m.id === id);
       if (!modo) return false;
@@ -3405,7 +3435,11 @@ class Sala {
       // der, e quem lembrou mais fica na frente.
       this.perguntaAtual = this.ehBagunca() ? this.perguntaEscaladaLivre() : this.perguntaEscalada(this.rodada);
     } else {
-      this.perguntaAtual = this.perguntaSimples();
+      const reserva = registro.iscaDaRodada(this, PONTOS_MAX_RODADA);
+      this.perguntaAtual = reserva
+        ? registro.montarPergunta(reserva, CATEGORIAS.find((c) => c.id === reserva.categoria)
+          || CATEGORIAS.find((c) => c.id === 'gerais'))
+        : this.perguntaSimples();
     }
 
     const categoria = this.perguntaAtual.categoria;
@@ -3639,9 +3673,12 @@ class Sala {
         : null,
       duracaoMs: this.ehCarrossel() || this.ehSecreta() || this.ehCante() || atrasoMs ? null : duracaoMs,
       // Cante o refrao: a lingua do reconhecimento de voz e os relogios. A
-      // frase NAO vai: e a resposta.
+      // frase NAO vai: e a resposta. Vai so a mascara dela (•) e o trecho
+      // cantado antes da pausa, para a tela ir revelando no tempo da musica.
       cante: this.ehCante()
         ? {
+            mascara: this.perguntaAtual.cante.mascara,
+            trecho: this.perguntaAtual.cante.trecho,
             lingua: this.perguntaAtual.cante.lingua,
             trechoMs: this.perguntaAtual.audioLimiteMs,
             janelaMs: cante.MS_JANELA_CANTE,
@@ -4480,7 +4517,10 @@ class Sala {
       categoria: cante.CATEGORIA_CANTE,
       difBase: 40,
       dificuldade: dificuldade.dificuldadeDe(id, 40),
-      cante: { frase: r.frase, lingua: r.lingua, titulo: r.titulo, artista: r.artista }
+      cante: {
+        frase: r.frase, mascara: r.mascara, trecho: r.trecho,
+        lingua: r.lingua, titulo: r.titulo, artista: r.artista
+      }
     };
   }
 
@@ -4528,7 +4568,9 @@ class Sala {
     this.inicioVez = Date.now();
     const duracaoMs = cante.MS_VEZ_CANTE + this.folgaPresencial();
     // O relogio da rodada vira o da vez: se o texto nao chegar, a vez passa.
-    this.agendar(() => this.fimVezCante(socketId, null, 'tempo'), duracaoMs);
+    // `duracaoMs` e o tempo de cantar; depois dele o texto ainda tem
+    // MS_ESPERA_TEXTO_CANTE para chegar (o navegador transcreve devagar).
+    this.agendar(() => this.fimVezCante(socketId, null, 'tempo'), duracaoMs + cante.MS_ESPERA_TEXTO_CANTE);
     this.emitir('cante:vez', {
       jogadorId: socketId,
       nickname: jogador.nickname,
@@ -4943,7 +4985,7 @@ class Sala {
       // Filme de saga: a metade do relogio (paga agora, ou ja paga quando
       // acertou a saga) e mais o bonus do filme.
       const antes = this.sagas.get(socketId);
-      const metade = antes ? antes.pontos : pontosDaSaga(ms, this.quantosJaAcertaram() + 1);
+      const metade = antes ? antes.pontos : pontosDaSaga(ms, this.posicaoQueConta(this.quantosJaAcertaram() + 1));
       bonus = BONUS_FILME_DA_SAGA;
       pontos = metade + bonus;
       ganhoAgora = antes ? bonus : pontos;
@@ -4951,7 +4993,7 @@ class Sala {
       this.pontosRodada.set(socketId, pontos);
     } else {
       // Modo Tempo: faixa de 5s menos quem acertou antes.
-      pontos = calcularPontos(ms, posicao);
+      pontos = calcularPontos(ms, this.posicaoQueConta(posicao));
       jogador.pontos += pontos;
       this.pontosRodada.set(socketId, pontos);
     }
@@ -5000,7 +5042,7 @@ class Sala {
   acertoDaSaga(socketId, jogador, agora) {
     const ms = agora - this.inicioPergunta;
     const posicao = this.quantosJaAcertaram() + 1;
-    const pontos = pontosDaSaga(ms, posicao);
+    const pontos = pontosDaSaga(ms, this.posicaoQueConta(posicao));
     jogador.pontos += pontos;
     this.pontosRodada.set(socketId, pontos);
     this.sagas.set(socketId, { ms, pontos, posicao });
@@ -5364,7 +5406,7 @@ class Sala {
         ? pontosQualMusica(ms, this.limiteMusicaMs())
         : this.config.modo === 'tempo'
           ? pontosQualMusica(ms, this.duracaoPerguntaMs || this.config.segundosPorPergunta * 1000)
-          : calcularPontos(ms, posicao);
+          : calcularPontos(ms, this.posicaoQueConta(posicao));
       jogador.pontos += pontos;
       jogador.acertos += 1;
       this.pontosRodada.set(socketId, pontos);
@@ -5834,7 +5876,7 @@ class Sala {
     // Pergunta secreta tambem: so uma pessoa acerta, e com a pergunta pela metade.
     // Alternativas tambem: com quatro opcoes, um em cada quatro acerta no chute.
     const novaDificuldade = this.ehLeilao() || this.ehRanking() || this.ehMusical() || this.ehSecreta() || this.ehAlternativas()
-      || this.ehCante()
+      || this.ehCante() || this.perguntaAtual.isca
       ? dificuldade.dificuldadeDe(this.perguntaAtual.id, this.perguntaAtual.difBase)
       : dificuldade.registrar(this.perguntaAtual.id, this.perguntaAtual.difBase, {
           jogadores: participantes,
@@ -6031,8 +6073,10 @@ class Sala {
     const quantosAcertaram = [...this.jogam.values()]
       .filter((j) => j.acertos > (j.acertosAnotados || 0)).length;
 
+    const acertaram = new Set();
     for (const jogador of this.jogam.values()) {
       const acertou = jogador.acertos > (jogador.acertosAnotados || 0);
+      if (acertou) acertaram.add(jogador.id);
       jogador.acertosAnotados = jogador.acertos;
       jogador.sequencia = acertou ? (jogador.sequencia || 0) + 1 : 0;
 
@@ -6059,6 +6103,9 @@ class Sala {
       });
       this.anunciarConquistas(jogador, novas);
     }
+
+    if (medeCategoria) this.disputarInsignia(categoria, acertaram);
+    registro.fecharRodada(this, pergunta, acertaram);
 
     // Quem estava em ultimo quando a partida chegou na metade: se vencer, foi virada.
     if (!this.ultimosNaMetade && this.jogam.size >= 2 && this.andamento() >= 0.5) {
@@ -6087,7 +6134,7 @@ class Sala {
 
   /** A categoria de verdade da pergunta (a Escalada tem uma de mentira, so para a tela). */
   categoriaMedida(pergunta) {
-    return pergunta && pergunta.categoria && CATEGORIAS.some((c) => c.id === pergunta.categoria.id)
+    return pergunta && !pergunta.isca && pergunta.categoria && CATEGORIAS.some((c) => c.id === pergunta.categoria.id)
       ? pergunta.categoria.id
       : null;
   }
@@ -6131,6 +6178,38 @@ class Sala {
       && !this.ehMusical() && !this.ehSecreta() && !this.ehAlternativas();
   }
 
+  /**
+   * A insignia da categoria: se o dono estava na rodada, errou e alguem
+   * acertou, ela muda de mao. So quem viu a pergunta abrir disputa, igual a
+   * nota. Roda depois de a rodada entrar nos perfis, para a insignia de
+   * largada (categoria sem dono) ja contar esta rodada nas 10.
+   */
+  disputarInsignia(categoria, acertaram) {
+    const rodada = [...this.naRodada]
+      .map((id) => this.jogadores.get(id))
+      .filter((j) => j && j.cliente)
+      .map((j) => {
+        const acerto = this.acertos.get(j.id);
+        return {
+          cliente: j.cliente,
+          nickname: j.nickname,
+          acertou: acertaram.has(j.id),
+          posicao: acerto ? acerto.posicao : null
+        };
+      });
+    const lance = insignias.disputar(categoria, rodada);
+    if (!lance) return;
+    const c = CATEGORIAS.find((x) => x.id === categoria);
+    const nome = c ? `${c.icone} ${c.nome}` : categoria;
+    this.avisar(lance.tipo === 'tomou'
+      ? `🏅 ${lance.para} tomou a insignia de ${nome} de ${lance.de}!`
+      : `🏅 ${lance.para} e o primeiro dono da insignia de ${nome}`);
+    this.emitir('insignia:troca', {
+      categoria, nome: c ? c.nome : categoria, icone: c ? c.icone : '🏅',
+      tipo: lance.tipo, de: lance.de || null, para: lance.para
+    });
+  }
+
   /** Conquista nova: a pessoa recebe o aviso dela e a sala fica sabendo. */
   anunciarConquistas(jogador, novas) {
     if (!novas.length) return;
@@ -6162,6 +6241,9 @@ class Sala {
       this.anunciarConquistas(jogador, novas);
     }
 
+    const aviso = jaTerminou ? false : registro.finalizar(this, [...this.jogam.values()]
+      .filter((j) => Boolean(meta) && j.pontos >= meta).map((j) => j.nickname));
+
     this.estado = 'fim';
     this.limparTemporizador();
     this.perguntaAtual = null;
@@ -6172,8 +6254,19 @@ class Sala {
       metaPontos: this.config.metaPontos,
       // A tela do fim diz "meta de 120 pts" ou "15 musicas".
       totalMusicas: this.fimPorMusicas() ? (this.config.totalMusicas || TOTAL_MUSICAS_PADRAO) : null,
-      rodadas: this.rodada
+      rodadas: this.rodada,
+      aviso: aviso || undefined
     });
+  }
+
+  /** As categorias que esta sala sorteia. */
+  categoriasDaSala() {
+    return categoriasEmJogo(this.config);
+  }
+
+  /** O que o navegador de alguem contou (saiu da tela, copiou...): so entra no registro. */
+  anotarAtividade(socketId, dados) {
+    registro.anotar(this, socketId, dados);
   }
 
   /** Volta ao saguão mantendo os jogadores, para uma nova partida. */
@@ -6244,6 +6337,8 @@ class Sala {
           acertos: j.acertos,
           lider: j.lider,
           tela: this.ehTela(j.id),
+          // As categorias em que a pessoa tem a insignia (o melhor de agora).
+          insignias: insignias.doCliente(j.cliente),
           // Nos modos em equipe todo mundo do time pontua junto, então o
           // placar precisa dizer quem é de quem.
           equipe: equipe ? equipe.id : null,
@@ -6411,6 +6506,8 @@ class Sala {
   }
 
   destruir() {
+    // Partida que acabou no meio (todo mundo saiu): o registro fica assim mesmo.
+    if (this.registro && !this.registro.fim) registro.finalizar(this, [], { interrompida: true });
     this.limparTemporizador();
     this.jogadores.clear();
   }

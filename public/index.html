@@ -55,13 +55,19 @@
       </div>
 
       <button class="btn btn--fantasma btn--bloco perfil-atalho" type="button" id="btn-abrir-perfil">
-        <span class="btn__icone">🏅</span> Meu perfil e conquistas
+        <span class="btn__icone">👤</span> Meu perfil e conquistas
+      </button>
+      <button class="btn btn--fantasma btn--bloco perfil-atalho perfil-atalho--junto" type="button" id="btn-abrir-insignias">
+        <span class="btn__icone">🏅</span> Insignias das categorias
       </button>
       <button class="btn btn--fantasma btn--bloco perfil-atalho perfil-atalho--junto" type="button" id="btn-abrir-estatisticas">
         <span class="btn__icone">📊</span> Estatisticas das perguntas
       </button>
       <button class="btn btn--fantasma btn--bloco perfil-atalho perfil-atalho--junto" type="button" id="btn-abrir-sugerir">
         <span class="btn__icone">💡</span> Sugerir uma pergunta
+      </button>
+      <button class="btn btn--fantasma btn--bloco perfil-atalho perfil-atalho--junto" type="button" id="btn-abrir-competitivo">
+        <span class="btn__icone">🏆</span> Competitivo
       </button>
 
       <p class="aviso" id="aviso-lobby" role="alert"></p>
@@ -81,6 +87,174 @@
         &middot; <a href="/creditos.html">creditos e licencas</a>
         &middot; <a href="/privacidade.html">privacidade</a>
       </p>
+    </div>
+  </section>
+
+  <!-- ======================= 1Z. COMPETITIVO ======================= -->
+  <section class="tela" id="tela-competitivo">
+    <div class="caixa caixa--media">
+      <div class="topo-tela">
+        <button class="btn btn--fantasma btn--icone" id="btn-voltar-competitivo" aria-label="Voltar">←</button>
+        <div>
+          <h2 class="titulo">Competitivo</h2>
+          <p class="subtitulo">Campeonatos com chave, bans e um campeao.</p>
+        </div>
+      </div>
+
+      <!-- So para o dono do jogo: o servidor confere de novo na hora de criar. -->
+      <div class="bloco camp-criar" id="camp-criar" hidden>
+        <h3 class="bloco__titulo">Criar campeonato</h3>
+        <label class="campo">
+          <span class="campo__rotulo">Nome</span>
+          <input id="camp-nome" type="text" maxlength="40" autocomplete="off" placeholder="Copa de sexta" spellcheck="false" />
+        </label>
+        <div class="camp-tipos" id="camp-tipos">
+          <button class="modo escolhido" type="button" data-tipo="copa">
+            <div class="modo__topo"><span class="modo__icone">🏆</span><span class="modo__nome">Copa</span></div>
+            <p class="modo__desc">Chaveamento sorteado, 1 contra 1. Quem perde cai para a repescagem — a vida extra. Perdeu de novo, esta fora.</p>
+          </button>
+          <button class="modo" type="button" data-tipo="tradicional">
+            <div class="modo__topo"><span class="modo__icone">👥</span><span class="modo__nome">Tradicional</span></div>
+            <p class="modo__desc">Todo mundo na mesma sala, numa partida so. Os pontos saem so do tempo da resposta: acertar depois de alguem nao tira nada.</p>
+          </button>
+        </div>
+        <div class="camp-linha">
+          <span class="campo__rotulo">Meta de pontos</span>
+          <div class="meta__opcoes" id="camp-metas"></div>
+        </div>
+        <div class="camp-linha">
+          <span class="campo__rotulo">Tempo por pergunta</span>
+          <div class="meta__opcoes" id="camp-segundos"></div>
+        </div>
+        <div class="camp-linha">
+          <span class="campo__rotulo">Valendo ou de teste</span>
+          <div class="meta__opcoes" id="camp-valendo"></div>
+          <small class="camp-dica">O de teste joga igual, mas nao da taca nem medalha.</small>
+        </div>
+        <div class="camp-linha" id="camp-linha-intervalo">
+          <span class="campo__rotulo">Intervalo entre as fases</span>
+          <div class="meta__opcoes" id="camp-intervalos"></div>
+          <small class="camp-dica">Conta quando a ultima partida da fase acaba. Depois dele, 1 minuto de bans e a partida.</small>
+        </div>
+        <label class="campo camp-linha">
+          <span class="campo__rotulo">Hora de comecar (opcional)</span>
+          <input id="camp-inicio" type="datetime-local" />
+          <small class="camp-dica">Vazio: voce sorteia quando quiser. Com hora, o sorteio sai sozinho.</small>
+        </label>
+        <div class="camp-linha">
+          <span class="campo__rotulo">Tema da taca e das medalhas</span>
+          <div class="meta__opcoes" id="camp-temas"></div>
+        </div>
+        <label class="camp-joga">
+          <input type="checkbox" id="camp-joga" checked /> Eu tambem jogo
+        </label>
+        <button class="btn btn--primario btn--bloco" type="button" id="btn-camp-criar">
+          <span class="btn__icone">🏆</span> Criar campeonato
+        </button>
+      </div>
+
+      <p class="aviso" id="aviso-competitivo" role="alert"></p>
+
+      <section class="salas">
+        <div class="salas__topo">
+          <h3 class="salas__titulo">Campeonatos</h3>
+          <span class="salas__contagem" id="camp-contagem"></span>
+        </div>
+        <ul class="salas__lista" id="camp-lista"></ul>
+        <p class="salas__vazio" id="camp-vazio">Nenhum campeonato aberto agora.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- ======================= 1Z. CAMPEONATO ======================= -->
+  <section class="tela" id="tela-campeonato">
+    <div class="caixa caixa--larga">
+      <div class="topo-tela">
+        <button class="btn btn--fantasma btn--icone" id="btn-voltar-campeonato" aria-label="Voltar">←</button>
+        <div>
+          <h2 class="titulo" id="camp-titulo">Campeonato</h2>
+          <p class="subtitulo" id="camp-sub"></p>
+        </div>
+      </div>
+
+      <div class="camp-status" id="camp-status"></div>
+
+      <!-- A fase da vez (ou a hora marcada), com o relogio. -->
+      <div class="camp-fase" id="camp-fase" hidden>
+        <span class="camp-fase__texto" id="camp-fase-texto"></span>
+        <span class="camp-relogio" id="camp-fase-relogio"></span>
+      </div>
+
+      <!-- O proximo adversario: para decidir o que banir. -->
+      <div class="bloco camp-adversario" id="camp-adversario" hidden>
+        <div class="bloco__cabecalho">
+          <h3 class="bloco__titulo">Seu proximo adversario</h3>
+        </div>
+        <div id="camp-adv-corpo"></div>
+      </div>
+
+      <!-- A minha vez: banir antes da partida, ou voltar para a sala dela. -->
+      <div class="bloco camp-bans" id="camp-bans" hidden>
+        <div class="bloco__cabecalho">
+          <h3 class="bloco__titulo" id="camp-bans-titulo">Seus bans</h3>
+          <span class="camp-relogio" id="camp-bans-relogio"></span>
+        </div>
+        <p class="bloco__dica">Bana 1 modo e 1 categoria (ou ate 2 partes de categorias). A partida e uma Bagunca com os modos que sobrarem. O outro lado so ve seus bans quando a partida comecar.</p>
+        <h4 class="camp-subtitulo">Modo</h4>
+        <div class="camp-grade-modos" id="camp-bans-modos"></div>
+        <h4 class="camp-subtitulo">Categoria ou partes</h4>
+        <div class="grade-categorias" id="camp-bans-categorias"></div>
+        <div class="camp-bans__acoes">
+          <span class="camp-bans__resumo" id="camp-bans-resumo"></span>
+          <button class="btn btn--primario" type="button" id="btn-camp-banir">Confirmar bans</button>
+        </div>
+      </div>
+
+      <div class="camp-acoes" id="camp-acoes">
+        <button class="btn btn--primario" type="button" id="btn-camp-inscrever" hidden>
+          <span class="btn__icone">✍️</span> Inscrever-me
+        </button>
+        <button class="btn btn--fantasma" type="button" id="btn-camp-desinscrever" hidden>Sair da inscricao</button>
+        <button class="btn btn--primario" type="button" id="btn-camp-voltar-partida" hidden>
+          <span class="btn__icone">🎮</span> Voltar para a minha partida
+        </button>
+        <button class="btn btn--primario btn--grande" type="button" id="btn-camp-iniciar" hidden>
+          <span class="btn__icone">🚀</span> Sortear e comecar
+        </button>
+        <button class="btn btn--secundario" type="button" id="btn-camp-pular-intervalo" hidden>
+          <span class="btn__icone">⏩</span> Abrir os bans agora
+        </button>
+        <button class="btn btn--fantasma" type="button" id="btn-camp-cancelar" hidden>Cancelar campeonato</button>
+      </div>
+      <p class="aviso" id="aviso-campeonato" role="alert"></p>
+
+      <!-- O fim: a taca, o campeao e o podio do 1o ao 3o. -->
+      <div class="camp-podio" id="camp-podio" hidden>
+        <div class="camp-podio__neve" aria-hidden="true"></div>
+        <img class="camp-podio__taca" id="camp-podio-taca" alt="" />
+        <p class="camp-podio__rotulo" id="camp-podio-rotulo">Campeao</p>
+        <p class="camp-podio__campeao" id="camp-podio-campeao"></p>
+        <ol class="camp-podio__degraus" id="camp-podio-degraus"></ol>
+        <p class="camp-podio__nota" id="camp-podio-nota"></p>
+      </div>
+
+      <div class="bloco" id="camp-classificacao-bloco" hidden>
+        <h3 class="bloco__titulo" id="camp-classificacao-titulo">Classificacao final</h3>
+        <ol class="camp-classificacao" id="camp-classificacao"></ol>
+      </div>
+
+      <div class="bloco" id="camp-chave-bloco" hidden>
+        <h3 class="bloco__titulo">Chave</h3>
+        <div class="camp-chave" id="camp-chave"></div>
+      </div>
+
+      <div class="bloco">
+        <div class="bloco__cabecalho">
+          <h3 class="bloco__titulo">Inscritos</h3>
+          <span class="contador" id="camp-contador">0</span>
+        </div>
+        <ul class="lista-jogadores camp-inscritos" id="camp-inscritos"></ul>
+      </div>
     </div>
   </section>
 
@@ -119,11 +293,41 @@
       <h3 class="salas__titulo perfil-secao">Por categoria</h3>
       <ul class="desempenho" id="perfil-desempenho"></ul>
 
+      <div id="perfil-medalhas-bloco" hidden>
+        <h3 class="salas__titulo perfil-secao">Medalhas de campeonato <span id="perfil-medalhas-contagem"></span></h3>
+        <ul class="perfil-medalhas" id="perfil-medalhas"></ul>
+      </div>
+
       <h3 class="salas__titulo perfil-secao">Conquistas <span id="perfil-contagem"></span></h3>
       <ul class="conquistas" id="perfil-conquistas"></ul>
 
+      <h3 class="salas__titulo perfil-secao">Minhas insignias</h3>
+      <div class="minhas-insignias" id="perfil-insignias"></div>
+      <button class="btn btn--fantasma" type="button" id="btn-perfil-insignias">🏅 Ver todas as insignias</button>
+
       <h3 class="salas__titulo perfil-secao">Quem mais venceu</h3>
       <ol class="melhores" id="perfil-melhores"></ol>
+    </div>
+  </section>
+
+  <!-- ======================= 1A1. INSIGNIAS ======================= -->
+  <section class="tela" id="tela-insignias">
+    <div class="caixa caixa--media">
+      <div class="topo-tela">
+        <button class="btn btn--fantasma btn--icone" id="btn-voltar-insignias" aria-label="Voltar">←</button>
+        <div>
+          <h2 class="titulo">Insignias</h2>
+          <p class="subtitulo">Uma por categoria, e so uma pessoa tem cada uma.</p>
+        </div>
+      </div>
+      <p class="perfil-explica insignias-regra">
+        A insignia so muda de dono numa pergunta da categoria em que <strong>quem tem a insignia erra e um
+        adversario acerta</strong>: ela vai para quem acertou (o primeiro, se foram varios). Valem as perguntas
+        do Modo Tempo e da Escalada. Categoria sem dono fica com a primeira pessoa que chegar a
+        <span id="insignias-minimo">10</span> perguntas respondidas nela.
+      </p>
+      <p class="insignias-resumo" id="insignias-resumo"></p>
+      <ul class="insignias" id="lista-insignias"></ul>
     </div>
   </section>
 
@@ -583,6 +787,10 @@
 
           <p class="regra-rodada" id="ranking-aviso" hidden></p>
 
+          <!-- Cante o refrao: a letra do trecho abre palavra a palavra no tempo
+               da musica, linha a linha; na pausa, a frase do refrao entra em *. -->
+          <div class="cante-letra" id="cante-letra" hidden aria-live="polite"></div>
+
           <!-- Cante o refrao: quem aperta primeiro canta; o navegador transcreve. -->
           <div class="cante" id="cante" hidden>
             <button class="cante__botao" id="cante-botao" type="button">🎤 Cantar</button>
@@ -746,6 +954,7 @@
             <input id="chat-input" type="text" maxlength="120" spellcheck="false"
                    enterkeyhint="send"
                    placeholder="Sua resposta ou uma mensagem…" />
+            <button class="chat__mic" id="chat-mic" type="button" aria-label="Responder falando" aria-pressed="false" title="Responder falando" hidden>🎤</button>
             <button class="chat__enviar" type="submit" aria-label="Enviar">➤</button>
           </form>
         </section>
@@ -758,6 +967,7 @@
     <div class="caixa caixa--media">
       <div class="fim__cabecalho">
         <div class="fim__trofeu">🏆</div>
+        <span class="fim__aviso" id="fim-aviso" role="img" aria-label="Aviso" title="Aviso" hidden>⚠</span>
         <h2 class="titulo" id="fim-titulo">Fim de jogo!</h2>
         <p class="subtitulo" id="fim-sub"></p>
       </div>
@@ -783,5 +993,6 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/js/app.js"></script>
+  <script src="/js/campeonato.js"></script>
 </body>
 </html>

@@ -814,6 +814,13 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 4px;
+  /* 80 icones: a grade rola em vez de cobrir a tela. */
+  max-height: min(292px, 50vh);
+  overflow-y: auto;
+  padding: 2px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--borda-forte) transparent;
 }
 .balao__opcao {
   min-width: 0;
@@ -2441,6 +2448,29 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 .chat__enviar:hover:not(:disabled) { transform: translateY(-2px); }
 .chat__enviar:disabled { opacity: 0.4; cursor: not-allowed; }
 
+.chat__mic {
+  flex-shrink: 0;
+  width: 46px;
+  font-size: 18px;
+  color: var(--texto);
+  background: var(--superficie-2);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform var(--transicao), background var(--transicao);
+}
+.chat__mic[hidden] { display: none; }
+.chat__mic:hover { transform: translateY(-2px); }
+.chat__mic--ligado {
+  background: rgba(225, 29, 72, 0.25);
+  border-color: #e11d48;
+  animation: micPulsa 1.2s ease-in-out infinite;
+}
+@keyframes micPulsa {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, .45); }
+  50% { box-shadow: 0 0 0 6px rgba(225, 29, 72, 0); }
+}
+
 /* Placar lateral */
 
 .placar {
@@ -3095,6 +3125,51 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
   font-size: clamp(16px, 2.2vw, 20px);
   font-weight: 600;
   color: var(--texto-suave);
+}
+
+/* As insignias de categoria de quem esta no placar. */
+.placar__insignias {
+  font-size: 12px;
+  white-space: nowrap;
+  letter-spacing: -1px;
+}
+
+.insignias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.insignia {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-peq);
+}
+.insignia--minha {
+  border-color: var(--destaque);
+  background: rgba(251, 191, 36, 0.08);
+}
+.insignia__icone { font-size: 24px; }
+.insignia__texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.insignia__categoria { font-size: 12px; color: var(--texto-suave); }
+.insignia__dono { font-weight: 700; color: var(--texto); }
+.insignia__melhores { font-size: 12px; color: var(--texto-fraco); }
+.insignia--livre { opacity: .6; }
+.insignias-resumo { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--destaque); }
+.minhas-insignias { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.minha-insignia {
+  padding: 6px 12px;
+  border: 1px solid var(--destaque);
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.08);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 /* A que equipe cada pessoa pertence, no placar lateral. */
@@ -4142,6 +4217,488 @@ textarea.est-campo { display: block; }
   border-radius: var(--raio-peq);
 }
 
+/* ============================================================
+   Competitivo: campeonatos
+   ============================================================ */
+
+.camp-tipos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.camp-linha { margin-bottom: 14px; }
+.camp-joga {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 16px;
+  font-size: 14.5px;
+  color: var(--texto-suave);
+  cursor: pointer;
+}
+.camp-joga input { width: 18px; height: 18px; accent-color: var(--primaria); }
+
+.camp-status {
+  margin: 4px 0 16px;
+  padding: 14px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  background: rgba(124, 92, 255, 0.12);
+  border: 1px solid rgba(124, 92, 255, 0.35);
+  border-radius: var(--raio-peq);
+}
+
+.camp-acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.camp-acoes:not(:has(button:not([hidden]))) { display: none; }
+
+.camp-subtitulo {
+  margin: 14px 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+}
+
+/* Bans */
+
+.camp-bans {
+  margin-bottom: 12px;
+  padding: 18px;
+  background: rgba(244, 63, 94, 0.06);
+  border: 1px solid rgba(244, 63, 94, 0.3);
+  border-radius: var(--raio);
+}
+.camp-relogio {
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.camp-relogio--urgente { color: var(--errado); }
+
+.camp-grade-modos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+}
+.camp-ban-modo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1.5px solid var(--borda);
+  border-radius: var(--raio-peq);
+  cursor: pointer;
+  transition: all var(--transicao);
+}
+.camp-ban-modo:hover:not(:disabled) { border-color: var(--borda-forte); }
+.camp-ban-modo:disabled { opacity: 0.4; cursor: not-allowed; }
+.camp-ban-modo__icone { font-size: 19px; }
+.camp-ban-modo__motivo {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--texto-fraco);
+  text-transform: uppercase;
+}
+.camp-ban-modo.banido,
+.camp-bans .categoria.marcada {
+  --cor: var(--errado);
+  background: rgba(244, 63, 94, 0.18);
+  border-color: var(--errado);
+  box-shadow: none;
+  text-decoration: line-through;
+}
+.camp-bans .subchip.marcada {
+  background: rgba(244, 63, 94, 0.25);
+  border-color: var(--errado);
+  text-decoration: line-through;
+}
+.camp-bans__acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.camp-bans__resumo { font-size: 14px; color: var(--texto-suave); }
+
+/* Chave */
+
+.camp-chave__secao { margin-bottom: 8px; }
+.camp-chave__linha {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+/* A chave dupla com 8 ou mais tem 6 rodadas de repescagem: a tela do campeonato abre mais. */
+/* width 100%: sem isso a chave larga esticava a caixa para fora da tela (a linha rola sozinha). */
+#tela-campeonato .caixa { width: 100%; max-width: 1240px; min-width: 0; }
+
+/* Coluna de largura fixa: o texto dos bans quebra linha em vez de esticar a rodada. */
+.camp-chave__coluna {
+  flex: 0 0 210px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 10px;
+}
+.camp-chave__titulo {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--texto-fraco);
+}
+
+.camp-partida {
+  padding: 8px 10px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-peq);
+  font-size: 14px;
+}
+.camp-partida--minha { border-color: var(--primaria); box-shadow: 0 0 0 2px rgba(124, 92, 255, 0.25); }
+.camp-partida--bans { border-color: rgba(244, 63, 94, 0.55); }
+.camp-partida--jogando { border-color: var(--destaque); }
+.camp-partida__lado {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+}
+.camp-partida__lado + .camp-partida__lado { border-top: 1px solid var(--borda); }
+.camp-partida__lado i { color: var(--texto-fraco); }
+.camp-partida__lado.venceu { color: var(--certo); font-weight: 700; }
+.camp-partida__lado.perdeu { color: var(--texto-fraco); text-decoration: line-through; }
+.camp-partida__estado {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--texto-fraco);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.camp-partida--jogando .camp-partida__estado { color: var(--destaque); }
+.camp-partida--bans .camp-partida__estado { color: var(--errado); }
+.camp-partida__bans,
+.camp-bans-revelados {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--texto-suave);
+}
+.camp-partida__acoes { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 6px; font-size: 12px; }
+
+/* Inscritos e classificacao */
+
+.camp-inscrito--fora { opacity: 0.55; }
+.camp-ponto {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--texto-fraco);
+}
+.camp-ponto--on { background: var(--certo); }
+.camp-vidas { margin-left: auto; font-size: 13px; }
+.camp-classificacao { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.camp-inscrito__avatar { font-size: 20px; line-height: 1; }
+
+/* ---------- Podio do campeonato ---------- */
+.camp-podio {
+  position: relative;
+  overflow: hidden;
+  margin: 6px 0 18px;
+  padding: 26px 18px 22px;
+  text-align: center;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: var(--raio);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(251, 191, 36, 0.22), transparent 60%),
+    linear-gradient(180deg, rgba(124, 92, 255, 0.16), rgba(13, 10, 31, 0.4));
+}
+.camp-podio--natal {
+  border-color: rgba(220, 38, 38, 0.45);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(251, 191, 36, 0.25), transparent 55%),
+    radial-gradient(ellipse at 0% 100%, rgba(22, 163, 74, 0.28), transparent 55%),
+    radial-gradient(ellipse at 100% 100%, rgba(220, 38, 38, 0.28), transparent 55%),
+    linear-gradient(180deg, #1a1236, #120d26);
+}
+/* Faixa de bengalinha em cima, so no Natal. */
+.camp-podio--natal::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 7px;
+  background: repeating-linear-gradient(-45deg, #dc2626 0 12px, #fff 12px 20px, #16a34a 20px 32px, #fff 32px 40px);
+  opacity: 0.85;
+}
+.camp-podio > *:not(.camp-podio__neve) { position: relative; }
+
+/* Neve caindo: tres camadas de pontinhos, cada uma num ritmo. */
+.camp-podio__neve { display: none; }
+.camp-podio--natal .camp-podio__neve {
+  display: block;
+  position: absolute;
+  inset: -200px 0 0 0;
+  pointer-events: none;
+  /* Cada camada tem pontos soltos em posicoes diferentes e um tamanho de
+     ladrilho "quebrado", para a neve nao parecer uma grade. */
+  background-image:
+    radial-gradient(circle at 13% 21%, rgba(255, 255, 255, 0.85) 1.5px, transparent 2.2px),
+    radial-gradient(circle at 71% 63%, rgba(255, 255, 255, 0.7) 1.2px, transparent 1.9px),
+    radial-gradient(circle at 42% 87%, rgba(255, 255, 255, 0.5) 2.4px, transparent 3.2px),
+    radial-gradient(circle at 88% 12%, rgba(255, 255, 255, 0.55) 1px, transparent 1.6px),
+    radial-gradient(circle at 27% 54%, rgba(255, 255, 255, 0.35) 3px, transparent 4px);
+  background-size: 173px 197px, 131px 149px, 241px 263px, 97px 113px, 311px 337px;
+  opacity: 0.8;
+  animation: nevar 18s linear infinite;
+}
+@keyframes nevar {
+  to { background-position: 40px 394px, -30px 298px, 60px 526px, -20px 226px, 30px 674px; }
+}
+
+.camp-podio__taca {
+  display: block;
+  width: 168px;
+  height: auto;
+  margin: 0 auto 2px;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
+  animation: tacaEntra 700ms cubic-bezier(0.2, 1.4, 0.4, 1) both, tacaFlutua 4s ease-in-out 700ms infinite;
+}
+@keyframes tacaEntra { from { opacity: 0; transform: scale(0.4) rotate(-8deg); } }
+@keyframes tacaFlutua { 50% { transform: translateY(-6px) rotate(1.5deg); } }
+.camp-podio__rotulo {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--destaque);
+}
+.camp-podio__campeao {
+  margin: 4px 0 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  justify-content: center;
+  font-size: clamp(24px, 4.5vw, 34px);
+  font-weight: 800;
+  line-height: 1.2;
+  background: linear-gradient(90deg, #fff6cf, #fbbf24 55%, #fde68a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.camp-podio__quem { display: inline-flex; align-items: center; gap: 10px; }
+.camp-podio__icone {
+  font-size: 1.25em;
+  color: initial;
+  -webkit-text-fill-color: initial;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+}
+
+.camp-podio__degraus {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 560px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+}
+.camp-degrau {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  animation: subir 520ms cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+.camp-degrau--2 { animation-delay: 160ms; }
+.camp-degrau--1 { animation-delay: 360ms; }
+.camp-degrau--3 { animation-delay: 40ms; }
+/* Sem o 2o (dois empatados em 1o, ou so dois inscritos): cada um no seu lugar. */
+.camp-podio__degraus:has(> .camp-degrau:only-child) { grid-template-columns: minmax(0, 180px); justify-content: center; }
+.camp-degrau__medalha { width: 52px; height: auto; filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.4)); }
+.camp-degrau--1 .camp-degrau__medalha { width: 64px; }
+.camp-degrau__icone { font-size: 34px; line-height: 1.1; }
+.camp-degrau--1 .camp-degrau__icone { font-size: 44px; }
+.camp-degrau__nome {
+  max-width: 100%;
+  font-weight: 800;
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.camp-degrau__pontos { font-size: 13px; font-weight: 700; color: var(--destaque); }
+.camp-degrau__bloco {
+  width: 100%;
+  margin-top: 4px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 10px;
+  border-radius: 12px 12px 4px 4px;
+  border: 1px solid var(--borda-forte);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+}
+.camp-degrau--1 .camp-degrau__bloco {
+  height: 110px;
+  border-color: rgba(251, 191, 36, 0.7);
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.38), rgba(251, 191, 36, 0.08));
+}
+.camp-degrau--2 .camp-degrau__bloco {
+  height: 80px;
+  border-color: rgba(203, 213, 225, 0.6);
+  background: linear-gradient(180deg, rgba(203, 213, 225, 0.3), rgba(203, 213, 225, 0.06));
+}
+.camp-degrau--3 .camp-degrau__bloco {
+  height: 58px;
+  border-color: rgba(224, 138, 74, 0.6);
+  background: linear-gradient(180deg, rgba(224, 138, 74, 0.32), rgba(224, 138, 74, 0.06));
+}
+.camp-podio--natal .camp-degrau--1 .camp-degrau__bloco { box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.85); }
+.camp-podio--natal .camp-degrau--2 .camp-degrau__bloco,
+.camp-podio--natal .camp-degrau--3 .camp-degrau__bloco { box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.6); }
+.camp-degrau__lugar { font-size: 26px; font-weight: 800; opacity: 0.9; }
+.camp-degrau--eu .camp-degrau__nome { color: var(--primaria-2); }
+.camp-podio__nota { margin: 14px 0 0; font-size: 13px; color: var(--texto-suave); }
+
+/* Natal tambem no titulo da tela do campeonato. */
+.camp--natal #camp-titulo {
+  background: linear-gradient(90deg, #fca5a5, #fff 50%, #86efac);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (max-width: 520px) {
+  .camp-podio__taca { width: 130px; }
+  .camp-degrau__icone { font-size: 27px; }
+  .camp-degrau--1 .camp-degrau__icone { font-size: 34px; }
+  .camp-degrau__medalha { width: 40px; }
+  .camp-degrau--1 .camp-degrau__medalha { width: 50px; }
+  .camp-degrau__nome { font-size: 13px; }
+  .camp-degrau--1 .camp-degrau__bloco { height: 88px; }
+  .camp-degrau--2 .camp-degrau__bloco { height: 64px; }
+  .camp-degrau--3 .camp-degrau__bloco { height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .camp-podio__neve, .camp-podio__taca, .camp-degrau { animation: none; }
+}
+
+/* ---------- Medalhas no perfil ---------- */
+.perfil-medalhas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.perfil-medalha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 14px 10px 12px;
+  text-align: center;
+  border-radius: var(--raio-peq);
+  border: 1px solid var(--borda);
+  background: var(--superficie);
+}
+.perfil-medalha--1 { border-color: rgba(251, 191, 36, 0.5); background: rgba(251, 191, 36, 0.08); }
+.perfil-medalha--natal {
+  background:
+    radial-gradient(ellipse at 0% 100%, rgba(22, 163, 74, 0.16), transparent 60%),
+    radial-gradient(ellipse at 100% 100%, rgba(220, 38, 38, 0.16), transparent 60%),
+    var(--superficie);
+}
+.perfil-medalha__img { width: 58px; height: auto; margin-bottom: 4px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35)); }
+.perfil-medalha__lugar { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--destaque); }
+.perfil-medalha--2 .perfil-medalha__lugar { color: #cbd5e1; }
+.perfil-medalha--3 .perfil-medalha__lugar { color: #e8a06a; }
+.perfil-medalha__nome { font-weight: 800; font-size: 14px; line-height: 1.25; }
+.perfil-medalha__data { font-size: 11.5px; color: var(--texto-suave); }
+
+/* ---------- Fases, hora marcada e adversario ---------- */
+.camp-dica { display: block; margin-top: 4px; font-size: 12px; color: var(--texto-fraco); }
+#camp-inicio {
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  color: var(--texto);
+  color-scheme: dark;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-peq);
+}
+.camp-fase {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -6px 0 16px;
+  padding: 10px 16px;
+  font-weight: 700;
+  border-radius: var(--raio-peq);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.08);
+}
+.camp-fase__texto { font-size: 14.5px; }
+.camp-partida--da-vez { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35); }
+.camp-partida__fase {
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-size: 10px;
+  border-radius: 999px;
+  background: var(--superficie-2);
+  color: var(--texto-suave);
+}
+
+.camp-adversario {
+  margin-bottom: 12px;
+  padding: 18px;
+  border: 1px solid rgba(124, 92, 255, 0.35);
+  border-radius: var(--raio);
+  background: rgba(124, 92, 255, 0.07);
+}
+.camp-adv__topo { display: flex; align-items: center; gap: 12px; }
+.camp-adv__topo small { display: block; margin-top: 2px; color: var(--texto-suave); font-size: 13px; }
+.camp-adv__icone { font-size: 38px; line-height: 1; }
+.camp-adv__nome { font-size: 18px; }
+.camp-adv__cats, .camp-adv__historico { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.camp-adv__cat {
+  display: grid;
+  grid-template-columns: minmax(120px, 1.3fr) minmax(60px, 2fr) 34px;
+  grid-template-areas: "nome barra nota" "nome dica dica";
+  align-items: center;
+  column-gap: 10px;
+  font-size: 14px;
+}
+.camp-adv__cat-nome { grid-area: nome; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.camp-adv__barra { grid-area: barra; height: 8px; border-radius: 99px; background: var(--superficie-2); overflow: hidden; }
+.camp-adv__barra span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--primaria), var(--destaque)); }
+.camp-adv__cat b { grid-area: nota; text-align: right; font-variant-numeric: tabular-nums; }
+.camp-adv__cat small { grid-area: dica; font-size: 11.5px; color: var(--texto-fraco); }
+.camp-adv__historico li {
+  padding: 8px 10px;
+  font-size: 13.5px;
+  border-radius: 10px;
+  background: var(--superficie);
+}
+
 /* ------------------------- Celular: tela travada ------------------------- */
 
 /* O campo trancado no aparelho de toque (ver "Celular" no app.js): parece
@@ -4329,6 +4886,7 @@ textarea.est-campo { display: block; }
   html.jogando .chat__form { margin-top: 6px; }
   html.jogando .chat__form input { padding: 10px 12px; }
   html.jogando .chat__enviar { width: 44px; }
+  html.jogando .chat__mic { width: 44px; }
 
 }
 
@@ -4364,3 +4922,57 @@ textarea.est-campo { display: block; }
 .cante__texto { flex: 1; min-width: 0; }
 .cante__status { margin: 0; font-weight: 600; }
 .cante__ouvido { margin: 4px 0 0; font-style: italic; opacity: 0.85; min-height: 1.2em; }
+
+/* A letra do trecho, linha a linha: a da vez embaixo, em negrito; as de
+   cima sobem e apagam. Na pausa, a frase do refrao entra em *. */
+.cante-letra {
+  margin: 0 0 16px;
+  padding: 12px 18px;
+  height: calc(4 * 1.5em + 24px);
+  overflow: hidden;
+  /* O rolo fica preso embaixo: o que passa do topo some. */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-align: left;
+  font-size: clamp(18px, 2.6vw, 24px);
+  line-height: 1.5;
+  background: var(--superficie-2);
+  border-radius: var(--raio);
+}
+.cante-letra__rolo { transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.cante-letra__linha {
+  min-height: 1.5em;
+  font-weight: 500;
+  color: var(--texto-suave);
+  transition: opacity 260ms ease, color 260ms ease;
+}
+.cante-letra__linha:nth-last-child(2) { opacity: 0.7; }
+.cante-letra__linha:nth-last-child(3) { opacity: 0.4; }
+.cante-letra__linha:nth-last-child(n+4) { opacity: 0.2; }
+.cante-letra__linha--atual {
+  font-weight: 800;
+  color: var(--texto);
+  animation: cante-linha-entra 260ms ease-out;
+}
+@keyframes cante-linha-entra {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.cante-letra__refrao { color: #fb7185; letter-spacing: 3px; }
+.cante-letra__refrao--aberto { letter-spacing: normal; animation: cante-linha-entra 260ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .cante-letra__rolo { transition: none; }
+  .cante-letra__linha--atual,
+  .cante-letra__refrao--aberto { animation: none; }
+}
+
+.fim__aviso {
+  display: block;
+  width: fit-content;
+  margin: 10px auto 4px;
+  font-size: 26px;
+  line-height: 1;
+  color: #facc15;
+  filter: drop-shadow(0 0 6px rgba(250, 204, 21, .45));
+}
+.fim__aviso[hidden] { display: none; }

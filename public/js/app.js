@@ -66,6 +66,8 @@ function mostrarTela(id) {
   sincronizarPresencial();
   // Voltou ao saguao: a lista de salas abertas atualiza na hora.
   if (id === 'tela-lobby') carregarSalasAbertas();
+  // Fora da partida o microfone do chat desliga (na carga da pagina ele ainda nem existe).
+  if (id !== 'tela-jogo') { try { pararDitado(); } catch (_) { /* ainda carregando */ } }
 }
 
 function avisar(idElemento, mensagem) {
@@ -267,6 +269,7 @@ $('btn-abrir-perfil').addEventListener('click', () => {
   mostrarTela('tela-perfil');
   socket.emit('perfil:ver', { cliente: carteirinha() }, (resposta) => {
     if (resposta?.perfil) renderizarPerfil(resposta.perfil);
+    renderizarMinhasInsignias(resposta?.perfil?.insignias || []);
   });
   fetch('/api/melhores')
     .then((r) => r.json())
@@ -655,6 +658,7 @@ function renderizarPerfil(perfil) {
     </div>`).join('');
 
   renderizarPainel(perfil);
+  renderizarMedalhas(perfil.medalhas || []);
 
   const feitas = perfil.conquistas.filter((c) => c.quando).length;
   $('perfil-contagem').textContent = `${feitas}/${perfil.conquistas.length}`;
@@ -672,6 +676,27 @@ function renderizarPerfil(perfil) {
       <span class="conquista__nome">${escapar(c.nome)}</span>
       <span class="conquista__descricao">${escapar(c.descricao)}</span>
     </li>`)).join('');
+}
+
+/** As medalhas do podio dos campeonatos, da mais nova para a mais velha. */
+function renderizarMedalhas(medalhas) {
+  $('perfil-medalhas-bloco').hidden = !medalhas.length;
+  const ouros = medalhas.filter((m) => m.posicao === 1).length;
+  $('perfil-medalhas-contagem').textContent = medalhas.length
+    ? `${medalhas.length}${ouros ? ` · ${ouros} de ouro` : ''}` : '';
+  const metal = { 1: 'Ouro', 2: 'Prata', 3: 'Bronze' };
+  $('perfil-medalhas').innerHTML = medalhas.map((m) => {
+    const tema = m.tema === 'natal' ? 'natal' : 'classica';
+    const data = new Date(m.quando).toLocaleDateString('pt-BR');
+    return `
+    <li class="perfil-medalha perfil-medalha--${m.posicao}${m.tema === 'natal' ? ' perfil-medalha--natal' : ''}" title="${escapar(m.nome)} · ${data}">
+      <img class="perfil-medalha__img" src="/img/copa/medalha-${tema}-${m.posicao}.svg" alt="" />
+      <span class="perfil-medalha__lugar">${metal[m.posicao] || ''} · ${m.posicao}º lugar</span>
+      <span class="perfil-medalha__nome">${escapar(m.nome)}</span>
+      <span class="perfil-medalha__data">${m.tipo === 'tradicional' ? 'Tradicional' : 'Copa'}${
+        m.inscritos ? ` · ${m.inscritos} jogadores` : ''} · ${data}</span>
+    </li>`;
+  }).join('');
 }
 
 /* ---------------------------- Painel de desempenho ---------------------------- *
@@ -1070,6 +1095,79 @@ function renderizarMelhores(jogadores) {
         <span class="melhor__numeros">${plural(j.vitorias, 'vitoria', 'vitorias')} · ${plural(j.partidas, 'partida', 'partidas')}</span>
       </li>`).join('')
     : '<li class="melhor melhor--vazio">Ninguem terminou uma partida ainda.</li>';
+}
+
+// A insignia mudou de mao: a sala inteira fica sabendo.
+socket.on('insignia:troca', (d = {}) => {
+  brindar(d.tipo === 'tomou'
+    ? `🏅 ${d.para} tomou a insignia de ${d.icone} ${d.nome}!`
+    : `🏅 ${d.para} ganhou a insignia de ${d.icone} ${d.nome}`);
+});
+
+/* ------------------------------- Insignias ------------------------------- */
+
+$('btn-abrir-insignias').addEventListener('click', abrirInsignias);
+$('btn-perfil-insignias').addEventListener('click', abrirInsignias);
+$('btn-voltar-insignias').addEventListener('click', () => mostrarTela('tela-lobby'));
+
+function abrirInsignias() {
+  mostrarTela('tela-insignias');
+  $('lista-insignias').innerHTML = '<li class="melhor melhor--vazio">Carregando...</li>';
+  $('insignias-resumo').textContent = '';
+  socket.emit('insignias:ver', { cliente: carteirinha() }, (dados) => {
+    if (!dados?.categorias) {
+      $('lista-insignias').innerHTML = '<li class="melhor melhor--vazio">Nao deu para carregar agora. Tente de novo.</li>';
+      return;
+    }
+    renderizarInsignias(dados);
+  });
+}
+
+
+/** Todas as categorias: as com dono primeiro (as minhas no topo), depois as livres. */
+function renderizarInsignias(dados) {
+  $('insignias-minimo').textContent = dados.minimoRodadas || 10;
+  const cats = [...dados.categorias].sort((a, b) => Boolean(b.dono?.eu) - Boolean(a.dono?.eu)
+    || Boolean(b.dono) - Boolean(a.dono));
+  const comDono = cats.filter((c) => c.dono);
+  const minhas = comDono.filter((c) => c.dono.eu).length;
+  $('insignias-resumo').textContent = `${comDono.length} de ${cats.length} categorias com dono`
+    + (minhas ? ` · voce tem ${plural(minhas, 'insignia', 'insignias')}` : '');
+
+  $('lista-insignias').innerHTML = cats.map((c) => {
+    if (!c.dono) {
+      return `
+      <li class="insignia insignia--livre">
+        <span class="insignia__icone">${c.icone}</span>
+        <span class="insignia__texto">
+          <span class="insignia__categoria">${escapar(c.nome)}</span>
+          <span class="insignia__dono">Sem dono</span>
+          <span class="insignia__melhores">Vai para quem chegar a ${dados.minimoRodadas || 10} perguntas nela</span>
+        </span>
+      </li>`;
+    }
+    const d = c.dono;
+    const detalhes = [
+      Number.isFinite(d.aproveitamento) ? `${d.aproveitamento.toLocaleString('pt-BR')}% de acerto (${d.rodadas})` : null,
+      d.trocas ? `tomada em ${dataCurta(d.desde)} · ja trocou de mao ${plural(d.trocas, 'vez', 'vezes')}` : `desde ${dataCurta(d.desde)}`
+    ].filter(Boolean).join(' · ');
+    return `
+      <li class="insignia${d.eu ? ' insignia--minha' : ''}">
+        <span class="insignia__icone">${c.icone}</span>
+        <span class="insignia__texto">
+          <span class="insignia__categoria">${escapar(c.nome)}</span>
+          <span class="insignia__dono">🏅 ${escapar(d.nickname)}${d.eu ? ' (voce)' : ''}</span>
+          <span class="insignia__melhores">${escapar(detalhes)}</span>
+        </span>
+      </li>`;
+  }).join('');
+}
+
+/** No perfil: so as insignias da pessoa, como chips. */
+function renderizarMinhasInsignias(minhas) {
+  $('perfil-insignias').innerHTML = minhas.length
+    ? minhas.map((i) => `<span class="minha-insignia" title="Desde ${new Date(i.desde).toLocaleDateString('pt-BR')}">🏅 ${i.icone} ${escapar(i.nome)}</span>`).join('')
+    : '<p class="perfil-explica">Voce ainda nao tem nenhuma. Para tomar uma, acerte uma pergunta que o dono dela errar.</p>';
 }
 
 // Conquista nova no meio do jogo: aparece na hora, uma de cada vez.
@@ -2599,11 +2697,14 @@ $('btn-iniciar').addEventListener('click', () => {
 function sairDaSala() {
   // Sair no botao e de proposito: a aba esquece a sala e nao tenta voltar.
   salaLembrada.esquecer();
+  const doCampeonato = Boolean(estado.sala?.config?.competitivo && estado.campeonato);
   socket.emit('sala:sair', {}, () => {
     estado.eu = null;
     estado.sala = null;
     pararAnimacao();
-    mostrarTela('tela-lobby');
+    // Saindo de uma partida do campeonato, volta para a chave dele.
+    if (doCampeonato) renderizarCampeonato();
+    mostrarTela(doCampeonato ? 'tela-campeonato' : 'tela-lobby');
   });
 }
 
@@ -3037,6 +3138,8 @@ socket.on('rodada:pergunta', (dados) => {
   mostrarTela('tela-jogo');
 
   estado.acertou = false;
+  // Rodada de lista: o microfone manda cada item falado.
+  estado.rodadaLista = (dados.necessarias || 1) > 1 || Boolean(dados.livre);
 
   // Rodada de clicar numa alternativa (Alternativas, Qual e a musica): nao ha o
   // que escrever, entao o chat some e o teclado do celular fecha.
@@ -3174,6 +3277,7 @@ socket.on('rodada:pergunta', (dados) => {
 
   // Cante o refrao: o botao do microfone, e o relogio ate o refrao.
   mostrarCante(dados.cante);
+  montarLetraCante(dados.cante);
   if (dados.cante) inputChat.placeholder = 'Aperte 🎤 Cantar quando souber. Aqui e so conversa…';
 
   // Presente Grego: o leilao acabou, a pergunta abriu para a mesa inteira e
@@ -5295,12 +5399,16 @@ function medirPergunta() {
 new MutationObserver(medirPergunta).observe(textoPergunta, { childList: true, characterData: true, subtree: true });
 medirPergunta();
 
-function enviarDoChat() {
+function enviarDoChat(depois) {
   const texto = inputChat.value.trim();
-  if (!texto || inputChat.disabled) return;
+  if (!texto || inputChat.disabled) {
+    if (typeof depois === 'function') depois(null);
+    return;
+  }
   inputChat.value = '';
 
   socket.emit('sala:palpite', { texto }, (resposta) => {
+    if (typeof depois === 'function') depois(resposta);
     if (!resposta) return;
     if (resposta.erro) return avisoParticular(resposta.erro);
 
@@ -5414,6 +5522,8 @@ const Reconhecedor = window.SpeechRecognition || window.webkitSpeechRecognition 
 
 function mostrarCante(info) {
   pararGravacao();
+  // Um microfone por vez: o do Cante o refrao tem a vez.
+  if (info) pararDitado();
   const caixa = $('cante');
   estado.cante = info ? { ...info, tentei: false, vez: null } : null;
   caixa.hidden = !info || souTela();
@@ -5434,7 +5544,98 @@ function congelarMusicaCante() {
   if (estado.musica) estado.musica.limite = Math.max(0, musicaDecorrida() - 0.01);
   $('tocador').classList.add('acabou');
   $('tocador-aviso').textContent = 'Parou no refrao';
+  pararLetraCante();
 }
+
+/*
+ * A letra do trecho, linha a linha: cada linha entra inteira quando comeca a
+ * ser cantada e empurra as de cima (a letra sobe, animada). A linha da vez
+ * fica em negrito. Na pausa entra a frase do refrao em *; no resultado, a
+ * frase aparece no lugar. Sem transcricao no servidor (`trecho` null), so a
+ * frase em * na pausa.
+ */
+// A linha entra um pouco antes da primeira palavra, para dar tempo de ler.
+const LINHA_ANTES_MS = 150;
+// Quantas linhas ficam na caixa; as de cima saem.
+const LINHAS_NA_CAIXA = 6;
+
+function montarLetraCante(info) {
+  const caixa = $('cante-letra');
+  caixa.innerHTML = '';
+  estado.letraCante = info
+    ? { linhas: info.trecho || [], mascara: info.mascara || '', mostradas: 0, parou: false, refrao: null }
+    : null;
+  // Com letra, a caixa ja aparece vazia: a primeira linha nao empurra a tela.
+  caixa.hidden = !(info && info.trecho && info.trecho.length);
+  if (info) desenharLetraCante();
+}
+
+/** A musica parou: as linhas que ja comecaram, e a frase do refrao em *. */
+function pararLetraCante() {
+  const l = estado.letraCante;
+  if (!l || l.parou) return;
+  desenharLetraCante();
+  l.parou = true;
+  if (l.mascara) l.refrao = entrarLinha(l.mascara, 'cante-letra__refrao');
+}
+
+/** No resultado: a frase do refrao aparece no lugar dos *. */
+function revelarLetraCante(frase) {
+  const l = estado.letraCante;
+  if (!l || !frase) return;
+  pararLetraCante();
+  if (!l.refrao) l.refrao = entrarLinha(frase, 'cante-letra__refrao');
+  l.refrao.textContent = frase;
+  l.refrao.classList.add('cante-letra__refrao--aberto');
+}
+
+/** Quanto do trecho ja tocou, em ms: o tocador, ou o relogio da sala se ele nao toca. */
+function msDaLetra() {
+  const m = estado.musica;
+  if (!m) return 0;
+  const player = $('tocador-audio');
+  const s = player && !player.paused ? player.currentTime - m.inicio : musicaDecorrida();
+  return Math.max(0, s * 1000);
+}
+
+/** Entra cada linha cuja vez chegou. */
+function desenharLetraCante() {
+  const l = estado.letraCante;
+  if (!l || l.parou) return;
+  const ms = msDaLetra();
+  while (l.mostradas < l.linhas.length && l.linhas[l.mostradas][0].t <= ms + LINHA_ANTES_MS) {
+    entrarLinha(l.linhas[l.mostradas].map((w) => w.p).join(' '));
+    l.mostradas++;
+  }
+}
+
+/** Uma linha nova embaixo, em negrito; a letra sobe para abrir lugar. */
+function entrarLinha(texto, classe) {
+  const caixa = $('cante-letra');
+  let rolo = caixa.firstElementChild;
+  if (!rolo) { rolo = criar('div', 'cante-letra__rolo'); caixa.appendChild(rolo); }
+  caixa.hidden = false;
+  const antes = rolo.querySelector('.cante-letra__linha--atual');
+  if (antes) antes.classList.remove('cante-letra__linha--atual');
+  const div = criar('div', `cante-letra__linha cante-letra__linha--atual${classe ? ` ${classe}` : ''}`);
+  div.textContent = texto;
+  rolo.appendChild(div);
+  // O rolo comeca uma linha abaixo e desliza para o lugar: a letra sobe.
+  const altura = div.offsetHeight;
+  rolo.style.transition = 'none';
+  rolo.style.transform = `translateY(${altura}px)`;
+  void rolo.offsetHeight;
+  rolo.style.transition = '';
+  rolo.style.transform = '';
+  while (rolo.children.length > LINHAS_NA_CAIXA) rolo.firstElementChild.remove();
+  return div;
+}
+
+// Enquanto a musica toca, a letra acompanha.
+setInterval(() => {
+  const l = estado.letraCante;
+  if (l && !l.parou && l.linhas.length && estado.musica) desenharLetraCante();
+}, 50);
 
 $('cante-botao').addEventListener('click', () => {
   const c = estado.cante;
@@ -5449,9 +5650,9 @@ $('cante-botao').addEventListener('click', () => {
       $('cante-botao').disabled = Boolean(estado.cante && (estado.cante.tentei || estado.cante.vez));
       return;
     }
-    // Para de ouvir antes do fim da vez: sobra tempo para o navegador entregar
-    // o ultimo pedaco (ESPERA_FIM_CANTO) e o texto chegar ao servidor.
-    estado.gravacao && (estado.gravacao.ateMs = Date.now() + (r.duracaoMs || 15000) - ESPERA_FIM_CANTO - 1000);
+    // Ouve a vez inteira: depois dela o servidor ainda espera o texto alguns
+    // segundos (MS_ESPERA_TEXTO_CANTE), tempo do navegador transcrever.
+    estado.gravacao && (estado.gravacao.ateMs = Date.now() + (r.duracaoMs || 15000) - 500);
   });
 });
 
@@ -5459,8 +5660,10 @@ $('cante-pronto').addEventListener('click', () => enviarCanto());
 
 // Quanto esperar o navegador entregar o fim do canto depois de mandar parar.
 // O reconhecimento manda o texto alguns instantes depois da voz, e no celular
-// as vezes so quando para: cortar na hora (abort) jogava esse texto fora.
-const ESPERA_FIM_CANTO = 2000;
+// as vezes so quando para: cortar na hora (abort) jogava esse texto fora. O
+// Firefox transcreve no proprio computador e leva segundos. Quem entrega antes
+// (o onend chega) manda na hora. Fica abaixo da espera do servidor (8s).
+const ESPERA_FIM_CANTO = 7000;
 
 // Erros do reconhecimento que nao passam tentando de novo: a pessoa escreve.
 const ERROS_VOZ = {
@@ -5523,7 +5726,7 @@ function comecarGravacao(lingua) {
     // nada foi ouvido, volta a ouvir.
     if (Date.now() < g.ateMs) {
       g.antes = g.finais;
-      try { rec.start(); } catch (_) { /* ja ligado */ }
+      try { rec.start(); g.ligado = true; } catch (_) { /* ja ligado */ }
     } else {
       mandarCanto(g);
     }
@@ -5531,7 +5734,8 @@ function comecarGravacao(lingua) {
   g.relogio = setInterval(() => {
     if (Date.now() >= g.ateMs) enviarCanto();
   }, 250);
-  try { rec.start(); } catch (_) { return false; }
+  // Ligado desde o start(): nem todo navegador avisa com onstart.
+  try { rec.start(); g.ligado = true; } catch (_) { return false; }
   $('cante').classList.add('cante--gravando');
   return true;
 }
@@ -5561,7 +5765,7 @@ function enviarCanto() {
   clearInterval(g.relogio);
   $('cante-pronto').hidden = true;
   $('cante').classList.remove('cante--gravando');
-  $('cante-status').textContent = 'Conferindo…';
+  $('cante-status').textContent = 'Transcrevendo o que voce cantou…';
   if (!g.ligado) return mandarCanto(g);
   g.espera = setTimeout(() => mandarCanto(g), ESPERA_FIM_CANTO);
   try { g.rec.stop(); } catch (_) { mandarCanto(g); }
@@ -5579,6 +5783,135 @@ function mandarCanto(g) {
     if (r.erro) $('cante-status').textContent = r.erro;
   });
 }
+
+/* ------------------------- Responder falando ------------------------- *
+ *
+ * O botao 🎤 do chat: enquanto ligado, cada frase que o navegador transcreve
+ * vai como resposta, do mesmo jeito que se tivesse sido digitada. Nas
+ * rodadas de lista da para ir falando uma atras da outra, com uma pausa entre
+ * elas. So manda com a pergunta aberta: fora dela o que se fala nao vai para
+ * o chat. Navegador que nao transcreve voz nem mostra o botao.
+ */
+
+const botaoMic = $('chat-mic');
+const ditado = { rec: null, ligado: false, fila: [], enviando: false };
+// A pausa anti-spam do chat no servidor e de 350 ms.
+const INTERVALO_DITADO = 400;
+
+botaoMic.hidden = !Reconhecedor;
+botaoMic.addEventListener('mousedown', (e) => e.preventDefault());
+botaoMic.addEventListener('click', () => (ditado.ligado ? pararDitado() : comecarDitado()));
+
+/** Pode mandar o que foi falado agora? */
+const ditadoValendo = () => estado.emRodada && !inputChat.disabled && !estado.cante
+  && !document.documentElement.classList.contains('so-alternativas');
+
+function comecarDitado() {
+  if (!Reconhecedor || ditado.ligado) return;
+  // O microfone abre aqui, no toque: fora dele o navegador pode recusar.
+  const rec = new Reconhecedor();
+  rec.lang = 'pt-BR';
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  ditado.rec = rec;
+  ditado.ligado = true;
+  botaoMic.classList.add('chat__mic--ligado');
+  botaoMic.setAttribute('aria-pressed', 'true');
+  inputChat.dataset.placeholderAntes = inputChat.placeholder;
+  inputChat.placeholder = 'Ouvindo… fale a resposta';
+
+  rec.onresult = (ev) => {
+    let parcial = '';
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      const t = ev.results[i][0].transcript.trim();
+      if (ev.results[i].isFinal) {
+        if (t && ditadoValendo()) ditarResposta(t);
+      } else {
+        parcial += ' ' + t;
+      }
+    }
+    // O que ainda esta sendo ouvido aparece no campo, sem mandar.
+    if (ditadoValendo()) inputChat.value = parcial.trim();
+  };
+  rec.onerror = (ev) => {
+    const motivo = ERROS_VOZ[ev.error];
+    if (!motivo) return; // silencio, cancelado: o onend religa
+    pararDitado();
+    avisoParticular(`${motivo}. Escreva a resposta no chat.`);
+    if (ev.error === 'service-not-allowed' || ev.error === 'language-not-supported') botaoMic.hidden = true;
+  };
+  // O navegador desliga sozinho depois de um silencio (o celular, toda hora):
+  // enquanto o botao estiver ligado, volta a ouvir.
+  rec.onend = () => {
+    if (!ditado.ligado || ditado.rec !== rec) return;
+    setTimeout(() => {
+      if (!ditado.ligado || ditado.rec !== rec) return;
+      try { rec.start(); } catch (_) { /* ja ligado */ }
+    }, 150);
+  };
+  try {
+    rec.start();
+  } catch (_) {
+    pararDitado();
+    avisoParticular('Nao deu para ligar o microfone. Escreva a resposta no chat.');
+  }
+}
+
+function pararDitado() {
+  const rec = ditado.rec;
+  ditado.ligado = false;
+  ditado.rec = null;
+  ditado.fila = [];
+  botaoMic.classList.remove('chat__mic--ligado');
+  botaoMic.setAttribute('aria-pressed', 'false');
+  if (inputChat.dataset.placeholderAntes !== undefined) {
+    if (inputChat.placeholder === 'Ouvindo… fale a resposta') inputChat.placeholder = inputChat.dataset.placeholderAntes;
+    delete inputChat.dataset.placeholderAntes;
+  }
+  if (rec) { try { rec.abort(); } catch (_) { /* ja parado */ } }
+}
+
+/**
+ * Uma frase falada vira resposta. Nas rodadas de lista, "Argentina, Chile e
+ * Peru" dito de uma vez vai em pedacos, um item por mensagem. Se nenhum
+ * pedaco valer, vai a frase inteira (o item pode ter "e" no nome, como
+ * "Trinidad e Tobago"). Fora das listas a frase vai como foi falada: cada
+ * palpite errado gasta uma das chances da pergunta.
+ */
+function ditarResposta(frase) {
+  const pedacos = estado.rodadaLista
+    ? frase.split(/\s*,\s*|\s+e\s+/i).map((p) => p.trim()).filter(Boolean)
+    : [];
+  if (pedacos.length > 1) {
+    const grupo = { valeu: false };
+    pedacos.forEach((texto, i) => ditado.fila.push({ texto, grupo, ultimo: i === pedacos.length - 1, inteira: frase }));
+  } else {
+    ditado.fila.push({ texto: frase });
+  }
+  if (!ditado.enviando) proximoDitado();
+}
+
+const VALEU = new Set(['certo', 'item', 'saga']);
+
+function proximoDitado() {
+  const item = ditado.fila.shift();
+  if (!item || !ditadoValendo()) {
+    ditado.enviando = false;
+    ditado.fila = [];
+    return;
+  }
+  ditado.enviando = true;
+  inputChat.value = item.texto;
+  enviarDoChat((resposta) => {
+    if (item.grupo && resposta && VALEU.has(resposta.veredito)) item.grupo.valeu = true;
+    if (item.grupo && item.ultimo && !item.grupo.valeu) ditado.fila.unshift({ texto: item.inteira });
+    setTimeout(proximoDitado, INTERVALO_DITADO);
+  });
+}
+
+// Saiu da partida: o microfone desliga.
+socket.on('jogo:fim', () => pararDitado());
 
 socket.on('cante:vez', (dados) => {
   const c = estado.cante;
@@ -5658,6 +5991,7 @@ socket.on('rodada:resultado', (dados) => {
   revelarSenso(dados.senso);
   $('escalada').hidden = true;
   mostrarCante(null);
+  revelarLetraCante(dados.cante && dados.cante.frase);
   // Fim da rodada do Carrossel: a fila some e o chat volta para todos.
   if (estado.carrossel) {
     $('carrossel').hidden = true;
@@ -5769,6 +6103,84 @@ socket.on('rodada:resultado', (dados) => {
   renderizarPlacar(dados.placar);
 });
 
+/* ------------------------------ Atividade ------------------------------ *
+ *
+ * O que acontece com a aba durante a partida (perdeu o foco, voltou, copiou,
+ * colou, menu, selecao) vai para o servidor. Nada e impedido.
+ */
+
+const atividade = { fora: null, selecao: '', espera: null };
+
+function enviarAtividade(tipo, extra = {}) {
+  if (!estado.sala) return;
+  socket.emit('sala:atividade', { tipo, ...extra });
+}
+
+function alvoDe(no) {
+  const el = no && (no.nodeType === 1 ? no : no.parentElement);
+  if (!el || !el.closest) return 'outro';
+  if (el.closest('#pergunta-imagem, #pergunta-figura')) return 'imagem';
+  if (el.closest('#pergunta-texto, .pergunta__texto, #pergunta-categoria')) return 'pergunta';
+  if (el.closest('.opcao, .opcoes, [class*="alternativa"]')) return 'opcoes';
+  if (el.closest('.chat')) return 'chat';
+  return 'outro';
+}
+
+function saiuDaTela(como) {
+  if (atividade.fora) return;
+  atividade.fora = Date.now();
+  enviarAtividade('saiu', { como });
+}
+
+function voltouParaTela() {
+  if (!atividade.fora) return;
+  const duracaoMs = Date.now() - atividade.fora;
+  atividade.fora = null;
+  enviarAtividade('voltou', { duracaoMs });
+}
+
+window.addEventListener('blur', () => saiuDaTela('janela'));
+window.addEventListener('focus', voltouParaTela);
+document.addEventListener('visibilitychange', () => (document.hidden ? saiuDaTela('aba') : voltouParaTela()));
+
+for (const [evento, tipo] of [['copy', 'copiou'], ['cut', 'recortou']]) {
+  document.addEventListener(evento, () => {
+    const sel = document.getSelection();
+    enviarAtividade(tipo, { alvo: alvoDe(sel && sel.anchorNode), tamanho: sel ? String(sel).length : 0 });
+  });
+}
+document.addEventListener('paste', (e) => {
+  const texto = e.clipboardData ? e.clipboardData.getData('text') : '';
+  enviarAtividade('colou', { alvo: alvoDe(e.target), tamanho: texto.length });
+});
+document.addEventListener('contextmenu', (e) => enviarAtividade('menu', { alvo: alvoDe(e.target) }));
+document.addEventListener('dragstart', (e) => enviarAtividade('arrastou', { alvo: alvoDe(e.target) }));
+document.addEventListener('selectionchange', () => {
+  clearTimeout(atividade.espera);
+  atividade.espera = setTimeout(() => {
+    const sel = document.getSelection();
+    const texto = sel ? String(sel).trim() : '';
+    if (!texto || texto === atividade.selecao) return;
+    atividade.selecao = texto;
+    const alvo = alvoDe(sel.anchorNode);
+    // Selecionar o que se digita no chat e normal.
+    if (alvo !== 'chat' && alvo !== 'outro') enviarAtividade('selecionou', { alvo, tamanho: texto.length });
+  }, 700);
+});
+document.addEventListener('keyup', (e) => {
+  if (e.key === 'PrintScreen') enviarAtividade('print');
+});
+document.addEventListener('keydown', (e) => {
+  const k = (e.key || '').toUpperCase();
+  const ctrl = e.ctrlKey || e.metaKey;
+  let detalhe = null;
+  if (k === 'F12') detalhe = 'F12';
+  else if (ctrl && e.shiftKey && ['I', 'J', 'C'].includes(k)) detalhe = `Ctrl+Shift+${k}`;
+  else if (ctrl && k === 'U') detalhe = 'Ctrl+U';
+  else if (e.metaKey && e.shiftKey && k === 'S') detalhe = 'Win+Shift+S';
+  if (detalhe) enviarAtividade('tecla', { detalhe });
+});
+
 /* ---------------------------- Placar lateral ---------------------------- */
 
 function renderizarPlacar(placar) {
@@ -5798,6 +6210,7 @@ function renderizarPlacar(placar) {
       <span class="placar__pos">${posicao + 1}º</span>
       <span class="placar__avatar">${jogador.avatar}</span>
       <span class="placar__nome">${escapar(jogador.nickname)}</span>
+      ${seloDeInsignias(jogador.insignias)}
       ${jogador.equipeIcone
         ? `<span class="placar__equipe" title="${escapar(jogador.equipeNome || '')}">${jogador.equipeIcone}</span>`
         : ''}
@@ -5806,6 +6219,14 @@ function renderizarPlacar(placar) {
   });
 
   if (antes.size) animarClassificacao(lista, antes);
+}
+
+/** As insignias de quem esta no placar: o icone de cada categoria em que a pessoa e a melhor. */
+function seloDeInsignias(ids) {
+  if (!ids || !ids.length) return '';
+  const cats = ids.map(categoriaDe);
+  const titulo = `Insignia de ${cats.map((c) => c.nome).join(', ')}`;
+  return `<span class="placar__insignias" title="${escapar(titulo)}" aria-label="${escapar(titulo)}">🏅${cats.map((c) => c.icone).join('')}</span>`;
 }
 
 /**
@@ -5857,6 +6278,7 @@ socket.on('jogo:fim', (dados) => {
   pararAnimacao();
   estado.emRodada = false;
   renderizarFim(dados.placar, dados.metaPontos, dados.rodadas);
+  $('fim-aviso').hidden = !dados.aviso;
   mostrarTela('tela-fim');
 });
 
@@ -5911,6 +6333,10 @@ function renderizarFim(placar, meta, rodadas) {
   $('btn-novo-jogo').hidden = !souLider;
   $('btn-fim-regras').hidden = !souLider;
   $('fim-espera').hidden = souLider;
+  // Partida de campeonato: nada de jogar de novo, a chave segue sozinha.
+  const competitivo = Boolean(config && config.competitivo);
+  $('fim-espera').textContent = competitivo ? 'Voltando para o campeonato…' : 'Aguardando o lider…';
+  $('btn-fim-sair').textContent = competitivo ? 'Ver o campeonato' : 'Voltar ao inicio';
 }
 
 $('btn-novo-jogo').addEventListener('click', () => {
@@ -6027,7 +6453,8 @@ socket.on('sala:pausa', ({ pausado, por, modo } = {}) => aplicarPausa(Boolean(pa
  * `rodada:categoria` preenche o resto sozinho.
  */
 function abrirTelaDaSala(sala) {
-  if (sala.estado === 'lobby') {
+  // A sala da partida do campeonato nao tem saguao: comeca sozinha.
+  if (sala.estado === 'lobby' && !sala.config.competitivo) {
     renderizarSala();
     return mostrarTela('tela-sala');
   }
@@ -6046,7 +6473,9 @@ function abrirTelaDaSala(sala) {
   escreverModo();
   $('pergunta-categoria-icone').textContent = '⏳';
   $('pergunta-categoria-nome').textContent = 'Entrando';
-  $('pergunta-texto').textContent = 'Voce entra na proxima rodada.';
+  $('pergunta-texto').textContent = sala.estado === 'lobby'
+    ? 'A partida ja vai comecar. Esperando os jogadores entrarem…'
+    : 'Voce entra na proxima rodada.';
   $('pergunta-texto').classList.add('pergunta__texto--segredo', 'pergunta__texto--celular');
   $('presente').hidden = true;
   renderizarPlacar(sala.jogadores);
@@ -6076,7 +6505,9 @@ socket.on('sala:estado', (sala) => {
   }
   const editando = estado.editandoSala;
 
-  if (sala.estado === 'lobby') {
+  if (sala.estado === 'lobby' && sala.config.competitivo) {
+    renderizarPlacar(sala.jogadores);
+  } else if (sala.estado === 'lobby') {
     renderizarSala();
     if (anterior !== 'lobby' && !editando) {
       pararAnimacao();

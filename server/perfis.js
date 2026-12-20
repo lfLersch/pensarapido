@@ -284,7 +284,9 @@ function perfilVazio() {
     historico: [],
     // Categorias medidas desde a ultima foto: entram na proxima.
     mexidas: [],
-    conquistas: {} // id -> quando foi alcançada (ms)
+    conquistas: {}, // id -> quando foi alcançada (ms)
+    // Do podio dos campeonatos: { campeonato, nome, tipo, tema, posicao, inscritos, quando }.
+    medalhas: []
   };
 }
 
@@ -310,6 +312,7 @@ function normalizarPerfil(bruto) {
   p.geral = tinhaGeral ? normalizarFicha(bruto.geral) : geralDasCategorias(p.porCategoria);
   if (!Array.isArray(p.historico)) p.historico = [];
   if (!Array.isArray(p.mexidas)) p.mexidas = [];
+  if (!Array.isArray(p.medalhas)) p.medalhas = [];
   return p;
 }
 
@@ -563,6 +566,29 @@ function fimDePartida(cliente, nickname, fim) {
   return conferirConquistas(p);
 }
 
+/**
+ * Medalha do podio de um campeonato. Uma por campeonato: chamar de novo com
+ * o mesmo (o mesmo codigo e a mesma hora de fim) nao duplica.
+ */
+function darMedalha(cliente, nickname, medalha) {
+  if (!cliente || !medalha) return null;
+  const chave = chaveDe(cliente);
+  const p = perfilDe(chave, nickname);
+  if (p.medalhas.some((m) => m.campeonato === medalha.campeonato && m.quando === medalha.quando)) return null;
+  const nova = {
+    campeonato: String(medalha.campeonato || ''),
+    nome: String(medalha.nome || '').slice(0, 60),
+    tipo: medalha.tipo === 'tradicional' ? 'tradicional' : 'copa',
+    tema: medalha.tema === 'natal' ? 'natal' : 'classico',
+    posicao: Math.max(1, Math.min(3, Number(medalha.posicao) || 3)),
+    inscritos: Number(medalha.inscritos) || 0,
+    quando: Number(medalha.quando) || Date.now()
+  };
+  p.medalhas.push(nova);
+  marcar(chave);
+  return nova;
+}
+
 /* --------------------------------- Contas --------------------------------- */
 
 const SOMAM = ['partidas', 'vitorias', 'acertos', 'pontos', 'relampagos', 'primeiros', 'dificeis'];
@@ -590,6 +616,9 @@ function somar(para, de) {
     .sort((a, b) => a.quando - b.quando)
     .slice(-MAX_HISTORICO);
   for (const id of de.mexidas) if (!para.mexidas.includes(id)) para.mexidas.push(id);
+  for (const m of de.medalhas || []) {
+    if (!para.medalhas.some((x) => x.campeonato === m.campeonato && x.quando === m.quando)) para.medalhas.push(m);
+  }
 }
 
 /**
@@ -600,11 +629,13 @@ function somar(para, de) {
  * Um navegador que estava em OUTRA conta só troca de conta: o perfil daquela
  * continua dela.
  */
-function entrarComConta(cliente, conta, nome) {
+function entrarComConta(cliente, conta, nome, { dono = false } = {}) {
   if (!cliente || !conta) return [];
   const antes = vinculos.get(cliente);
   const destino = perfilDe(conta);
   if (nome) destino.nomeConta = nome;
+  // O dono do jogo (o index.js confere o e-mail do Google): so ele cria campeonato.
+  if (dono) destino.dono = true;
 
   if (antes !== conta) {
     const solto = antes ? null : perfis.get(cliente);
@@ -618,6 +649,13 @@ function entrarComConta(cliente, conta, nome) {
   }
   marcar(conta);
   return conferirConquistas(destino);
+}
+
+/** Esta carteirinha esta ligada a conta do dono do jogo? */
+function ehDono(cliente) {
+  const conta = cliente ? vinculos.get(cliente) : null;
+  const p = conta ? perfis.get(conta) : null;
+  return Boolean(p && p.dono);
 }
 
 /** Desliga a carteirinha da conta: o navegador volta a jogar sem login, do zero. */
@@ -689,6 +727,8 @@ function verPerfil(cliente) {
     .sort((a, b) => a.provisoria - b.provisoria || b.nota - a.nota || b.rodadas - a.rodadas);
   return {
     conta: conta ? { nome: p.nomeConta || p.nickname || '' } : null,
+    // A tela mostra o "Criar campeonato" so para o dono. Quem decide e o servidor.
+    dono: Boolean(conta && p.dono),
     nickname: p.nickname,
     partidas: p.partidas,
     vitorias: p.vitorias,
@@ -702,6 +742,8 @@ function verPerfil(cliente) {
     },
     desempenho,
     destaques: destaquesDe(desempenho),
+    // A mais nova primeiro.
+    medalhas: [...p.medalhas].sort((a, b) => b.quando - a.quando),
     // Secretas ate sair: sem nome, sem regra, nem o id (que ja entregaria a regra).
     conquistas: CONQUISTAS.map((c) => (p.conquistas[c.id]
       ? { ...publica(c), quando: p.conquistas[c.id] }
@@ -724,12 +766,25 @@ function melhores(limite = 10) {
     }));
 }
 
+/**
+ * Quem ja jogou esta categoria: a chave do perfil, o nickname e as rodadas
+ * medidas nela (as mesmas da nota). E daqui que as insignias tiram o melhor.
+ */
+function fichasDaCategoria(categoria) {
+  const lista = [];
+  for (const [chave, p] of perfis) {
+    const c = p.porCategoria[categoria];
+    if (c && c.rodadas > 0) lista.push({ chave, nickname: p.nickname, rodadas: c.rodadas, acertos: c.acertos, nota: c.nota });
+  }
+  return lista;
+}
+
 const pronto = carregar();
 process.on('exit', () => { if (pendente && !banco.ativo()) gravarArquivo(); });
 
 module.exports = {
-  anotarRodada, fimDePartida, verPerfil, melhores, salvar, pronto, entrarComConta, sairDaConta,
+  anotarRodada, fimDePartida, darMedalha, verPerfil, melhores, salvar, pronto, entrarComConta, sairDaConta, ehDono,
   CONQUISTAS, MS_RELAMPAGO, MS_GATILHO, MS_ULTIMO_SEGUNDO, DIF_MUITO_DIFICIL, horaDeBrasilia,
   chanceDeAcerto, novaNota, NOTA_INICIAL, ESCALA_NOTA, RODADAS_PARA_NOTA, MAX_HISTORICO,
-  notaEfetiva, notaEfetivaDe, normalizarPerfil
+  notaEfetiva, notaEfetivaDe, normalizarPerfil, chaveDe, fichasDaCategoria
 };

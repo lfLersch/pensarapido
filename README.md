@@ -187,6 +187,26 @@ tratados direto no campo. Enter no meio de uma composição de verdade
 > como "quase". Numa resposta de 10 letras, 1 letra errada dá exatamente 10% e
 > cai no "quase". Para aceitar esse caso, troque `<` por `<=` em `LIMITE_CERTO`.
 
+### Responder falando
+
+O chat tem o botão **🎤**: ligado, cada frase que o navegador transcreve vai
+como resposta, igual a uma digitada. Ajuda no celular e nas rodadas de lista,
+em que dá para ir falando um item atrás do outro, com uma pausa entre eles.
+
+- Só manda com a pergunta aberta e o campo liberado: fora dela, o que se fala
+  não vai para o chat. O que ainda está sendo ouvido aparece no campo.
+- Numa rodada de lista, "Argentina, Chile e Peru" dito de uma vez vai em
+  pedaços, um item por mensagem; se nenhum valer, vai a frase inteira (para
+  itens como "Trinidad e Tobago").
+- Cada palpite errado gasta chance, como digitado: conversa perto do
+  microfone também conta.
+- Usa o reconhecimento de voz do navegador (`SpeechRecognition`): Chrome,
+  Edge e Samsung Internet no Android e Safari no iPhone. Onde ele não existe
+  (Firefox), o botão não aparece. O celular desliga o reconhecimento no
+  silêncio, e o botão religa sozinho enquanto estiver ligado.
+- Microfone recusado: o botão desliga e um aviso pede para escrever.
+- O Cante o refrão tem o microfone dele: quando ele abre, o do chat desliga.
+
 ### Cinco chances por pergunta
 
 No **Modo Tempo** e na **Escalada**, cada pessoa pode errar **5 vezes por
@@ -1330,6 +1350,35 @@ conquista na próxima rodada que jogar.
 Quem entra sem carteirinha (navegador muito antigo) joga normalmente, só não
 acumula perfil.
 
+### Insígnias por categoria
+
+Cada categoria tem **uma insígnia**, e só uma pessoa tem cada uma
+([`server/insignias.js`](server/insignias.js)).
+
+- **Largada:** quando o servidor sobe, a insígnia de cada categoria vai para
+  quem tem o **melhor aproveitamento** nela (acertos ÷ rodadas medidas), entre
+  quem tem **10 rodadas ou mais**. Empate: mais rodadas, depois maior nota.
+  Categoria em que ninguém tem 10 rodadas fica sem dono até alguém chegar lá
+  (na primeira rodada dela que terminar).
+- **Troca de mão:** numa rodada da categoria em que o dono **erra** e um
+  adversário **acerta**, a insígnia vai para o adversário (o primeiro a
+  acertar, se foram vários). Quem toma não precisa das 10 rodadas.
+- Contam as **mesmas rodadas da nota** (Modo Tempo e Escalada, só quem viu a
+  pergunta abrir). Dono fora da rodada não perde nada.
+- O placar mostra 🏅 com o ícone de cada categoria de quem tem insígnia; a
+  troca vira aviso no chat e um brinde na tela (`insignia:troca`).
+- **Onde ver:** o saguão tem o botão **Insígnias das categorias**, com o dono
+  de cada uma, o aproveitamento dele na categoria, desde quando a tem e
+  quantas vezes ela já trocou de mão (as suas no topo, as sem dono por último).
+  O perfil mostra só as suas. `GET /api/insignias` traz o mesmo quadro e os 3
+  melhores em aproveitamento de cada categoria.
+- **Depois da largada, nada recalcula pela porcentagem:** quem tem a insígnia
+  só a perde errando uma pergunta que um adversário acerta. Reiniciar ou
+  publicar uma versão nova não mexe nos donos.
+- O dono é guardado pela chave do perfil: quem liga a conta do Google depois
+  continua dono. Com banco, mora na tabela `insignias`; sem banco, em
+  `server/dados/insignias.json`.
+
 ### Nota por categoria
 
 Cada categoria tem uma nota de 0 a 100, na **mesma escala da dificuldade**
@@ -1491,7 +1540,7 @@ Render o disco zera a cada deploy**. Com a variável **`DATABASE_URL`**, os mesm
 dados vão para um **Postgres** (Supabase, Neon ou outro) e voltam em cada subida.
 
 **As tabelas se criam sozinhas** quando o servidor sobe (`perguntas_usos`,
-`perguntas_stats`, `jogadores`, `vinculos` e `senso_respostas`), então não há SQL para rodar no painel. A conexão fica em
+`perguntas_stats`, `jogadores`, `vinculos`, `senso_respostas` e `insignias`), então não há SQL para rodar no painel. A conexão fica em
 [`server/banco.js`](server/banco.js).
 
 Na mesma subida o servidor liga o **RLS** (Row-Level Security) em todas, sem
