@@ -55,7 +55,10 @@
       </div>
 
       <button class="btn btn--fantasma btn--bloco perfil-atalho" type="button" id="btn-abrir-perfil">
-        <span class="btn__icone">🏅</span> Meu perfil e conquistas
+        <span class="btn__icone">👤</span> Meu perfil e conquistas
+      </button>
+      <button class="btn btn--fantasma btn--bloco perfil-atalho perfil-atalho--junto" type="button" id="btn-abrir-insignias">
+        <span class="btn__icone">🏅</span> Insignias das categorias
       </button>
       <button class="btn btn--fantasma btn--bloco perfil-atalho perfil-atalho--junto" type="button" id="btn-abrir-estatisticas">
         <span class="btn__icone">📊</span> Estatisticas das perguntas
@@ -122,16 +125,33 @@
       <h3 class="salas__titulo perfil-secao">Conquistas <span id="perfil-contagem"></span></h3>
       <ul class="conquistas" id="perfil-conquistas"></ul>
 
-      <h3 class="salas__titulo perfil-secao">Insignias <span id="perfil-insignias-contagem"></span></h3>
-      <p class="perfil-explica">
-        Cada categoria tem uma insignia, e so uma pessoa tem cada uma. Ela comeca com quem tem o melhor
-        aproveitamento na categoria (com 10 rodadas ou mais). Numa rodada da categoria em que o dono erra e
-        um adversario acerta, a insignia passa para o adversario.
-      </p>
-      <ul class="insignias" id="perfil-insignias"></ul>
+      <h3 class="salas__titulo perfil-secao">Minhas insignias</h3>
+      <div class="minhas-insignias" id="perfil-insignias"></div>
+      <button class="btn btn--fantasma" type="button" id="btn-perfil-insignias">🏅 Ver todas as insignias</button>
 
       <h3 class="salas__titulo perfil-secao">Quem mais venceu</h3>
       <ol class="melhores" id="perfil-melhores"></ol>
+    </div>
+  </section>
+
+  <!-- ======================= 1A1. INSIGNIAS ======================= -->
+  <section class="tela" id="tela-insignias">
+    <div class="caixa caixa--media">
+      <div class="topo-tela">
+        <button class="btn btn--fantasma btn--icone" id="btn-voltar-insignias" aria-label="Voltar">←</button>
+        <div>
+          <h2 class="titulo">Insignias</h2>
+          <p class="subtitulo">Uma por categoria, e so uma pessoa tem cada uma.</p>
+        </div>
+      </div>
+      <p class="perfil-explica insignias-regra">
+        A insignia so muda de dono numa pergunta da categoria em que <strong>quem tem a insignia erra e um
+        adversario acerta</strong>: ela vai para quem acertou (o primeiro, se foram varios). Valem as perguntas
+        do Modo Tempo e da Escalada. Categoria sem dono fica com a primeira pessoa que chegar a
+        <span id="insignias-minimo">10</span> perguntas respondidas nela.
+      </p>
+      <p class="insignias-resumo" id="insignias-resumo"></p>
+      <ul class="insignias" id="lista-insignias"></ul>
     </div>
   </section>
 

@@ -240,18 +240,32 @@ function verDoCliente(cliente) {
 }
 
 /**
- * Todas as categorias: o dono da insignia e os 3 melhores em aproveitamento
- * (com 10 rodadas ou mais). A chave do perfil nao sai daqui: ela e a
- * carteirinha de alguem.
+ * Todas as categorias: o dono da insignia (com o aproveitamento dele na
+ * categoria) e os 3 melhores em aproveitamento (com 10 rodadas ou mais).
+ * A chave do perfil nao sai daqui: ela e a carteirinha de alguem. Com
+ * `cliente`, o dono que for essa pessoa vem marcado com `eu`.
  */
-function quadro() {
+function quadro(cliente = null) {
   return CATEGORIAS.map((c) => {
     const dono = donos.get(c.id);
+    // O aproveitamento do dono na categoria (de agora, nao o de quando ganhou).
+    const ficha = dono && perfis.fichasDaCategoria(c.id)
+      .find((f) => perfis.chaveDe(f.chave) === perfis.chaveDe(dono.chave));
     return {
       categoria: c.id,
       nome: c.nome,
       icone: c.icone,
-      dono: dono ? { nickname: dono.nickname, desde: dono.desde, trocas: dono.trocas } : null,
+      dono: dono
+        ? {
+            nickname: dono.nickname,
+            desde: dono.desde,
+            trocas: dono.trocas,
+            aproveitamento: ficha ? porcento(ficha) : null,
+            rodadas: ficha ? ficha.rodadas : 0,
+            // So quem pergunta pela propria carteirinha fica sabendo que e dele.
+            eu: Boolean(cliente) && mesmaPessoa(cliente, dono.chave)
+          }
+        : null,
       melhores: melhoresDaCategoria(c.id, 3).map(({ chave, ...resto }) => resto)
     };
   });
