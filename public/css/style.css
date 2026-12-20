@@ -4452,3 +4452,14 @@ textarea.est-campo { display: block; }
   .cante-letra__linha--atual,
   .cante-letra__refrao--aberto { animation: none; }
 }
+
+.fim__aviso {
+  display: block;
+  width: fit-content;
+  margin: 10px auto 4px;
+  font-size: 26px;
+  line-height: 1;
+  color: #facc15;
+  filter: drop-shadow(0 0 6px rgba(250, 204, 21, .45));
+}
+.fim__aviso[hidden] { display: none; }

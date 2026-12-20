@@ -5939,6 +5939,84 @@ socket.on('rodada:resultado', (dados) => {
   renderizarPlacar(dados.placar);
 });
 
+/* ------------------------------ Atividade ------------------------------ *
+ *
+ * O que acontece com a aba durante a partida (perdeu o foco, voltou, copiou,
+ * colou, menu, selecao) vai para o servidor. Nada e impedido.
+ */
+
+const atividade = { fora: null, selecao: '', espera: null };
+
+function enviarAtividade(tipo, extra = {}) {
+  if (!estado.sala) return;
+  socket.emit('sala:atividade', { tipo, ...extra });
+}
+
+function alvoDe(no) {
+  const el = no && (no.nodeType === 1 ? no : no.parentElement);
+  if (!el || !el.closest) return 'outro';
+  if (el.closest('#pergunta-imagem, #pergunta-figura')) return 'imagem';
+  if (el.closest('#pergunta-texto, .pergunta__texto, #pergunta-categoria')) return 'pergunta';
+  if (el.closest('.opcao, .opcoes, [class*="alternativa"]')) return 'opcoes';
+  if (el.closest('.chat')) return 'chat';
+  return 'outro';
+}
+
+function saiuDaTela(como) {
+  if (atividade.fora) return;
+  atividade.fora = Date.now();
+  enviarAtividade('saiu', { como });
+}
+
+function voltouParaTela() {
+  if (!atividade.fora) return;
+  const duracaoMs = Date.now() - atividade.fora;
+  atividade.fora = null;
+  enviarAtividade('voltou', { duracaoMs });
+}
+
+window.addEventListener('blur', () => saiuDaTela('janela'));
+window.addEventListener('focus', voltouParaTela);
+document.addEventListener('visibilitychange', () => (document.hidden ? saiuDaTela('aba') : voltouParaTela()));
+
+for (const [evento, tipo] of [['copy', 'copiou'], ['cut', 'recortou']]) {
+  document.addEventListener(evento, () => {
+    const sel = document.getSelection();
+    enviarAtividade(tipo, { alvo: alvoDe(sel && sel.anchorNode), tamanho: sel ? String(sel).length : 0 });
+  });
+}
+document.addEventListener('paste', (e) => {
+  const texto = e.clipboardData ? e.clipboardData.getData('text') : '';
+  enviarAtividade('colou', { alvo: alvoDe(e.target), tamanho: texto.length });
+});
+document.addEventListener('contextmenu', (e) => enviarAtividade('menu', { alvo: alvoDe(e.target) }));
+document.addEventListener('dragstart', (e) => enviarAtividade('arrastou', { alvo: alvoDe(e.target) }));
+document.addEventListener('selectionchange', () => {
+  clearTimeout(atividade.espera);
+  atividade.espera = setTimeout(() => {
+    const sel = document.getSelection();
+    const texto = sel ? String(sel).trim() : '';
+    if (!texto || texto === atividade.selecao) return;
+    atividade.selecao = texto;
+    const alvo = alvoDe(sel.anchorNode);
+    // Selecionar o que se digita no chat e normal.
+    if (alvo !== 'chat' && alvo !== 'outro') enviarAtividade('selecionou', { alvo, tamanho: texto.length });
+  }, 700);
+});
+document.addEventListener('keyup', (e) => {
+  if (e.key === 'PrintScreen') enviarAtividade('print');
+});
+document.addEventListener('keydown', (e) => {
+  const k = (e.key || '').toUpperCase();
+  const ctrl = e.ctrlKey || e.metaKey;
+  let detalhe = null;
+  if (k === 'F12') detalhe = 'F12';
+  else if (ctrl && e.shiftKey && ['I', 'J', 'C'].includes(k)) detalhe = `Ctrl+Shift+${k}`;
+  else if (ctrl && k === 'U') detalhe = 'Ctrl+U';
+  else if (e.metaKey && e.shiftKey && k === 'S') detalhe = 'Win+Shift+S';
+  if (detalhe) enviarAtividade('tecla', { detalhe });
+});
+
 /* ---------------------------- Placar lateral ---------------------------- */
 
 function renderizarPlacar(placar) {
@@ -6036,6 +6114,7 @@ socket.on('jogo:fim', (dados) => {
   pararAnimacao();
   estado.emRodada = false;
   renderizarFim(dados.placar, dados.metaPontos, dados.rodadas);
+  $('fim-aviso').hidden = !dados.aviso;
   mostrarTela('tela-fim');
 });
 
