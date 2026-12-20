@@ -101,6 +101,13 @@
         </div>
       </div>
 
+      <!-- Quem nao foi reconhecido como dono: o e-mail so e conferido no login
+           com o Google, entao entrar de novo libera o "Criar campeonato". -->
+      <div class="convite camp-dono" id="camp-dono" hidden>
+        <p class="convite__texto">Organiza os campeonatos? Entre com o Google para o jogo reconhecer voce e liberar a criacao.</p>
+        <div class="convite__acoes"><div id="camp-dono-google"></div></div>
+      </div>
+
       <!-- So para o dono do jogo: o servidor confere de novo na hora de criar. -->
       <div class="bloco camp-criar" id="camp-criar" hidden>
         <h3 class="bloco__titulo">Criar campeonato</h3>
@@ -199,10 +206,10 @@
           <h3 class="bloco__titulo" id="camp-bans-titulo">Seus bans</h3>
           <span class="camp-relogio" id="camp-bans-relogio"></span>
         </div>
-        <p class="bloco__dica">Bana 1 modo e 1 categoria (ou ate 2 partes de categorias). A partida e uma Bagunca com os modos que sobrarem. O outro lado so ve seus bans quando a partida comecar.</p>
+        <p class="bloco__dica">Bana 1 modo, ate 2 categorias e ate 2 partes de categorias. A partida e uma Bagunca com os modos que sobrarem. O outro lado so ve seus bans quando a partida comecar.</p>
         <h4 class="camp-subtitulo">Modo</h4>
         <div class="camp-grade-modos" id="camp-bans-modos"></div>
-        <h4 class="camp-subtitulo">Categoria ou partes</h4>
+        <h4 class="camp-subtitulo">Categorias e partes</h4>
         <div class="grade-categorias" id="camp-bans-categorias"></div>
         <div class="camp-bans__acoes">
           <span class="camp-bans__resumo" id="camp-bans-resumo"></span>

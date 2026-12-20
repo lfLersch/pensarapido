@@ -17,7 +17,7 @@
 
 const NOTAS = [
   {
-    versao: '1.43',
+    versao: '1.44',
     data: '2026-12-20',
     titulo: 'Programas da TV brasileira',
     itens: [
@@ -25,6 +25,17 @@ const NOTAS = [
       'Novela vale como uma resposta so: nao adianta citar uma novela por vez.',
       'Categoria nova: Televisao brasileira, com 133 perguntas sobre programas, apresentadores e bordoes. As perguntas de TV brasileira que estavam em Cinema & TV e em Brasil e nostalgia mudaram para ela.',
       'Dentro dela, Rostos da TV junta as fotos de apresentadores e comentaristas.'
+    ]
+  },
+  {
+    versao: '1.43',
+    data: '2026-12-20',
+    titulo: 'Assistir as partidas, placar ao vivo e mais bans',
+    itens: [
+      'Agora cada um bane 1 modo, ate 2 categorias e ate 2 partes de categorias, tudo junto, antes de cada partida do campeonato.',
+      'A chave mostra o placar ao vivo de cada partida que esta rolando, e no Tradicional aparece a classificacao de agora.',
+      'Na chave do campeonato, a partida que esta rolando ganha o botao Assistir: quem nao joga ela acompanha as perguntas, o placar e o chat, sem responder nem escrever.',
+      'No Tradicional, quem nao esta jogando (como o organizador) tambem pode assistir a partida.'
     ]
   },
   {

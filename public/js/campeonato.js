@@ -45,7 +45,7 @@ const comp = {
   // O adversario ja buscado, para nao pedir de novo a cada estado.
   chaveDoAdversario: null,
   // O ban sendo montado agora, e de que fase ele e (muda a fase, zera).
-  ban: { modo: null, categoria: null, subs: [] },
+  ban: { modo: null, categorias: [], subs: [] },
   faseDoBan: null,
   prazoLocal: null,
   relogio: null
@@ -66,9 +66,29 @@ function abrirCompetitivo() {
   $('camp-inicio').min = agora.toISOString().slice(0, 16);
   avisar('aviso-competitivo', '');
   carregarCampeonatos();
-  // So o dono ve o formulario. Quem decide de verdade e o servidor, na criacao.
+  conferirSePossoCriar();
+}
+
+/**
+ * So o dono ve o formulario. Quem decide de verdade e o servidor, na criacao.
+ * O e-mail do dono so e conferido no login com o Google: quem ligou a conta
+ * antes disso (ou nem ligou) ganha aqui o botao para entrar e ser conferido.
+ * O app.js chama de novo depois de um login.
+ */
+function conferirSePossoCriar() {
   socket.emit('camp:possoCriar', { cliente: carteirinha() }, (r) => {
-    $('camp-criar').hidden = !(r && r.pode);
+    const pode = Boolean(r && r.pode);
+    $('camp-criar').hidden = !pode;
+    $('camp-dono').hidden = true;
+    if (pode || !estado.config?.googleClientId) return;
+    carregarGoogle()
+      .then(() => {
+        google.accounts.id.renderButton($('camp-dono-google'), {
+          theme: 'filled_black', text: 'signin_with', shape: 'pill', locale: 'pt-BR'
+        });
+        $('camp-dono').hidden = false;
+      })
+      .catch(() => {});
   });
 }
 
@@ -249,6 +269,42 @@ $('btn-camp-voltar-partida').addEventListener('click', () => {
   if (sala) voltarParaPartida(sala);
 });
 
+/**
+ * Assistir uma partida: a tela do jogo, sem jogar. O servidor poe esta aba so
+ * para ouvir a sala; responder, escrever e banir continuam so dos jogadores.
+ */
+function assistirPartida(partida) {
+  emitirCamp('camp:assistir', { partida }, (r) => {
+    estado.assistindo = r.codigo;
+    document.body.classList.add('assistindo');
+    estado.eu = null;
+    estado.sala = r.sala;
+    abrirTelaDaSala(r.sala);
+    brindar('👀 Assistindo: voce ve tudo, mas nao joga.');
+  });
+}
+
+/** Volta da partida que estava assistindo para a chave. */
+function pararDeAssistir() {
+  socket.emit('camp:pararDeAssistir', {});
+  estado.assistindo = null;
+  document.body.classList.remove('assistindo');
+  estado.sala = null;
+  pararAnimacao();
+  pararAudio();
+  if (estado.campeonato) renderizarCampeonato();
+  mostrarTela(estado.campeonato ? 'tela-campeonato' : 'tela-lobby');
+}
+
+/** Botao "Assistir" de uma partida rolando em que eu nao jogo. */
+function botaoAssistir(partida) {
+  const b = criar('button', 'btn btn--fantasma camp-assistir');
+  b.type = 'button';
+  b.textContent = '👀 Assistir';
+  b.addEventListener('click', () => assistirPartida(partida));
+  return b;
+}
+
 function voltarParaPartida(codigo) {
   const eu = estado.campeonato && estado.campeonato.participantes.find((p) => p.id === estado.campeonato.eu);
   socket.emit('sala:entrar', { nickname: eu ? eu.nickname : nicknameDoSaguao() || 'Jogador', codigo, cliente: carteirinha() }, (r) => {
@@ -293,6 +349,8 @@ socket.on('camp:partida', ({ codigo, eu, sala } = {}) => {
 // A partida acabou e o podio ja ficou na tela: de volta para a chave.
 socket.on('camp:voltar', () => {
   salaLembrada.esquecer();
+  estado.assistindo = null;
+  document.body.classList.remove('assistindo');
   estado.sala = null;
   estado.eu = null;
   pararAnimacao();
@@ -511,7 +569,7 @@ function htmlDoAdversario(a) {
   const historico = a.historico.length
     ? a.historico.map((h) => {
       const baniu = h.baniu
-        ? [h.baniu.modo && iconeDoModo(h.baniu.modo), h.baniu.categoria && iconeDaCategoria(h.baniu.categoria),
+        ? [h.baniu.modo && iconeDoModo(h.baniu.modo), ...categoriasDoBan(h.baniu).map(iconeDaCategoria),
           ...(h.baniu.subs || []).map(iconeDaCategoria)].filter(Boolean).join(', ')
         : '';
       const placar = h.wo ? 'W.O.' : h.placar ? `${h.placar[0]} x ${h.placar[1]}` : '';
@@ -635,11 +693,14 @@ function iconeDaCategoria(id) {
   return `${c.icone} ${s ? s.nome : sub}`;
 }
 
+/** As categorias inteiras de um ban (os antigos tinham uma so, em `categoria`). */
+const categoriasDoBan = (b) => (Array.isArray(b.categorias) ? b.categorias : b.categoria ? [b.categoria] : []);
+
 /** Os bans revelados de uma partida, em texto curto. */
 function textoDosBans(bans) {
   if (!bans || !bans.length) return '';
   return bans.map((b) => {
-    const coisas = [b.modo && iconeDoModo(b.modo), b.categoria && iconeDaCategoria(b.categoria),
+    const coisas = [b.modo && iconeDoModo(b.modo), ...categoriasDoBan(b).map(iconeDaCategoria),
       ...(b.subs || []).map(iconeDaCategoria)].filter(Boolean);
     return `${escapar(nomeCamp(b.id))}: ${coisas.length ? escapar(coisas.join(', ')) : 'nada'}`;
   }).join(' · ');
@@ -667,7 +728,7 @@ function desenharBans(c) {
   const chaveDaFase = `${c.codigo}:${fase.id}`;
   if (comp.faseDoBan !== chaveDaFase) {
     comp.faseDoBan = chaveDaFase;
-    comp.ban = { modo: null, categoria: null, subs: [] };
+    comp.ban = { modo: null, categorias: [], subs: [] };
     montarBans(c);
   }
   const jaBani = fase.baniram.includes(c.eu);
@@ -718,8 +779,11 @@ function montarBans(c) {
       <span class="categoria__nome">${categoria.nome}</span>
       <span class="categoria__check">🚫</span>`;
     item.addEventListener('click', () => {
-      comp.ban.categoria = comp.ban.categoria === categoria.id ? null : categoria.id;
-      comp.ban.subs = [];
+      // Ate 2 categorias: a terceira toma o lugar da mais antiga.
+      const ja = comp.ban.categorias;
+      comp.ban.categorias = ja.includes(categoria.id)
+        ? ja.filter((x) => x !== categoria.id)
+        : [...ja, categoria.id].slice(-(c.maxCategorias || 2));
       sincronizarBans();
     });
     grade.appendChild(item);
@@ -733,7 +797,6 @@ function montarBans(c) {
         chip.dataset.id = id;
         chip.innerHTML = `${sub.icone} ${sub.nome}`;
         chip.addEventListener('click', () => {
-          comp.ban.categoria = null;
           if (comp.ban.subs.includes(id)) comp.ban.subs = comp.ban.subs.filter((s) => s !== id);
           else comp.ban.subs = [...comp.ban.subs, id].slice(-(c.maxPartes || 2));
           sincronizarBans();
@@ -750,12 +813,12 @@ function sincronizarBans() {
     b.classList.toggle('banido', b.dataset.id === comp.ban.modo);
   });
   document.querySelectorAll('#camp-bans-categorias .categoria').forEach((b) => {
-    b.classList.toggle('marcada', b.dataset.id === comp.ban.categoria);
+    b.classList.toggle('marcada', comp.ban.categorias.includes(b.dataset.id));
   });
   document.querySelectorAll('#camp-bans-categorias .subchip').forEach((b) => {
     b.classList.toggle('marcada', comp.ban.subs.includes(b.dataset.id));
   });
-  const coisas = [comp.ban.modo && iconeDoModo(comp.ban.modo), comp.ban.categoria && iconeDaCategoria(comp.ban.categoria),
+  const coisas = [comp.ban.modo && iconeDoModo(comp.ban.modo), ...comp.ban.categorias.map(iconeDaCategoria),
     ...comp.ban.subs.map(iconeDaCategoria)].filter(Boolean);
   $('camp-bans-resumo').textContent = coisas.length ? `Banindo: ${coisas.join(' · ')}` : 'Nada banido ainda.';
 }
@@ -780,8 +843,21 @@ function desenharChave(c) {
   // Tradicional: uma partida so — mostra os bans dela quando abrirem.
   if (c.tipo !== 'copa') {
     const bans = c.geral && textoDosBans(c.geral.bans);
-    bloco.hidden = !bans;
+    // Quem nao joga (o organizador, ou quem so veio olhar) pode assistir.
+    const daPraAssistir = Boolean(c.geral && c.geral.estado === 'jogando' && c.geral.sala && !c.geral.jogadores.includes(c.eu));
+    const aoVivo = c.geral && c.geral.estado === 'jogando' ? c.geral.aoVivo : null;
+    bloco.hidden = !bans && !daPraAssistir && !aoVivo;
     if (bans) area.innerHTML = `<p class="camp-bans-revelados">Bans: ${bans}</p>`;
+    if (aoVivo && aoVivo.length) {
+      const lista = criar('ol', 'camp-placar-vivo');
+      lista.innerHTML = `<li class="camp-placar-vivo__titulo"><span class="camp-ao-vivo">Ao vivo</span></li>` +
+        aoVivo.map((l, i) => {
+          const p = participanteCamp(l.id) || {};
+          return `<li${l.id === c.eu ? ' class="camp-placar-vivo__eu"' : ''}><span>${i + 1}º</span><span>${p.avatar || ''} ${escapar(p.nickname || '?')}</span><b>${l.pontos}</b></li>`;
+        }).join('');
+      area.appendChild(lista);
+    }
+    if (daPraAssistir) area.appendChild(botaoAssistir('geral'));
     return;
   }
   bloco.hidden = !c.partidas.length;
@@ -835,12 +911,18 @@ function cartaoDaPartida(c, p) {
   };
   const rotulo = p.bye ? 'Passou direto' : p.wo ? 'W.O.'
     : p.estado === 'pronta' ? (daVez ? 'Intervalo' : 'Esperando a fase')
-      : ESTADOS_DA_PARTIDA[p.estado] || p.estado;
+      : p.estado === 'jogando' && p.aoVivo ? '<span class="camp-ao-vivo">Ao vivo</span>'
+        : ESTADOS_DA_PARTIDA[p.estado] || p.estado;
+  // Rolando: os pontos de agora; acabada: os do fim.
+  const pontos = p.estado === 'jogando' && p.aoVivo ? p.aoVivo : p.pontos;
   cartao.innerHTML = `
-    ${lado(p.a, p.pontos && p.pontos.a)}
-    ${lado(p.b, p.pontos && p.pontos.b)}
+    ${lado(p.a, pontos && pontos.a)}
+    ${lado(p.b, pontos && pontos.b)}
     <div class="camp-partida__estado">${rotulo}${p.bye ? '' : `<span class="camp-partida__fase">fase ${numeroDaFase(c, p.fase)}</span>`}</div>
     ${p.bans ? `<div class="camp-partida__bans">${textoDosBans(p.bans)}</div>` : ''}`;
+
+  // Partida rolando em que eu nao jogo: da para assistir.
+  if (p.estado === 'jogando' && p.sala && p.a !== c.eu && p.b !== c.eu) cartao.appendChild(botaoAssistir(p.id));
 
   // Quem organiza decide a partida que travou ou o W.O. de quem nao veio.
   if (c.souDono && (p.estado === 'bans' || p.estado === 'jogando' || (p.estado === 'pronta' && daVez)) && p.a && p.b) {
