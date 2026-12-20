@@ -90,6 +90,7 @@ const CATEGORIAS = [
     subs: [
       { id: 'girias', nome: 'Girias e expressoes', icone: '🗣️' },
       { id: 'nostalgia', nome: 'Anos 90 e 2000', icone: '📼' },
+      { id: 'tv', nome: 'TV brasileira', icone: '📺' },
       { id: 'carnaval', nome: 'Carnaval e festas', icone: '🎭' }
     ] },
   { id: 'arte', nome: 'Arte e literatura', icone: '🎨', cor: '#c026d3',

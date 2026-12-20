@@ -19,10 +19,11 @@ const NOTAS = [
   {
     versao: '1.42',
     data: '2026-12-19',
-    titulo: 'Lista de programas da TV brasileira',
+    titulo: 'Programas da TV brasileira',
     itens: [
       'Nova lista com 92 programas da televisao brasileira, como Jornal Nacional, TV Globinho, Bom Dia e Cia, Panico na TV, Topa Tudo por Dinheiro e Os Donos da Bola.',
-      'Novela vale como uma resposta so: nao adianta citar uma novela por vez.'
+      'Novela vale como uma resposta so: nao adianta citar uma novela por vez.',
+      'Brasil e nostalgia ganhou a parte TV brasileira, com 72 perguntas sobre programas, apresentadores e bordoes.'
     ]
   },
   {
