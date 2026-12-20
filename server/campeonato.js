@@ -10,8 +10,8 @@
  *    acertar depois de alguem nao tira ponto, porque com muita gente a conta
  *    "1 a menos por quem acertou antes" decide mais que o conhecimento.
  *
- * Antes de cada partida cada jogador bane 1 modo e 1 categoria (ou 2 partes
- * de categorias). A partida e uma Bagunca com os modos que sobraram, e as
+ * Antes de cada partida cada jogador bane 1 modo, ate 2 categorias e ate 2
+ * partes de categorias. A partida e uma Bagunca com os modos que sobraram, e as
  * perguntas saem de todas as categorias menos as banidas.
  *
  * So o dono do jogo cria campeonato (quem e o dono, o index.js confere pela
@@ -49,7 +49,8 @@ const INTERVALO_PADRAO = 1;
 const MS_MAX_ATE_COMECAR = 7 * 24 * 60 * 60 * 1000;
 /** Depois do fim da partida, quanto a tela do podio fica antes de voltar a chave. */
 const MS_VOLTA = 8 * 1000;
-/** Partes que cada um pode banir no lugar de uma categoria inteira. */
+/** Quantas categorias inteiras, e quantas partes delas, cada um pode banir. */
+const MAX_CATEGORIAS_BANIDAS = 2;
 const MAX_PARTES_BANIDAS = 2;
 
 /**
@@ -90,20 +91,22 @@ const IDS_CATEGORIAS = new Set(CATEGORIAS.map((c) => c.id));
 const PARTES = new Set(CATEGORIAS.flatMap((c) => (c.subs || []).map((s) => `${c.id}:${s.id}`)));
 
 /**
- * Confere o ban vindo do cliente: no maximo 1 modo; e 1 categoria OU ate 2
+ * Confere o ban vindo do cliente: no maximo 1 modo, 2 categorias e 2
  * partes. Tudo opcional — quem nao quer banir nada, nao bane.
  */
 function limparBan(bruto) {
   const b = bruto && typeof bruto === 'object' ? bruto : {};
   const modo = MODOS_COMPETITIVOS.includes(b.modo) ? b.modo : null;
   if (b.modo && !modo) return { erro: 'Esse modo nao pode ser banido.' };
-  const categoria = IDS_CATEGORIAS.has(b.categoria) ? b.categoria : null;
-  if (b.categoria && !categoria) return { erro: 'Categoria invalida.' };
+  // `categoria` (uma so) e o formato antigo do cliente: ainda vale.
+  const pedidas = Array.isArray(b.categorias) ? b.categorias : b.categoria ? [b.categoria] : [];
+  const categorias = [...new Set(pedidas.filter((c) => IDS_CATEGORIAS.has(c)))];
+  if (categorias.length !== new Set(pedidas).size) return { erro: 'Categoria invalida.' };
+  if (categorias.length > MAX_CATEGORIAS_BANIDAS) return { erro: `No maximo ${MAX_CATEGORIAS_BANIDAS} categorias.` };
   const subs = Array.isArray(b.subs) ? [...new Set(b.subs.filter((s) => PARTES.has(s)))] : [];
   if (Array.isArray(b.subs) && subs.length !== new Set(b.subs).size) return { erro: 'Parte de categoria invalida.' };
-  if (categoria && subs.length) return { erro: 'Bana uma categoria OU ate duas partes, nao os dois.' };
   if (subs.length > MAX_PARTES_BANIDAS) return { erro: `No maximo ${MAX_PARTES_BANIDAS} partes.` };
-  return { ban: { modo, categoria, subs } };
+  return { ban: { modo, categorias, subs } };
 }
 
 /** Conta quantas vezes cada coisa foi banida. */
@@ -130,7 +133,7 @@ function sobra(todos, conta) {
  */
 function configDaPartida(bans, { metaPontos, segundosPorPergunta }) {
   const modos = sobra(MODOS_COMPETITIVOS, contar(bans.map((b) => b.modo)));
-  const categorias = sobra(CATEGORIAS.map((c) => c.id), contar(bans.map((b) => b.categoria)));
+  const categorias = sobra(CATEGORIAS.map((c) => c.id), contar(bans.flatMap((b) => b.categorias || [])));
   const fora = [...new Set(bans.flatMap((b) => b.subs || []))]
     .filter((s) => categorias.includes(s.split(':')[0]));
   const comTempo = modos.includes('tempo');
@@ -215,6 +218,7 @@ class Campeonato {
       publicar: () => {},
       abrirSala: () => null,
       fecharSala: () => {},
+      placarAoVivo: () => null,
       acabou: () => {},
       agendar: (fn, ms) => { const t = setTimeout(fn, ms); if (t.unref) t.unref(); return t; },
       cancelar: (t) => clearTimeout(t),
@@ -456,6 +460,21 @@ class Campeonato {
     this.ganchos.publicar(this);
   }
 
+  /**
+   * Os pontos de agora de uma partida rolando (o index.js le da sala dela).
+   * Na Copa vem { a, b }; no Tradicional, a lista do maior para o menor.
+   */
+  placarAoVivo(alvo) {
+    if (!alvo || alvo.estado !== 'jogando' || !alvo.sala) return null;
+    const placar = this.ganchos.placarAoVivo(alvo.sala);
+    if (!placar) return null;
+    const idDe = (cliente) => (this.participanteDe(cliente) || {}).id;
+    const linhas = placar.map((l) => ({ id: idDe(l.cliente), pontos: l.pontos })).filter((l) => l.id);
+    if (alvo === this.geral) return linhas.sort((x, y) => y.pontos - x.pontos);
+    const pontos = new Map(linhas.map((l) => [l.id, l.pontos]));
+    return { a: pontos.get(alvo.a) ?? 0, b: pontos.get(alvo.b) ?? 0 };
+  }
+
   registrar(partida, vencedor, pontos) {
     const r = chave.registrarResultado(this.partidas, partida.id, vencedor, pontos);
     if (r.erro) return r;
@@ -610,12 +629,14 @@ class Campeonato {
       partidas: this.partidas.map((p) => ({
         id: p.id, chave: p.chave, rodada: p.rodada, ordem: p.ordem,
         a: p.a, b: p.b, vencedor: p.vencedor, bye: p.bye, wo: Boolean(p.wo), pontos: p.pontos, fase: p.fase,
+        aoVivo: this.placarAoVivo(p),
         ...fase(p)
       })),
-      geral: this.geral ? { jogadores: this.geral.jogadores, ...fase(this.geral) } : null,
+      geral: this.geral ? { jogadores: this.geral.jogadores, aoVivo: this.placarAoVivo(this.geral), ...fase(this.geral) } : null,
       classificacao: this.classificacao,
       modosParaBanir: modosParaBanir(),
-      maxPartes: MAX_PARTES_BANIDAS
+      maxPartes: MAX_PARTES_BANIDAS,
+      maxCategorias: MAX_CATEGORIAS_BANIDAS
     };
   }
 
@@ -638,5 +659,5 @@ class Campeonato {
 module.exports = {
   Campeonato, validarCriacao, limparBan, configDaPartida, modosParaBanir,
   MODOS_COMPETITIVOS, FORA_DO_COMPETITIVO, TIPOS, TEMAS, TEMA_PADRAO, POSICOES_COM_MEDALHA, METAS, META_PADRAO, SEGUNDOS, SEGUNDOS_PADRAO,
-  MS_BANS, MS_VOLTA, MAX_PARTES_BANIDAS, INTERVALOS, INTERVALO_PADRAO, MS_MAX_ATE_COMECAR
+  MS_BANS, MS_VOLTA, MAX_PARTES_BANIDAS, MAX_CATEGORIAS_BANIDAS, INTERVALOS, INTERVALO_PADRAO, MS_MAX_ATE_COMECAR
 };

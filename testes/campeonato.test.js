@@ -105,24 +105,28 @@ conferir('Bagunca e Senso nao sao modo para banir', MODOS_COMPETITIVOS.filter((i
 
 /* ---------------- Os bans ---------------- */
 
-conferir('ban vazio vale', limparBan({}).ban, { modo: null, categoria: null, subs: [] });
-conferir('ban de modo e categoria', limparBan({ modo: 'escalada', categoria: 'futebol' }).ban,
-  { modo: 'escalada', categoria: 'futebol', subs: [] });
+conferir('ban vazio vale', limparBan({}).ban, { modo: null, categorias: [], subs: [] });
+conferir('ban de modo e categoria (formato antigo)', limparBan({ modo: 'escalada', categoria: 'futebol' }).ban,
+  { modo: 'escalada', categorias: ['futebol'], subs: [] });
+conferir('ban de 1 modo, 2 categorias e 2 partes juntos',
+  limparBan({ modo: 'escalada', categorias: ['futebol', 'anime'], subs: ['esportes:nba', 'anime:naruto'] }).ban,
+  { modo: 'escalada', categorias: ['futebol', 'anime'], subs: ['esportes:nba', 'anime:naruto'] });
+conferir('tres categorias: recusa', Boolean(limparBan({ categorias: ['futebol', 'anime', 'cinema'] }).erro), true);
+conferir('categoria que nao existe: recusa', Boolean(limparBan({ categorias: ['futebol', 'xyz'] }).erro), true);
 conferir('ban de duas partes', limparBan({ subs: ['esportes:nba', 'anime:naruto'] }).ban.subs, ['esportes:nba', 'anime:naruto']);
 conferir('tres partes: recusa', Boolean(limparBan({ subs: ['esportes:nba', 'anime:naruto', 'esportes:f1'] }).erro), true);
-conferir('categoria e parte juntas: recusa', Boolean(limparBan({ categoria: 'futebol', subs: ['esportes:nba'] }).erro), true);
 conferir('modo de equipe: recusa', Boolean(limparBan({ modo: 'presente-grego' }).erro), true);
 conferir('modo em beta: recusa', Boolean(limparBan({ modo: 'cante' }).erro), true);
 
 const regras = { metaPontos: 90, segundosPorPergunta: 20 };
 {
   const { config, semTempo } = configDaPartida([
-    { modo: 'escalada', categoria: 'futebol', subs: [] },
-    { modo: 'ranking', categoria: null, subs: ['esportes:nba', 'anime:naruto'] }
+    { modo: 'escalada', categorias: ['futebol', 'cinema'], subs: [] },
+    { modo: 'ranking', categorias: [], subs: ['esportes:nba', 'anime:naruto'] }
   ], regras);
   conferir('partida: Bagunca', config.modo, 'bagunca');
   conferir('partida: sem os modos banidos', config.modosBagunca.filter((id) => ['escalada', 'ranking'].includes(id)), []);
-  conferir('partida: sem a categoria banida', config.categorias.includes('futebol'), false);
+  conferir('partida: sem as categorias banidas', ['futebol', 'cinema'].some((c) => config.categorias.includes(c)), false);
   conferir('partida: partes banidas saem', config.fora, ['esportes:nba', 'anime:naruto']);
   conferir('partida: com Modo Tempo entre os sorteios', [config.perguntasAteSorteio > 0, semTempo], [true, false]);
 }
@@ -168,6 +172,7 @@ conferir('criar: tema desconhecido vira o classico', validarCriacao({ nome: 'Cop
 
 function campeonatoDeTeste(tipo) {
   const relogios = [];
+  const aoVivo = new Map();
   const abertas = [];
   const fechadas = [];
   const acabados = [];
@@ -181,13 +186,15 @@ function campeonatoDeTeste(tipo) {
       abertas.push({ codigo, alvo, cru, jogadores: jogadores.map((j) => j.id) });
       return codigo;
     },
-    fecharSala: (codigo) => fechadas.push(codigo)
+    fecharSala: (codigo) => fechadas.push(codigo),
+    // A sala "de mentira" do teste: os pontos de agora ficam neste mapa.
+    placarAoVivo: (codigo) => (aoVivo.has(codigo) ? aoVivo.get(codigo) : null)
   });
-  return { camp, relogios, abertas, fechadas, acabados };
+  return { camp, relogios, abertas, fechadas, acabados, aoVivo };
 }
 
 {
-  const { camp, abertas, acabados } = campeonatoDeTeste('copa');
+  const { camp, abertas, acabados, aoVivo } = campeonatoDeTeste('copa');
   for (const nome of ['Ana', 'Bia', 'Caio', 'Duda']) camp.inscrever(`cli-${nome}`, nome);
   const icones = [...camp.participantes.values()].map((p) => p.avatar);
   conferir('copa: cada inscrito ganha um icone so dele', new Set(icones).size, 4);
@@ -216,9 +223,15 @@ function campeonatoDeTeste(tipo) {
   conferir('copa: pontos normais (nao e o Tradicional)', abertas[0].cru.porTempo, false);
   conferir('copa: quem nao joga a partida nao bane', Boolean(camp.banir(cliente(p.a), {}).erro), true);
 
+  // Placar ao vivo: a chave mostra os pontos de agora da partida rolando.
+  conferir('copa: sem placar da sala, sem ao vivo', camp.publico().partidas.find((x) => x.id === p.id).aoVivo, null);
+  aoVivo.set('S1', [{ cliente: cliente(p.a), pontos: 30 }, { cliente: 'quem-nao-e-do-campeonato', pontos: 99 }]);
+  conferir('copa: placar ao vivo por lado', camp.publico().partidas.find((x) => x.id === p.id).aoVivo, { a: 30, b: 0 });
+
   // Fim da sala: o primeiro do placar ganha.
   camp.fimDaSala('S1', [{ cliente: cliente(p.b), pontos: 90 }, { cliente: cliente(p.a), pontos: 40 }]);
   conferir('copa: o fim da sala registra o vencedor', [p.estado, p.vencedor, p.pontos], ['fim', p.b, { a: 40, b: 90 }]);
+  conferir('copa: acabou, o ao vivo some', camp.publico().partidas.find((x) => x.id === p.id).aoVivo, null);
 
   // O dono da W.O. na outra partida, ainda banindo.
   const outra = banindo[1];

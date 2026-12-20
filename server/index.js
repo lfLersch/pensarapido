@@ -324,6 +324,8 @@ function criarSala(config) {
     config,
     (evento, dados) => {
       io.to(codigo).emit(evento, dados);
+      // Partida de campeonato rolando: o placar ao vivo da chave acompanha.
+      if (sala.campeonato && EVENTOS_DE_PONTOS.has(evento)) publicarCampeonatoLogo(sala.campeonato);
       // Partida de campeonato: o fim dela anda a chave.
       if (evento === 'jogo:fim' && sala.campeonato) {
         const placar = (dados.placar || []).map((l) => ({
@@ -402,6 +404,22 @@ function visaoDoCampeonato(camp, socket) {
     eu: eu ? eu.id : null,
     souDono: Boolean(cliente) && (cliente === camp.dono || perfis.ehDono(cliente))
   };
+}
+
+/** Os eventos da sala que mexem nos pontos (o placar ao vivo da chave ouve estes). */
+const EVENTOS_DE_PONTOS = new Set(['rodada:acertou', 'rodada:resultado']);
+
+/**
+ * Publica o campeonato daqui a pouco, juntando os pontos que chegam em rajada
+ * (varios acertos na mesma rodada) num envio so.
+ */
+function publicarCampeonatoLogo(camp) {
+  if (camp.publicarLogo) return;
+  camp.publicarLogo = setTimeout(() => {
+    camp.publicarLogo = null;
+    if (campeonatos.get(camp.codigo) === camp) publicarCampeonato(camp);
+  }, 400);
+  if (camp.publicarLogo.unref) camp.publicarLogo.unref();
 }
 
 function publicarCampeonato(camp) {
@@ -485,6 +503,15 @@ const ganchosDoCampeonato = {
     return sala.codigo;
   },
 
+  // Os pontos de agora da partida, para o placar ao vivo da chave.
+  placarAoVivo(codigo) {
+    const sala = salas.get(codigo);
+    if (!sala) return null;
+    // Quem caiu no meio ainda tem os pontos guardados na sala, para a volta.
+    return [...sala.jogadores.values(), ...sala.desligados.values()]
+      .map((j) => ({ cliente: j.cliente, pontos: j.pontos }));
+  },
+
   fecharSala(codigo) {
     const sala = salas.get(codigo);
     if (!sala) return;
@@ -493,6 +520,14 @@ const ganchosDoCampeonato = {
       if (!s) continue;
       s.leave(codigo);
       s.data.codigo = null;
+      s.emit('camp:voltar', { campeonato: sala.campeonato ? sala.campeonato.codigo : null });
+    }
+    // Quem so assistia tambem volta para a chave.
+    for (const id of sala.plateia || []) {
+      const s = io.sockets.sockets.get(id);
+      if (!s) continue;
+      s.leave(codigo);
+      s.data.assistindo = null;
       s.emit('camp:voltar', { campeonato: sala.campeonato ? sala.campeonato.codigo : null });
     }
     sala.destruir();
@@ -733,6 +768,7 @@ io.on('connection', (socket) => {
   function sairDoCampeonato() {
     const camp = campeonatoDoSocket();
     if (!camp) return;
+    pararDeAssistir();
     socket.leave(salaDoCampeonato(camp.codigo));
     socket.data.campeonato = null;
     const p = camp.participanteDe(socket.data.cliente);
@@ -741,6 +777,46 @@ io.on('connection', (socket) => {
       camp.marcarOnline(socket.data.cliente, false);
     }
   }
+
+  /*
+   * Assistir uma partida do campeonato: o espectador entra so na sala de
+   * eventos do Socket.IO e recebe o mesmo que os jogadores. Ele nao vira
+   * jogador da sala (fica sem `socket.data.codigo`), entao qualquer resposta,
+   * chat ou ban dele o servidor ja recusa.
+   */
+  function pararDeAssistir() {
+    const codigo = socket.data.assistindo;
+    if (!codigo) return;
+    socket.data.assistindo = null;
+    socket.leave(codigo);
+    const sala = salas.get(codigo);
+    if (sala && sala.plateia) sala.plateia.delete(socket.id);
+  }
+
+  socket.on('camp:assistir', ({ partida } = {}, callback) => {
+    const camp = campeonatoDoSocket();
+    if (!camp) return responder(callback, { erro: 'Voce nao esta em um campeonato.' });
+    const alvo = partida === 'geral' ? camp.geral : camp.partidas.find((p) => p.id === partida);
+    const sala = alvo && alvo.estado === 'jogando' && alvo.sala ? salas.get(alvo.sala) : null;
+    if (!sala) return responder(callback, { erro: 'Essa partida nao esta rolando agora.' });
+    const eu = camp.participanteDe(socket.data.cliente);
+    if (eu && camp.jogadoresDe(alvo).includes(eu.id)) {
+      return responder(callback, { erro: 'Essa partida e sua: entre para jogar.' });
+    }
+    if (socket.data.codigo) return responder(callback, { erro: 'Saia da sua sala antes de assistir.' });
+
+    pararDeAssistir();
+    socket.join(sala.codigo);
+    socket.data.assistindo = sala.codigo;
+    if (!sala.plateia) sala.plateia = new Set();
+    sala.plateia.add(socket.id);
+    responder(callback, { ok: true, codigo: sala.codigo, sala: sala.estadoPublico() });
+  });
+
+  socket.on('camp:pararDeAssistir', (_dados, callback) => {
+    pararDeAssistir();
+    responder(callback, { ok: true });
+  });
 
   // A tela pergunta se mostra o "Criar campeonato". O criar confere de novo.
   socket.on('camp:possoCriar', ({ cliente } = {}, callback) => {
@@ -1111,6 +1187,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', () => {
+    pararDeAssistir();
     sairDoCampeonato();
     const sala = salaDoSocket();
     if (!sala) return;

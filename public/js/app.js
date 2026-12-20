@@ -610,6 +610,8 @@ function entrarComGoogle({ credential }) {
     renderizarPerfil(resposta.perfil);
     brindar('Conta ligada: seu perfil agora vale em qualquer aparelho.');
     for (const c of resposta.conquistas || []) brindar(`${c.icone} Conquista: ${c.nome}`);
+    // Se foi o dono entrando pela tela do Competitivo, ja libera o criar.
+    if ($('tela-competitivo').classList.contains('ativa')) conferirSePossoCriar();
   });
 }
 
@@ -2175,17 +2177,19 @@ function mostrarQrDaSala(sala) {
 const resumoDoPresencial = (sim) => (sim ? '<span>📺 <b>Presencial</b>, lider na tela</span>' : '');
 
 /** Esta aba e a tela do jogo presencial (o lider, que nao joga)? */
-const souTela = () => Boolean(estado.sala?.config?.presencial && estado.eu?.lider);
+const souTela = () => Boolean(estado.assistindo) || souTelaDoPresencial();
+/** So a tela do presencial (a TV): ela muda a cara da pagina, quem assiste nao. */
+const souTelaDoPresencial = () => Boolean(estado.sala?.config?.presencial && estado.eu?.lider);
 /** Esta aba e o celular de quem joga no presencial: so teclado e opcoes. */
 const souControle = () => Boolean(estado.sala?.config?.presencial && estado.eu && !estado.eu.lider);
 
 /** A cara da pagina acompanha o papel: tela, controle ou o jogo de sempre. */
 function sincronizarPresencial() {
   document.body.classList.toggle('presencial', Boolean(estado.sala?.config?.presencial));
-  document.body.classList.toggle('presencial--tela', souTela());
+  document.body.classList.toggle('presencial--tela', souTelaDoPresencial());
   document.body.classList.toggle('presencial--controle', souControle());
   // Na tela nao tem chat: o lado e da classificacao.
-  $('placar-titulo').textContent = souTela() ? 'Classificacao' : 'Placar';
+  $('placar-titulo').textContent = souTelaDoPresencial() ? 'Classificacao' : 'Placar';
 }
 
 function atualizarResumo() {
@@ -2695,6 +2699,7 @@ $('btn-iniciar').addEventListener('click', () => {
 });
 
 function sairDaSala() {
+  if (estado.assistindo) return pararDeAssistir();
   // Sair no botao e de proposito: a aba esquece a sala e nao tenta voltar.
   salaLembrada.esquecer();
   const doCampeonato = Boolean(estado.sala?.config?.competitivo && estado.campeonato);
@@ -2710,7 +2715,7 @@ function sairDaSala() {
 
 $('btn-sair-sala').addEventListener('click', sairDaSala);
 $('btn-sair-jogo').addEventListener('click', () => {
-  if (confirm('Sair da sala e voltar ao inicio?')) sairDaSala();
+  if (confirm(estado.assistindo ? 'Parar de assistir e voltar para a chave?' : 'Sair da sala e voltar ao inicio?')) sairDaSala();
 });
 $('btn-fim-sair').addEventListener('click', sairDaSala);
 
@@ -3360,6 +3365,8 @@ function trancarChat(aviso) {
 }
 
 function destrancarChat(aviso) {
+  // Quem assiste uma partida do campeonato so le: o chat e dos jogadores.
+  if (estado.assistindo) return trancarChat('Voce esta assistindo: so os jogadores escrevem.');
   if (estado.pausado) {
     estado.chatDaPausa = { disabled: false, placeholder: aviso };
     return;
@@ -6475,11 +6482,11 @@ function abrirTelaDaSala(sala) {
   $('pergunta-categoria-nome').textContent = 'Entrando';
   $('pergunta-texto').textContent = sala.estado === 'lobby'
     ? 'A partida ja vai comecar. Esperando os jogadores entrarem…'
-    : 'Voce entra na proxima rodada.';
+    : estado.assistindo ? 'Assistindo: a proxima rodada aparece aqui.' : 'Voce entra na proxima rodada.';
   $('pergunta-texto').classList.add('pergunta__texto--segredo', 'pergunta__texto--celular');
   $('presente').hidden = true;
   renderizarPlacar(sala.jogadores);
-  trancarChat('Esperando a proxima rodada…');
+  trancarChat(estado.assistindo ? 'Voce esta assistindo: so os jogadores escrevem.' : 'Esperando a proxima rodada…');
   mostrarTela('tela-jogo');
 }
 
@@ -6535,6 +6542,14 @@ socket.on('connect', () => {
   // Uma reconexao cria um socket NOVO, entao para o servidor somos outra
   // pessoa. O caminho de volta e entrar de novo com o mesmo nickname: e por
   // ele que o servidor devolve os pontos, o icone e a equipe.
+  // Quem so assistia volta para a chave (o campeonato.js volta a ouvir ele).
+  if (estado.assistindo) {
+    estado.assistindo = null;
+    document.body.classList.remove('assistindo');
+    estado.sala = null;
+    pararAnimacao();
+    return mostrarTela(estado.campeonato ? 'tela-campeonato' : 'tela-lobby');
+  }
   const estavaJogando = estado.sala && !$('tela-lobby').classList.contains('ativa');
   if (!estavaJogando) return;
 
