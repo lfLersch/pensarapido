@@ -1330,6 +1330,29 @@ conquista na próxima rodada que jogar.
 Quem entra sem carteirinha (navegador muito antigo) joga normalmente, só não
 acumula perfil.
 
+### Insígnias por categoria
+
+Cada categoria tem **uma insígnia**, e só uma pessoa tem cada uma
+([`server/insignias.js`](server/insignias.js)).
+
+- **Largada:** quando o servidor sobe, a insígnia de cada categoria vai para
+  quem tem o **melhor aproveitamento** nela (acertos ÷ rodadas medidas), entre
+  quem tem **10 rodadas ou mais**. Empate: mais rodadas, depois maior nota.
+  Categoria em que ninguém tem 10 rodadas fica sem dono até alguém chegar lá
+  (na primeira rodada dela que terminar).
+- **Troca de mão:** numa rodada da categoria em que o dono **erra** e um
+  adversário **acerta**, a insígnia vai para o adversário (o primeiro a
+  acertar, se foram vários). Quem toma não precisa das 10 rodadas.
+- Contam as **mesmas rodadas da nota** (Modo Tempo e Escalada, só quem viu a
+  pergunta abrir). Dono fora da rodada não perde nada.
+- O placar mostra 🏅 com o ícone de cada categoria de quem tem insígnia; a
+  troca vira aviso no chat e um brinde na tela (`insignia:troca`).
+- O perfil tem a seção **Insígnias**: o dono de cada categoria e os 3
+  melhores em aproveitamento. Os mesmos números saem em `GET /api/insignias`.
+- O dono é guardado pela chave do perfil: quem liga a conta do Google depois
+  continua dono. Com banco, mora na tabela `insignias`; sem banco, em
+  `server/dados/insignias.json`.
+
 ### Nota por categoria
 
 Cada categoria tem uma nota de 0 a 100, na **mesma escala da dificuldade**
@@ -1491,7 +1514,7 @@ Render o disco zera a cada deploy**. Com a variável **`DATABASE_URL`**, os mesm
 dados vão para um **Postgres** (Supabase, Neon ou outro) e voltam em cada subida.
 
 **As tabelas se criam sozinhas** quando o servidor sobe (`perguntas_usos`,
-`perguntas_stats`, `jogadores`, `vinculos` e `senso_respostas`), então não há SQL para rodar no painel. A conexão fica em
+`perguntas_stats`, `jogadores`, `vinculos`, `senso_respostas` e `insignias`), então não há SQL para rodar no painel. A conexão fica em
 [`server/banco.js`](server/banco.js).
 
 Na mesma subida o servidor liga o **RLS** (Row-Level Security) em todas, sem

@@ -18,6 +18,7 @@ const {
 const dificuldade = require('./dificuldade');
 const usos = require('./usos');
 const perfis = require('./perfis');
+const insignias = require('./insignias');
 const senso = require('./senso');
 const sugestoes = require('./sugestoes');
 const estatisticas = require('./estatisticas');
@@ -206,6 +207,17 @@ app.post('/api/sugestoes/:id', express.json(), async (req, res) => {
     res.status(503).json({ erro: falha.message });
   }
 });
+
+// As insignias: o dono de cada categoria e os 3 melhores em aproveitamento
+// (com 10 rodadas ou mais na categoria).
+app.get('/api/insignias', (_req, res) => {
+  res.json({ minimoRodadas: insignias.MIN_RODADAS, categorias: insignias.quadro() });
+});
+
+/** O perfil com as insignias que a pessoa tem agora. */
+function perfilCompleto(cliente) {
+  return { ...perfis.verPerfil(cliente), insignias: insignias.verDoCliente(cliente) };
+}
 
 // Os que mais venceram, de todas as salas e de sempre.
 app.get('/api/melhores', (_req, res) => {
@@ -619,7 +631,7 @@ io.on('connection', (socket) => {
 
   // O perfil desta carteirinha: numeros de sempre e conquistas.
   socket.on('perfil:ver', ({ cliente } = {}, callback) => {
-    responder(callback, { perfil: perfis.verPerfil(limparCliente(cliente)) });
+    responder(callback, { perfil: perfilCompleto(limparCliente(cliente)) });
   });
 
   // Login com Google: o servidor confere o bilhete antes de ligar a conta.
@@ -629,7 +641,7 @@ io.on('connection', (socket) => {
     try {
       const { conta, nome } = await google.verificar(credencial);
       const novas = perfis.entrarComConta(carteirinha, conta, nome);
-      responder(callback, { perfil: perfis.verPerfil(carteirinha), conquistas: novas });
+      responder(callback, { perfil: perfilCompleto(carteirinha), conquistas: novas });
     } catch (erro) {
       console.warn('Login com Google recusado:', erro.message);
       responder(callback, { erro: 'Nao deu para entrar com o Google. Tente de novo.' });
@@ -639,7 +651,7 @@ io.on('connection', (socket) => {
   socket.on('conta:sair', ({ cliente } = {}, callback) => {
     const carteirinha = limparCliente(cliente);
     perfis.sairDaConta(carteirinha);
-    responder(callback, { perfil: perfis.verPerfil(carteirinha) });
+    responder(callback, { perfil: perfilCompleto(carteirinha) });
   });
 
   socket.on('sala:novoJogo', (_dados, callback) => {
@@ -775,7 +787,7 @@ setInterval(() => {
 
 // Com banco, os contadores chegam por rede: so abre a porta depois de le-los,
 // senao a primeira partida sortearia como se nada tivesse rodado ainda.
-Promise.all([dificuldade.pronto, usos.pronto, perfis.pronto, senso.pronto]).then(() => {
+Promise.all([dificuldade.pronto, usos.pronto, perfis.pronto, senso.pronto, insignias.pronto]).then(() => {
   servidor.listen(PORTA, () => {
     const onde = banco.ativo() ? 'banco de dados' : 'arquivos em server/dados';
     console.log(`\n  🧠 PensaRápido rodando em http://localhost:${PORTA} (dados: ${onde})\n`);
@@ -788,7 +800,7 @@ async function encerrar() {
   if (saindo) return;
   saindo = true;
   try {
-    await Promise.all([dificuldade.salvar(), usos.salvar(), perfis.salvar(), senso.salvar()]);
+    await Promise.all([dificuldade.salvar(), usos.salvar(), perfis.salvar(), senso.salvar(), insignias.salvar()]);
     await banco.fechar();
   } catch (erro) {
     console.warn('Erro ao gravar antes de sair:', erro.message);

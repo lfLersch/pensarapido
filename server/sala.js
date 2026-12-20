@@ -8,6 +8,7 @@ const { RANKINGS } = require('./rankings');
 const dificuldade = require('./dificuldade');
 const usos = require('./usos');
 const perfis = require('./perfis');
+const insignias = require('./insignias');
 const { musicaDe } = require('./musicas');
 const { COISAS } = require('./coisas');
 const { SECRETAS } = require('./secretas');
@@ -6039,8 +6040,10 @@ class Sala {
     const quantosAcertaram = [...this.jogam.values()]
       .filter((j) => j.acertos > (j.acertosAnotados || 0)).length;
 
+    const acertaram = new Set();
     for (const jogador of this.jogam.values()) {
       const acertou = jogador.acertos > (jogador.acertosAnotados || 0);
+      if (acertou) acertaram.add(jogador.id);
       jogador.acertosAnotados = jogador.acertos;
       jogador.sequencia = acertou ? (jogador.sequencia || 0) + 1 : 0;
 
@@ -6067,6 +6070,8 @@ class Sala {
       });
       this.anunciarConquistas(jogador, novas);
     }
+
+    if (medeCategoria) this.disputarInsignia(categoria, acertaram);
 
     // Quem estava em ultimo quando a partida chegou na metade: se vencer, foi virada.
     if (!this.ultimosNaMetade && this.jogam.size >= 2 && this.andamento() >= 0.5) {
@@ -6137,6 +6142,38 @@ class Sala {
     // Pergunta secreta: responde um por vez, cada um com um pedaco da pergunta.
     return !this.ehLeilao() && !this.ehRanking() && !this.ehCarrossel() && !this.ehVeni()
       && !this.ehMusical() && !this.ehSecreta() && !this.ehAlternativas();
+  }
+
+  /**
+   * A insignia da categoria: se o dono estava na rodada, errou e alguem
+   * acertou, ela muda de mao. So quem viu a pergunta abrir disputa, igual a
+   * nota. Roda depois de a rodada entrar nos perfis, para a insignia de
+   * largada (categoria sem dono) ja contar esta rodada nas 10.
+   */
+  disputarInsignia(categoria, acertaram) {
+    const rodada = [...this.naRodada]
+      .map((id) => this.jogadores.get(id))
+      .filter((j) => j && j.cliente)
+      .map((j) => {
+        const acerto = this.acertos.get(j.id);
+        return {
+          cliente: j.cliente,
+          nickname: j.nickname,
+          acertou: acertaram.has(j.id),
+          posicao: acerto ? acerto.posicao : null
+        };
+      });
+    const lance = insignias.disputar(categoria, rodada);
+    if (!lance) return;
+    const c = CATEGORIAS.find((x) => x.id === categoria);
+    const nome = c ? `${c.icone} ${c.nome}` : categoria;
+    this.avisar(lance.tipo === 'tomou'
+      ? `🏅 ${lance.para} tomou a insignia de ${nome} de ${lance.de}!`
+      : `🏅 ${lance.para} e o primeiro dono da insignia de ${nome}`);
+    this.emitir('insignia:troca', {
+      categoria, nome: c ? c.nome : categoria, icone: c ? c.icone : '🏅',
+      tipo: lance.tipo, de: lance.de || null, para: lance.para
+    });
   }
 
   /** Conquista nova: a pessoa recebe o aviso dela e a sala fica sabendo. */
@@ -6252,6 +6289,8 @@ class Sala {
           acertos: j.acertos,
           lider: j.lider,
           tela: this.ehTela(j.id),
+          // As categorias em que a pessoa tem a insignia (o melhor de agora).
+          insignias: insignias.doCliente(j.cliente),
           // Nos modos em equipe todo mundo do time pontua junto, então o
           // placar precisa dizer quem é de quem.
           equipe: equipe ? equipe.id : null,

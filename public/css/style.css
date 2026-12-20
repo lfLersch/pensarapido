@@ -3097,6 +3097,40 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
   color: var(--texto-suave);
 }
 
+/* As insignias de categoria de quem esta no placar. */
+.placar__insignias {
+  font-size: 12px;
+  white-space: nowrap;
+  letter-spacing: -1px;
+}
+
+.insignias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.insignia {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-peq);
+}
+.insignia--minha {
+  border-color: var(--destaque);
+  background: rgba(251, 191, 36, 0.08);
+}
+.insignia__icone { font-size: 24px; }
+.insignia__texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.insignia__categoria { font-size: 12px; color: var(--texto-suave); }
+.insignia__dono { font-weight: 700; color: var(--texto); }
+.insignia__melhores { font-size: 12px; color: var(--texto-fraco); }
+
 /* A que equipe cada pessoa pertence, no placar lateral. */
 .placar__equipe {
   font-size: 13px;
