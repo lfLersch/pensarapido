@@ -267,6 +267,10 @@ $('btn-abrir-perfil').addEventListener('click', () => {
   mostrarTela('tela-perfil');
   socket.emit('perfil:ver', { cliente: carteirinha() }, (resposta) => {
     if (resposta?.perfil) renderizarPerfil(resposta.perfil);
+    fetch('/api/insignias')
+      .then((r) => r.json())
+      .then((dados) => renderizarInsignias(dados, resposta?.perfil?.insignias))
+      .catch(() => renderizarInsignias(null, []));
   });
   fetch('/api/melhores')
     .then((r) => r.json())
@@ -1070,6 +1074,36 @@ function renderizarMelhores(jogadores) {
         <span class="melhor__numeros">${plural(j.vitorias, 'vitoria', 'vitorias')} · ${plural(j.partidas, 'partida', 'partidas')}</span>
       </li>`).join('')
     : '<li class="melhor melhor--vazio">Ninguem terminou uma partida ainda.</li>';
+}
+
+// A insignia mudou de mao: a sala inteira fica sabendo.
+socket.on('insignia:troca', (d = {}) => {
+  brindar(d.tipo === 'tomou'
+    ? `🏅 ${d.para} tomou a insignia de ${d.icone} ${d.nome}!`
+    : `🏅 ${d.para} ganhou a insignia de ${d.icone} ${d.nome}`);
+});
+
+/** A insignia de cada categoria: quem tem, e os melhores em aproveitamento. */
+function renderizarInsignias(dados, minhas) {
+  const lista = $('perfil-insignias');
+  const meus = new Set((minhas || []).map((i) => i.categoria));
+  const minimo = dados?.minimoRodadas || 10;
+  const cats = (dados?.categorias || []).filter((c) => c.dono || c.melhores.length);
+  $('perfil-insignias-contagem').textContent = meus.size ? `(voce tem ${meus.size})` : '';
+  lista.innerHTML = cats.length
+    ? cats.map((c) => {
+      const melhores = c.melhores.map((m) => `${escapar(m.nickname)} ${m.aproveitamento.toLocaleString('pt-BR')}% (${m.acertos}/${m.rodadas})`).join(' · ');
+      return `
+      <li class="insignia${meus.has(c.categoria) ? ' insignia--minha' : ''}">
+        <span class="insignia__icone">${c.icone}</span>
+        <span class="insignia__texto">
+          <span class="insignia__categoria">${escapar(c.nome)}</span>
+          <span class="insignia__dono">${c.dono ? `🏅 ${escapar(c.dono.nickname)}${meus.has(c.categoria) ? ' (voce)' : ''}` : 'Sem dono ainda'}</span>
+          ${melhores ? `<span class="insignia__melhores">Melhores: ${melhores}</span>` : ''}
+        </span>
+      </li>`;
+    }).join('')
+    : `<li class="melhor melhor--vazio">Ninguem tem ${minimo} rodadas numa categoria ainda.</li>`;
 }
 
 // Conquista nova no meio do jogo: aparece na hora, uma de cada vez.
@@ -5894,6 +5928,7 @@ function renderizarPlacar(placar) {
       <span class="placar__pos">${posicao + 1}º</span>
       <span class="placar__avatar">${jogador.avatar}</span>
       <span class="placar__nome">${escapar(jogador.nickname)}</span>
+      ${seloDeInsignias(jogador.insignias)}
       ${jogador.equipeIcone
         ? `<span class="placar__equipe" title="${escapar(jogador.equipeNome || '')}">${jogador.equipeIcone}</span>`
         : ''}
@@ -5902,6 +5937,14 @@ function renderizarPlacar(placar) {
   });
 
   if (antes.size) animarClassificacao(lista, antes);
+}
+
+/** As insignias de quem esta no placar: o icone de cada categoria em que a pessoa e a melhor. */
+function seloDeInsignias(ids) {
+  if (!ids || !ids.length) return '';
+  const cats = ids.map(categoriaDe);
+  const titulo = `Insignia de ${cats.map((c) => c.nome).join(', ')}`;
+  return `<span class="placar__insignias" title="${escapar(titulo)}" aria-label="${escapar(titulo)}">🏅${cats.map((c) => c.icone).join('')}</span>`;
 }
 
 /**
