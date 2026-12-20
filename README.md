@@ -1347,8 +1347,14 @@ Cada categoria tem **uma insígnia**, e só uma pessoa tem cada uma
   pergunta abrir). Dono fora da rodada não perde nada.
 - O placar mostra 🏅 com o ícone de cada categoria de quem tem insígnia; a
   troca vira aviso no chat e um brinde na tela (`insignia:troca`).
-- O perfil tem a seção **Insígnias**: o dono de cada categoria e os 3
-  melhores em aproveitamento. Os mesmos números saem em `GET /api/insignias`.
+- **Onde ver:** o saguão tem o botão **Insígnias das categorias**, com o dono
+  de cada uma, o aproveitamento dele na categoria, desde quando a tem e
+  quantas vezes ela já trocou de mão (as suas no topo, as sem dono por último).
+  O perfil mostra só as suas. `GET /api/insignias` traz o mesmo quadro e os 3
+  melhores em aproveitamento de cada categoria.
+- **Depois da largada, nada recalcula pela porcentagem:** quem tem a insígnia
+  só a perde errando uma pergunta que um adversário acerta. Reiniciar ou
+  publicar uma versão nova não mexe nos donos.
 - O dono é guardado pela chave do perfil: quem liga a conta do Google depois
   continua dono. Com banco, mora na tabela `insignias`; sem banco, em
   `server/dados/insignias.json`.

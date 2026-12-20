@@ -634,6 +634,11 @@ io.on('connection', (socket) => {
     responder(callback, { perfil: perfilCompleto(limparCliente(cliente)) });
   });
 
+  // O quadro das insignias, com as da propria pessoa marcadas.
+  socket.on('insignias:ver', ({ cliente } = {}, callback) => {
+    responder(callback, { minimoRodadas: insignias.MIN_RODADAS, categorias: insignias.quadro(limparCliente(cliente)) });
+  });
+
   // Login com Google: o servidor confere o bilhete antes de ligar a conta.
   socket.on('conta:entrar', async ({ credencial, cliente } = {}, callback) => {
     const carteirinha = limparCliente(cliente);

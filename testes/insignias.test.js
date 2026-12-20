@@ -118,6 +118,9 @@ insignias.pronto.then(() => {
   // Quem tem a insignia e liga a conta do Google continua dono.
   perfis.entrarComConta('cliente-bia-0002', 'g:bia', 'Bia');
   conferir('Bia ligou a conta: continua dona', insignias.doCliente('cliente-bia-0002'), ['cinema']);
+  const cinema = (cliente) => insignias.quadro(cliente).find((c) => c.categoria === 'cinema').dono;
+  conferir('quadro: dono com o % dele e quantas trocas', [cinema().aproveitamento, cinema().trocas], [84.6, 2]);
+  conferir('quadro: "eu" so para a propria carteirinha', [cinema('cliente-bia-0002').eu, cinema('cliente-ana-0001').eu, cinema().eu], [true, false, false]);
   conferir('o quadro nao entrega a carteirinha', JSON.stringify(insignias.quadro()).includes('cliente-'), false);
 
   insignias.salvar();

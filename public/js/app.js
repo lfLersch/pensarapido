@@ -267,10 +267,7 @@ $('btn-abrir-perfil').addEventListener('click', () => {
   mostrarTela('tela-perfil');
   socket.emit('perfil:ver', { cliente: carteirinha() }, (resposta) => {
     if (resposta?.perfil) renderizarPerfil(resposta.perfil);
-    fetch('/api/insignias')
-      .then((r) => r.json())
-      .then((dados) => renderizarInsignias(dados, resposta?.perfil?.insignias))
-      .catch(() => renderizarInsignias(null, []));
+    renderizarMinhasInsignias(resposta?.perfil?.insignias || []);
   });
   fetch('/api/melhores')
     .then((r) => r.json())
@@ -1083,27 +1080,70 @@ socket.on('insignia:troca', (d = {}) => {
     : `🏅 ${d.para} ganhou a insignia de ${d.icone} ${d.nome}`);
 });
 
-/** A insignia de cada categoria: quem tem, e os melhores em aproveitamento. */
-function renderizarInsignias(dados, minhas) {
-  const lista = $('perfil-insignias');
-  const meus = new Set((minhas || []).map((i) => i.categoria));
-  const minimo = dados?.minimoRodadas || 10;
-  const cats = (dados?.categorias || []).filter((c) => c.dono || c.melhores.length);
-  $('perfil-insignias-contagem').textContent = meus.size ? `(voce tem ${meus.size})` : '';
-  lista.innerHTML = cats.length
-    ? cats.map((c) => {
-      const melhores = c.melhores.map((m) => `${escapar(m.nickname)} ${m.aproveitamento.toLocaleString('pt-BR')}% (${m.acertos}/${m.rodadas})`).join(' · ');
+/* ------------------------------- Insignias ------------------------------- */
+
+$('btn-abrir-insignias').addEventListener('click', abrirInsignias);
+$('btn-perfil-insignias').addEventListener('click', abrirInsignias);
+$('btn-voltar-insignias').addEventListener('click', () => mostrarTela('tela-lobby'));
+
+function abrirInsignias() {
+  mostrarTela('tela-insignias');
+  $('lista-insignias').innerHTML = '<li class="melhor melhor--vazio">Carregando...</li>';
+  $('insignias-resumo').textContent = '';
+  socket.emit('insignias:ver', { cliente: carteirinha() }, (dados) => {
+    if (!dados?.categorias) {
+      $('lista-insignias').innerHTML = '<li class="melhor melhor--vazio">Nao deu para carregar agora. Tente de novo.</li>';
+      return;
+    }
+    renderizarInsignias(dados);
+  });
+}
+
+
+/** Todas as categorias: as com dono primeiro (as minhas no topo), depois as livres. */
+function renderizarInsignias(dados) {
+  $('insignias-minimo').textContent = dados.minimoRodadas || 10;
+  const cats = [...dados.categorias].sort((a, b) => Boolean(b.dono?.eu) - Boolean(a.dono?.eu)
+    || Boolean(b.dono) - Boolean(a.dono));
+  const comDono = cats.filter((c) => c.dono);
+  const minhas = comDono.filter((c) => c.dono.eu).length;
+  $('insignias-resumo').textContent = `${comDono.length} de ${cats.length} categorias com dono`
+    + (minhas ? ` · voce tem ${plural(minhas, 'insignia', 'insignias')}` : '');
+
+  $('lista-insignias').innerHTML = cats.map((c) => {
+    if (!c.dono) {
       return `
-      <li class="insignia${meus.has(c.categoria) ? ' insignia--minha' : ''}">
+      <li class="insignia insignia--livre">
         <span class="insignia__icone">${c.icone}</span>
         <span class="insignia__texto">
           <span class="insignia__categoria">${escapar(c.nome)}</span>
-          <span class="insignia__dono">${c.dono ? `🏅 ${escapar(c.dono.nickname)}${meus.has(c.categoria) ? ' (voce)' : ''}` : 'Sem dono ainda'}</span>
-          ${melhores ? `<span class="insignia__melhores">Melhores: ${melhores}</span>` : ''}
+          <span class="insignia__dono">Sem dono</span>
+          <span class="insignia__melhores">Vai para quem chegar a ${dados.minimoRodadas || 10} perguntas nela</span>
         </span>
       </li>`;
-    }).join('')
-    : `<li class="melhor melhor--vazio">Ninguem tem ${minimo} rodadas numa categoria ainda.</li>`;
+    }
+    const d = c.dono;
+    const detalhes = [
+      Number.isFinite(d.aproveitamento) ? `${d.aproveitamento.toLocaleString('pt-BR')}% de acerto (${d.rodadas})` : null,
+      d.trocas ? `tomada em ${dataCurta(d.desde)} · ja trocou de mao ${plural(d.trocas, 'vez', 'vezes')}` : `desde ${dataCurta(d.desde)}`
+    ].filter(Boolean).join(' · ');
+    return `
+      <li class="insignia${d.eu ? ' insignia--minha' : ''}">
+        <span class="insignia__icone">${c.icone}</span>
+        <span class="insignia__texto">
+          <span class="insignia__categoria">${escapar(c.nome)}</span>
+          <span class="insignia__dono">🏅 ${escapar(d.nickname)}${d.eu ? ' (voce)' : ''}</span>
+          <span class="insignia__melhores">${escapar(detalhes)}</span>
+        </span>
+      </li>`;
+  }).join('');
+}
+
+/** No perfil: so as insignias da pessoa, como chips. */
+function renderizarMinhasInsignias(minhas) {
+  $('perfil-insignias').innerHTML = minhas.length
+    ? minhas.map((i) => `<span class="minha-insignia" title="Desde ${new Date(i.desde).toLocaleDateString('pt-BR')}">🏅 ${i.icone} ${escapar(i.nome)}</span>`).join('')
+    : '<p class="perfil-explica">Voce ainda nao tem nenhuma. Para tomar uma, acerte uma pergunta que o dono dela errar.</p>';
 }
 
 // Conquista nova no meio do jogo: aparece na hora, uma de cada vez.
