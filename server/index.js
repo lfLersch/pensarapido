@@ -19,6 +19,7 @@ const dificuldade = require('./dificuldade');
 const usos = require('./usos');
 const perfis = require('./perfis');
 const insignias = require('./insignias');
+const partidas = require('./partidas');
 const senso = require('./senso');
 const sugestoes = require('./sugestoes');
 const estatisticas = require('./estatisticas');
@@ -203,6 +204,27 @@ app.post('/api/sugestoes/:id', express.json(), async (req, res) => {
     const ok = await sugestoes.decidir(Number(req.params.id), req.body && req.body.estado);
     if (!ok) return res.status(400).json({ erro: 'Sugestao ou estado invalido.' });
     res.json({ ok: true });
+  } catch (falha) {
+    res.status(503).json({ erro: falha.message });
+  }
+});
+
+// O registro das partidas: so com a chave do dono (sem ela, a rota nem existe).
+app.get('/api/partidas', async (req, res) => {
+  if (!temChaveDoDono(req)) return res.status(404).end();
+  try {
+    res.json(await partidas.listar({ pagina: req.query.pagina, soAviso: req.query.aviso === '1' }));
+  } catch (falha) {
+    res.status(503).json({ erro: falha.message });
+  }
+});
+
+app.get('/api/partidas/:id', async (req, res) => {
+  if (!temChaveDoDono(req)) return res.status(404).end();
+  try {
+    const partida = await partidas.ver(req.params.id);
+    if (!partida) return res.status(404).json({ erro: 'Partida nao encontrada.' });
+    res.json(partida);
   } catch (falha) {
     res.status(503).json({ erro: falha.message });
   }
@@ -627,6 +649,12 @@ io.on('connection', (socket) => {
     if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
 
     responder(callback, sala.duvidar(socket.id));
+  });
+
+  // O que o navegador conta enquanto a partida roda. Nao tem resposta.
+  socket.on('sala:atividade', (dados) => {
+    const sala = salaDoSocket();
+    if (sala && dados && typeof dados === 'object') sala.anotarAtividade(socket.id, dados);
   });
 
   // O perfil desta carteirinha: numeros de sempre e conquistas.

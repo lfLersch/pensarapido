@@ -9,6 +9,7 @@ const dificuldade = require('./dificuldade');
 const usos = require('./usos');
 const perfis = require('./perfis');
 const insignias = require('./insignias');
+const registro = require('./registro');
 const { musicaDe } = require('./musicas');
 const { COISAS } = require('./coisas');
 const { SECRETAS } = require('./secretas');
@@ -857,6 +858,14 @@ function indicePerguntas() {
 /* -------------------------------- Sala ---------------------------------- */
 
 class Sala {
+  /** Toda troca de estado guarda quando foi: o registro da partida diz quanto tempo depois algo aconteceu. */
+  get estado() { return this._estado; }
+
+  set estado(valor) {
+    if (valor !== this._estado) this.estadoDesde = Date.now();
+    this._estado = valor;
+  }
+
   /**
    * @param {string} codigo
    * @param {{categorias:string[], modo:string, metaPontos:number, segundosPorPergunta:number}} config
@@ -1384,6 +1393,7 @@ class Sala {
     this.bagunca = this.ehBagunca() ? { desdeSorteio: 0, vezes: {}, ultimo: null } : null;
     if (this.ehLeilao()) this.formarEquipes();
     this.montarFila();
+    this.registro = registro.novo(this);
     this.proximaRodada();
     return { ok: true };
   }
@@ -3406,7 +3416,11 @@ class Sala {
       // der, e quem lembrou mais fica na frente.
       this.perguntaAtual = this.ehBagunca() ? this.perguntaEscaladaLivre() : this.perguntaEscalada(this.rodada);
     } else {
-      this.perguntaAtual = this.perguntaSimples();
+      const reserva = registro.iscaDaRodada(this, PONTOS_MAX_RODADA);
+      this.perguntaAtual = reserva
+        ? registro.montarPergunta(reserva, CATEGORIAS.find((c) => c.id === reserva.categoria)
+          || CATEGORIAS.find((c) => c.id === 'gerais'))
+        : this.perguntaSimples();
     }
 
     const categoria = this.perguntaAtual.categoria;
@@ -5843,7 +5857,7 @@ class Sala {
     // Pergunta secreta tambem: so uma pessoa acerta, e com a pergunta pela metade.
     // Alternativas tambem: com quatro opcoes, um em cada quatro acerta no chute.
     const novaDificuldade = this.ehLeilao() || this.ehRanking() || this.ehMusical() || this.ehSecreta() || this.ehAlternativas()
-      || this.ehCante()
+      || this.ehCante() || this.perguntaAtual.isca
       ? dificuldade.dificuldadeDe(this.perguntaAtual.id, this.perguntaAtual.difBase)
       : dificuldade.registrar(this.perguntaAtual.id, this.perguntaAtual.difBase, {
           jogadores: participantes,
@@ -6072,6 +6086,7 @@ class Sala {
     }
 
     if (medeCategoria) this.disputarInsignia(categoria, acertaram);
+    registro.fecharRodada(this, pergunta, acertaram);
 
     // Quem estava em ultimo quando a partida chegou na metade: se vencer, foi virada.
     if (!this.ultimosNaMetade && this.jogam.size >= 2 && this.andamento() >= 0.5) {
@@ -6100,7 +6115,7 @@ class Sala {
 
   /** A categoria de verdade da pergunta (a Escalada tem uma de mentira, so para a tela). */
   categoriaMedida(pergunta) {
-    return pergunta && pergunta.categoria && CATEGORIAS.some((c) => c.id === pergunta.categoria.id)
+    return pergunta && !pergunta.isca && pergunta.categoria && CATEGORIAS.some((c) => c.id === pergunta.categoria.id)
       ? pergunta.categoria.id
       : null;
   }
@@ -6207,6 +6222,9 @@ class Sala {
       this.anunciarConquistas(jogador, novas);
     }
 
+    const aviso = jaTerminou ? false : registro.finalizar(this, [...this.jogam.values()]
+      .filter((j) => Boolean(meta) && j.pontos >= meta).map((j) => j.nickname));
+
     this.estado = 'fim';
     this.limparTemporizador();
     this.perguntaAtual = null;
@@ -6217,8 +6235,19 @@ class Sala {
       metaPontos: this.config.metaPontos,
       // A tela do fim diz "meta de 120 pts" ou "15 musicas".
       totalMusicas: this.fimPorMusicas() ? (this.config.totalMusicas || TOTAL_MUSICAS_PADRAO) : null,
-      rodadas: this.rodada
+      rodadas: this.rodada,
+      aviso: aviso || undefined
     });
+  }
+
+  /** As categorias que esta sala sorteia. */
+  categoriasDaSala() {
+    return categoriasEmJogo(this.config);
+  }
+
+  /** O que o navegador de alguem contou (saiu da tela, copiou...): so entra no registro. */
+  anotarAtividade(socketId, dados) {
+    registro.anotar(this, socketId, dados);
   }
 
   /** Volta ao saguão mantendo os jogadores, para uma nova partida. */
@@ -6458,6 +6487,8 @@ class Sala {
   }
 
   destruir() {
+    // Partida que acabou no meio (todo mundo saiu): o registro fica assim mesmo.
+    if (this.registro && !this.registro.fim) registro.finalizar(this, [], { interrompida: true });
     this.limparTemporizador();
     this.jogadores.clear();
   }
