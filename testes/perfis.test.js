@@ -82,6 +82,18 @@ conferir('Bia: jogou e nao venceu', [perfis.verPerfil('cliente-bia-0002').partid
 conferir('sem carteirinha nao vira perfil', perfis.melhores().map((j) => j.nickname), ['Ana', 'Bia']);
 conferir('perfil desconhecido vem zerado', perfis.verPerfil('ninguem-000').partidas, 0);
 
+/* ---------------- Medalhas de campeonato ---------------- */
+{
+  const medalha = { campeonato: 'NATL', nome: 'Copa Pensinha de Natal', tipo: 'copa', tema: 'natal', posicao: 1, inscritos: 8, quando: 1766200000000 };
+  conferir('medalha entra no perfil', Boolean(perfis.darMedalha('cliente-bia-0002', 'Bia', medalha)), true);
+  conferir('a mesma medalha nao duplica', perfis.darMedalha('cliente-bia-0002', 'Bia', medalha), null);
+  perfis.darMedalha('cliente-bia-0002', 'Bia', { ...medalha, campeonato: 'OUTR', nome: 'Copa de sexta', tema: 'classico', posicao: 3, quando: 1766300000000 });
+  const lista = perfis.verPerfil('cliente-bia-0002').medalhas;
+  conferir('perfil mostra as medalhas, a mais nova primeiro', lista.map((m) => [m.nome, m.posicao, m.tema]),
+    [['Copa de sexta', 3, 'classico'], ['Copa Pensinha de Natal', 1, 'natal']]);
+  conferir('sem carteirinha nao ha medalha', perfis.darMedalha('', 'X', medalha), null);
+}
+
 /* ---------------- Login com Google: a conta junta os navegadores ---------------- */
 {
   // Ana (1 partida, 1 vitoria neste navegador) entra com a conta do Google.
@@ -104,6 +116,11 @@ conferir('perfil desconhecido vem zerado', perfis.verPerfil('ninguem-000').parti
   perfis.fimDePartida('cliente-ana-0001', 'Ana', { venceu: true, pontos: 50 });
   conferir('partida com login conta na conta', perfis.verPerfil('cliente-ana-celular').vitorias, 2);
   conferir('a conquista mais antiga fica', Boolean(perfis.verPerfil('cliente-ana-celular').conquistas.find((c) => c.id === 'relampago').quando), true);
+
+  // Medalha ganha num navegador sem login vai junto para a conta.
+  perfis.darMedalha('cliente-ana-tablet', 'Ana', { campeonato: 'TABL', nome: 'Copa do tablet', posicao: 2, quando: 1766400000000 });
+  perfis.entrarComConta('cliente-ana-tablet', 'g:123', 'Ana');
+  conferir('login leva as medalhas do navegador', perfis.verPerfil('cliente-ana-0001').medalhas.map((m) => m.nome), ['Copa do tablet']);
 
   // Saindo, o navegador volta a jogar sem login, do zero; a conta continua.
   perfis.sairDaConta('cliente-ana-0001');

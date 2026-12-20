@@ -301,7 +301,14 @@ const AVATARES = [
   '🦊', '🐼', '🐸', '🦁', '🐧', '🐙', '🦄', '🐨',
   '🦉', '🐝', '🐬', '🦖', '🐯', '🐷', '🐵', '🐺',
   '🦈', '🦋', '🐢', '🦩', '🦚', '🐳', '🦌', '🐿',
-  '🦥', '🦓', '🐮', '🐔', '🦜', '🐦', '🐤', '🦭'
+  '🦥', '🦓', '🐮', '🐔', '🦜', '🐦', '🐤', '🦭',
+  // Os de cima saem primeiro para quem entra; estes ficam para escolher.
+  '🐶', '🐱', '🐭', '🐹', '🐰', '🐻', '🐗', '🐴',
+  '🦒', '🐘', '🦏', '🦛', '🐪', '🦘', '🦬', '🐊',
+  '🦎', '🐍', '🦕', '🐡', '🐠', '🦀', '🦞', '🦑',
+  '🐌', '🐞', '🦔', '🦦', '🦨', '🦡', '🦫', '🦢',
+  '🦅', '🦆', '🐲', '🦃', '🎅', '🤶', '⛄', '🧝',
+  '👻', '👽', '🤖', '🎃', '🧙', '🦸', '🥷', '🧛'
 ];
 
 const MODOS = [
@@ -987,7 +994,7 @@ class Sala {
    * pontos, os acertos, o icone e a equipe que eram dele. Internet caindo no
    * meio de uma partida e coisa demais para custar o jogo inteiro.
    */
-  entrar(socketId, nickname, cliente) {
+  entrar(socketId, nickname, cliente, { avatar: preferido = null } = {}) {
     if (this.jogadores.size >= MAX_JOGADORES) {
       return { erro: 'Esta sala ja esta cheia.' };
     }
@@ -1014,9 +1021,10 @@ class Sala {
     }
 
     const avataresUsados = new Set([...this.jogadores.values()].map((j) => j.avatar));
-    const avatar = (guardado && !avataresUsados.has(guardado.avatar))
-      ? guardado.avatar
-      : (AVATARES.find((a) => !avataresUsados.has(a)) || AVATARES[0]);
+    // O de quem voltou, senao o que a pessoa ja usa fora daqui (o do
+    // campeonato), senao o primeiro livre.
+    const avatar = [guardado && guardado.avatar, preferido].find((a) => a && AVATARES.includes(a) && !avataresUsados.has(a))
+      || AVATARES.find((a) => !avataresUsados.has(a)) || AVATARES[0];
 
     const jogador = {
       id: socketId,
@@ -1027,7 +1035,9 @@ class Sala {
       cliente: cliente || (guardado && guardado.cliente) || null,
       pontos: guardado ? guardado.pontos : 0,
       acertos: guardado ? guardado.acertos : 0,
-      lider: this.jogadores.size === 0,
+      // Sala de partida do campeonato nao tem lider: ninguem pausa, muda
+      // regra ou expulsa — quem manda e o campeonato.
+      lider: this.jogadores.size === 0 && !this.config.competitivo,
       ultimaMensagem: 0
     };
 
@@ -1256,6 +1266,14 @@ class Sala {
   avataresLivres() {
     const usados = new Set([...this.jogadores.values()].map((j) => j.avatar));
     return AVATARES.filter((a) => !usados.has(a));
+  }
+
+  /**
+   * A posicao que pesa nos pontos do relogio. No campeonato Tradicional, com
+   * a sala cheia, so o tempo conta: acertar depois de alguem nao tira nada.
+   */
+  posicaoQueConta(posicao) {
+    return this.config.porTempo ? 1 : posicao;
   }
 
   ehLider(socketId) {
@@ -3132,7 +3150,8 @@ class Sala {
     const marcados = this.config.modosBagunca || MODOS_SORTEAVEIS;
     // Sem Modo Tempo no meio (0 perguntas ate o sorteio), ele entra na roleta
     // como mais um modo — senao sumiria da partida.
-    const roleta = this.perguntasAteSorteio() === 0 ? [...marcados, 'tempo'] : marcados;
+    // No competitivo o Modo Tempo pode ter sido banido: ai ele nao entra.
+    const roleta = this.perguntasAteSorteio() === 0 && !this.config.semTempo ? [...marcados, 'tempo'] : marcados;
     return roleta.filter((id) => {
       const modo = MODOS.find((m) => m.id === id);
       if (!modo) return false;
@@ -4592,7 +4611,7 @@ class Sala {
       // Filme de saga: a metade do relogio (paga agora, ou ja paga quando
       // acertou a saga) e mais o bonus do filme.
       const antes = this.sagas.get(socketId);
-      const metade = antes ? antes.pontos : pontosDaSaga(ms, this.quantosJaAcertaram() + 1);
+      const metade = antes ? antes.pontos : pontosDaSaga(ms, this.posicaoQueConta(this.quantosJaAcertaram() + 1));
       bonus = BONUS_FILME_DA_SAGA;
       pontos = metade + bonus;
       ganhoAgora = antes ? bonus : pontos;
@@ -4600,7 +4619,7 @@ class Sala {
       this.pontosRodada.set(socketId, pontos);
     } else {
       // Modo Tempo: faixa de 5s menos quem acertou antes.
-      pontos = calcularPontos(ms, posicao);
+      pontos = calcularPontos(ms, this.posicaoQueConta(posicao));
       jogador.pontos += pontos;
       this.pontosRodada.set(socketId, pontos);
     }
@@ -4649,7 +4668,7 @@ class Sala {
   acertoDaSaga(socketId, jogador, agora) {
     const ms = agora - this.inicioPergunta;
     const posicao = this.quantosJaAcertaram() + 1;
-    const pontos = pontosDaSaga(ms, posicao);
+    const pontos = pontosDaSaga(ms, this.posicaoQueConta(posicao));
     jogador.pontos += pontos;
     this.pontosRodada.set(socketId, pontos);
     this.sagas.set(socketId, { ms, pontos, posicao });
@@ -5003,7 +5022,7 @@ class Sala {
       const posicao = this.acertos.size + 1;
       const pontos = this.config.modo === 'qual-musica'
         ? pontosQualMusica(ms, this.limiteMusicaMs())
-        : calcularPontos(ms, posicao);
+        : calcularPontos(ms, this.posicaoQueConta(posicao));
       jogador.pontos += pontos;
       jogador.acertos += 1;
       this.pontosRodada.set(socketId, pontos);

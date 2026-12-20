@@ -23,6 +23,7 @@ const estatisticas = require('./estatisticas');
 const google = require('./google');
 const banco = require('./banco');
 const { origemDe } = require('./origem');
+const { Campeonato, validarCriacao } = require('./campeonato');
 const { NOTAS, VERSAO } = require('./notas');
 
 const PORTA = process.env.PORT || 3000;
@@ -39,6 +40,13 @@ const MS_ESPERANDO_VOLTA = 10 * 60 * 1000;
 // Quantas salas uma rede lidera ao mesmo tempo. Um computador abrindo uma
 // sala por aba enchia o saguao; a casa no mesmo wi-fi joga junta numa so.
 const MAX_SALAS_POR_ORIGEM = 1;
+// Partida do campeonato: espera os dois entrarem na sala ate este tempo, e
+// comeca com quem estiver la.
+const MS_ESPERA_PARTIDA = 20 * 1000;
+const MS_ANTES_DA_PARTIDA = 3000;
+// Campeonato que acabou (ou que ninguem comecou) sai da lista depois disto.
+const MS_CAMPEONATO_ACABADO = 3 * 60 * 60 * 1000;
+const MS_CAMPEONATO_PARADO = 24 * 60 * 60 * 1000;
 
 const app = express();
 const servidor = http.createServer(app);
@@ -128,6 +136,16 @@ function temChaveDoDono(req) {
   return Boolean(chave) && crypto.timingSafeEqual(hash, HASH_CHAVE_DONO);
 }
 
+// O dono do jogo e quem cria campeonato. O repositorio e publico, entao aqui
+// fica o SHA-256 do e-mail da conta do Google (que o login confere na hora).
+// CAMPEONATO_LIVRE=1 deixa qualquer um criar: so para testar no PC.
+const HASH_EMAIL_DONO = /^[0-9a-f]{64}$/.test(process.env.DONO_EMAIL_SHA256 || '')
+  ? process.env.DONO_EMAIL_SHA256
+  : '3c05f62df18a79f1ff6cf8dd5efb1a464b2c048dd8a845598c1cedb57028a96a';
+const ehEmailDoDono = (email) => Boolean(email)
+  && crypto.createHash('sha256').update(email).digest('hex') === HASH_EMAIL_DONO;
+const podeCriarCampeonato = (cliente) => process.env.CAMPEONATO_LIVRE === '1' || perfis.ehDono(cliente);
+
 app.get('/api/senso/completo', (req, res) => {
   if (!temChaveDoDono(req)) return res.status(404).end();   // para quem nao tem a chave, a rota nem existe
   res.json(senso.resumo().map((p) => ({
@@ -197,6 +215,8 @@ app.get('/api/salas', (_req, res) => {
   const abertas = [];
   for (const sala of salas.values()) {
     if (sala.vazia) continue;
+    // Partida de campeonato nao e para quem passa: so os dois (ou os inscritos) entram.
+    if (sala.campeonato) continue;
     // Partida rolando tambem entra na lista: da para cair e voltar, e quem
     // chega no meio comeca a valer na proxima rodada. O `estado` vai junto
     // para o saguao dizer o que e o que.
@@ -223,8 +243,19 @@ app.get('/api/salas', (_req, res) => {
   res.json(abertas);
 });
 
+// Os campeonatos que ainda nao acabaram, para a tela do competitivo listar.
+app.get('/api/campeonatos', (_req, res) => {
+  const lista = [...campeonatos.values()]
+    .filter((c) => c.estado !== 'cancelado')
+    .map((c) => c.resumo())
+    .sort((a, b) => (a.estado === 'fim') - (b.estado === 'fim'));
+  res.json(lista);
+});
+
 /** @type {Map<string, Sala>} */
 const salas = new Map();
+/** @type {Map<string, Campeonato>} */
+const campeonatos = new Map();
 
 function criarSala(config) {
   let codigo;
@@ -235,7 +266,17 @@ function criarSala(config) {
   const sala = new Sala(
     codigo,
     config,
-    (evento, dados) => io.to(codigo).emit(evento, dados),
+    (evento, dados) => {
+      io.to(codigo).emit(evento, dados);
+      // Partida de campeonato: o fim dela anda a chave.
+      if (evento === 'jogo:fim' && sala.campeonato) {
+        const placar = (dados.placar || []).map((l) => ({
+          cliente: (sala.jogadores.get(l.id) || {}).cliente || null,
+          pontos: l.pontos
+        }));
+        sala.campeonato.fimDaSala(codigo, placar);
+      }
+    },
     // Cada socket é dono de uma sala com o próprio id, então dá para falar com
     // uma pessoa só — é assim que a pergunta do Presente Grego chega apenas a
     // quem está leiloando.
@@ -258,6 +299,8 @@ function criarSala(config) {
  * Quem recolhe essas e a varredura, passado `MS_ESPERANDO_VOLTA`.
  */
 function removerSalaSeVazia(sala) {
+  // A sala da partida do campeonato e o campeonato quem fecha.
+  if (sala.campeonato) return;
   if (!sala.vazia) {
     sala.vaziaDesde = null;
     return;
@@ -289,6 +332,117 @@ function salasLideradasPor(origem) {
   }
   return total;
 }
+
+/* ------------------------------- Campeonatos ------------------------------- */
+
+const salaDoCampeonato = (codigo) => `camp:${codigo}`;
+
+/** O que cada pessoa ve do campeonato: o estado e quem ela e nele. */
+function visaoDoCampeonato(camp, socket) {
+  const cliente = socket.data.cliente;
+  const eu = camp.participanteDe(cliente);
+  return {
+    ...camp.publico(),
+    eu: eu ? eu.id : null,
+    souDono: Boolean(cliente) && (cliente === camp.dono || perfis.ehDono(cliente))
+  };
+}
+
+function publicarCampeonato(camp) {
+  for (const s of io.sockets.sockets.values()) {
+    if (s.data.campeonato === camp.codigo) s.emit('camp:estado', visaoDoCampeonato(camp, s));
+  }
+}
+
+/** Tira o socket da sala em que estiver (a partida anterior, que ainda mostra o podio). */
+function tirarDaSala(s) {
+  const sala = s.data.codigo ? salas.get(s.data.codigo) : null;
+  if (!sala) return;
+  sala.sair(s.id);
+  s.leave(sala.codigo);
+  s.data.codigo = null;
+  removerSalaSeVazia(sala);
+  if (salas.has(sala.codigo)) publicarEstado(sala);
+}
+
+/** Senta o participante na sala da partida dele, se estiver online. */
+function colocarNaSala(sala, participante) {
+  const s = participante.socketId && io.sockets.sockets.get(participante.socketId);
+  if (!s) return;
+  if (s.data.codigo && s.data.codigo !== sala.codigo) tirarDaSala(s);
+  if (s.data.codigo === sala.codigo) return;
+  const { jogador, erro } = sala.entrar(s.id, participante.nickname, participante.cliente);
+  if (erro) return;
+  s.join(sala.codigo);
+  s.data.codigo = sala.codigo;
+  s.emit('camp:partida', { codigo: sala.codigo, eu: jogador, sala: sala.estadoPublico() });
+}
+
+/**
+ * Comeca a partida do campeonato quando todos os jogadores dela estao na
+ * sala — ou, passado MS_ESPERA_PARTIDA, com quem estiver. Quem chegar depois
+ * entra no meio (e o dono pode dar W.O.).
+ */
+function comecarPartidaQuandoDer(sala, clientes, desde = Date.now()) {
+  if (!salas.has(sala.codigo) || sala.estado !== 'lobby') return;
+  const dentro = new Set([...sala.jogadores.values()].map((j) => j.cliente));
+  const todos = clientes.every((c) => dentro.has(c));
+  const esgotou = Date.now() - desde >= MS_ESPERA_PARTIDA;
+  if ((todos || esgotou) && sala.jogam.size > 0) {
+    if (!sala.iniciar().erro) publicarEstado(sala);
+    return;
+  }
+  setTimeout(() => comecarPartidaQuandoDer(sala, clientes, desde), 1000).unref();
+}
+
+const ganchosDoCampeonato = {
+  publicar: publicarCampeonato,
+
+  // O podio vai para o perfil: 1o, 2o e 3o levam a medalha do campeonato.
+  acabou(camp) {
+    for (const p of camp.medalhas()) {
+      perfis.darMedalha(p.cliente, p.nickname, {
+        campeonato: camp.codigo, nome: camp.nome, tipo: camp.tipo, tema: camp.tema,
+        posicao: p.posicao, inscritos: camp.participantes.size, quando: camp.acabouEm
+      });
+    }
+  },
+
+  abrirSala(camp, alvo, { config: cru, semTempo, porTempo }, jogadores) {
+    let validacao = validarConfig(cru);
+    if (validacao.erro) {
+      // Nao devia acontecer (os bans so tiram o que existe), mas a partida nao pode travar.
+      console.warn(`Campeonato ${camp.codigo}: configuracao recusada (${validacao.erro}), vai o Modo Tempo.`);
+      validacao = validarConfig({ ...cru, modo: 'tempo', categorias: CATEGORIAS.map((c) => c.id), fora: [] });
+    }
+    const sala = criarSala({
+      ...validacao.config,
+      semTempo: Boolean(semTempo),
+      porTempo: Boolean(porTempo),
+      competitivo: { campeonato: camp.codigo, nome: camp.nome, tipo: camp.tipo, partida: alvo.id }
+    });
+    sala.campeonato = camp;
+    for (const j of jogadores) colocarNaSala(sala, j);
+    publicarEstado(sala);
+    const clientes = jogadores.map((j) => j.cliente);
+    setTimeout(() => comecarPartidaQuandoDer(sala, clientes), MS_ANTES_DA_PARTIDA).unref();
+    return sala.codigo;
+  },
+
+  fecharSala(codigo) {
+    const sala = salas.get(codigo);
+    if (!sala) return;
+    for (const id of [...sala.jogadores.keys()]) {
+      const s = io.sockets.sockets.get(id);
+      if (!s) continue;
+      s.leave(codigo);
+      s.data.codigo = null;
+      s.emit('camp:voltar', { campeonato: sala.campeonato ? sala.campeonato.codigo : null });
+    }
+    sala.destruir();
+    salas.delete(codigo);
+  }
+};
 
 /* --------------------------- Validação de entrada --------------------------- */
 
@@ -453,7 +607,21 @@ io.on('connection', (socket) => {
     const sala = salas.get(cod);
     if (!sala) return responder(callback, { erro: 'Não encontramos nenhuma sala com esse código.' });
 
-    const { jogador, erro, voltou } = sala.entrar(socket.id, nome, limparCliente(cliente));
+    // Sala de partida do campeonato: so quem joga aquela partida, com o nome da inscricao.
+    let nomeNaSala = nome;
+    let iconeNaSala = null;
+    if (sala.campeonato) {
+      const camp = sala.campeonato;
+      const alvo = camp.salas.get(sala.codigo);
+      const participante = camp.participanteDe(limparCliente(cliente));
+      if (!alvo || !participante || !camp.jogadoresDe(alvo).includes(participante.id)) {
+        return responder(callback, { erro: 'Essa sala e de uma partida do campeonato.' });
+      }
+      nomeNaSala = participante.nickname;
+      iconeNaSala = participante.avatar;
+    }
+
+    const { jogador, erro, voltou } = sala.entrar(socket.id, nomeNaSala, limparCliente(cliente), { avatar: iconeNaSala });
     if (erro) return responder(callback, { erro });
 
     socket.join(sala.codigo);
@@ -466,6 +634,155 @@ io.on('connection', (socket) => {
       nickname: jogador.nickname, avatar: jogador.avatar, voltou
     });
     publicarEstado(sala);
+  });
+
+  /* ----------------------------- Campeonatos ----------------------------- */
+
+  const campeonatoDoSocket = () => (socket.data.campeonato ? campeonatos.get(socket.data.campeonato) : null);
+
+  /** Entra na sala de eventos do campeonato (e se inscreve, se pediu e ainda da). */
+  function entrarNoCampeonato(camp, cliente, nickname, inscrever) {
+    if (socket.data.campeonato && socket.data.campeonato !== camp.codigo) sairDoCampeonato();
+    socket.join(salaDoCampeonato(camp.codigo));
+    socket.data.campeonato = camp.codigo;
+    socket.data.cliente = cliente;
+
+    let aviso = null;
+    let participante = camp.participanteDe(cliente);
+    if (!participante && inscrever) {
+      const r = camp.inscrever(cliente, nickname);
+      if (r.erro) aviso = r.erro;
+      participante = r.participante || null;
+    }
+    if (participante) {
+      participante.socketId = socket.id;
+      camp.marcarOnline(cliente, true);
+    }
+    publicarCampeonato(camp);
+    return { ok: true, aviso, campeonato: visaoDoCampeonato(camp, socket), salaAtiva: camp.salaDe(cliente) };
+  }
+
+  function sairDoCampeonato() {
+    const camp = campeonatoDoSocket();
+    if (!camp) return;
+    socket.leave(salaDoCampeonato(camp.codigo));
+    socket.data.campeonato = null;
+    const p = camp.participanteDe(socket.data.cliente);
+    if (p && p.socketId === socket.id) {
+      p.socketId = null;
+      camp.marcarOnline(socket.data.cliente, false);
+    }
+  }
+
+  // A tela pergunta se mostra o "Criar campeonato". O criar confere de novo.
+  socket.on('camp:possoCriar', ({ cliente } = {}, callback) => {
+    responder(callback, { pode: podeCriarCampeonato(limparCliente(cliente)) });
+  });
+
+  socket.on('camp:criar', ({ cliente, nickname, joga, ...bruto } = {}, callback) => {
+    const carteirinha = limparCliente(cliente);
+    if (!carteirinha) return responder(callback, { erro: 'Navegador sem carteirinha.' });
+    if (!podeCriarCampeonato(carteirinha)) {
+      return responder(callback, { erro: 'So o dono do jogo cria campeonatos.' });
+    }
+    const { dados, erro } = validarCriacao(bruto);
+    if (erro) return responder(callback, { erro });
+    const nome = limparNickname(nickname);
+    if (joga && !nome) return responder(callback, { erro: 'Escolha um nickname de 2 a 16 caracteres para jogar.' });
+
+    let codigo;
+    do { codigo = gerarCodigo(); } while (campeonatos.has(codigo));
+    const camp = new Campeonato({ ...dados, codigo, dono: carteirinha, donoNome: nome || 'Organizador' },
+      ganchosDoCampeonato);
+    campeonatos.set(codigo, camp);
+    responder(callback, entrarNoCampeonato(camp, carteirinha, nome, Boolean(joga)));
+  });
+
+  socket.on('camp:entrar', ({ codigo, cliente, nickname, inscrever } = {}, callback) => {
+    const camp = campeonatos.get(limparCodigo(codigo) || '');
+    if (!camp || camp.estado === 'cancelado') return responder(callback, { erro: 'Campeonato nao encontrado.' });
+    const carteirinha = limparCliente(cliente);
+    if (!carteirinha) return responder(callback, { erro: 'Navegador sem carteirinha.' });
+    const nome = limparNickname(nickname);
+    if (inscrever && !nome) return responder(callback, { erro: 'Escolha um nickname de 2 a 16 caracteres.' });
+    responder(callback, entrarNoCampeonato(camp, carteirinha, nome, Boolean(inscrever)));
+  });
+
+  socket.on('camp:desinscrever', (_dados, callback) => {
+    const camp = campeonatoDoSocket();
+    if (!camp) return responder(callback, { erro: 'Voce nao esta em um campeonato.' });
+    if (!camp.desinscrever(socket.data.cliente)) return responder(callback, { erro: 'Nao da para sair agora.' });
+    publicarCampeonato(camp);
+    responder(callback, { ok: true });
+  });
+
+  socket.on('camp:sair', (_dados, callback) => {
+    sairDoCampeonato();
+    responder(callback, { ok: true });
+  });
+
+  const donoDoCampeonato = (camp) => Boolean(camp) && (socket.data.cliente === camp.dono || perfis.ehDono(socket.data.cliente));
+
+  socket.on('camp:iniciar', (_dados, callback) => {
+    const camp = campeonatoDoSocket();
+    if (!donoDoCampeonato(camp)) return responder(callback, { erro: 'So quem organiza comeca o campeonato.' });
+    responder(callback, camp.iniciar());
+  });
+
+  socket.on('camp:banir', ({ ban } = {}, callback) => {
+    const camp = campeonatoDoSocket();
+    if (!camp) return responder(callback, { erro: 'Voce nao esta em um campeonato.' });
+    responder(callback, camp.banir(socket.data.cliente, ban));
+  });
+
+  // O organizador decide uma partida: W.O., ou sala que travou.
+  socket.on('camp:vitoria', ({ partida, jogador } = {}, callback) => {
+    const camp = campeonatoDoSocket();
+    if (!donoDoCampeonato(camp)) return responder(callback, { erro: 'So quem organiza decide uma partida.' });
+    responder(callback, camp.darVitoria(String(partida || ''), String(jogador || '')));
+  });
+
+  // Quem organiza pode encurtar o intervalo: os bans da fase abrem na hora.
+  socket.on('camp:pularIntervalo', (_dados, callback) => {
+    const camp = campeonatoDoSocket();
+    if (!donoDoCampeonato(camp)) return responder(callback, { erro: 'So quem organiza mexe no intervalo.' });
+    responder(callback, camp.abrirFase());
+  });
+
+  // O adversario da minha proxima partida: os numeros do perfil dele e o que
+  // ele ja fez neste campeonato, para decidir o que banir.
+  socket.on('camp:adversario', (_dados, callback) => {
+    const camp = campeonatoDoSocket();
+    if (!camp) return responder(callback, { erro: 'Voce nao esta em um campeonato.' });
+    const r = camp.adversarioDe(socket.data.cliente);
+    if (!r) return responder(callback, { adversario: null });
+    const perfil = perfis.verPerfil(r.jogador.cliente);
+    responder(callback, {
+      adversario: {
+        partida: r.partida,
+        nickname: r.jogador.nickname,
+        avatar: r.jogador.avatar,
+        partidas: perfil.partidas,
+        vitorias: perfil.vitorias,
+        acertos: perfil.acertos,
+        geral: {
+          nota: perfil.geral.nota, nivel: perfil.geral.nivel,
+          provisoria: perfil.geral.provisoria, aproveitamento: perfil.geral.aproveitamento
+        },
+        // As categorias da melhor para a pior: as de cima sao as que valem banir.
+        categorias: perfil.desempenho.map((d) => ({
+          id: d.id, nota: d.nota, provisoria: d.provisoria, rodadas: d.rodadas, aproveitamento: d.aproveitamento
+        })),
+        medalhas: perfil.medalhas.length,
+        historico: r.historico
+      }
+    });
+  });
+
+  socket.on('camp:cancelar', (_dados, callback) => {
+    const camp = campeonatoDoSocket();
+    if (!donoDoCampeonato(camp)) return responder(callback, { erro: 'So quem organiza cancela o campeonato.' });
+    responder(callback, camp.cancelar());
   });
 
   socket.on('sala:iniciar', (_dados, callback) => {
@@ -579,8 +896,8 @@ io.on('connection', (socket) => {
     const carteirinha = limparCliente(cliente);
     if (!carteirinha) return responder(callback, { erro: 'Navegador sem carteirinha.' });
     try {
-      const { conta, nome } = await google.verificar(credencial);
-      const novas = perfis.entrarComConta(carteirinha, conta, nome);
+      const { conta, nome, email } = await google.verificar(credencial);
+      const novas = perfis.entrarComConta(carteirinha, conta, nome, { dono: ehEmailDoDono(email) });
       responder(callback, { perfil: perfis.verPerfil(carteirinha), conquistas: novas });
     } catch (erro) {
       console.warn('Login com Google recusado:', erro.message);
@@ -678,6 +995,8 @@ io.on('connection', (socket) => {
 
     const r = sala.trocarAvatar(socket.id, avatar);
     if (r.erro) return responder(callback, { erro: r.erro });
+    // Na partida do campeonato, o icone novo vai junto para o podio.
+    if (sala.campeonato) sala.campeonato.trocarAvatar((sala.jogadores.get(socket.id) || {}).cliente, r.avatar);
 
     responder(callback, r);
     publicarEstado(sala);
@@ -699,6 +1018,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', () => {
+    sairDoCampeonato();
     const sala = salaDoSocket();
     if (!sala) return;
 
@@ -715,12 +1035,21 @@ io.on('connection', (socket) => {
 setInterval(() => {
   const limite = Date.now() - MS_ESPERANDO_VOLTA;
   for (const [codigo, sala] of salas) {
-    if (!sala.vazia) continue;
+    if (!sala.vazia || sala.campeonato) continue;
     // `vaziaDesde` e a hora em que a ultima pessoa saiu; a sala que nunca teve
     // ninguem cai pela hora em que foi criada.
     if ((sala.vaziaDesde || sala.criadaEm) < limite) {
       sala.destruir();
       salas.delete(codigo);
+    }
+  }
+  // Campeonato acabado sai da lista depois de umas horas; o que ninguem comecou, depois de um dia.
+  for (const [codigo, camp] of campeonatos) {
+    const acabado = camp.estado === 'fim' || camp.estado === 'cancelado';
+    if ((acabado && (camp.acabouEm || camp.criadoEm) < Date.now() - MS_CAMPEONATO_ACABADO)
+        // Com hora marcada, o "parado" conta a partir dela.
+        || (camp.estado === 'inscricao' && (camp.inicioEm || camp.criadoEm) < Date.now() - MS_CAMPEONATO_PARADO)) {
+      campeonatos.delete(codigo);
     }
   }
 }, 60 * 1000).unref();

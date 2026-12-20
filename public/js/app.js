@@ -650,6 +650,7 @@ function renderizarPerfil(perfil) {
     </div>`).join('');
 
   renderizarPainel(perfil);
+  renderizarMedalhas(perfil.medalhas || []);
 
   const feitas = perfil.conquistas.filter((c) => c.quando).length;
   $('perfil-contagem').textContent = `${feitas}/${perfil.conquistas.length}`;
@@ -667,6 +668,27 @@ function renderizarPerfil(perfil) {
       <span class="conquista__nome">${escapar(c.nome)}</span>
       <span class="conquista__descricao">${escapar(c.descricao)}</span>
     </li>`)).join('');
+}
+
+/** As medalhas do podio dos campeonatos, da mais nova para a mais velha. */
+function renderizarMedalhas(medalhas) {
+  $('perfil-medalhas-bloco').hidden = !medalhas.length;
+  const ouros = medalhas.filter((m) => m.posicao === 1).length;
+  $('perfil-medalhas-contagem').textContent = medalhas.length
+    ? `${medalhas.length}${ouros ? ` · ${ouros} de ouro` : ''}` : '';
+  const metal = { 1: 'Ouro', 2: 'Prata', 3: 'Bronze' };
+  $('perfil-medalhas').innerHTML = medalhas.map((m) => {
+    const tema = m.tema === 'natal' ? 'natal' : 'classica';
+    const data = new Date(m.quando).toLocaleDateString('pt-BR');
+    return `
+    <li class="perfil-medalha perfil-medalha--${m.posicao}${m.tema === 'natal' ? ' perfil-medalha--natal' : ''}" title="${escapar(m.nome)} · ${data}">
+      <img class="perfil-medalha__img" src="/img/copa/medalha-${tema}-${m.posicao}.svg" alt="" />
+      <span class="perfil-medalha__lugar">${metal[m.posicao] || ''} · ${m.posicao}º lugar</span>
+      <span class="perfil-medalha__nome">${escapar(m.nome)}</span>
+      <span class="perfil-medalha__data">${m.tipo === 'tradicional' ? 'Tradicional' : 'Copa'}${
+        m.inscritos ? ` · ${m.inscritos} jogadores` : ''} · ${data}</span>
+    </li>`;
+  }).join('');
 }
 
 /* ---------------------------- Painel de desempenho ---------------------------- *
@@ -2527,11 +2549,14 @@ $('btn-iniciar').addEventListener('click', () => {
 function sairDaSala() {
   // Sair no botao e de proposito: a aba esquece a sala e nao tenta voltar.
   salaLembrada.esquecer();
+  const doCampeonato = Boolean(estado.sala?.config?.competitivo && estado.campeonato);
   socket.emit('sala:sair', {}, () => {
     estado.eu = null;
     estado.sala = null;
     pararAnimacao();
-    mostrarTela('tela-lobby');
+    // Saindo de uma partida do campeonato, volta para a chave dele.
+    if (doCampeonato) renderizarCampeonato();
+    mostrarTela(doCampeonato ? 'tela-campeonato' : 'tela-lobby');
   });
 }
 
@@ -5378,6 +5403,10 @@ function renderizarFim(placar, meta, rodadas) {
   $('btn-novo-jogo').hidden = !souLider;
   $('btn-fim-regras').hidden = !souLider;
   $('fim-espera').hidden = souLider;
+  // Partida de campeonato: nada de jogar de novo, a chave segue sozinha.
+  const competitivo = Boolean(config && config.competitivo);
+  $('fim-espera').textContent = competitivo ? 'Voltando para o campeonato…' : 'Aguardando o lider…';
+  $('btn-fim-sair').textContent = competitivo ? 'Ver o campeonato' : 'Voltar ao inicio';
 }
 
 $('btn-novo-jogo').addEventListener('click', () => {
@@ -5494,7 +5523,8 @@ socket.on('sala:pausa', ({ pausado, por, modo } = {}) => aplicarPausa(Boolean(pa
  * `rodada:categoria` preenche o resto sozinho.
  */
 function abrirTelaDaSala(sala) {
-  if (sala.estado === 'lobby') {
+  // A sala da partida do campeonato nao tem saguao: comeca sozinha.
+  if (sala.estado === 'lobby' && !sala.config.competitivo) {
     renderizarSala();
     return mostrarTela('tela-sala');
   }
@@ -5513,7 +5543,9 @@ function abrirTelaDaSala(sala) {
   escreverModo();
   $('pergunta-categoria-icone').textContent = '⏳';
   $('pergunta-categoria-nome').textContent = 'Entrando';
-  $('pergunta-texto').textContent = 'Voce entra na proxima rodada.';
+  $('pergunta-texto').textContent = sala.estado === 'lobby'
+    ? 'A partida ja vai comecar. Esperando os jogadores entrarem…'
+    : 'Voce entra na proxima rodada.';
   $('pergunta-texto').classList.add('pergunta__texto--segredo', 'pergunta__texto--celular');
   $('presente').hidden = true;
   renderizarPlacar(sala.jogadores);
@@ -5543,7 +5575,9 @@ socket.on('sala:estado', (sala) => {
   }
   const editando = estado.editandoSala;
 
-  if (sala.estado === 'lobby') {
+  if (sala.estado === 'lobby' && sala.config.competitivo) {
+    renderizarPlacar(sala.jogadores);
+  } else if (sala.estado === 'lobby') {
     renderizarSala();
     if (anterior !== 'lobby' && !editando) {
       pararAnimacao();
