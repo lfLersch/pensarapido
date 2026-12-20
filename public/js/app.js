@@ -66,6 +66,8 @@ function mostrarTela(id) {
   sincronizarPresencial();
   // Voltou ao saguao: a lista de salas abertas atualiza na hora.
   if (id === 'tela-lobby') carregarSalasAbertas();
+  // Fora da partida o microfone do chat desliga (na carga da pagina ele ainda nem existe).
+  if (id !== 'tela-jogo') { try { pararDitado(); } catch (_) { /* ainda carregando */ } }
 }
 
 function avisar(idElemento, mensagem) {
@@ -3111,6 +3113,8 @@ socket.on('rodada:pergunta', (dados) => {
   mostrarTela('tela-jogo');
 
   estado.acertou = false;
+  // Rodada de lista: o microfone manda cada item falado.
+  estado.rodadaLista = (dados.necessarias || 1) > 1 || Boolean(dados.livre);
 
   // Rodada de clicar numa alternativa (Alternativas, Qual e a musica): nao ha o
   // que escrever, entao o chat some e o teclado do celular fecha.
@@ -5370,12 +5374,16 @@ function medirPergunta() {
 new MutationObserver(medirPergunta).observe(textoPergunta, { childList: true, characterData: true, subtree: true });
 medirPergunta();
 
-function enviarDoChat() {
+function enviarDoChat(depois) {
   const texto = inputChat.value.trim();
-  if (!texto || inputChat.disabled) return;
+  if (!texto || inputChat.disabled) {
+    if (typeof depois === 'function') depois(null);
+    return;
+  }
   inputChat.value = '';
 
   socket.emit('sala:palpite', { texto }, (resposta) => {
+    if (typeof depois === 'function') depois(resposta);
     if (!resposta) return;
     if (resposta.erro) return avisoParticular(resposta.erro);
 
@@ -5489,6 +5497,8 @@ const Reconhecedor = window.SpeechRecognition || window.webkitSpeechRecognition 
 
 function mostrarCante(info) {
   pararGravacao();
+  // Um microfone por vez: o do Cante o refrao tem a vez.
+  if (info) pararDitado();
   const caixa = $('cante');
   estado.cante = info ? { ...info, tentei: false, vez: null } : null;
   caixa.hidden = !info || souTela();
@@ -5748,6 +5758,135 @@ function mandarCanto(g) {
     if (r.erro) $('cante-status').textContent = r.erro;
   });
 }
+
+/* ------------------------- Responder falando ------------------------- *
+ *
+ * O botao 🎤 do chat: enquanto ligado, cada frase que o navegador transcreve
+ * vai como resposta, do mesmo jeito que se tivesse sido digitada. Nas
+ * rodadas de lista da para ir falando uma atras da outra, com uma pausa entre
+ * elas. So manda com a pergunta aberta: fora dela o que se fala nao vai para
+ * o chat. Navegador que nao transcreve voz nem mostra o botao.
+ */
+
+const botaoMic = $('chat-mic');
+const ditado = { rec: null, ligado: false, fila: [], enviando: false };
+// A pausa anti-spam do chat no servidor e de 350 ms.
+const INTERVALO_DITADO = 400;
+
+botaoMic.hidden = !Reconhecedor;
+botaoMic.addEventListener('mousedown', (e) => e.preventDefault());
+botaoMic.addEventListener('click', () => (ditado.ligado ? pararDitado() : comecarDitado()));
+
+/** Pode mandar o que foi falado agora? */
+const ditadoValendo = () => estado.emRodada && !inputChat.disabled && !estado.cante
+  && !document.documentElement.classList.contains('so-alternativas');
+
+function comecarDitado() {
+  if (!Reconhecedor || ditado.ligado) return;
+  // O microfone abre aqui, no toque: fora dele o navegador pode recusar.
+  const rec = new Reconhecedor();
+  rec.lang = 'pt-BR';
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  ditado.rec = rec;
+  ditado.ligado = true;
+  botaoMic.classList.add('chat__mic--ligado');
+  botaoMic.setAttribute('aria-pressed', 'true');
+  inputChat.dataset.placeholderAntes = inputChat.placeholder;
+  inputChat.placeholder = 'Ouvindo… fale a resposta';
+
+  rec.onresult = (ev) => {
+    let parcial = '';
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      const t = ev.results[i][0].transcript.trim();
+      if (ev.results[i].isFinal) {
+        if (t && ditadoValendo()) ditarResposta(t);
+      } else {
+        parcial += ' ' + t;
+      }
+    }
+    // O que ainda esta sendo ouvido aparece no campo, sem mandar.
+    if (ditadoValendo()) inputChat.value = parcial.trim();
+  };
+  rec.onerror = (ev) => {
+    const motivo = ERROS_VOZ[ev.error];
+    if (!motivo) return; // silencio, cancelado: o onend religa
+    pararDitado();
+    avisoParticular(`${motivo}. Escreva a resposta no chat.`);
+    if (ev.error === 'service-not-allowed' || ev.error === 'language-not-supported') botaoMic.hidden = true;
+  };
+  // O navegador desliga sozinho depois de um silencio (o celular, toda hora):
+  // enquanto o botao estiver ligado, volta a ouvir.
+  rec.onend = () => {
+    if (!ditado.ligado || ditado.rec !== rec) return;
+    setTimeout(() => {
+      if (!ditado.ligado || ditado.rec !== rec) return;
+      try { rec.start(); } catch (_) { /* ja ligado */ }
+    }, 150);
+  };
+  try {
+    rec.start();
+  } catch (_) {
+    pararDitado();
+    avisoParticular('Nao deu para ligar o microfone. Escreva a resposta no chat.');
+  }
+}
+
+function pararDitado() {
+  const rec = ditado.rec;
+  ditado.ligado = false;
+  ditado.rec = null;
+  ditado.fila = [];
+  botaoMic.classList.remove('chat__mic--ligado');
+  botaoMic.setAttribute('aria-pressed', 'false');
+  if (inputChat.dataset.placeholderAntes !== undefined) {
+    if (inputChat.placeholder === 'Ouvindo… fale a resposta') inputChat.placeholder = inputChat.dataset.placeholderAntes;
+    delete inputChat.dataset.placeholderAntes;
+  }
+  if (rec) { try { rec.abort(); } catch (_) { /* ja parado */ } }
+}
+
+/**
+ * Uma frase falada vira resposta. Nas rodadas de lista, "Argentina, Chile e
+ * Peru" dito de uma vez vai em pedacos, um item por mensagem. Se nenhum
+ * pedaco valer, vai a frase inteira (o item pode ter "e" no nome, como
+ * "Trinidad e Tobago"). Fora das listas a frase vai como foi falada: cada
+ * palpite errado gasta uma das chances da pergunta.
+ */
+function ditarResposta(frase) {
+  const pedacos = estado.rodadaLista
+    ? frase.split(/\s*,\s*|\s+e\s+/i).map((p) => p.trim()).filter(Boolean)
+    : [];
+  if (pedacos.length > 1) {
+    const grupo = { valeu: false };
+    pedacos.forEach((texto, i) => ditado.fila.push({ texto, grupo, ultimo: i === pedacos.length - 1, inteira: frase }));
+  } else {
+    ditado.fila.push({ texto: frase });
+  }
+  if (!ditado.enviando) proximoDitado();
+}
+
+const VALEU = new Set(['certo', 'item', 'saga']);
+
+function proximoDitado() {
+  const item = ditado.fila.shift();
+  if (!item || !ditadoValendo()) {
+    ditado.enviando = false;
+    ditado.fila = [];
+    return;
+  }
+  ditado.enviando = true;
+  inputChat.value = item.texto;
+  enviarDoChat((resposta) => {
+    if (item.grupo && resposta && VALEU.has(resposta.veredito)) item.grupo.valeu = true;
+    if (item.grupo && item.ultimo && !item.grupo.valeu) ditado.fila.unshift({ texto: item.inteira });
+    setTimeout(proximoDitado, INTERVALO_DITADO);
+  });
+}
+
+// Saiu da partida: o microfone desliga.
+socket.on('jogo:fim', () => pararDitado());
 
 socket.on('cante:vez', (dados) => {
   const c = estado.cante;
