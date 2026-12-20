@@ -64,6 +64,22 @@ const TABELAS = `
     obs         text
   );
 
+  -- Insignias: o dono atual de cada categoria (quem tem a melhor marca e a defende).
+  CREATE TABLE IF NOT EXISTS insignias (
+    categoria     text PRIMARY KEY,
+    dados         jsonb NOT NULL,
+    atualizado_em timestamptz NOT NULL DEFAULT now()
+  );
+
+  -- O registro de cada partida, que so o dono ve.
+  CREATE TABLE IF NOT EXISTS partidas (
+    id     text PRIMARY KEY,
+    inicio timestamptz NOT NULL,
+    aviso  boolean NOT NULL DEFAULT false,
+    dados  jsonb NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS partidas_inicio ON partidas (inicio DESC);
+
   -- No Supabase, toda tabela do schema public aparece na API pública dele
   -- (anon/authenticated). O jogo não usa essa API: o servidor fala direto com
   -- o Postgres, como dono das tabelas, e o RLS não vale para o dono. Ligado e
@@ -74,6 +90,8 @@ const TABELAS = `
   ALTER TABLE vinculos        ENABLE ROW LEVEL SECURITY;
   ALTER TABLE senso_respostas ENABLE ROW LEVEL SECURITY;
   ALTER TABLE sugestoes       ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE insignias       ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE partidas        ENABLE ROW LEVEL SECURITY;
 `;
 
 let pool = null;

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>PensaRapido</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -55,7 +55,10 @@
       </div>
 
       <button class="btn btn--fantasma btn--bloco perfil-atalho" type="button" id="btn-abrir-perfil">
-        <span class="btn__icone">🏅</span> Meu perfil e conquistas
+        <span class="btn__icone">👤</span> Meu perfil e conquistas
+      </button>
+      <button class="btn btn--fantasma btn--bloco perfil-atalho perfil-atalho--junto" type="button" id="btn-abrir-insignias">
+        <span class="btn__icone">🏅</span> Insignias das categorias
       </button>
       <button class="btn btn--fantasma btn--bloco perfil-atalho perfil-atalho--junto" type="button" id="btn-abrir-estatisticas">
         <span class="btn__icone">📊</span> Estatisticas das perguntas
@@ -298,8 +301,33 @@
       <h3 class="salas__titulo perfil-secao">Conquistas <span id="perfil-contagem"></span></h3>
       <ul class="conquistas" id="perfil-conquistas"></ul>
 
+      <h3 class="salas__titulo perfil-secao">Minhas insignias</h3>
+      <div class="minhas-insignias" id="perfil-insignias"></div>
+      <button class="btn btn--fantasma" type="button" id="btn-perfil-insignias">🏅 Ver todas as insignias</button>
+
       <h3 class="salas__titulo perfil-secao">Quem mais venceu</h3>
       <ol class="melhores" id="perfil-melhores"></ol>
+    </div>
+  </section>
+
+  <!-- ======================= 1A1. INSIGNIAS ======================= -->
+  <section class="tela" id="tela-insignias">
+    <div class="caixa caixa--media">
+      <div class="topo-tela">
+        <button class="btn btn--fantasma btn--icone" id="btn-voltar-insignias" aria-label="Voltar">←</button>
+        <div>
+          <h2 class="titulo">Insignias</h2>
+          <p class="subtitulo">Uma por categoria, e so uma pessoa tem cada uma.</p>
+        </div>
+      </div>
+      <p class="perfil-explica insignias-regra">
+        A insignia so muda de dono numa pergunta da categoria em que <strong>quem tem a insignia erra e um
+        adversario acerta</strong>: ela vai para quem acertou (o primeiro, se foram varios). Valem as perguntas
+        do Modo Tempo e da Escalada. Categoria sem dono fica com a primeira pessoa que chegar a
+        <span id="insignias-minimo">10</span> perguntas respondidas nela.
+      </p>
+      <p class="insignias-resumo" id="insignias-resumo"></p>
+      <ul class="insignias" id="lista-insignias"></ul>
     </div>
   </section>
 
@@ -356,8 +384,8 @@
 
       <p class="perfil-explica est-explica">
         Vezes conta toda vez que a pergunta entrou em jogo, em qualquer modo. O acerto e o tempo vem das
-        rodadas que medem a pergunta (os leiloes — Presente Grego, Leilao Geral e Dando dicas — e o Mais ou Menos
-        Pontos ficam de fora): acerto e a parte de quem
+        rodadas que medem a pergunta (os leiloes — Presente Grego, Leilao Geral e Dando dicas — e O mais perto
+        ficam de fora): acerto e a parte de quem
         estava na rodada que acertou, e o tempo e quanto levou, em media, do relogio abrir ate o acerto.
         Com poucas respostas o numero ainda balanca. As respostas nao aparecem aqui, para a aba nao virar cola.
       </p>
@@ -465,6 +493,19 @@
       <div class="bloco">
         <h3 class="bloco__titulo">Tipo de jogo</h3>
         <div class="grade-modos" id="grade-modos"></div>
+      </div>
+
+      <!-- Modo Tempo (e as rodadas dele na Bagunca): escrever a resposta no
+           chat ou clicar numa de quatro alternativas. -->
+      <div class="bloco" id="bloco-resposta" hidden>
+        <h3 class="bloco__titulo">Como responder</h3>
+        <p class="bloco__dica" id="resposta-dica"></p>
+        <div class="meta__opcoes" id="resposta-opcoes"></div>
+        <!-- Alternativas: a pergunta sai sozinha e as opcoes vem depois. -->
+        <div id="atraso-alternativas" hidden>
+          <p class="bloco__dica bloco__dica--sub">Alternativas aparecem</p>
+          <div class="meta__opcoes" id="atraso-opcoes"></div>
+        </div>
       </div>
 
       <!-- Modo Tempo: de que faixa de dificuldade saem as perguntas. A faixa
@@ -592,6 +633,11 @@
           <span class="codigo-sala__copiar">⧉</span>
         </button>
         <span class="codigo-sala__aviso" id="codigo-copiado">Copiado!</span>
+        <!-- Presencial: a tela mostra o QR, quem joga aponta o celular e entra. -->
+        <figure class="codigo-sala__qr" id="codigo-qr" hidden>
+          <img id="codigo-qr-img" alt="QR code para entrar na sala" width="200" height="200" />
+          <figcaption>Aponte a camera do celular para entrar</figcaption>
+        </figure>
       </div>
 
       <div class="resumo resumo--sala" id="resumo-sala"></div>
@@ -740,6 +786,20 @@
           <ul class="palpites" id="palpites" hidden></ul>
 
           <p class="regra-rodada" id="ranking-aviso" hidden></p>
+
+          <!-- Cante o refrao: a letra do trecho abre palavra a palavra no tempo
+               da musica, linha a linha; na pausa, a frase do refrao entra em *. -->
+          <div class="cante-letra" id="cante-letra" hidden aria-live="polite"></div>
+
+          <!-- Cante o refrao: quem aperta primeiro canta; o navegador transcreve. -->
+          <div class="cante" id="cante" hidden>
+            <button class="cante__botao" id="cante-botao" type="button">🎤 Cantar</button>
+            <div class="cante__texto">
+              <p class="cante__status" id="cante-status"></p>
+              <p class="cante__ouvido" id="cante-ouvido"></p>
+            </div>
+            <button class="cante__pronto" id="cante-pronto" type="button" hidden>Pronto</button>
+          </div>
 
           <div class="tocador" id="tocador" hidden>
             <button class="tocador__botao" id="tocador-botao" type="button"
@@ -894,6 +954,7 @@
             <input id="chat-input" type="text" maxlength="120" spellcheck="false"
                    enterkeyhint="send"
                    placeholder="Sua resposta ou uma mensagem…" />
+            <button class="chat__mic" id="chat-mic" type="button" aria-label="Responder falando" aria-pressed="false" title="Responder falando" hidden>🎤</button>
             <button class="chat__enviar" type="submit" aria-label="Enviar">➤</button>
           </form>
         </section>
@@ -906,6 +967,7 @@
     <div class="caixa caixa--media">
       <div class="fim__cabecalho">
         <div class="fim__trofeu">🏆</div>
+        <span class="fim__aviso" id="fim-aviso" role="img" aria-label="Aviso" title="Aviso" hidden>⚠</span>
         <h2 class="titulo" id="fim-titulo">Fim de jogo!</h2>
         <p class="subtitulo" id="fim-sub"></p>
       </div>

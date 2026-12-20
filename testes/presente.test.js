@@ -413,5 +413,74 @@ function responder(sala, socketId) {
   sala.destruir();
 }
 
+/* ---------------- Equipe de tres: quem leiloa aposta pelos outros dois ---------------- */
+{
+  const { sala, eventos } = novaSala(6);
+  conferir('6 jogadores viram 2 equipes de 3', sala.equipes.map((e) => e.jogadores.length), [3, 3]);
+
+  apostar(sala, 2);
+  const cobriu = apostar(sala, 4);
+  sala.duvidar(daVez(sala));
+  sala.limparTemporizador();
+
+  const equipe = sala.equipeDe(cobriu.quem);
+  const juntos = sala.leilao.respondedores;
+  conferir('respondem os dois que nao leiloaram', juntos.length, 2);
+  conferir('  e quem leiloou nao esta entre eles', juntos.includes(cobriu.quem), false);
+  conferir('  todos da equipe do lance',
+    juntos.every((id) => equipe.jogadores.includes(id)), true);
+  const fim = eventos.filter((e) => e.evento === 'leilao:fim').pop();
+  conferir('o fim do leilao avisa os dois', fim.dados.respondedores, juntos);
+
+  sala.mostrarPergunta();
+  sala.limparTemporizador();
+
+  // Ninguem de fora escreve: nem quem leiloou, nem a outra equipe.
+  for (const id of [cobriu.quem, ...sala.equipes.find((e) => e !== equipe).jogadores]) {
+    sala.jogadores.get(id).ultimaMensagem = 0;
+    const r = sala.palpitar(id, sala.perguntaAtual.itens[0].oficial);
+    if (!/desafiado/.test(r.erro || '')) conferir('quem esta de fora nao responde', r, 'erro');
+  }
+
+  // Os dois somam na mesma conta.
+  conferir('o primeiro acerta', responder(sala, juntos[0]).quantos, 1);
+  conferir('  o segundo soma', responder(sala, juntos[1]).quantos, 2);
+  // O mesmo item nao vale duas vezes, venha de quem vier.
+  const jaDito = sala.perguntaAtual.itens[[...sala.leilao.entregues][0]].oficial;
+  sala.jogadores.get(juntos[1]).ultimaMensagem = 0;
+  conferir('  repetir o do parceiro nao conta',
+    sala.palpitar(juntos[1], jaDito).veredito, 'repetido');
+  responder(sala, juntos[0]);
+  responder(sala, juntos[1]);
+  sala.encerrarRodada();
+  sala.limparTemporizador();
+
+  conferir('juntos entregaram as 4', sala.leilao.conseguiu, true);
+  conferir('  e a equipe inteira leva 10',
+    equipe.jogadores.map((id) => sala.jogadores.get(id).pontos), [10, 10, 10]);
+  conferir('  e os dois aparecem como quem respondeu',
+    juntos.map((id) => sala.papelNoPresente(id)), ['respondeu', 'respondeu']);
+  sala.destruir();
+}
+
+/* ---------------- Equipe de tres: um dos dois sai e o outro segue ---------------- */
+{
+  const { sala } = novaSala(6);
+  apostar(sala, 2);
+  apostar(sala, 3);
+  sala.duvidar(daVez(sala));
+  sala.limparTemporizador();
+  sala.mostrarPergunta();
+  sala.limparTemporizador();
+
+  const [sai, fica] = sala.leilao.respondedores;
+  sala.sair(sai);
+  sala.limparTemporizador();
+  conferir('um dos dois sai e a rodada continua', sala.estado, 'pergunta');
+  conferir('  com o outro respondendo sozinho', sala.leilao.respondedores, [fica]);
+  conferir('  e ele ainda responde', responder(sala, fica).veredito, 'item');
+  sala.destruir();
+}
+
 console.log(falhas ? `\n${falhas} FALHA(S)` : '\nTUDO CERTO');
 process.exit(falhas ? 1 : 0);

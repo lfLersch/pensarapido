@@ -51,6 +51,8 @@ const todas = CATEGORIAS.flatMap((c) => (QUESTOES[c.id] || []).map((q) => ({ ...
   const curtas = [];
   for (const q of todas) {
     if (q.categoria === 'matematica') continue;
+    // So no modo Alternativas a resposta e um clique, nao um chute digitado.
+    if (q.soAlternativas) continue;
     for (const forma of [q.resposta, ...(q.aceita || [])]) {
       if (normalizar(forma).length === 1) curtas.push(`${q.categoria}: "${q.pergunta}" -> ${forma}`);
     }

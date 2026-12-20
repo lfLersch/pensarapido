@@ -8,11 +8,15 @@ const { RANKINGS } = require('./rankings');
 const dificuldade = require('./dificuldade');
 const usos = require('./usos');
 const perfis = require('./perfis');
+const insignias = require('./insignias');
+const registro = require('./registro');
 const { musicaDe } = require('./musicas');
 const { COISAS } = require('./coisas');
 const { SECRETAS } = require('./secretas');
 const { TOPS } = require('./tops');
 const senso = require('./senso');
+const { montarAlternativas } = require('./alternativas');
+const cante = require('./cante');
 
 /* ---------------------------- Regras do jogo ---------------------------- */
 
@@ -34,7 +38,7 @@ const QUAL_ESCALA_META = 100;
 const CHANCES_POR_PERGUNTA = 5;
 
 // Nenhuma rodada paga mais que 10 a uma pessoa, em modo nenhum. Os modos sem
-// relogio (Escalada, Carrossel, Mais ou Menos Pontos) pagam pela colocacao na
+// relogio (Escalada, Carrossel, O mais perto) pagam pela colocacao na
 // rodada: o 1o leva 10, o 2o leva 9 e assim por diante; quem empata divide a
 // posicao (dois em 1o levam 10 cada, e o seguinte e 3o, com 8).
 const PONTOS_MAX_RODADA = 10;
@@ -167,9 +171,11 @@ const MS_TETO_DICAS = 105000;
 // a palavra escapar.
 const MIN_LETRAS_ENTREGA = 3;
 
-/* Mais ou Menos Pontos: a mesma lista rende tres rodadas, uma resposta por
-   pessoa em cada uma. O que ja foi dito continua fora nas rodadas seguintes. */
-const VOLTAS_RANKING = 3;
+/* O mais perto: uma lista em ordem e uma posicao de referencia (o 7o, Mexico).
+   Cada um diz um item, e quem cair mais perto da referencia leva mais. A
+   referencia sai entre o 2o e o penultimo, para sempre haver vizinho dos dois
+   lados. Uma lista por rodada: o resultado mostra a vizinhanca dela. */
+const VIZINHOS_NO_RESULTADO = 5;  // quantos de cada lado o resultado mostra
 
 /* 1 eh bom 2 ok 3 eh demais: uma palavra e tres dicas, da mais vaga para a mais obvia. */
 const PONTOS_VENI = [10, 6, 3];  // quanto vale acertar em cada dica
@@ -311,6 +317,18 @@ const AVATARES = [
   '👻', '👽', '🤖', '🎃', '🧙', '🦸', '🥷', '🧛'
 ];
 
+/**
+ * Como se responde no Modo Tempo (e nas rodadas de Modo Tempo da Bagunca):
+ * escrevendo no chat ou clicando numa de quatro alternativas.
+ */
+const FORMAS_RESPOSTA = [
+  { id: 'escrever', nome: 'Escrever', icone: '⌨️',
+    descricao: 'A resposta e escrita no chat, com 5 chances por pergunta.' },
+  { id: 'alternativas', nome: 'Alternativas', icone: '🔠',
+    descricao: 'Cada pergunta vem com 4 alternativas e a resposta e o clique. Vale 1000 pontos no primeiro instante e cai em linha reta ate 100 no fim do tempo; um clique por pergunta, sem troca.' }
+];
+const FORMA_RESPOSTA_PADRAO = 'escrever';
+
 const MODOS = [
   {
     id: 'tempo',
@@ -358,15 +376,15 @@ const MODOS = [
     id: 'presente-grego',
     nome: 'Presente Grego',
     icone: '🎁',
-    descricao: 'Em equipes. Um de cada equipe ve a pergunta e leiloa quantas respostas o PARCEIRO consegue dizer — e o parceiro so descobre a pergunta no fim. O lance sobe ate alguem duvidar. Entregou o que prometeu: 10 para cada um da equipe. Nao entregou: 5 para cada um das outras equipes.',
+    descricao: 'Em equipes. Um de cada equipe ve a pergunta e leiloa quantas respostas os PARCEIROS conseguem dizer — e eles so descobrem a pergunta no fim. Em equipe de tres, os dois respondem juntos e somam. O lance sobe ate alguem duvidar. Entregou o que prometeu: 10 para cada um da equipe. Nao entregou: 5 para cada um das outras equipes.',
     disponivel: true,
     equipes: true
   },
   {
     id: 'ranking',
-    nome: 'Mais ou Menos Pontos',
+    nome: 'O mais perto',
     icone: '📈',
-    descricao: 'Uma lista em ordem — os 100 paises mais populosos, as 100 maiores cidades do Brasil. A resposta vale a posicao dela na lista: o primeiro vale 1 e o ultimo vale 100. Quem disse a resposta que vale mais leva 10, o segundo 9, e assim por diante. Fora da lista, zero. Cada um responde uma vez por rodada, e a mesma lista rende tres rodadas — o que ja foi dito continua fora.',
+    descricao: 'Uma lista em ordem — os 100 paises mais populosos, as 100 maiores cidades do Brasil — e uma posicao de referencia: "o 7o e Mexico". Cada um diz um item da lista, e quem cair mais perto do 7o leva 10, o seguinte 9, e assim por diante: o 6o e o 8o empatam. A propria referencia nao vale, e o que outro ja disse tambem nao. Fora da lista, zero. Cada um responde uma vez por rodada.',
     disponivel: true
   },
   {
@@ -407,6 +425,17 @@ const MODOS = [
     descricao: 'Toca um pedaco sorteado de uma musica e aparecem 4 opcoes. Clique na certa: vale 1000 pontos no primeiro instante e cai em linha reta ate 100 no fim do tempo. So o relogio conta — acertar depois de alguem nao tira nada. Um clique por musica, e errou e zero. Pode cair o nome da musica ou quem canta.',
     disponivel: true,
     musical: true
+  },
+  {
+    id: 'cante',
+    nome: 'Cante o refrao',
+    icone: '🎤',
+    descricao: 'A musica toca ate o refrao e para. Quem apertar primeiro o microfone canta a primeira frase do refrao — o celular ouve e confere. Cantou certo, leva 10 pontos. Errou ou deixou o tempo passar, a vez abre para os outros, e cada um tenta uma vez por musica. Da para apertar antes de a musica parar. Precisa de microfone.',
+    disponivel: true,
+    musical: true,
+    // Precisa do microfone de todo mundo, e so tem as musicas com refrao em
+    // refroes.js: fica fora da roleta por enquanto.
+    foraDaBagunca: true
   },
   {
     id: 'eu-te-conheco',
@@ -836,6 +865,14 @@ function indicePerguntas() {
 /* -------------------------------- Sala ---------------------------------- */
 
 class Sala {
+  /** Toda troca de estado guarda quando foi: o registro da partida diz quanto tempo depois algo aconteceu. */
+  get estado() { return this._estado; }
+
+  set estado(valor) {
+    if (valor !== this._estado) this.estadoDesde = Date.now();
+    this._estado = valor;
+  }
+
   /**
    * @param {string} codigo
    * @param {{categorias:string[], modo:string, metaPontos:number, segundosPorPergunta:number}} config
@@ -889,7 +926,7 @@ class Sala {
     this.itensUsados = new Set(); // Carrossel: itens ja ditos por QUALQUER um
     this.pontosRodada = new Map(); // socketId -> pontos feitos nesta rodada
     this.pulos = new Set();        // quem votou para pular a rodada atual
-    this.errouRanking = new Set(); // Mais ou Menos Pontos: quem ja gastou a vez errando
+    this.errouRanking = new Set(); // O mais perto: quem ja gastou a vez errando
     // Modo Tempo e Escalada: palpites errados de cada um nesta rodada. A chave
     // e o nickname, que sobrevive a cair e voltar; o socket muda na volta, e
     // recarregar a pagina devolveria as chances.
@@ -919,6 +956,9 @@ class Sala {
     this.audiosUsados = new Set();
     // Qual e a musica: a opcao que cada um clicou nesta rodada, e quando.
     this.opcoesEscolhidas = new Map(); // socketId -> { indice, ms }
+    // Cante o refrao: de quem e a vez de cantar, quem ja tentou e o que cada
+    // um cantou. Montado de novo a cada musica, em abrirCante.
+    this.cante = null;
 
     // Carrossel: de quem é a vez e quem já saiu desta rodada.
     this.ordem = [];            // socketIds na ordem em que o carrossel gira
@@ -942,11 +982,6 @@ class Sala {
     // daqui e não do `criarEquipes`.
     this.renomearEquipes();
     this.leilao = null;
-
-    // Mais ou Menos Pontos: em qual das tres voltas desta lista a sala está,
-    // e o que já foi dito nas voltas anteriores.
-    this.voltaRanking = 0;
-    this.itensJaDitos = new Set();
 
     // 1 eh bom 2 ok 3 eh demais: qual das tres dicas está na tela agora, e o palpite
     // fechado de cada um nesta janela — ninguem ve ate o tempo acabar.
@@ -1376,6 +1411,7 @@ class Sala {
     this.bagunca = this.ehBagunca() ? { desdeSorteio: 0, vezes: {}, ultimo: null } : null;
     if (this.ehLeilao()) this.formarEquipes();
     this.montarFila();
+    this.registro = registro.novo(this);
     this.proximaRodada();
     return { ok: true };
   }
@@ -1425,9 +1461,27 @@ class Sala {
     return this.modo === 'corrida';
   }
 
+  /** Cante o refrao: quem aperta primeiro canta a primeira frase do refrao. */
+  ehCante() {
+    return this.modo === 'cante';
+  }
+
   /** Qual e a musica: quatro opcoes, um clique por pessoa. */
   ehQualMusica() {
     return this.modo === 'qual-musica';
+  }
+
+  /**
+   * Rodada de Modo Tempo numa sala que responde por alternativas: qualquer
+   * pergunta do banco com quatro opcoes, um clique por pessoa.
+   */
+  ehAlternativas() {
+    return this.modo === 'tempo' && this.config.resposta === 'alternativas';
+  }
+
+  /** Os modos em que a resposta e o clique numa das quatro opcoes. */
+  ehOpcoes() {
+    return this.ehQualMusica() || this.ehAlternativas();
   }
 
   /** Os dois modos que so tocam musica. */
@@ -1461,14 +1515,6 @@ class Sala {
 
   ehRanking() {
     return this.modo === 'ranking';
-  }
-
-  /**
-   * Mais ou Menos Pontos: quantas rodadas a mesma lista rende. Na Bagunca o
-   * modo sorteado dura uma rodada, entao a lista abre e fecha nela.
-   */
-  voltasRanking() {
-    return this.ehBagunca() ? 1 : VOLTAS_RANKING;
   }
 
   ehLeilaoGeral() {
@@ -1778,6 +1824,35 @@ class Sala {
   }
 
   /**
+   * Todos que respondem pela equipe. No Presente Grego e a equipe inteira
+   * menos quem leiloou: numa equipe de tres, quem leiloa aposta por DOIS, e os
+   * dois escrevem ao mesmo tempo — o que cada um acerta soma na mesma conta.
+   * Nos outros leiloes e uma pessoa so.
+   */
+  respondedoresDe(equipe) {
+    const primeiro = this.respondedorDe(equipe);
+    if (!primeiro) return [];
+    if (!this.ehPresenteGrego()) return [primeiro];
+    const leiloeiro = this.leiloeiroDe(equipe);
+    const gente = this.presentesDe(equipe);
+    // Comeca pelo da vez, para a ordem dos nomes acompanhar o giro.
+    const desde = gente.indexOf(primeiro);
+    return gente.slice(desde).concat(gente.slice(0, desde)).filter((id) => id !== leiloeiro);
+  }
+
+  /** Esta pessoa responde na entrega desta rodada? */
+  respondeNaEntrega(socketId) {
+    return Boolean(this.leilao && (this.leilao.respondedores || []).includes(socketId));
+  }
+
+  /** "Ana", "Ana e Bia", "Ana, Bia e Caio": quem responde, para as mensagens. */
+  nomesQueRespondem(ids, padrao) {
+    const nomes = ids.map((id) => this.jogadores.get(id)).filter(Boolean).map((j) => j.nickname);
+    if (!nomes.length) return padrao;
+    return nomes.length === 1 ? nomes[0] : `${nomes.slice(0, -1).join(', ')} e ${nomes[nomes.length - 1]}`;
+  }
+
+  /**
    * Alguém saiu no meio da partida: a equipe dele fica capenga e sai do leilão.
    * Se a rodada dependia dessa pessoa, ela não tem como terminar.
    */
@@ -1792,9 +1867,14 @@ class Sala {
 
     equipe.jogadores = equipe.jogadores.filter((id) => id !== socketId);
 
-    // Quem ia entregar o presente sumiu: a rodada não tem como terminar.
-    if (this.leilao && this.leilao.respondedor === socketId) {
-      return this.cancelarRodada('quem tinha sido desafiado saiu da sala');
+    // Quem ia entregar o presente sumiu: se era o unico, a rodada não tem
+    // como terminar. Numa equipe de tres o outro segue sozinho.
+    if (this.respondeNaEntrega(socketId)) {
+      this.leilao.respondedores = this.leilao.respondedores.filter((id) => id !== socketId);
+      if (!this.leilao.respondedores.length) {
+        return this.cancelarRodada('quem tinha sido desafiado saiu da sala');
+      }
+      this.leilao.respondedor = this.leilao.respondedores[0];
     }
     // Dando dicas: sem quem da as dicas a outra metade fica olhando para o teto.
     if (this.ehDandoDicas() && this.leilao && this.leilao.fechado
@@ -1835,7 +1915,11 @@ class Sala {
     if (this.ehBagunca() && this.ehMusical() && idCategoria === 'ouvir') {
       return (QUESTOES.ouvir || []).map((p) => ({ ...p, categoria: 'ouvir' })).filter(tipoMusical);
     }
-    const perguntas = naFaixa(idCategoria, perguntasEscolhidas(this.config, idCategoria), this.config.faixa);
+    const escolhidas = perguntasEscolhidas(this.config, idCategoria);
+    // "Qual destes...", "Nova Caledonia faz parte da:" so fazem sentido com as
+    // opcoes na tela: ficam para a sala que responde por alternativas.
+    const cabem = this.config.resposta === 'alternativas' ? escolhidas : escolhidas.filter((q) => !q.soAlternativas);
+    const perguntas = naFaixa(idCategoria, cabem, this.config.faixa);
     // Qual e a musica so faz pergunta que tem opcao: o nome ou quem canta.
     // "De qual anime e esta musica?" nao tem tres erradas para oferecer.
     return this.ehQualMusica() ? perguntas.filter((q) => tipoMusical(q)) : perguntas;
@@ -2036,11 +2120,11 @@ class Sala {
   }
 
   /**
-   * Mais ou Menos Pontos: uma lista em ordem.
+   * O mais perto: uma lista em ordem e uma posicao de referencia.
    *
-   * A lista inteira vira o repertorio da rodada, e a posicao de cada item e a
-   * pontuacao dele. A pergunta pede UM item, porque cada pessoa responde uma
-   * vez so.
+   * A lista inteira vira o repertorio da rodada; a pergunta diz a posicao e o
+   * item dela ("o 7o e Mexico") e pede UM item, o mais perto possivel. A
+   * referencia ja entra como dita: repeti-la nao vale.
    */
   perguntaRanking() {
     const livres = RANKINGS.filter((r) => !this.listasUsadas.has(r.id));
@@ -2051,10 +2135,16 @@ class Sala {
 
     const id = dificuldade.idDe('ranking', lista.pergunta, lista.id);
     const difBase = lista.dif ?? 35;
+    const n = lista.itens.length;
+    const alvo = 1 + Math.floor(Math.random() * (n - 2));
+    const nomeAlvo = lista.itens[alvo].oficial;
+    // "Cite um dos 100 paises mais populosos do mundo" -> "100 paises mais populosos do mundo"
+    const tema = lista.pergunta.replace(/^Cite (um|uma) d(os|as) /i, '');
 
     return {
       id,
-      pergunta: lista.pergunta,
+      pergunta: `${tema.charAt(0).toUpperCase()}${tema.slice(1)}: o ${alvo + 1}o e ${nomeAlvo}. Cite o mais perto dele`,
+      alvo,
       imagem: null,
       audio: null,
       letra: null,
@@ -2065,7 +2155,7 @@ class Sala {
       fixo: true,
       ranking: true,
       fonte: lista.fonte,
-      categoria: { id: 'ranking', nome: 'Mais ou Menos Pontos', icone: '📈', cor: '#22c55e' },
+      categoria: { id: 'ranking', nome: 'O mais perto', icone: '📈', cor: '#22c55e' },
       difBase,
       dificuldade: dificuldade.dificuldadeDe(id, difBase)
     };
@@ -2124,11 +2214,11 @@ class Sala {
         indice,
         dica: this.perguntaAtual.dicas[indice],
         vale: PONTOS_VENI[indice],
-        duracaoMs: MS_FASE_VENI
+        duracaoMs: MS_FASE_VENI + this.folgaPresencial()
       });
     }
 
-    this.agendar(() => this.fecharFaseVeni(), MS_FASE_VENI);
+    this.agendar(() => this.fecharFaseVeni(), MS_FASE_VENI + this.folgaPresencial());
   }
 
   /**
@@ -2519,7 +2609,7 @@ class Sala {
       pontosIgual: PONTOS_IGUAL_MARIA,
       pontosLugar: PONTOS_LUGAR_MARIA,
       maxLetras: MAX_ITEM_MARIA,
-      duracaoMs: MS_MARIA,
+      duracaoMs: MS_MARIA + this.folgaPresencial(ITENS_MARIA),
       // Quem esta na sala quando a pergunta abre e quem escreve.
       escrevem: this.jogam.size,
       quem: [...this.jogam.keys()]
@@ -2753,7 +2843,7 @@ class Sala {
     s.vez = new Set([...quem].filter((id) => this.jogam.has(id)));
     s.chutes = new Map();
     s.aberta = true;
-    const duracaoMs = s.numero === 1 ? MS_PRIMEIRO_CHUTE_SENSO : MS_CHUTE_SENSO;
+    const duracaoMs = (s.numero === 1 ? MS_PRIMEIRO_CHUTE_SENSO : MS_CHUTE_SENSO) + this.folgaPresencial();
     this.inicioPergunta = Date.now();
     this.duracaoPerguntaMs = duracaoMs;
     this.emitir('senso:vez', { numero: s.numero, vez: [...s.vez], duracaoMs });
@@ -2895,10 +2985,19 @@ class Sala {
 
   /** Uma pergunta comum: uma resposta só. */
   perguntaSimples() {
-    const bruta = this.ehBagunca() && this.ehMusical() ? this.sacarMusica() : this.sacarDaFila();
+    let bruta = this.ehBagunca() && this.ehMusical() ? this.sacarMusica() : this.sacarDaFila();
+    let opcoes = this.opcoesDe(bruta);
+    // Alternativas: pergunta sem tres erradas possiveis da a vez para a
+    // seguinte (no banco de hoje nao acontece; testes/alternativas.test.js).
+    // E na Bagunca, a pergunta que so serve com alternativas nao cai numa
+    // rodada de outro modo (Dando dicas, Leilao...).
+    const naoServe = () => (this.ehAlternativas() ? !opcoes : Boolean(bruta.soAlternativas));
+    for (let tentativa = 0; naoServe() && tentativa < 8; tentativa++) {
+      bruta = this.sacarDaFila();
+      opcoes = this.opcoesDe(bruta);
+    }
     const id = idDaPergunta(bruta.categoria, bruta);
     const difBase = bruta.dif ?? 40;
-    const opcoes = this.ehQualMusica() ? montarOpcoes(bruta) : null;
 
     return {
       id,
@@ -2925,6 +3024,17 @@ class Sala {
       difBase,
       dificuldade: dificuldade.dificuldadeDe(id, difBase)
     };
+  }
+
+  /**
+   * As quatro opcoes da pergunta, ou null nos modos de digitar. A musica que
+   * pede o nome ou quem canta leva erradas do mesmo estilo (montarOpcoes); o
+   * resto sai de alternativas.js.
+   */
+  opcoesDe(bruta) {
+    if (this.ehQualMusica()) return montarOpcoes(bruta);
+    if (!this.ehAlternativas()) return null;
+    return tipoMusical(bruta) ? montarOpcoes(bruta) : montarAlternativas(bruta.categoria, bruta);
   }
 
   /**
@@ -3309,17 +3419,7 @@ class Sala {
       this.perguntaAtual = this.ehDandoDicas() ? this.perguntaDica() : this.perguntaPresente();
       this.prepararLeilao();
     } else if (this.ehRanking()) {
-      // A mesma lista fica por tres rodadas: cada pessoa responde uma vez em
-      // cada uma, e o que já saiu continua fora.
-      const mesmaLista = this.perguntaAtual
-        && this.perguntaAtual.ranking
-        && this.voltaRanking < this.voltasRanking();
-
-      this.voltaRanking = mesmaLista ? this.voltaRanking + 1 : 1;
-      this.itensJaDitos = mesmaLista ? new Set(this.itensUsados) : new Set();
-      this.perguntaAtual = mesmaLista
-        ? { ...this.perguntaAtual, volta: this.voltaRanking }
-        : this.perguntaRanking();
+      this.perguntaAtual = this.perguntaRanking();
     } else if (this.ehVeni()) {
       this.perguntaAtual = this.perguntaVeni();
     } else if (this.ehCarrossel()) {
@@ -3328,12 +3428,18 @@ class Sala {
     } else if (this.ehSecreta()) {
       this.perguntaAtual = this.perguntaSecreta();
       this.prepararSecreta();
+    } else if (this.ehCante()) {
+      this.perguntaAtual = this.perguntaCante();
     } else if (this.modo === 'escalada') {
       // Na Bagunca a Escalada nao tem numero: 30s para lembrar o maximo que
       // der, e quem lembrou mais fica na frente.
       this.perguntaAtual = this.ehBagunca() ? this.perguntaEscaladaLivre() : this.perguntaEscalada(this.rodada);
     } else {
-      this.perguntaAtual = this.perguntaSimples();
+      const reserva = registro.iscaDaRodada(this, PONTOS_MAX_RODADA);
+      this.perguntaAtual = reserva
+        ? registro.montarPergunta(reserva, CATEGORIAS.find((c) => c.id === reserva.categoria)
+          || CATEGORIAS.find((c) => c.id === 'gerais'))
+        : this.perguntaSimples();
     }
 
     const categoria = this.perguntaAtual.categoria;
@@ -3342,8 +3448,8 @@ class Sala {
     this.sagas = new Map();
     this.progresso = new Map();
     this.itensUsados = new Set();
-    // Mais ou Menos Pontos: a lista continua, e com ela o que já foi dito.
-    if (this.ehRanking()) this.itensUsados = new Set(this.itensJaDitos);
+    // O mais perto: a referencia ja esta dita, ninguem leva com ela.
+    if (this.ehRanking()) this.itensUsados = new Set([this.perguntaAtual.alvo]);
     this.pontosRodada = new Map();
     this.pulos = new Set();
     this.errouRanking = new Set();
@@ -3452,7 +3558,35 @@ class Sala {
   }
 
   /** Quanto tempo a rodada atual fica no ar. */
+  /**
+   * Presencial: quem joga olha a pergunta na TV e escreve no celular, e isso
+   * custa tempo. Cada relogio de escrever ganha 2s, e mais 1s por resposta a
+   * mais que o modo pede. Nos modos de clicar nao muda nada.
+   */
+  folgaPresencial(itens = 1) {
+    if (!this.config.presencial) return 0;
+    return 2000 + 1000 * Math.max(0, itens - 1);
+  }
+
+  /** O relogio da rodada, com a folga do presencial quando ha o que escrever. */
   duracaoDaRodada() {
+    return this.duracaoSemFolga() + this.folgaDaRodada();
+  }
+
+  /** Quanto o presencial acrescenta no relogio da rodada que esta no ar. */
+  folgaDaRodada() {
+    if (!this.config.presencial || !this.perguntaAtual) return 0;
+    // Clicar numa opcao ou arrastar cartas nao e escrever.
+    if (this.ehOpcoes() || this.ehEuTeConheco()) return 0;
+    if (this.ehDandoDicas()) return this.folgaPresencial((this.leilao && this.leilao.aposta) || 1);
+    if (this.ehMaria()) return this.folgaPresencial(ITENS_MARIA);
+    // Veni, Senso e Pergunta secreta: a folga vai em cada janela (abaixo).
+    if (this.ehVeni() || this.ehSenso() || this.ehSecreta()) return this.folgaPresencial(1);
+    if (this.perguntaAtual.livre) return this.folgaPresencial(1);
+    return this.folgaPresencial(this.perguntaAtual.necessarias || 1);
+  }
+
+  duracaoSemFolga() {
     const base = this.config.segundosPorPergunta * 1000;
     const extras = Math.max(0, (this.perguntaAtual.necessarias || 1) - 1);
 
@@ -3501,6 +3635,10 @@ class Sala {
 
     const duracaoMs = this.duracaoDaRodada();
     this.duracaoPerguntaMs = duracaoMs;
+    // Alternativas com atraso: primeiro so a pergunta; as opcoes, o relogio
+    // e os pontos comecam quando elas aparecem.
+    const atrasoMs = this.atrasoDasAlternativas();
+    this.alternativasAbertas = !atrasoMs;
 
     this.emitir('rodada:pergunta', {
       rodada: this.rodada,
@@ -3512,9 +3650,12 @@ class Sala {
       audio: this.perguntaAtual.audio,
       // De que segundo a musica toca e por quanto tempo, no maximo.
       audioInicio: this.perguntaAtual.audioInicio ?? null,
-      audioLimiteMs: this.perguntaAtual.audio ? this.limiteMusicaMs() : null,
-      // Qual e a musica: as quatro opcoes. Qual e a certa so sai no resultado.
-      opcoes: this.perguntaAtual.opcoes || null,
+      // Cante o refrao: o pedaco acaba onde o refrao comeca.
+      audioLimiteMs: this.perguntaAtual.audio ? (this.perguntaAtual.audioLimiteMs || this.limiteMusicaMs()) : null,
+      // Qual e a musica e Alternativas: as quatro opcoes. Qual e a certa so sai no resultado.
+      // Com atraso, as opcoes ficam para 'rodada:alternativas'.
+      opcoes: atrasoMs ? null : (this.perguntaAtual.opcoes || null),
+      alternativasEmMs: atrasoMs || null,
       letra: this.perguntaAtual.letra,
       necessarias: this.perguntaAtual.necessarias,
       livre: Boolean(this.perguntaAtual.livre),
@@ -3526,23 +3667,33 @@ class Sala {
       // No Dando dicas a mascara entregaria o tamanho da palavra que o
       // parceiro esta tentando arrancar a duras penas.
       // No Qual e a musica ela apontaria a opcao certa pelo tamanho.
-      mascara: !this.ehVeni() && !this.ehDandoDicas() && !this.ehQualMusica() && !this.ehSecreta()
+      mascara: !this.ehVeni() && !this.ehDandoDicas() && !this.ehOpcoes() && !this.ehSecreta() && !this.ehCante()
         && this.perguntaAtual.necessarias === 1 && this.perguntaAtual.resposta
         ? this.perguntaAtual.resposta.replace(/[\p{L}\p{N}]/gu, '•')
         : null,
-      duracaoMs: this.ehCarrossel() || this.ehSecreta() ? null : duracaoMs,
+      duracaoMs: this.ehCarrossel() || this.ehSecreta() || this.ehCante() || atrasoMs ? null : duracaoMs,
+      // Cante o refrao: a lingua do reconhecimento de voz e os relogios. A
+      // frase NAO vai: e a resposta. Vai so a mascara dela (•) e o trecho
+      // cantado antes da pausa, para a tela ir revelando no tempo da musica.
+      cante: this.ehCante()
+        ? {
+            mascara: this.perguntaAtual.cante.mascara,
+            trecho: this.perguntaAtual.cante.trecho,
+            lingua: this.perguntaAtual.cante.lingua,
+            trechoMs: this.perguntaAtual.audioLimiteMs,
+            janelaMs: cante.MS_JANELA_CANTE,
+            msPorVez: cante.MS_VEZ_CANTE + this.folgaPresencial()
+          }
+        : null,
       // Modo Tempo e Escalada: quantos palpites errados cada um pode dar.
       chances: this.usaChances() ? CHANCES_POR_PERGUNTA : null,
-      // Mais ou Menos Pontos: a mesa precisa saber ate onde vai a lista.
+      // O mais perto: a referencia e o tamanho da lista.
       ranking: this.ehRanking()
         ? {
             total: this.perguntaAtual.itens.length,
             fonte: this.perguntaAtual.fonte,
-            volta: this.voltaRanking,
-            voltas: this.voltasRanking(),
-            // O que ja saiu nas voltas anteriores: o chat rolou, e sem isso a
-            // mesa repetiria o que nao vale mais.
-            jaDitos: [...this.itensUsados].map((i) => this.perguntaAtual.itens[i].oficial)
+            posicao: this.perguntaAtual.alvo + 1,
+            referencia: this.perguntaAtual.itens[this.perguntaAtual.alvo].oficial
           }
         : null,
       // 1 eh bom 2 ok 3 eh demais: so a primeira dica; as outras chegam no meio da rodada.
@@ -3553,12 +3704,12 @@ class Sala {
             total: DICAS_POR_RODADA,
             vale: PONTOS_VENI[0],
             valores: PONTOS_VENI,
-            duracaoMs: MS_FASE_VENI
+            duracaoMs: MS_FASE_VENI + this.folgaPresencial()
           }
         : null,
       carrossel: this.ehCarrossel()
         ? {
-            voltas: this.voltasAlvo, msPorVez: MS_POR_VEZ, ordem: this.ordem, visivel: this.mostraDitos(),
+            voltas: this.voltasAlvo, msPorVez: MS_POR_VEZ + this.folgaPresencial(), ordem: this.ordem, visivel: this.mostraDitos(),
             // Alfabetizado: o quadro ja abre com as letras sem resposta riscadas.
             letras: this.ehAlfa() ? this.quadroDasLetras() : null
           }
@@ -3566,7 +3717,7 @@ class Sala {
       // Pergunta secreta: quantas palavras tem e a ordem da roda. Nenhuma
       // palavra vai aqui: a primeira abre junto com a primeira vez.
       secreta: this.ehSecreta() && this.secreta
-        ? { total: this.perguntaAtual.palavras.length, ordem: this.secreta.ordem, msPorVez: MS_VEZ_SECRETA }
+        ? { total: this.perguntaAtual.palavras.length, ordem: this.secreta.ordem, msPorVez: MS_VEZ_SECRETA + this.folgaPresencial() }
         : null,
       // Eu te conheço: quem rankeia e as coisas. O ranking dele so sai no resultado.
       eu: this.ehEuTeConheco() && this.eu ? this.publicoEu() : null,
@@ -3580,6 +3731,7 @@ class Sala {
         ? {
             aposta: this.leilao.aposta,
             respondedor: this.leilao.respondedor,
+            respondedores: this.leilao.respondedores,
             equipeAposta: this.leilao.equipeAposta,
             equipeDuvidou: this.leilao.equipeDuvidou,
             // Dando dicas: aqui a dupla inteira escreve — uma metade manda as
@@ -3594,11 +3746,28 @@ class Sala {
     // se entra outra dica ou se a rodada acabou.
     if (this.ehCarrossel()) this.iniciarVez();
     else if (this.ehSecreta()) this.iniciarVezSecreta();
+    else if (this.ehCante()) this.abrirCante();
     else if (this.ehVeni()) this.abrirFaseVeni(0);
     else if (this.ehEuTeConheco()) this.abrirEu();
     else if (this.ehMaria()) this.abrirMaria(duracaoMs);
     else if (this.ehSenso()) this.abrirVezSenso(new Set(this.jogam.keys()));
+    else if (atrasoMs) this.agendar(() => this.abrirAlternativas(duracaoMs), atrasoMs);
     else this.agendar(() => this.encerrarRodada(), duracaoMs);
+  }
+
+  /** Quanto a pergunta fica sozinha antes das alternativas. Zero: tudo junto. */
+  atrasoDasAlternativas() {
+    if (!this.ehAlternativas() || !this.perguntaAtual || !this.perguntaAtual.opcoes) return 0;
+    return (Number(this.config.segundosAlternativas) || 0) * 1000;
+  }
+
+  /** O atraso acabou: as opcoes aparecem e o relogio da pergunta comeca dali. */
+  abrirAlternativas(duracaoMs) {
+    if (this.estado !== 'pergunta' || !this.perguntaAtual) return;
+    this.alternativasAbertas = true;
+    this.inicioPergunta = Date.now();
+    this.emitir('rodada:alternativas', { opcoes: this.perguntaAtual.opcoes, duracaoMs });
+    this.agendar(() => this.encerrarRodada(), duracaoMs);
   }
 
   /* ---------------------- Leilão (Presente Grego) ---------------------- */
@@ -3619,7 +3788,9 @@ class Sala {
       quemApostou: null,
       equipeDuvidou: null,   // quem chamou o blefe
       quemDuvidou: null,
-      respondedor: null,    // quem vai ter que entregar
+      respondedor: null,    // quem vai ter que entregar (o primeiro, se forem varios)
+      respondedores: [],    // Presente Grego: a equipe toda menos quem leiloou
+      entregues: new Set(), // o que a equipe ja entregou, somando todo mundo
       // O "duvido" fecha o leilão na hora, mas a pergunta só abre alguns
       // segundos depois. Sem esta trava, um lance atrasado entrava nessa
       // brecha e trocava quem tinha sido desafiado.
@@ -3685,7 +3856,8 @@ class Sala {
       icone: equipe.icone,
       cor: equipe.cor,
       leiloeiro: cracha(this.leiloeiroDe(equipe)),
-      respondedor: cracha(this.respondedorDe(equipe))
+      respondedor: cracha(this.respondedorDe(equipe)),
+      respondedores: this.respondedoresDe(equipe).map(cracha).filter(Boolean)
     };
   }
 
@@ -3815,6 +3987,7 @@ class Sala {
     const jogador = this.jogadores.get(socketId);
     const equipe = this.equipePorId(equipeId);
     const parceiro = this.jogadores.get(this.respondedorDe(equipe));
+    const parceiros = this.nomesQueRespondem(this.respondedoresDe(equipe), 'a equipe');
 
     this.emitir('leilao:lance', {
       equipeId,
@@ -3829,7 +4002,7 @@ class Sala {
       ? `${nome} faz ${outro} acertar em ${aposta} ${aposta === 1 ? 'dica' : 'dicas'}.`
       : this.ehLeilaoGeral()
         ? `${nome} apostou que diz ${aposta} sozinho.`
-        : `${nome} apostou que ${outro} diz ${aposta}.`);
+        : `${nome} apostou que ${parceiros} ${this.respondedoresDe(equipe).length > 1 ? 'dizem' : 'diz'} ${aposta}.`);
 
     this.avancarLance();
   }
@@ -3924,6 +4097,7 @@ class Sala {
     this.leilao.quemDuvidou = quemDuvidou;
     this.leilao.equipeDuvidou = equipeDuvidou;
     this.leilao.respondedor = respondedor;
+    this.leilao.respondedores = this.respondedoresDe(desafiada);
     // A rodada passa a pedir exatamente o que foi prometido. No Dando dicas
     // nao: la a rodada pede UMA palavra, e o lance e o teto de dicas que quem
     // ganhou tem para arrancar essa palavra do parceiro.
@@ -3941,7 +4115,8 @@ class Sala {
       quemDuvidou,
       nicknameDuvidou: duvidoso ? duvidoso.nickname : '',
       respondedor,
-      nicknameRespondedor: vitima ? vitima.nickname : '',
+      respondedores: this.leilao.respondedores,
+      nicknameRespondedor: this.nomesQueRespondem(this.leilao.respondedores, vitima ? vitima.nickname : ''),
       // Dando dicas: a mesa acompanha os dois lados da dupla que levou.
       dicador: this.ehDandoDicas() ? this.leilao.quemApostou : null,
       nicknameDicador: dicador ? dicador.nickname : '',
@@ -3953,7 +4128,8 @@ class Sala {
       : this.ehLeilaoGeral()
         ? `Ninguem cobriu! ${vitima ? vitima.nickname : 'Quem levou o leilao'} tem que dizer ${this.leilao.aposta}.`
         : `${duvidoso ? duvidoso.nickname : 'Alguem'} duvidou! ${
-          vitima ? vitima.nickname : 'O parceiro'} tem que dizer ${this.leilao.aposta}.`, true);
+          this.nomesQueRespondem(this.leilao.respondedores, 'O parceiro')} ${
+          this.leilao.respondedores.length > 1 ? 'tem que dizer, juntos,' : 'tem que dizer'} ${this.leilao.aposta}.`, true);
 
     // Agora a pergunta pode ser pública: a mesa inteira assiste à entrega.
     // O desvio do `mostrarPergunta` só vale saindo da tela de categoria, então
@@ -4029,7 +4205,7 @@ class Sala {
 
     const jogadorId = this.ordem[this.vez];
     this.inicioVez = Date.now();
-    const msVez = MS_POR_VEZ + (this.primeiraVez ? MS_EXTRA_PRIMEIRA_VEZ : 0);
+    const msVez = MS_POR_VEZ + this.folgaPresencial() + (this.primeiraVez ? MS_EXTRA_PRIMEIRA_VEZ : 0);
     this.primeiraVez = false;
 
     this.emitir('carrossel:vez', {
@@ -4201,7 +4377,7 @@ class Sala {
       palavras: palavras.map((p, i) => (abertas.has(i) ? p : null)),
       nova: s.reveladas ? s.sorteio[s.reveladas - 1] : null,
       valendo: palavras.length - s.reveladas,
-      msPorVez: MS_VEZ_SECRETA
+      msPorVez: MS_VEZ_SECRETA + this.folgaPresencial()
     };
   }
 
@@ -4229,7 +4405,7 @@ class Sala {
     s.daVez = daVez;
     this.inicioVez = Date.now();
     this.emitir('secreta:vez', this.publicoSecreta());
-    this.agendarVez(() => this.passarVezSecreta(daVez, 'tempo'), MS_VEZ_SECRETA);
+    this.agendarVez(() => this.passarVezSecreta(daVez, 'tempo'), MS_VEZ_SECRETA + this.folgaPresencial());
   }
 
   /**
@@ -4305,6 +4481,186 @@ class Sala {
     return { veredito: 'certo', pontos, posicao: 1, necessarias: 1 };
   }
 
+  /* ----------------------------- Cante o refrao ----------------------------- */
+
+  /**
+   * A musica da rodada: uma das que tem refrao em refroes.js, sem repetir na
+   * partida enquanto houver outra. A frase e a resposta e fica so aqui.
+   */
+  perguntaCante() {
+    const todas = cante.musicasComRefrao();
+    if (!todas.length) throw new Error('Nenhuma musica com refrao em server/refroes.js.');
+    let livres = todas.filter((n) => !this.audiosUsados.has(`/audio/musica-${n}.mp3`));
+    if (!livres.length) {
+      for (const n of todas) this.audiosUsados.delete(`/audio/musica-${n}.mp3`);
+      livres = todas;
+    }
+    const r = cante.rodadaDe(livres[Math.floor(Math.random() * livres.length)]);
+    this.audiosUsados.add(r.audio);
+    const id = `cante:${r.nome}`;
+    return {
+      id,
+      pergunta: 'Cante a primeira frase do refrao!',
+      imagem: null,
+      audio: r.audio,
+      audioInicio: r.audioInicio,
+      audioLimiteMs: r.audioLimiteMs,
+      opcoes: null,
+      opcaoCerta: null,
+      letra: null,
+      resposta: r.frase,
+      aceita: [],
+      itens: [{ oficial: r.frase, variantes: [] }],
+      saga: null,
+      necessarias: 1,
+      fixo: true,
+      categoria: cante.CATEGORIA_CANTE,
+      difBase: 40,
+      dificuldade: dificuldade.dificuldadeDe(id, 40),
+      cante: {
+        frase: r.frase, mascara: r.mascara, trecho: r.trecho,
+        lingua: r.lingua, titulo: r.titulo, artista: r.artista
+      }
+    };
+  }
+
+  /** A musica comecou a tocar. Ja da para apertar; quando ela para, abre a janela. */
+  abrirCante() {
+    this.cante = { vez: null, tentaram: new Set(), cantaram: [], fase: 'tocando' };
+    this.agendar(() => this.abrirJanelaCante(), this.perguntaAtual.audioLimiteMs);
+  }
+
+  /**
+   * Ninguem esta cantando: a mesa tem um tempo para apertar. Sem ninguem,
+   * a rodada acaba.
+   */
+  abrirJanelaCante() {
+    if (this.estado !== 'pergunta' || !this.cante || this.cante.vez) return;
+    this.cante.fase = 'janela';
+    this.inicioVez = Date.now();
+    this.emitir('cante:janela', { duracaoMs: cante.MS_JANELA_CANTE, tentaram: [...this.cante.tentaram] });
+    this.agendar(() => this.encerrarRodada(), cante.MS_JANELA_CANTE);
+  }
+
+  /**
+   * Apertou o microfone. O primeiro leva a vez: a musica para para todo mundo
+   * e ele tem MS_VEZ_CANTE para cantar. Cada um tenta uma vez por musica.
+   */
+  pedirVezCante(socketId) {
+    const jogador = this.jogadores.get(socketId);
+    if (!jogador) return { erro: 'Voce nao esta nesta sala.' };
+    if (!this.ehCante()) return { erro: 'Esta rodada nao e de cantar.' };
+    if (this.ehTela(socketId)) return { erro: 'No jogo presencial o lider e a tela: ele nao canta.' };
+    if (this.pausa) return { erro: 'O jogo esta pausado.' };
+    if (this.estado !== 'pergunta' || !this.cante) return { erro: 'Nao ha musica tocando agora.' };
+    if (!this.jogam.has(socketId)) return { erro: 'Voce entra na proxima musica.' };
+    const c = this.cante;
+    // Alguem ja acertou, ou todo mundo ja tentou: a rodada esta fechando.
+    if (c.fase === 'acabou') return { erro: 'Esta musica ja acabou.' };
+    if (c.vez) {
+      const quem = this.jogadores.get(c.vez);
+      return { erro: c.vez === socketId ? 'Ja e a sua vez: cante!' : `${quem ? quem.nickname : 'Alguem'} apertou antes.` };
+    }
+    if (c.tentaram.has(socketId)) return { erro: 'Voce ja tentou nesta musica.' };
+
+    c.vez = socketId;
+    c.fase = 'cantando';
+    this.inicioVez = Date.now();
+    const duracaoMs = cante.MS_VEZ_CANTE + this.folgaPresencial();
+    // O relogio da rodada vira o da vez: se o texto nao chegar, a vez passa.
+    // `duracaoMs` e o tempo de cantar; depois dele o texto ainda tem
+    // MS_ESPERA_TEXTO_CANTE para chegar (o navegador transcreve devagar).
+    this.agendar(() => this.fimVezCante(socketId, null, 'tempo'), duracaoMs + cante.MS_ESPERA_TEXTO_CANTE);
+    this.emitir('cante:vez', {
+      jogadorId: socketId,
+      nickname: jogador.nickname,
+      avatar: jogador.avatar,
+      duracaoMs
+    });
+    return { ok: true, lingua: this.perguntaAtual.cante.lingua, duracaoMs };
+  }
+
+  /**
+   * O que quem esta na vez cantou, ja transcrito pelo navegador (ou escrito,
+   * em navegador sem reconhecimento de voz). Uma resposta por vez.
+   */
+  respostaCante(socketId, texto, como = 'voz') {
+    const jogador = this.jogadores.get(socketId);
+    if (!jogador) return { erro: 'Voce nao esta nesta sala.' };
+    if (this.estado !== 'pergunta' || !this.cante || this.cante.vez !== socketId) {
+      return { erro: 'Nao e a sua vez de cantar.' };
+    }
+    const ouvido = String(texto || '').replace(/\s+/g, ' ').trim().slice(0, MAX_TEXTO);
+    const r = cante.compararFrase(ouvido, this.perguntaAtual.cante.frase);
+    this.cante.cantaram.push({
+      jogadorId: socketId, nickname: jogador.nickname, avatar: jogador.avatar,
+      texto: ouvido, certo: r.certo, fracao: Math.round(r.fracao * 100) / 100, como
+    });
+    this.emitir('cante:cantou', {
+      jogadorId: socketId, nickname: jogador.nickname, texto: ouvido, certo: r.certo, como
+    });
+    if (!r.certo) {
+      this.fimVezCante(socketId, ouvido, 'errou');
+      return { veredito: 'errou', fracao: r.fracao };
+    }
+
+    this.cante.vez = null;
+    this.cante.fase = 'acabou';
+    const agora = Date.now();
+    const ms = agora - this.inicioPergunta;
+    const pontos = cante.PONTOS_CANTE;
+    jogador.pontos += pontos;
+    jogador.acertos += 1;
+    this.pontosRodada.set(socketId, pontos);
+    this.primeiroAcertoEm = agora;
+    this.acertos.set(socketId, { ms, pontos, posicao: 1, bonus: 0 });
+    this.emitir('chat:mensagem', {
+      tipo: 'acerto',
+      jogadorId: socketId,
+      nickname: jogador.nickname,
+      avatar: jogador.avatar,
+      pontos,
+      posicao: 1,
+      ms,
+      necessarias: 1
+    });
+    this.emitir('rodada:acertou', {
+      jogadorId: socketId,
+      totalAcertos: this.acertos.size,
+      totalJogadores: this.jogam.size,
+      placar: this.placar()
+    });
+    this.agendar(() => this.encerrarRodada(), MS_ENTRE_VEZES);
+    return { veredito: 'certo', pontos, posicao: 1, necessarias: 1 };
+  }
+
+  /**
+   * A vez acabou sem acerto: cantou errado ou o tempo passou. Se ainda tem
+   * quem nao tentou, a janela abre de novo; senao, a rodada acaba.
+   */
+  fimVezCante(socketId, texto, motivo) {
+    const c = this.cante;
+    if (this.estado !== 'pergunta' || !c || c.vez !== socketId) return;
+    c.vez = null;
+    c.tentaram.add(socketId);
+    const jogador = this.jogadores.get(socketId);
+    if (motivo === 'tempo') {
+      if (jogador) this.avisar(`${jogador.nickname} deixou o tempo passar.`);
+      c.cantaram.push({
+        jogadorId: socketId, nickname: jogador ? jogador.nickname : '?', avatar: jogador ? jogador.avatar : '',
+        texto: '', certo: false, fracao: 0, como: 'tempo'
+      });
+    }
+    this.emitir('cante:passou', { jogadorId: socketId, motivo });
+    const faltam = [...this.jogam.keys()].some((id) => !c.tentaram.has(id) && !this.ehTela(id));
+    if (!faltam) {
+      c.fase = 'acabou';
+      this.agendar(() => this.encerrarRodada(), MS_ENTRE_VEZES);
+      return;
+    }
+    this.agendar(() => this.abrirJanelaCante(), MS_ENTRE_VEZES);
+  }
+
   /**
    * Toda mensagem digitada passa por aqui: pode ser um acerto, um "quase" ou
    * uma mensagem de chat comum.
@@ -4339,6 +4695,15 @@ class Sala {
       return { veredito: 'chat' };
     }
 
+    // Cante o refrao: a resposta e cantada, o chat e conversa. So quem esta
+    // na vez e escreve vale como resposta: e o caminho de quem esta num
+    // navegador sem reconhecimento de voz.
+    if (this.ehCante() && this.estado === 'pergunta') {
+      if (this.cante && this.cante.vez === socketId) return this.respostaCante(socketId, limpo, 'escrita');
+      this.publicarChat(jogador, limpo);
+      return { veredito: 'chat' };
+    }
+
     // Senso Comum: o chat e o chute, escondido ate a vez fechar. Quem saiu da
     // rodada nao escreve: soprar a resposta para quem ainda chuta seria facil.
     if (this.ehSenso()) {
@@ -4369,7 +4734,7 @@ class Sala {
     // Nos leilões quem responde é só quem levou o leilão. Se os outros
     // pudessem escrever, soprariam a lista inteira.
     if (this.ehLeilao() && this.estado === 'pergunta') {
-      if (!this.leilao || socketId !== this.leilao.respondedor) {
+      if (!this.respondeNaEntrega(socketId)) {
         return { erro: 'So quem foi desafiado responde esta rodada.' };
       }
     }
@@ -4413,7 +4778,7 @@ class Sala {
     // Qual e a musica: a resposta e o clique numa opcao, entao o chat e so
     // conversa. Mas quem ja clicou podia escrever a opcao dele e entregar a
     // musica: o que parece com qualquer uma das quatro fica segurado.
-    if (this.ehQualMusica() && this.estado === 'pergunta') {
+    if (this.ehOpcoes() && this.estado === 'pergunta') {
       const entrega = (this.perguntaAtual.opcoes || [])
         .some((opcao) => avaliar(limpo, opcao, []).veredito !== 'chat');
       if (entrega) return { veredito: 'bloqueado' };
@@ -4425,9 +4790,12 @@ class Sala {
     // um item só; na Escalada há vários e cada um conta uma vez.
     // No Carrossel a lista do que já foi dito é de todos: o que um respondeu
     // não serve para o próximo.
+    // Nos leiloes a conta e da equipe: o que um parceiro ja disse nao vale de novo.
     const jaTenho = this.ehCarrossel()
       ? this.itensUsados
-      : (this.progresso.get(socketId) || new Set());
+      : this.ehLeilao() && this.estado === 'pergunta' && this.leilao
+        ? this.leilao.entregues
+        : (this.progresso.get(socketId) || new Set());
     let novoItem = -1;
     let repetido = -1;
     let perto = false;
@@ -4486,16 +4854,18 @@ class Sala {
     // Cada acerto é público, porque a mesa inteira está torcendo.
     if (this.ehLeilao() && this.estado === 'pergunta') {
       if (novoItem >= 0) return this.acertoNoPresente(socketId, jogador, novoItem);
-      if (perto) return { veredito: 'quase', dica: mascaraDeAcerto(limpo, quaseAlvo) };
+      // O que bateu certinho num item ja entregue e repetido, mesmo que
+      // lembre de leve outro item da lista.
       if (repetido >= 0) {
         return { veredito: 'repetido', item: this.perguntaAtual.itens[repetido].oficial };
       }
+      if (perto) return { veredito: 'quase', dica: mascaraDeAcerto(limpo, quaseAlvo) };
       this.publicarChat(jogador, limpo);
       return { veredito: 'chat' };
     }
 
-    // Mais ou Menos Pontos: a resposta vale a posicao dela na lista, e cada
-    // item conta uma vez so na mesa — copiar do chat nao rende nada.
+    // O mais perto: vale a distancia ate a referencia, e cada item conta uma
+    // vez so na mesa — copiar do chat nao rende nada.
     if (this.ehRanking() && this.estado === 'pergunta') {
       if (this.acertos.has(socketId) || this.errouRanking.has(socketId)) {
         return { veredito: 'bloqueado' };
@@ -4509,7 +4879,11 @@ class Sala {
       // Repetir nao gasta a vez: duas pessoas podem digitar o mesmo nome no
       // mesmo segundo, e quem chegou depois nao tem culpa disso.
       if (repetido >= 0) {
-        return { veredito: 'repetido', item: this.perguntaAtual.itens[repetido].oficial };
+        return {
+          veredito: 'repetido',
+          item: this.perguntaAtual.itens[repetido].oficial,
+          motivo: repetido === this.perguntaAtual.alvo ? 'referencia' : 'dito'
+        };
       }
       if (perto) return { veredito: 'quase', dica: mascaraDeAcerto(limpo, quaseAlvo) };
 
@@ -4904,6 +5278,8 @@ class Sala {
     meus.add(indice);
     this.progresso.set(socketId, meus);
     this.itensUsados.add(indice);
+    this.leilao.entregues.add(indice);
+    const entregues = this.leilao.entregues.size;
 
     const nomeItem = this.perguntaAtual.itens[indice].oficial;
     const aposta = this.leilao.aposta;
@@ -4918,15 +5294,16 @@ class Sala {
     });
     this.emitir('presente:progresso', {
       jogadorId: socketId,
+      nickname: jogador.nickname,
       item: nomeItem,
-      quantos: meus.size,
+      quantos: entregues,
       aposta
     });
 
     // Entregou o prometido: não faz sentido segurar o resto do relógio.
-    if (meus.size >= aposta) this.agendar(() => this.encerrarRodada(), MS_APOS_ULTIMO);
+    if (entregues >= aposta) this.agendar(() => this.encerrarRodada(), MS_APOS_ULTIMO);
 
-    return { veredito: 'item', item: nomeItem, quantos: meus.size, necessarias: aposta };
+    return { veredito: 'item', item: nomeItem, quantos: entregues, necessarias: aposta };
   }
 
   publicarChat(jogador, texto) {
@@ -4946,7 +5323,7 @@ class Sala {
 
   todosAcertaram() {
     if (this.jogam.size === 0) return false;
-    // Mais ou Menos Pontos: quem chutou fora da lista tambem ja jogou a vez
+    // O mais perto: quem chutou fora da lista tambem ja jogou a vez
     // dele, entao nao ha mais o que esperar dele nesta rodada.
     const gastaram = this.ehRanking()
       ? this.acertos.size + this.errouRanking.size
@@ -4965,11 +5342,12 @@ class Sala {
     // Eu te conheço: quem fecha a rodada sao as confirmacoes, nao os acertos.
     if (this.ehEuTeConheco() || this.ehMaria() || this.ehSenso()) return false;
     // Pergunta secreta: quem fecha e a roda — um acerto, ou a palavras acabando.
-    if (this.ehSecreta()) return false;
+    // Cante o refrao: quem fecha e a vez — um acerto, ou todo mundo tentou.
+    if (this.ehSecreta() || this.ehCante()) return false;
     // Corrida musical: o primeiro acerto leva a rodada inteira.
     if (this.ehCorrida() && this.acertos.size > 0) return true;
-    // Qual e a musica: cada um clica uma vez, certo ou errado.
-    if (this.ehQualMusica()) {
+    // Qual e a musica e Alternativas: cada um clica uma vez, certo ou errado.
+    if (this.ehOpcoes()) {
       return [...this.jogam.keys()].every((id) => this.opcoesEscolhidas.has(id));
     }
     return [...this.jogam.values()].every((j) => this.acertos.has(j.id)
@@ -4979,12 +5357,12 @@ class Sala {
   /**
    * Modo Tempo e Escalada: todos respondem a mesma pergunta ao mesmo tempo,
    * digitando livre. Os outros modos ja tem regra propria para o palpite — a
-   * vez do Carrossel, o respondedor do leilao, a vez unica do Mais ou Menos
-   * Pontos, o palpite fechado do 1 eh bom.
+   * vez do Carrossel, o respondedor do leilao, a vez unica do O mais perto, o palpite fechado do 1 eh bom.
    */
   usaChances() {
     return !this.ehCarrossel() && !this.ehLeilao() && !this.ehRanking() && !this.ehVeni()
-      && !this.ehQualMusica() && !this.ehEuTeConheco() && !this.ehSecreta() && !this.ehMaria() && !this.ehSenso();
+      && !this.ehOpcoes() && !this.ehEuTeConheco() && !this.ehSecreta() && !this.ehMaria() && !this.ehSenso()
+      && !this.ehCante();
   }
 
   /**
@@ -5001,16 +5379,19 @@ class Sala {
   escolherOpcao(socketId, indice) {
     const jogador = this.jogadores.get(socketId);
     if (!jogador) return { erro: 'Voce nao esta nesta sala.' };
-    if (!this.ehQualMusica()) return { erro: 'Esta sala nao joga com opcoes.' };
+    if (!this.ehOpcoes()) return { erro: 'Esta sala nao joga com opcoes.' };
     if (this.ehTela(socketId)) return { erro: 'No jogo presencial o lider e a tela: ele nao joga.' };
     if (this.pausa) return { erro: 'O jogo esta pausado.' };
     if (this.estado !== 'pergunta' || !this.perguntaAtual || !this.perguntaAtual.opcoes) {
-      return { erro: 'Nao ha musica tocando agora.' };
+      return { erro: this.ehQualMusica() ? 'Nao ha musica tocando agora.' : 'Nao ha pergunta aberta agora.' };
     }
+    if (this.alternativasAbertas === false) return { erro: 'Espere as alternativas aparecerem.' };
     if (!Number.isInteger(indice) || indice < 0 || indice >= this.perguntaAtual.opcoes.length) {
       return { erro: 'Essa opcao nao existe.' };
     }
-    if (this.opcoesEscolhidas.has(socketId)) return { erro: 'Voce ja escolheu nesta musica.' };
+    if (this.opcoesEscolhidas.has(socketId)) {
+      return { erro: this.ehQualMusica() ? 'Voce ja escolheu nesta musica.' : 'Voce ja escolheu nesta pergunta.' };
+    }
 
     const ms = Date.now() - this.inicioPergunta;
     this.opcoesEscolhidas.set(socketId, { indice, ms });
@@ -5020,9 +5401,12 @@ class Sala {
       // Bagunca, como no Modo Tempo: o relogio tira 1 a cada 5s, e cada um que
       // acertou antes tira mais 1.
       const posicao = this.acertos.size + 1;
+      // No Modo Tempo por alternativas a reta vai do inicio ao fim do tempo da pergunta.
       const pontos = this.config.modo === 'qual-musica'
         ? pontosQualMusica(ms, this.limiteMusicaMs())
-        : calcularPontos(ms, this.posicaoQueConta(posicao));
+        : this.config.modo === 'tempo'
+          ? pontosQualMusica(ms, this.duracaoPerguntaMs || this.config.segundosPorPergunta * 1000)
+          : calcularPontos(ms, this.posicaoQueConta(posicao));
       jogador.pontos += pontos;
       jogador.acertos += 1;
       this.pontosRodada.set(socketId, pontos);
@@ -5075,7 +5459,7 @@ class Sala {
     const leilao = this.leilao;
     if (!leilao || !leilao.respondedor) return;
 
-    leilao.ditas = (this.progresso.get(leilao.respondedor) || new Set()).size;
+    leilao.ditas = leilao.entregues.size;
     leilao.conseguiu = leilao.ditas >= leilao.aposta;
     leilao.premio = leilao.conseguiu ? PONTOS_LEILAO : CONSOLO_LEILAO;
 
@@ -5085,8 +5469,11 @@ class Sala {
       : this.equipes.filter((e) => e.id !== leilao.equipeAposta).flatMap((e) => e.jogadores);
     this.pagarLeilao(ids, leilao.premio);
 
-    const entregador = this.jogadores.get(leilao.respondedor);
-    if (entregador && leilao.conseguiu) entregador.acertos += 1;
+    if (!leilao.conseguiu) return;
+    for (const id of leilao.respondedores) {
+      const entregador = this.jogadores.get(id);
+      if (entregador) entregador.acertos += 1;
+    }
   }
 
   /**
@@ -5123,7 +5510,7 @@ class Sala {
     const leilao = this.leilao;
     if (!leilao || !leilao.respondedor) return;
 
-    leilao.ditas = (this.progresso.get(leilao.respondedor) || new Set()).size;
+    leilao.ditas = leilao.entregues.size;
     leilao.conseguiu = leilao.ditas >= leilao.aposta;
     leilao.premio = leilao.conseguiu ? PONTOS_LEILAO : 0;
     leilao.consolo = leilao.conseguiu ? 0 : CONSOLO_LEILAO;
@@ -5140,16 +5527,16 @@ class Sala {
   }
 
   /**
-   * Mais ou Menos Pontos: a resposta vale a posicao dela na lista.
+   * O mais perto: a resposta vale pela distancia ate a referencia.
    *
-   * O primeiro da lista vale 1 e o ultimo vale o tamanho dela: dizer o obvio
-   * quase nao vale nada, e lembrar de quem esta la no fim e o que poe a pessoa
-   * na frente. O valor nao vira ponto direto: no fim da rodada, a resposta
-   * que valia mais leva 10, a seguinte 9 (`pagarRanking`). O item dito vai
-   * publico no chat, senao os outros repetiriam.
+   * `distancia` e quantas posicoes separam o item da referencia (o 6o e o 8o,
+   * com referencia no 7o, estao a 1). No fim da rodada quem ficou mais perto
+   * leva 10, o seguinte 9, e distancias iguais empatam (`pagarRanking`). O
+   * item dito vai publico no chat, sem a posicao — senao os outros repetiriam,
+   * e a posicao entregaria a vizinhanca da lista.
    */
   acertoNoRanking(socketId, jogador, indice, agora) {
-    const vale = indice + 1;
+    const distancia = Math.abs(indice - this.perguntaAtual.alvo);
     const nomeItem = this.perguntaAtual.itens[indice].oficial;
     const ms = agora - this.inicioPergunta;
     const posicao = this.acertos.size + 1;
@@ -5158,7 +5545,7 @@ class Sala {
     this.progresso.set(socketId, new Set([indice]));
 
     if (this.primeiroAcertoEm === null) this.primeiroAcertoEm = agora;
-    this.acertos.set(socketId, { ms, pontos: 0, posicao, bonus: 0, vale });
+    this.acertos.set(socketId, { ms, pontos: 0, posicao, bonus: 0, distancia, lugarNaLista: indice + 1 });
     jogador.acertos += 1;
 
     this.emitir('chat:mensagem', {
@@ -5170,7 +5557,7 @@ class Sala {
       posicao,
       ms,
       necessarias: 1,
-      texto: `${nomeItem} — ${vale}o da lista`,
+      texto: nomeItem,
       item: true
     });
 
@@ -5183,7 +5570,7 @@ class Sala {
 
     if (this.todosAcertaram()) this.agendar(() => this.encerrarRodada(), MS_APOS_ULTIMO);
 
-    return { veredito: 'certo', pontos: 0, vale, posicao, item: nomeItem, quantos: 1, necessarias: 1 };
+    return { veredito: 'certo', pontos: 0, distancia, posicao, item: nomeItem, quantos: 1, necessarias: 1 };
   }
 
   /* ------------------------ Pontos pela colocacao ------------------------ */
@@ -5217,10 +5604,17 @@ class Sala {
     this.pagarPorColocacao(marcas);
   }
 
-  /** Mais ou Menos Pontos: a resposta que valia mais na lista fica na frente. */
+  /**
+   * O mais perto: quem ficou mais perto da referencia fica na frente. A marca
+   * e o tamanho da lista menos a distancia, entao e sempre positiva e
+   * distancias iguais empatam.
+   */
   pagarRanking() {
+    const total = this.perguntaAtual.itens.length;
     const marcas = new Map();
-    for (const [id, acerto] of this.acertos) if (acerto.vale) marcas.set(id, acerto.vale);
+    for (const [id, acerto] of this.acertos) {
+      if (acerto.distancia != null) marcas.set(id, total - acerto.distancia);
+    }
     this.pagarPorColocacao(marcas);
   }
 
@@ -5259,7 +5653,7 @@ class Sala {
       return dupla && this.leilao.fora.includes(dupla.id) ? 'passou' : null;
     }
 
-    if (this.leilao.respondedor === socketId) return 'respondeu';
+    if (this.respondeNaEntrega(socketId)) return 'respondeu';
     if (this.leilao.quemApostou === socketId) return 'apostou';
     if (this.leilao.quemDuvidou === socketId && !this.ehLeilaoGeral()) return 'duvidou';
     if (this.ehLeilaoGeral()) {
@@ -5281,6 +5675,7 @@ class Sala {
       consolo: l.consolo || 0,
       conseguiu: l.conseguiu,
       respondedor: l.respondedor,
+      respondedores: l.respondedores,
       equipeAposta: l.equipeAposta,
       equipeDuvidou: l.equipeDuvidou,
       equipeVencedora: l.conseguiu ? l.equipeAposta : l.equipeDuvidou,
@@ -5479,7 +5874,9 @@ class Sala {
     // Os modos musicais tambem so leem: na Corrida so uma pessoa chega a
     // acertar, e no Qual e a musica um em cada quatro acerta no chute.
     // Pergunta secreta tambem: so uma pessoa acerta, e com a pergunta pela metade.
-    const novaDificuldade = this.ehLeilao() || this.ehRanking() || this.ehMusical() || this.ehSecreta()
+    // Alternativas tambem: com quatro opcoes, um em cada quatro acerta no chute.
+    const novaDificuldade = this.ehLeilao() || this.ehRanking() || this.ehMusical() || this.ehSecreta() || this.ehAlternativas()
+      || this.ehCante() || this.perguntaAtual.isca
       ? dificuldade.dificuldadeDe(this.perguntaAtual.id, this.perguntaAtual.difBase)
       : dificuldade.registrar(this.perguntaAtual.id, this.perguntaAtual.difBase, {
           jogadores: participantes,
@@ -5516,11 +5913,11 @@ class Sala {
         equipe: this.temEquipes() ? (this.equipeDe(jogador.id) || {}).id || null : null,
         papel: this.papelNoPresente(jogador.id),
         // Qual e a musica: a opcao que a pessoa clicou (null se nao clicou).
-        escolha: this.ehQualMusica() && this.opcoesEscolhidas.has(jogador.id)
+        escolha: this.ehOpcoes() && this.opcoesEscolhidas.has(jogador.id)
           ? pergunta.opcoes[this.opcoesEscolhidas.get(jogador.id).indice]
           : null,
         // ... e qual delas, para o bicho da pessoa aparecer em cima da opcao.
-        escolhaIndice: this.ehQualMusica() && this.opcoesEscolhidas.has(jogador.id)
+        escolhaIndice: this.ehOpcoes() && this.opcoesEscolhidas.has(jogador.id)
           ? this.opcoesEscolhidas.get(jogador.id).indice
           : null
       };
@@ -5560,30 +5957,35 @@ class Sala {
         : `${nome} disse ${l.ditas} de ${l.aposta} — leva ${l.premio} pts, e cada um dos outros leva ${l.consolo}`;
     } else if (this.ehPresenteGrego()) {
       const l = this.leilao;
-      const entregador = this.jogadores.get(l.respondedor);
-      const nome = entregador ? entregador.nickname : 'Quem foi desafiado';
+      const nome = this.nomesQueRespondem(l.respondedores, 'Quem foi desafiado');
+      const varios = l.respondedores.length > 1;
       const dono = this.equipePorId(l.conseguiu ? l.equipeAposta : l.equipeDuvidou);
       listaCompleta = embaralhar(
         pergunta.itens.filter((_, i) => !this.itensUsados.has(i)).map((i) => i.oficial)
       ).slice(0, 12);
       const quantas = `${l.aposta} ${l.aposta === 1 ? 'resposta' : 'respostas'}`;
       textoResposta = l.conseguiu
-        ? `${nome} entregou ${quantas} — a ${dono ? dono.nome : 'equipe'} leva ${l.premio} pts`
-        : `${nome} disse ${l.ditas} de ${l.aposta} — a ${dono ? dono.nome : 'equipe'} leva ${l.premio} pts por ter duvidado`;
+        ? `${nome} ${varios ? 'entregaram' : 'entregou'} ${quantas} — a ${dono ? dono.nome : 'equipe'} leva ${l.premio} pts`
+        : `${nome} ${varios ? 'disseram' : 'disse'} ${l.ditas} de ${l.aposta} — a ${dono ? dono.nome : 'equipe'} leva ${l.premio} pts por ter duvidado`;
     } else if (this.ehRanking()) {
-      // A lista ainda tem voltas pela frente: mostrar o topo agora entregaria
-      // as respostas das proximas. Entao so sai o que a mesa mesma ja disse,
-      // com a posicao de cada um, e o topo fica para a ultima volta.
-      const posicoes = [...this.itensUsados].sort((a, b) => a - b);
-      if (this.voltaRanking < this.voltasRanking()) {
-        listaCompleta = posicoes.slice(0, 12).map((i) => `${i + 1}. ${pergunta.itens[i].oficial}`);
-        textoResposta = `volta ${this.voltaRanking} de ${this.voltasRanking()} — a mesma lista volta na proxima, sem repetir o que ja saiu`;
-      } else {
-        listaCompleta = pergunta.itens.slice(0, 12).map((i, k) => `${k + 1}. ${i.oficial}`);
-        const ultimo = pergunta.itens[pergunta.itens.length - 1].oficial;
-        textoResposta = `a lista tinha ${pergunta.itens.length} nomes — do 1 ponto ate ${
-          pergunta.itens.length} (${ultimo})`;
+      // A vizinhanca da referencia, e o que cada um disse com a posicao.
+      const alvo = pergunta.alvo;
+      const de = Math.max(0, alvo - VIZINHOS_NO_RESULTADO);
+      const ate = Math.min(pergunta.itens.length - 1, alvo + VIZINHOS_NO_RESULTADO);
+      listaCompleta = [];
+      for (let i = de; i <= ate; i++) {
+        listaCompleta.push(`${i + 1}. ${pergunta.itens[i].oficial}${i === alvo ? ' ◀' : ''}`);
       }
+      const ditos = [...this.acertos.entries()]
+        .filter(([, a]) => a.distancia != null)
+        .sort((a, b) => a[1].distancia - b[1].distancia)
+        .map(([id, a]) => {
+          const j = this.jogadores.get(id);
+          const nome = j ? j.nickname : '?';
+          return `${nome}: ${pergunta.itens[a.lugarNaLista - 1].oficial} (${a.lugarNaLista}o, a ${a.distancia})`;
+        });
+      textoResposta = `a referencia era o ${alvo + 1}o, ${pergunta.itens[alvo].oficial}`
+        + (ditos.length ? ` — ${ditos.join('; ')}` : '');
     } else if (this.ehCarrossel()) {
       const sobraram = [...this.vivos].map((id) => this.jogadores.get(id)).filter(Boolean);
       listaCompleta = this.ehAlfa()
@@ -5593,6 +5995,9 @@ class Sala {
       textoResposta = sobraram.length
         ? `${sobraram.length > 1 ? 'sobraram' : 'sobrou'}: ${nomes}`
         : 'ninguem sobrou';
+    } else if (this.ehCante()) {
+      const c = pergunta.cante;
+      textoResposta = `"${c.frase}" — ${c.titulo}${c.artista ? ` (${c.artista})` : ''}`;
     } else if (pergunta.necessarias === 1 && pergunta.resposta) {
       textoResposta = pergunta.resposta;
     } else if (pergunta.fixo) {
@@ -5624,6 +6029,15 @@ class Sala {
       opcoes: pergunta.opcoes ? { lista: pergunta.opcoes, certa: pergunta.opcaoCerta } : null,
       // Pergunta secreta: a pergunta inteira, ate as palavras que nao abriram.
       secreta: pergunta.palavras ? { palavras: pergunta.palavras } : null,
+      // Cante o refrao: a musica, a frase e o que o microfone ouviu de cada um.
+      cante: this.ehCante() && pergunta.cante
+        ? {
+            titulo: pergunta.cante.titulo,
+            artista: pergunta.cante.artista,
+            frase: pergunta.cante.frase,
+            cantaram: this.cante ? this.cante.cantaram : []
+          }
+        : null,
       listaCompleta,
       listaParcial: !pergunta.fixo && pergunta.necessarias > 1,
       necessarias: pergunta.necessarias,
@@ -5659,8 +6073,10 @@ class Sala {
     const quantosAcertaram = [...this.jogam.values()]
       .filter((j) => j.acertos > (j.acertosAnotados || 0)).length;
 
+    const acertaram = new Set();
     for (const jogador of this.jogam.values()) {
       const acertou = jogador.acertos > (jogador.acertosAnotados || 0);
+      if (acertou) acertaram.add(jogador.id);
       jogador.acertosAnotados = jogador.acertos;
       jogador.sequencia = acertou ? (jogador.sequencia || 0) + 1 : 0;
 
@@ -5687,6 +6103,9 @@ class Sala {
       });
       this.anunciarConquistas(jogador, novas);
     }
+
+    if (medeCategoria) this.disputarInsignia(categoria, acertaram);
+    registro.fecharRodada(this, pergunta, acertaram);
 
     // Quem estava em ultimo quando a partida chegou na metade: se vencer, foi virada.
     if (!this.ultimosNaMetade && this.jogam.size >= 2 && this.andamento() >= 0.5) {
@@ -5715,7 +6134,7 @@ class Sala {
 
   /** A categoria de verdade da pergunta (a Escalada tem uma de mentira, so para a tela). */
   categoriaMedida(pergunta) {
-    return pergunta && pergunta.categoria && CATEGORIAS.some((c) => c.id === pergunta.categoria.id)
+    return pergunta && !pergunta.isca && pergunta.categoria && CATEGORIAS.some((c) => c.id === pergunta.categoria.id)
       ? pergunta.categoria.id
       : null;
   }
@@ -5747,7 +6166,7 @@ class Sala {
    *
    * So quando todos respondem a mesma pergunta ao mesmo tempo (Modo Tempo e
    * Escalada). No leilao responde uma pessoa so, no Carrossel a vez passa e
-   * quem cai nem chega a responder, e as listas de Mais ou Menos Pontos e o
+   * quem cai nem chega a responder, e as listas de O mais perto e o
    * Veni nao sao perguntas de categoria: nesses casos quem nao acertou nao
    * errou, e contar como erro puxaria a nota para baixo sem motivo.
    */
@@ -5756,7 +6175,39 @@ class Sala {
     // musica: um clique com quatro opcoes acerta no chute.
     // Pergunta secreta: responde um por vez, cada um com um pedaco da pergunta.
     return !this.ehLeilao() && !this.ehRanking() && !this.ehCarrossel() && !this.ehVeni()
-      && !this.ehMusical() && !this.ehSecreta();
+      && !this.ehMusical() && !this.ehSecreta() && !this.ehAlternativas();
+  }
+
+  /**
+   * A insignia da categoria: se o dono estava na rodada, errou e alguem
+   * acertou, ela muda de mao. So quem viu a pergunta abrir disputa, igual a
+   * nota. Roda depois de a rodada entrar nos perfis, para a insignia de
+   * largada (categoria sem dono) ja contar esta rodada nas 10.
+   */
+  disputarInsignia(categoria, acertaram) {
+    const rodada = [...this.naRodada]
+      .map((id) => this.jogadores.get(id))
+      .filter((j) => j && j.cliente)
+      .map((j) => {
+        const acerto = this.acertos.get(j.id);
+        return {
+          cliente: j.cliente,
+          nickname: j.nickname,
+          acertou: acertaram.has(j.id),
+          posicao: acerto ? acerto.posicao : null
+        };
+      });
+    const lance = insignias.disputar(categoria, rodada);
+    if (!lance) return;
+    const c = CATEGORIAS.find((x) => x.id === categoria);
+    const nome = c ? `${c.icone} ${c.nome}` : categoria;
+    this.avisar(lance.tipo === 'tomou'
+      ? `🏅 ${lance.para} tomou a insignia de ${nome} de ${lance.de}!`
+      : `🏅 ${lance.para} e o primeiro dono da insignia de ${nome}`);
+    this.emitir('insignia:troca', {
+      categoria, nome: c ? c.nome : categoria, icone: c ? c.icone : '🏅',
+      tipo: lance.tipo, de: lance.de || null, para: lance.para
+    });
   }
 
   /** Conquista nova: a pessoa recebe o aviso dela e a sala fica sabendo. */
@@ -5790,6 +6241,9 @@ class Sala {
       this.anunciarConquistas(jogador, novas);
     }
 
+    const aviso = jaTerminou ? false : registro.finalizar(this, [...this.jogam.values()]
+      .filter((j) => Boolean(meta) && j.pontos >= meta).map((j) => j.nickname));
+
     this.estado = 'fim';
     this.limparTemporizador();
     this.perguntaAtual = null;
@@ -5800,8 +6254,19 @@ class Sala {
       metaPontos: this.config.metaPontos,
       // A tela do fim diz "meta de 120 pts" ou "15 musicas".
       totalMusicas: this.fimPorMusicas() ? (this.config.totalMusicas || TOTAL_MUSICAS_PADRAO) : null,
-      rodadas: this.rodada
+      rodadas: this.rodada,
+      aviso: aviso || undefined
     });
+  }
+
+  /** As categorias que esta sala sorteia. */
+  categoriasDaSala() {
+    return categoriasEmJogo(this.config);
+  }
+
+  /** O que o navegador de alguem contou (saiu da tela, copiou...): so entra no registro. */
+  anotarAtividade(socketId, dados) {
+    registro.anotar(this, socketId, dados);
   }
 
   /** Volta ao saguão mantendo os jogadores, para uma nova partida. */
@@ -5820,8 +6285,6 @@ class Sala {
     this.pulos = new Set();
     this.errouRanking = new Set();
     this.chancesGastas = new Map();
-    this.voltaRanking = 0;
-    this.itensJaDitos = new Set();
     this.opcoesEscolhidas = new Map();
     this.eu = null;
     this.secreta = null;
@@ -5874,6 +6337,8 @@ class Sala {
           acertos: j.acertos,
           lider: j.lider,
           tela: this.ehTela(j.id),
+          // As categorias em que a pessoa tem a insignia (o melhor de agora).
+          insignias: insignias.doCliente(j.cliente),
           // Nos modos em equipe todo mundo do time pontua junto, então o
           // placar precisa dizer quem é de quem.
           equipe: equipe ? equipe.id : null,
@@ -6041,6 +6506,8 @@ class Sala {
   }
 
   destruir() {
+    // Partida que acabou no meio (todo mundo saiu): o registro fica assim mesmo.
+    if (this.registro && !this.registro.fim) registro.finalizar(this, [], { interrompida: true });
     this.limparTemporizador();
     this.jogadores.clear();
   }
@@ -6105,7 +6572,7 @@ function naFaixa(categoria, perguntas, faixa) {
 }
 
 module.exports = {
-  Sala, AVATARES, CATEGORIAS, MODOS, MAX_JOGADORES, MAX_TEXTO, CHANCES_POR_PERGUNTA,
+  Sala, AVATARES, CATEGORIAS, MODOS, FORMAS_RESPOSTA, FORMA_RESPOSTA_PADRAO, MAX_JOGADORES, MAX_TEXTO, CHANCES_POR_PERGUNTA,
   LIMITE_MUSICA_PADRAO, TOTAL_MUSICAS_PADRAO,
   MODOS_SORTEAVEIS, PERGUNTAS_ATE_SORTEIO, PERGUNTAS_ATE_SORTEIO_PADRAO, MIN_JOGADORES_EQUIPES,
   SEGUNDOS_SORTEIO, SEGUNDOS_SORTEIO_PADRAO, PROPORCOES_IMAGEM, PROPORCAO_IMAGEM_PADRAO,

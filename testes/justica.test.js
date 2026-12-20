@@ -61,6 +61,8 @@ const conferir = (nome, obtido, esperado) => {
   for (const categoria of CATEGORIAS) {
     if (categoria.id === 'matematica') continue;
     for (const q of QUESTOES[categoria.id] || []) {
+      // So no modo Alternativas: la a resposta e um clique, nao um numero chutado.
+      if (q.soAlternativas) continue;
       const resposta = String(q.resposta).trim();
       if (/^\s*Quant[oa]s\b/.test(q.pergunta) && /^[0-9]+$/.test(resposta)) {
         chutaveis.push(`${categoria.id}: ${q.pergunta} (${resposta})`);

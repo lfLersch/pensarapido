@@ -4,7 +4,7 @@
  * Sugestoes de perguntas: quem joga manda, o dono aprova ou recusa.
  *
  * Cada modo tem o seu formato de pergunta — o Modo Tempo e pergunta e
- * resposta, a Escalada e lista, o Mais ou Menos e lista em ORDEM, o 1 eh bom
+ * resposta, a Escalada e lista, O mais perto e lista em ORDEM, o 1 eh bom
  * e palavra com tres dicas —, entao a sugestao tambem. `MODOS_SUGESTAO` diz
  * o que cada modo aceita, e a tela de sugestao monta o formulario daqui.
  *

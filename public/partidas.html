@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Partidas - PensaRapido</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .adm { max-width: 980px; margin: 0 auto; padding: 32px 18px 60px; }
+    .adm__chave { display: flex; gap: 10px; margin-bottom: 18px; }
+    .adm__chave input { flex: 1; }
+    .adm__abas { margin-bottom: 18px; }
+    .adm__lista { display: flex; flex-direction: column; gap: 12px; list-style: none; margin: 0; padding: 0; }
+    .adm__card { padding: 14px 16px; background: var(--vidro); border: 1px solid var(--borda); border-radius: var(--raio); }
+    .adm__card--aviso { border-color: #facc15; }
+    .adm__topo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--texto-suave); }
+    .adm__tag { padding: 3px 10px; border-radius: 99px; background: var(--superficie-2); color: var(--texto); font-weight: 600; font-size: 12.5px; }
+    .adm__tag--aviso { background: rgba(250, 204, 21, .22); }
+    .adm__tag--ruim { background: rgba(239, 68, 68, .25); }
+    .adm__jogadores { margin: 8px 0 0; font-size: 14px; }
+    .adm__vazio { color: var(--texto-fraco); text-align: center; padding: 30px 0; }
+    .adm__mais { margin-top: 14px; }
+    .reg__tabela { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 8px 0 18px; }
+    .reg__tabela th, .reg__tabela td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--borda); vertical-align: top; }
+    .reg__tabela th { color: var(--texto-suave); font-weight: 600; }
+    .reg__rodada { margin: 18px 0 6px; padding: 12px 14px; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio-peq); }
+    .reg__rodada--isca { border-color: #facc15; }
+    .reg__pergunta { margin: 4px 0; font-weight: 700; }
+    .reg__resposta { color: var(--certo); font-weight: 600; }
+    .reg__acertos { font-size: 13px; color: var(--texto-suave); }
+    .reg__evento--pergunta td:first-child { border-left: 3px solid #f87171; }
+    .reg__evento--tema td:first-child { border-left: 3px solid #94a3b8; }
+    .reg__evento--resultado td:first-child { border-left: 3px solid #64748b; }
+    .reg__legenda { font-size: 12.5px; color: var(--texto-fraco); margin: 0 0 12px; }
+    h3 { margin: 22px 0 6px; }
+  </style>
+</head>
+<body>
+  <div class="fundo" aria-hidden="true"><span></span><span></span><span></span></div>
+  <main class="adm">
+    <div class="topo-tela">
+      <a class="btn btn--fantasma btn--icone" href="/" aria-label="Voltar ao jogo">←</a>
+      <div>
+        <h1 class="titulo">Partidas</h1>
+        <p class="subtitulo">O registro de cada partida, para avaliar.</p>
+      </div>
+    </div>
+
+    <form class="adm__chave" id="form-chave">
+      <input class="est-campo" id="chave" type="password" placeholder="Chave do dono" autocomplete="current-password" />
+      <button class="btn btn--primario" type="submit">Abrir</button>
+    </form>
+    <p class="aviso" id="aviso" role="alert"></p>
+
+    <div id="painel" hidden>
+      <div class="painel__filtro adm__abas" id="abas" role="tablist"></div>
+      <ul class="adm__lista" id="lista"></ul>
+      <button class="btn btn--fantasma adm__mais" type="button" id="mais" hidden>Carregar mais</button>
+    </div>
+
+    <div id="detalhe" hidden>
+      <button class="btn btn--fantasma" type="button" id="voltar">← Voltar para a lista</button>
+      <div id="registro"></div>
+    </div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const tela = { chave: sessionStorage.getItem('chave-dono') || '', aba: 'aviso', pagina: 1 };
+    const ABAS = [{ id: 'aviso', nome: '⚠ Com aviso' }, { id: 'todas', nome: 'Todas' }];
+    const NOMES = {
+      saiu: 'Saiu da tela', voltou: 'Voltou', copiou: 'Copiou', recortou: 'Recortou', colou: 'Colou',
+      menu: 'Botao direito', arrastou: 'Arrastou', selecionou: 'Selecionou', tecla: 'Tecla', print: 'Print Screen',
+      'acertou-depois-de-sair': 'Acertou depois de sair da tela'
+    };
+    const FASES = { tema: 'tela do tema', pergunta: 'pergunta aberta', resultado: 'resultado', leilao: 'leilao', sorteio: 'sorteio', fim: 'fim', lobby: 'saguao' };
+
+    const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const segundos = (ms) => (ms === null || ms === undefined ? '' : `${(ms / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} s`);
+    const hora = (t) => new Date(t).toLocaleString('pt-BR');
+
+    async function api(url) {
+      const r = await fetch(url, { headers: { 'x-chave': tela.chave } });
+      if (r.status === 404 && !url.includes('/api/partidas/')) throw new Error('Chave errada.');
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro || `Erro ${r.status}`);
+      return r.json();
+    }
+
+    $('form-chave').addEventListener('submit', (e) => {
+      e.preventDefault();
+      tela.chave = $('chave').value;
+      carregar();
+    });
+    $('mais').addEventListener('click', () => { tela.pagina += 1; carregar(true); });
+    $('voltar').addEventListener('click', () => { $('detalhe').hidden = true; $('painel').hidden = false; });
+
+    function desenharAbas() {
+      $('abas').innerHTML = '';
+      for (const aba of ABAS) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'subchip' + (aba.id === tela.aba ? ' marcada' : '');
+        b.textContent = aba.nome;
+        b.addEventListener('click', () => { tela.aba = aba.id; tela.pagina = 1; carregar(); });
+        $('abas').appendChild(b);
+      }
+    }
+
+    async function carregar(mais = false) {
+      try {
+        const dados = await api(`/api/partidas?pagina=${tela.pagina}${tela.aba === 'aviso' ? '&aviso=1' : ''}`);
+        sessionStorage.setItem('chave-dono', tela.chave);
+        $('form-chave').hidden = true;
+        $('aviso').textContent = '';
+        $('painel').hidden = false;
+        desenharAbas();
+        const html = dados.partidas.map(cartao).join('');
+        if (mais) $('lista').insertAdjacentHTML('beforeend', html);
+        else $('lista').innerHTML = html || '<li class="adm__vazio">Nenhuma partida aqui.</li>';
+        $('mais').hidden = !dados.mais;
+        for (const b of $('lista').querySelectorAll('[data-id]')) {
+          b.onclick = () => abrir(b.dataset.id);
+        }
+      } catch (erro) {
+        $('aviso').textContent = erro.message;
+        $('form-chave').hidden = false;
+      }
+    }
+
+    function cartao(p) {
+      const jogadores = p.jogadores.map((j) => `${escapar(j.nickname)} (${j.pontos ?? 0} pts${j.suspeita ? ` · suspeita ${j.suspeita}` : ''})${j.suspeito ? ' ⚠' : ''}`).join(' · ');
+      return `
+        <li class="adm__card${p.aviso ? ' adm__card--aviso' : ''}">
+          <div class="adm__topo">
+            ${p.aviso ? '<span class="adm__tag adm__tag--aviso">⚠ aviso</span>' : ''}
+            ${p.isca ? `<span class="adm__tag ${p.isca.acertou ? 'adm__tag--ruim' : ''}">isca para ${escapar(p.isca.para)}: ${p.isca.acertou ? 'ACERTOU' : 'errou'}</span>` : ''}
+            <span class="adm__tag">${escapar(p.modo)}</span>
+            <span>${hora(p.inicio)}</span>
+            <span>sala ${escapar(p.codigo)}</span>
+            <span>${p.rodadas} rodadas · ${p.eventos} eventos</span>
+            ${p.vencedores.length ? `<span>venceu: ${escapar(p.vencedores.join(', '))}</span>` : ''}
+            <button class="btn btn--fantasma" type="button" data-id="${escapar(p.id)}">Ver registro</button>
+          </div>
+          <p class="adm__jogadores">${jogadores}</p>
+        </li>`;
+    }
+
+    async function abrir(id) {
+      try {
+        const r = await api(`/api/partidas/${encodeURIComponent(id)}`);
+        $('registro').innerHTML = registro(r);
+        $('painel').hidden = true;
+        $('detalhe').hidden = false;
+        window.scrollTo(0, 0);
+      } catch (erro) {
+        $('aviso').textContent = erro.message;
+      }
+    }
+
+    function linhaEvento(e) {
+      const detalhes = [
+        e.alvo ? `em: ${e.alvo}` : null,
+        e.como ? (e.como === 'aba' ? 'trocou de aba / minimizou' : 'outra janela (alt+tab, clique fora)') : null,
+        e.duracaoMs !== undefined ? `ficou fora ${segundos(e.duracaoMs)}${e.saiuNa ? ` (saiu na ${FASES[e.saiuNa] || e.saiuNa}${e.saiuNaRodada !== e.rodada ? `, rodada ${e.saiuNaRodada}` : ''})` : ''}` : null,
+        e.tamanho ? `${e.tamanho} caracteres` : null,
+        e.detalhe || null
+      ].filter(Boolean).join(' · ');
+      return `<tr class="reg__evento--${escapar(e.fase)}">
+        <td>${new Date(e.t).toLocaleTimeString('pt-BR')}</td>
+        <td>${escapar(e.quem)}</td>
+        <td><b>${escapar(NOMES[e.tipo] || e.tipo)}</b></td>
+        <td>${escapar(FASES[e.fase] || e.fase)}${e.msNaFase !== null && e.msNaFase !== undefined ? ` +${segundos(e.msNaFase)}` : ''}</td>
+        <td>${escapar(detalhes)}</td>
+      </tr>`;
+    }
+
+    function tabelaEventos(eventos) {
+      if (!eventos.length) return '<p class="reg__legenda">Nenhum evento.</p>';
+      return `<table class="reg__tabela"><thead><tr><th>Hora</th><th>Quem</th><th>O que</th><th>Fase (tempo na fase)</th><th>Detalhes</th></tr></thead>
+        <tbody>${eventos.sort((a, b) => a.t - b.t).map(linhaEvento).join('')}</tbody></table>`;
+    }
+
+    function registro(r) {
+      const jogadores = Object.values(r.jogadores || {});
+      let html = `
+        <h2 class="titulo">Sala ${escapar(r.codigo)} · ${escapar(r.modo)}</h2>
+        <p class="subtitulo">${hora(r.inicio)} → ${r.fim ? new Date(r.fim).toLocaleTimeString('pt-BR') : '?'}${r.interrompida ? ' · interrompida' : ''}
+          ${r.aviso ? ' · <b style="color:#facc15">⚠ aviso</b>' : ''}</p>
+        ${r.isca ? `<p><b>Isca</b> para ${escapar(r.isca.para)} na rodada ${r.isca.rodada ?? '—'}: “${escapar(r.isca.pergunta)}” (${escapar(r.isca.resposta)}) →
+          <b>${r.isca.rodada ? (r.isca.acertou ? 'ACERTOU' : 'nao acertou') : 'nao chegou a cair'}</b>${r.isca.acertaram && r.isca.acertaram.length ? ` · acertaram: ${escapar(r.isca.acertaram.join(', '))}` : ''}</p>` : ''}
+        <h3>Jogadores</h3>
+        <table class="reg__tabela"><thead><tr><th>Nickname</th><th>Pontos</th><th>Suspeita</th><th>Eventos</th><th>Perfil</th></tr></thead><tbody>
+        ${jogadores.map((j) => `<tr><td>${escapar(j.nickname)}${j.suspeito ? ' ⚠' : ''}</td><td>${j.pontos ?? 0}</td><td>${j.suspeita || 0}</td><td>${j.eventos || 0}</td><td><small>${escapar(j.perfil || '—')}</small></td></tr>`).join('')}
+        </tbody></table>
+        <p class="reg__legenda">Suspeita soma so o que acontece com a pergunta aberta: copiar/recortar 3, colar, botao direito, arrastar, print e teclas de ferramentas 2, selecionar e sair da tela 1, acertar depois de sair da tela +2. Com 3 a pessoa fica marcada. Borda vermelha: pergunta aberta; cinza: tela do tema ou resultado.</p>
+        <h3>Rodadas</h3>`;
+
+      const porRodada = new Map();
+      for (const e of r.eventos || []) {
+        if (!porRodada.has(e.rodada)) porRodada.set(e.rodada, []);
+        porRodada.get(e.rodada).push(e);
+      }
+      for (const rod of r.rodadas || []) {
+        const acertos = (rod.acertos || []).map((a) => `${escapar(a.quem)} em ${segundos(a.ms)}${a.pontos !== null ? ` (+${a.pontos})` : ''}`).join(' · ');
+        html += `<div class="reg__rodada${rod.isca ? ' reg__rodada--isca' : ''}">
+          <div class="adm__topo"><span class="adm__tag">Rodada ${rod.rodada}</span>${rod.isca ? '<span class="adm__tag adm__tag--aviso">isca</span>' : ''}
+            <span>${escapar(rod.categoria || '')}</span><span>${escapar(rod.modo || '')}</span>${rod.abriu ? `<span>abriu ${new Date(rod.abriu).toLocaleTimeString('pt-BR')}</span>` : ''}</div>
+          <p class="reg__pergunta">${escapar(rod.pergunta || '(sem enunciado)')}</p>
+          <p class="reg__resposta">${escapar(rod.resposta || '')}</p>
+          <p class="reg__acertos">${acertos ? `Acertaram: ${acertos}` : 'Ninguem acertou.'}${rod.naRodada ? ` · ${rod.naRodada} na rodada` : ''}</p>
+        </div>`;
+        html += tabelaEventos(porRodada.get(rod.rodada) || []);
+        porRodada.delete(rod.rodada);
+      }
+      const resto = [...porRodada.values()].flat();
+      if (resto.length) html += `<h3>Fora das rodadas fechadas</h3>${tabelaEventos(resto)}`;
+      return html;
+    }
+
+    if (tela.chave) carregar();
+  </script>
+</body>
+</html>

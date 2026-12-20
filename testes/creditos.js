@@ -174,6 +174,13 @@ function escapar(t) {
     As ${deFlagcdn} bandeiras vem do <a href="https://flagcdn.com" target="_blank" rel="noopener">flagcdn.com</a>;
     desenhos de bandeira nacional sao de dominio publico.
   </p>
+  <p>
+    As perguntas de Conhecimentos gerais partem do banco do projeto
+    <a href="https://github.com/felipecsl/show-do-milhao" target="_blank" rel="noopener">show-do-milhao</a>,
+    Copyright 2016 Felipe Lima, sob a
+    <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">licenca Apache 2.0</a>,
+    revisadas e sem acentos.
+  </p>
   <p><a href="/">&larr; voltar ao jogo</a></p>
   <table>
     <thead><tr><th>Arquivo</th><th>Autor</th><th>Licenca</th></tr></thead>

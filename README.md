@@ -106,8 +106,9 @@ e que a versão do topo seja a do jogo.
 
 | Ajuste | Opções |
 | --- | --- |
-| Categorias | Bandeiras, Geografia, Matemática, Esportes (com a parte **Fórmula 1**), **Futebol**, Anime (com as partes **Naruto**, **Dragon Ball Z** e **Pokémon**), Música, **Ouvir músicas** (toca a música), Cinema & TV, História (com as partes Mitologia e **Quem dá nome**), **Ciência** (com as partes Botânica, Biologia e Química), Games, **Mainstream**, **Marcas** |
-| Tipo de jogo | **Modo Tempo**, **Escalada**, **Carrossel** (visível ou às cegas), **Pergunta secreta**, **1 é bom 2 ok 3 é demais**, **Mais ou Menos Pontos**, **Presente Grego**, **Leilão Geral**, **Dando dicas**, **Corrida musical**, **Qual é a música** ou **Bagunça**, todos num só (Equipes aparece como *em breve*) |
+| Categorias | Bandeiras, Geografia, Matemática, Esportes (com a parte **Fórmula 1**), **Futebol**, Anime (com as partes **Naruto**, **Dragon Ball Z** e **Pokémon**), Música, **Ouvir músicas** (toca a música), Cinema & TV, História (com as partes Mitologia e **Quem dá nome**), **Ciência** (com as partes Botânica, Biologia e Química), Games, **Mainstream**, **Marcas**, **Conhecimentos gerais** |
+| Tipo de jogo | **Modo Tempo**, **Escalada**, **Carrossel** (visível, às cegas ou alfabetizado), **Pergunta secreta**, **1 é bom 2 ok 3 é demais**, **O mais perto**, **Presente Grego**, **Leilão Geral**, **Dando dicas**, **Corrida musical**, **Qual é a música** ou **Bagunça**, todos num só (Equipes aparece como *em breve*) |
+| Como responder | só no Modo Tempo e na Bagunça: **Escrever** (padrão, no chat) ou **Alternativas** (4 opções, a resposta é o clique) — ver [Alternativas](#alternativas) |
 | Dificuldade das perguntas | só no Modo Tempo: uma faixa de **0 a 100** (padrão, *Normal*), que dá o título da sala — ver [Faixa de dificuldade](#faixa-de-dificuldade-modo-tempo) |
 | Bagunça | só nela: quantas perguntas do Modo Tempo até cada sorteio (0 a 6, **3** de padrão) , quais modos entram no sorteio (**todos** de padrão) e quanto tempo a regra do modo sorteado fica na tela (6 / 10 / 15 / 20 / 30 s, **6 s** de padrão) e se o jogo pausa na primeira vez de cada modo (**não** de padrão) |
 | Pontuação para vencer | 60 / 90 / 120 / 150 / 200 pts, ou um valor livre entre 20 e 500 |
@@ -186,6 +187,26 @@ tratados direto no campo. Enter no meio de uma composição de verdade
 > como "quase". Numa resposta de 10 letras, 1 letra errada dá exatamente 10% e
 > cai no "quase". Para aceitar esse caso, troque `<` por `<=` em `LIMITE_CERTO`.
 
+### Responder falando
+
+O chat tem o botão **🎤**: ligado, cada frase que o navegador transcreve vai
+como resposta, igual a uma digitada. Ajuda no celular e nas rodadas de lista,
+em que dá para ir falando um item atrás do outro, com uma pausa entre eles.
+
+- Só manda com a pergunta aberta e o campo liberado: fora dela, o que se fala
+  não vai para o chat. O que ainda está sendo ouvido aparece no campo.
+- Numa rodada de lista, "Argentina, Chile e Peru" dito de uma vez vai em
+  pedaços, um item por mensagem; se nenhum valer, vai a frase inteira (para
+  itens como "Trinidad e Tobago").
+- Cada palpite errado gasta chance, como digitado: conversa perto do
+  microfone também conta.
+- Usa o reconhecimento de voz do navegador (`SpeechRecognition`): Chrome,
+  Edge e Samsung Internet no Android e Safari no iPhone. Onde ele não existe
+  (Firefox), o botão não aparece. O celular desliga o reconhecimento no
+  silêncio, e o botão religa sozinho enquanto estiver ligado.
+- Microfone recusado: o botão desliga e um aviso pede para escrever.
+- O Cante o refrão tem o microfone dele: quando ele abre, o do chat desliga.
+
 ### Cinco chances por pergunta
 
 No **Modo Tempo** e na **Escalada**, cada pessoa pode errar **5 vezes por
@@ -204,7 +225,7 @@ pergunta**. Sem esse teto, quem não sabia metralhava palpites até um colar.
   as chances.
 
 Os outros modos já tinham regra própria para o palpite e não mudam: a vez do
-Carrossel, o respondedor dos leilões, o palpite único do Mais ou Menos Pontos
+Carrossel, o respondedor dos leilões, o palpite único do O mais perto
 e o palpite fechado do 1 é bom 2 ok 3 é demais. O número fica em
 `CHANCES_POR_PERGUNTA`, no topo de [`server/sala.js`](server/sala.js).
 
@@ -275,7 +296,7 @@ demais) já cabiam nisso. Os outros pagam assim:
   **Empate divide a posição**: dois em 1º levam 10 cada, e o seguinte é o 3º,
   com 8. Quem não fez nada leva 0.
   - **Escalada**: quem lembrou mais itens da lista.
-  - **Mais ou Menos Pontos**: quem disse a resposta que vale mais na lista.
+  - **O mais perto**: quem ficou mais perto da posição de referência.
   - **Carrossel** (visível e às cegas): quem sobra é o 1º; depois, quem saiu
     por último, e assim até o primeiro que saiu.
 - **Leilões** (Presente Grego, Leilão Geral e Dando dicas): **entregou o que
@@ -344,45 +365,42 @@ substantivo, paroxítona, crase e oração de um lado; Bhaskara, incógnita,
 potenciação e hipotenusa do outro. As duas dividem o mesmo `tema`, então
 nunca caem em rodadas seguidas.
 
-### Mais ou Menos Pontos
+### O mais perto
 
-Uma **lista em ordem** — os 100 países mais populosos, as 100 maiores cidades do
-Brasil, os 30 filmes de maior bilheteria. **A posição é o valor da resposta**:
+*(Antes se chamava Mais ou Menos Pontos.)* Uma **lista em ordem** — os 100
+países mais populosos, as 100 maiores cidades do Brasil — e uma **posição de
+referência** sorteada: *"100 paises mais populosos do mundo: o 10o e Mexico.
+Cite o mais perto dele"*. Cada um diz **um item da lista**, e vale a
+**distância** até a referência:
 
-| Resposta | Vale |
+| Resposta (referência no 10º) | Distância |
 | --- | --- |
-| o 1º da lista | **1** |
-| o 30º da lista | **30** |
-| o último da lista | **o tamanho dela** |
-| qualquer coisa fora da lista | **0** |
+| o 9º ou o 11º | **1** — empatam |
+| o 7º ou o 13º | **3** |
+| o 1º | **9** |
+| a própria referência | não vale (não gasta a vez) |
+| qualquer coisa fora da lista | **0 pontos** |
 
-Dizer *Índia* nos países mais populosos vale 1; lembrar da *Eslovênia*, lá no
-fim da lista, vale quase 100. O valor não vira ponto direto: no fim da rodada,
-**quem disse a resposta que vale mais leva 10, o seguinte 9** (ver [Teto de 10
-pontos por rodada](#teto-de-10-pontos-por-rodada)). O óbvio deixa a pessoa lá
-atrás, e o nome que ninguém lembra a põe na frente — daí o nome do modo.
-
-**A mesma lista fica por três rodadas.** Uma lista de 100 nomes morreria com
-quatro respostas; em três voltas a mesa raspa o que sabe, e o que já saiu
-**continua fora** nas voltas seguintes — a tela mostra a lista do que já foi
-dito para ninguém tentar de novo.
+A distância não vira ponto direto: no fim da rodada, **quem ficou mais perto
+leva 10, o seguinte 9**, e distâncias iguais empatam (ver [Teto de 10 pontos
+por rodada](#teto-de-10-pontos-por-rodada)). A referência sai sempre entre o
+2º e o penúltimo, para haver vizinho dos dois lados.
 
 Três regras seguram a esperteza:
 
 - **Cada pessoa responde uma vez por rodada.** A primeira resposta que bate na
   lista é a que conta.
 - **Chutou fora da lista, gastou a vez.** Errar não custa pontos, mas custa a
-  rodada: é um palpite por volta, e esse foi o dele.
-- **Resposta que já saiu não conta de novo** — nem da mesma volta, nem das
-  anteriores. O acerto vai público no chat com a posição ("Mogi das Cruzes —
-  50º da lista"), então copiar do vizinho devolve *"já foi dito"*. Repetir,
-  esse sim, **não gasta a vez**: duas pessoas podem digitar o mesmo nome no
-  mesmo segundo.
+  rodada.
+- **Resposta que já saiu não conta de novo.** O acerto vai público no chat,
+  **só com o nome, sem a posição** (a posição entregaria a vizinhança), e
+  copiar o vizinho devolve *"já foi dito"*. Repetir **não gasta a vez**.
 
-O **topo da lista só abre na terceira volta** — antes disso o resultado mostra
-apenas o que a mesa acertou, senão as duas voltas seguintes seriam cópia da
-tela. Como uma rodada dessas não tem "resposta certa" única, ela **não alimenta
-a dificuldade adaptativa**.
+O resultado mostra **os 5 vizinhos de cada lado** da referência (marcada com
+◀) e o que cada um disse, com a posição e a distância. Por isso **cada rodada
+usa uma lista nova**: na mesma lista, a rodada seguinte já começaria com a
+cola na tela. Como não há "resposta certa" única, o modo **não alimenta a
+dificuldade adaptativa**.
 
 São **25 listas** em [`server/rankings.js`](server/rankings.js), 1.390 itens:
 países por população, área e PIB, cidades do Brasil e do mundo, estados
@@ -740,6 +758,44 @@ partida e a rodada **não alimenta a dificuldade adaptativa**: na corrida só um
 pessoa chega a acertar, e com quatro opções um em cada quatro acerta no chute.
 `testes/musicas.test.js` cobre os dois.
 
+### Alternativas
+
+Não é um modo: é a configuração **Como responder** do Modo Tempo (e das
+rodadas de Modo Tempo da Bagunça). Com **Alternativas**, as perguntas de
+sempre, de qualquer categoria, vêm com **4 opções** e a resposta é o clique. O
+chat vira só conversa. O padrão continua sendo **Escrever**.
+
+- **Pontos pelo relógio**, como no Qual é a música: **1000** no primeiro
+  instante, caindo em linha reta até **100** no fim do tempo por pergunta (aos
+  2 s de 20 s, 910). Acertar depois de alguém não tira nada. A meta de pontos
+  vai **vezes 100**: escolher 120 é jogar até 12.000.
+- **Um clique por pergunta**, sem troca. Errado, zero. A certa só aparece no
+  resultado, com o que cada um marcou.
+- **Na Bagunça**, as rodadas de Modo Tempo vêm com as opções, mas valem o
+  esquema de sempre (10 pontos no máximo), para não destoar dos outros modos.
+  Os modos sorteados continuam com a resposta escrita.
+- A **faixa de dificuldade** do Modo Tempo continua valendo. Não alimenta a dificuldade
+  adaptativa: com quatro opções, um em cada quatro acerta no chute.
+- **De onde vêm as erradas** ([`server/alternativas.js`](server/alternativas.js)):
+  1. o campo `erradas` da pergunta, quando ela tem (as de Conhecimentos gerais
+     têm todas);
+  2. número perto do certo, quando a pergunta pede número: ano anda de 1 a 10
+     e nunca passa do ano atual, número pequeno anda de 1 em 1, número grande
+     anda no passo da casa dele (`8848` dá `8748`, `8948`…), e a unidade
+     vai junto (`US$ 3`, `42 km`);
+  3. respostas de outras perguntas do mesmo tipo — capital com capital,
+     bandeira com bandeira, pessoa com pessoa, da mesma parte da categoria —
+     e os vizinhos da mesma lista da Escalada.
+- Nenhuma errada pode valer como resposta (nem as formas de `aceita`), nem
+  estar escrita no enunciado, nem ser parecida demais com outra opção.
+- Pergunta com `soAlternativas: true` só aparece nas rodadas por alternativas — é a que só faz
+  sentido com as opções na tela (*"Qual destes…"*, a letra que falta).
+- Música, imagem e áudio continuam: pergunta de *Ouvir músicas* usa as opções
+  do Qual é a música.
+
+`testes/alternativas.test.js` monta as alternativas de todas as perguntas do
+banco e cobre a sala que responde assim.
+
 ### Eu te conheço
 
 Não tem pergunta: saem **5 coisas** — comidas, lugares, programas, manias,
@@ -916,8 +972,7 @@ cada um.
 
 - a **Escalada** não tem número: *"Cite o máximo de…"*, 30s, e quem lembrar
   mais fica na frente;
-- o **Mais ou Menos Pontos** abre e fecha a lista na mesma rodada, sem as
-  três voltas — e o topo dela aparece no resultado.
+- o **O mais perto** funciona igual: uma lista e uma referência por rodada.
 
 As **rodadas musicais** (Corrida e Qual é a música) tocam música mesmo sem a
 categoria Ouvir músicas marcada, de uma fila só delas: assim Ouvir músicas não
@@ -1198,7 +1253,7 @@ Render o disco zera a cada deploy**, então lá ele vai para o banco de dados
 aparece no campo `usos` de `GET /api/dificuldades`.
 
 É diferente do `vezes` da dificuldade adaptativa: lá o contador só anda nas
-rodadas que alimentam a dificuldade (leilão e Mais ou Menos Pontos ficam de
+rodadas que alimentam a dificuldade (leilão e O mais perto ficam de
 fora, de propósito). Aqui conta toda vez que a pergunta entrou, que é o que o
 rodízio precisa saber.
 
@@ -1295,6 +1350,35 @@ conquista na próxima rodada que jogar.
 Quem entra sem carteirinha (navegador muito antigo) joga normalmente, só não
 acumula perfil.
 
+### Insígnias por categoria
+
+Cada categoria tem **uma insígnia**, e só uma pessoa tem cada uma
+([`server/insignias.js`](server/insignias.js)).
+
+- **Largada:** quando o servidor sobe, a insígnia de cada categoria vai para
+  quem tem o **melhor aproveitamento** nela (acertos ÷ rodadas medidas), entre
+  quem tem **10 rodadas ou mais**. Empate: mais rodadas, depois maior nota.
+  Categoria em que ninguém tem 10 rodadas fica sem dono até alguém chegar lá
+  (na primeira rodada dela que terminar).
+- **Troca de mão:** numa rodada da categoria em que o dono **erra** e um
+  adversário **acerta**, a insígnia vai para o adversário (o primeiro a
+  acertar, se foram vários). Quem toma não precisa das 10 rodadas.
+- Contam as **mesmas rodadas da nota** (Modo Tempo e Escalada, só quem viu a
+  pergunta abrir). Dono fora da rodada não perde nada.
+- O placar mostra 🏅 com o ícone de cada categoria de quem tem insígnia; a
+  troca vira aviso no chat e um brinde na tela (`insignia:troca`).
+- **Onde ver:** o saguão tem o botão **Insígnias das categorias**, com o dono
+  de cada uma, o aproveitamento dele na categoria, desde quando a tem e
+  quantas vezes ela já trocou de mão (as suas no topo, as sem dono por último).
+  O perfil mostra só as suas. `GET /api/insignias` traz o mesmo quadro e os 3
+  melhores em aproveitamento de cada categoria.
+- **Depois da largada, nada recalcula pela porcentagem:** quem tem a insígnia
+  só a perde errando uma pergunta que um adversário acerta. Reiniciar ou
+  publicar uma versão nova não mexe nos donos.
+- O dono é guardado pela chave do perfil: quem liga a conta do Google depois
+  continua dono. Com banco, mora na tabela `insignias`; sem banco, em
+  `server/dados/insignias.json`.
+
 ### Nota por categoria
 
 Cada categoria tem uma nota de 0 a 100, na **mesma escala da dificuldade**
@@ -1321,7 +1405,7 @@ Com nota 50 e já com 10 rodadas jogadas:
 - A dificuldade usada é a de **antes** da rodada, porque a de depois já traz
   o resultado dela.
 - **Contam o Modo Tempo e a Escalada**, em que todos respondem a mesma
-  pergunta. Leilões, Carrossel, Mais ou Menos Pontos e Veni ficam de fora,
+  pergunta. Leilões, Carrossel, O mais perto e Veni ficam de fora,
   porque neles quem não acertou nem sempre errou.
 - **Quem chega no meio da rodada não leva erro:** só conta quem viu a pergunta
   abrir.
@@ -1392,7 +1476,7 @@ formulário vira o formato daquele modo:
 | Escalada | lista de respostas, ou pergunta e resposta (com imagem) |
 | Carrossel (os três), Presente Grego, Leilão Geral | lista de respostas |
 | Pergunta secreta | pergunta e resposta, com 13 palavras ou mais, sem imagem |
-| Mais ou Menos Pontos | lista em ordem (10 itens ou mais) e a fonte |
+| O mais perto | lista em ordem (10 itens ou mais) e a fonte |
 | 1 é bom 2 ok 3 é demais | palavra e três dicas |
 | Dando dicas | palavra secreta |
 | Corrida musical, Qual é a música | nome da música, quem canta e um link |
@@ -1456,7 +1540,7 @@ Render o disco zera a cada deploy**. Com a variável **`DATABASE_URL`**, os mesm
 dados vão para um **Postgres** (Supabase, Neon ou outro) e voltam em cada subida.
 
 **As tabelas se criam sozinhas** quando o servidor sobe (`perguntas_usos`,
-`perguntas_stats`, `jogadores`, `vinculos` e `senso_respostas`), então não há SQL para rodar no painel. A conexão fica em
+`perguntas_stats`, `jogadores`, `vinculos`, `senso_respostas` e `insignias`), então não há SQL para rodar no painel. A conexão fica em
 [`server/banco.js`](server/banco.js).
 
 Na mesma subida o servidor liga o **RLS** (Row-Level Security) em todas, sem
@@ -1526,8 +1610,8 @@ nova      = atual + peso × (observada − atual)
 - **Onde a nota não entra** — só o Modo Tempo e as perguntas comuns da
   Escalada comparam a sala com as notas, porque neles todo mundo responde a
   mesma pergunta (as listas da Escalada não têm categoria). No Carrossel e no
-  1 é bom 2 ok 3 é demais fica só a conta bruta; leilões e Mais ou Menos
-  Pontos nem registram.
+  1 é bom 2 ok 3 é demais fica só a conta bruta; leilões e O mais perto
+  nem registram.
 
 É um círculo: a dificuldade mexe na nota, e a nota mexe na dificuldade. O
 `testes/circulo.test.js` simula 40 jogadores de força conhecida em 80
@@ -1568,6 +1652,8 @@ server/
   origem.js      de que rede vem cada conexão (o limite de uma sala por rede)
   dificuldade.js dificuldade adaptativa e persistência das estatísticas
   questions.js   banco de perguntas por categoria
+  questoes-milhao.js as perguntas de Conhecimentos gerais, com as erradas
+  alternativas.js as 4 opções de quem responde por alternativas
   musicas.js     duração e estilo de cada música de Ouvir músicas
   coisas.js      as coisas que o Eu te conheço sorteia para rankear
   tops.js        as perguntas de top 5 do Maria vai com as outras
@@ -1671,8 +1757,8 @@ const FONTES_POR_LETRA = [
 ];
 ```
 
-**"Top X de Y" — recortadas dos rankings.** Os rankings do Mais ou Menos
-Pontos já guardam as listas em ordem e com fonte, então o topo de cada um vira
+**"Top X de Y" — recortadas dos rankings.** Os rankings do O mais perto
+já guardam as listas em ordem e com fonte, então o topo de cada um vira
 pergunta de Escalada e de Leilão: *"Cite {n} das 20 maiores economias do
 mundo"*, *"Cite {n} dos 10 países mais populosos do mundo"*. A tabela
 `RECORTES_DE_RANKING` diz qual ranking e quais cortes (10, 20, 50); hoje são
@@ -1723,7 +1809,7 @@ dentro das partes.
 
 ## Banco de perguntas
 
-**7232 perguntas em 25 categorias**, mais 647 listas para o Modo Escalada. A resposta certa nunca é enviada ao cliente
+**7763 perguntas em 26 categorias**, mais 647 listas para o Modo Escalada. A resposta certa nunca é enviada ao cliente
 antes do fim da rodada — quem confere é o servidor.
 
 ### Formato
@@ -1736,7 +1822,9 @@ antes do fim da rodada — quem confere é o servidor.
   dif: 15,                 // opcional: dificuldade inicial 0-100 (padrão 40)
   imagem: 'https://…',     // opcional (ou '/img/arquivo.jpg', de public/img)
   audio: '/audio/….mp3',   // opcional: toca junto com a pergunta
-  letra: 'trecho…'         // opcional: mostra um trecho de letra em destaque
+  letra: 'trecho…',        // opcional: mostra um trecho de letra em destaque
+  erradas: ['…', '…', '…'], // opcional: as 3 erradas, para quem responde por alternativas
+  soAlternativas: true     // opcional: só aparece respondendo por alternativas
 }
 ```
 
@@ -1758,6 +1846,16 @@ apelido e o nome de registro é que vira variante aceita.
 { resposta: 'Hulk',     aceita: ['Givanildo Vieira de Sousa', 'Givanildo Vieira'] }
 { resposta: 'Casemiro', aceita: ['Carlos Henrique Casimiro', 'Casimiro'] }
 ```
+
+### Conhecimentos gerais
+
+**293 perguntas no estilo Show do Milhão**, de `dif` 20 (fáceis) a 70
+(difíceis), em [`server/questoes-milhao.js`](server/questoes-milhao.js). Cada
+uma já traz as três erradas. A base é o banco do projeto
+[felipecsl/show-do-milhao](https://github.com/felipecsl/show-do-milhao)
+(Copyright 2016 Felipe Lima, licença Apache 2.0), sem acentos, com os fatos
+desatualizados corrigidos ou tirados. As que só fazem sentido com as opções na
+tela levam `soAlternativas: true`.
 
 ### Geografia — mapas de contorno
 
@@ -2152,6 +2250,9 @@ ordens, as páginas e a resposta que não sai),
 as **músicas** (arquivo, duração e perguntas que batem, o ponto sorteado longe
 do começo e do fim, a Corrida que fecha no primeiro acerto, as quatro opções
 honestas do Qual é a música e a partida pelo número de músicas),
+a **resposta por alternativas** (as 4 opções de toda pergunta do banco, nenhuma errada
+que vale como certa, os números vizinhos, os 1000 pontos que caem com o tempo
+e a meta vezes 100),
 a **Bagunça** (o ritmo de Modo Tempo e sorteio, os modos em equipe só com 4
 ou mais, só sai o que foi marcado e nunca duas vezes seguidas, as equipes
 sorteadas, a Escalada que sobe a cada sorteio e a música que não vaza para o

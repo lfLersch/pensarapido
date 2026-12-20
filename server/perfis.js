@@ -766,6 +766,19 @@ function melhores(limite = 10) {
     }));
 }
 
+/**
+ * Quem ja jogou esta categoria: a chave do perfil, o nickname e as rodadas
+ * medidas nela (as mesmas da nota). E daqui que as insignias tiram o melhor.
+ */
+function fichasDaCategoria(categoria) {
+  const lista = [];
+  for (const [chave, p] of perfis) {
+    const c = p.porCategoria[categoria];
+    if (c && c.rodadas > 0) lista.push({ chave, nickname: p.nickname, rodadas: c.rodadas, acertos: c.acertos, nota: c.nota });
+  }
+  return lista;
+}
+
 const pronto = carregar();
 process.on('exit', () => { if (pendente && !banco.ativo()) gravarArquivo(); });
 
@@ -773,5 +786,5 @@ module.exports = {
   anotarRodada, fimDePartida, darMedalha, verPerfil, melhores, salvar, pronto, entrarComConta, sairDaConta, ehDono,
   CONQUISTAS, MS_RELAMPAGO, MS_GATILHO, MS_ULTIMO_SEGUNDO, DIF_MUITO_DIFICIL, horaDeBrasilia,
   chanceDeAcerto, novaNota, NOTA_INICIAL, ESCALA_NOTA, RODADAS_PARA_NOTA, MAX_HISTORICO,
-  notaEfetiva, notaEfetivaDe, normalizarPerfil
+  notaEfetiva, notaEfetivaDe, normalizarPerfil, chaveDe, fichasDaCategoria
 };

@@ -1,12 +1,12 @@
 'use strict';
 
 /*
- * Banco do modo Mais ou Menos Pontos: listas em ORDEM.
+ * Banco do modo O mais perto: listas em ORDEM.
  *
- * A posicao e a pontuacao. O primeiro da lista vale 1 ponto e o ultimo vale o
- * tamanho dela: dizer "India" nos paises mais populosos rende 1, dizer "Togo"
- * rende 100, e quem lembra de um pais que nao esta na lista nao leva nada.
- * Por isso a ordem importa mais aqui do que em qualquer outro banco.
+ * O jogo sorteia uma posicao de referencia ("o 10o e Mexico") e vale dizer o
+ * item mais perto dela: o 9o e o 11o empatam na frente, e quem lembra de um
+ * pais que nao esta na lista nao leva nada. Por isso a ordem importa mais
+ * aqui do que em qualquer outro banco.
  *
  * Como manter:
  *

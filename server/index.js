@@ -4,10 +4,11 @@ const path = require('path');
 const http = require('http');
 const crypto = require('crypto');
 const express = require('express');
+const QRCode = require('qrcode');
 const { Server } = require('socket.io');
 
 const {
-  Sala, CATEGORIAS, MODOS, MAX_JOGADORES, MAX_TEXTO, gerarCodigo, indicePerguntas,
+  Sala, CATEGORIAS, MODOS, FORMAS_RESPOSTA, FORMA_RESPOSTA_PADRAO, MAX_JOGADORES, MAX_TEXTO, gerarCodigo, indicePerguntas,
   categoriasEmJogo, perguntasEscolhidas, LIMITE_MUSICA_PADRAO, TOTAL_MUSICAS_PADRAO,
   MODOS_SORTEAVEIS, PERGUNTAS_ATE_SORTEIO, PERGUNTAS_ATE_SORTEIO_PADRAO, MIN_JOGADORES_EQUIPES,
   SEGUNDOS_SORTEIO, SEGUNDOS_SORTEIO_PADRAO, PROPORCOES_IMAGEM, PROPORCAO_IMAGEM_PADRAO,
@@ -17,6 +18,8 @@ const {
 const dificuldade = require('./dificuldade');
 const usos = require('./usos');
 const perfis = require('./perfis');
+const insignias = require('./insignias');
+const partidas = require('./partidas');
 const senso = require('./senso');
 const sugestoes = require('./sugestoes');
 const estatisticas = require('./estatisticas');
@@ -28,6 +31,9 @@ const { NOTAS, VERSAO } = require('./notas');
 
 const PORTA = process.env.PORT || 3000;
 const SEGUNDOS_PERMITIDOS = [15, 20, 30, 45];
+// Alternativas: quantos segundos a pergunta fica sozinha antes das opcoes
+// aparecerem. Zero e o de sempre, tudo junto.
+const SEGUNDOS_ALTERNATIVAS = [0, 2, 3, 5, 8, 10];
 const META_MIN = 20;
 const META_MAX = 500;
 // Por quanto tempo a musica toca, no maximo, e quantas musicas tem a partida
@@ -54,14 +60,31 @@ const io = new Server(servidor);
 
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
+// O QR code da sala no presencial: a tela mostra, o celular aponta e cai no
+// saguao com o codigo ja preenchido. So endereços deste proprio jogo.
+app.get('/api/qr', async (req, res) => {
+  const texto = String(req.query.texto || '');
+  if (!texto || texto.length > 200 || !/^https?:\/\//.test(texto)) return res.status(400).end();
+  try {
+    const svg = await QRCode.toString(texto, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
+    res.type('image/svg+xml').set('Cache-Control', 'public, max-age=86400').send(svg);
+  } catch {
+    res.status(500).end();
+  }
+});
+
 // O cliente monta as telas de configuração a partir daqui.
 app.get('/api/config', (_req, res) => {
   res.json({
     categorias: CATEGORIAS,
     modos: MODOS,
+    // Modo Tempo (e as rodadas dele na Bagunca): escrever ou clicar numa alternativa.
+    formasResposta: FORMAS_RESPOSTA,
+    formaRespostaPadrao: FORMA_RESPOSTA_PADRAO,
     maxJogadores: MAX_JOGADORES,
     maxTexto: MAX_TEXTO,
     segundosPermitidos: SEGUNDOS_PERMITIDOS,
+    segundosAlternativas: SEGUNDOS_ALTERNATIVAS,
     // Quanto das perguntas e de imagem e quanto e de texto.
     proporcoesImagem: PROPORCOES_IMAGEM.map(({ id, nome }) => ({ id, nome })),
     proporcaoImagemPadrao: PROPORCAO_IMAGEM_PADRAO,
@@ -204,6 +227,38 @@ app.post('/api/sugestoes/:id', express.json(), async (req, res) => {
   }
 });
 
+// O registro das partidas: so com a chave do dono (sem ela, a rota nem existe).
+app.get('/api/partidas', async (req, res) => {
+  if (!temChaveDoDono(req)) return res.status(404).end();
+  try {
+    res.json(await partidas.listar({ pagina: req.query.pagina, soAviso: req.query.aviso === '1' }));
+  } catch (falha) {
+    res.status(503).json({ erro: falha.message });
+  }
+});
+
+app.get('/api/partidas/:id', async (req, res) => {
+  if (!temChaveDoDono(req)) return res.status(404).end();
+  try {
+    const partida = await partidas.ver(req.params.id);
+    if (!partida) return res.status(404).json({ erro: 'Partida nao encontrada.' });
+    res.json(partida);
+  } catch (falha) {
+    res.status(503).json({ erro: falha.message });
+  }
+});
+
+// As insignias: o dono de cada categoria e os 3 melhores em aproveitamento
+// (com 10 rodadas ou mais na categoria).
+app.get('/api/insignias', (_req, res) => {
+  res.json({ minimoRodadas: insignias.MIN_RODADAS, categorias: insignias.quadro() });
+});
+
+/** O perfil com as insignias que a pessoa tem agora. */
+function perfilCompleto(cliente) {
+  return { ...perfis.verPerfil(cliente), insignias: insignias.verDoCliente(cliente) };
+}
+
 // Os que mais venceram, de todas as salas e de sempre.
 app.get('/api/melhores', (_req, res) => {
   res.json({ jogadores: perfis.melhores(10) });
@@ -235,6 +290,7 @@ app.get('/api/salas', (_req, res) => {
       modo: modo ? modo.nome : sala.config.modo,
       icone: modo ? modo.icone : '',
       titulo: titulo && titulo.id !== 'normal' ? titulo.nome : '',
+      alternativas: sala.config.resposta === 'alternativas',
       estado: sala.estado
     });
   }
@@ -492,6 +548,12 @@ function validarConfig(bruta) {
   // Modo Tempo: de que faixa de dificuldade saem as perguntas.
   const faixa = modo.id === 'tempo' ? faixaDe(bruta.faixa) : null;
 
+  // Modo Tempo e Bagunca (nas rodadas de Modo Tempo): escrever ou escolher
+  // uma de quatro alternativas.
+  const aceitaForma = modo.id === 'tempo' || modo.bagunca;
+  const resposta = aceitaForma && FORMAS_RESPOSTA.some((f) => f.id === bruta.resposta)
+    ? bruta.resposta : FORMA_RESPOSTA_PADRAO;
+
   // Categoria marcada com todas as partes desmarcadas pode ficar sem nada
   // (Marcas só tem perguntas dentro das partes).
   const escolha = { categorias, subs, fora };
@@ -515,6 +577,10 @@ function validarConfig(bruta) {
     return { erro: `A meta deve ser um número entre ${META_MIN} e ${META_MAX}.` };
   }
 
+  // Alternativas: a pergunta sai antes, e as opcoes depois desse tanto.
+  const atraso = Number(bruta.segundosAlternativas);
+  const segundosAlternativas = resposta === 'alternativas' && SEGUNDOS_ALTERNATIVAS.includes(atraso) ? atraso : 0;
+
   const segundos = Number(bruta.segundosPorPergunta);
   const segundosPorPergunta = SEGUNDOS_PERMITIDOS.includes(segundos) ? segundos : 20;
 
@@ -531,15 +597,17 @@ function validarConfig(bruta) {
   const bagunca = modo.bagunca ? configDaBagunca(bruta) : {};
   if (bagunca.erro) return { erro: bagunca.erro };
 
-  // Na sala de Qual e a musica cada acerto vale ate 1000, e nao 10: a meta
-  // escolhida (60, 120...) vai na mesma escala.
-  const escala = modo.id === 'qual-musica' ? QUAL_ESCALA_META : 1;
+  // No Qual e a musica e no Modo Tempo por alternativas cada acerto vale ate
+  // 1000, e nao 10: a meta escolhida (60, 120...) vai na mesma escala. Na
+  // Bagunca nao: la toda rodada vale ate 10.
+  const porReta = modo.id === 'qual-musica' || (modo.id === 'tempo' && resposta === 'alternativas');
+  const escala = porReta ? QUAL_ESCALA_META : 1;
 
   return {
     config: {
       categorias, subs, fora, modo: modo.id,
       metaPontos: (Number.isInteger(metaPontos) ? metaPontos : 120) * escala,
-      segundosPorPergunta, limiteMusica, fimPor, totalMusicas, proporcaoImagem, presencial,
+      segundosPorPergunta, limiteMusica, fimPor, totalMusicas, proporcaoImagem, presencial, resposta, segundosAlternativas,
       ...(faixa ? { faixa } : {}),
       ...bagunca
     }
@@ -814,6 +882,20 @@ io.on('connection', (socket) => {
     responder(callback, sala.escolherOpcao(socket.id, Number(indice)));
   });
 
+  // Cante o refrao: apertar o microfone (o primeiro leva a vez) e mandar o
+  // que foi cantado, ja transcrito pelo navegador.
+  socket.on('cante:pedir', (_dados, callback) => {
+    const sala = salaDoSocket();
+    if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
+    responder(callback, sala.pedirVezCante(socket.id));
+  });
+
+  socket.on('cante:resposta', ({ texto } = {}, callback) => {
+    const sala = salaDoSocket();
+    if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
+    responder(callback, sala.respostaCante(socket.id, texto, 'voz'));
+  });
+
   // Eu te conheço: a ordem das cartas. `final` confirma; sem ele e o rascunho.
   socket.on('eu:ordem', ({ ordem, final } = {}, callback) => {
     const sala = salaDoSocket();
@@ -886,9 +968,20 @@ io.on('connection', (socket) => {
     responder(callback, sala.duvidar(socket.id));
   });
 
+  // O que o navegador conta enquanto a partida roda. Nao tem resposta.
+  socket.on('sala:atividade', (dados) => {
+    const sala = salaDoSocket();
+    if (sala && dados && typeof dados === 'object') sala.anotarAtividade(socket.id, dados);
+  });
+
   // O perfil desta carteirinha: numeros de sempre e conquistas.
   socket.on('perfil:ver', ({ cliente } = {}, callback) => {
-    responder(callback, { perfil: perfis.verPerfil(limparCliente(cliente)) });
+    responder(callback, { perfil: perfilCompleto(limparCliente(cliente)) });
+  });
+
+  // O quadro das insignias, com as da propria pessoa marcadas.
+  socket.on('insignias:ver', ({ cliente } = {}, callback) => {
+    responder(callback, { minimoRodadas: insignias.MIN_RODADAS, categorias: insignias.quadro(limparCliente(cliente)) });
   });
 
   // Login com Google: o servidor confere o bilhete antes de ligar a conta.
@@ -898,7 +991,7 @@ io.on('connection', (socket) => {
     try {
       const { conta, nome, email } = await google.verificar(credencial);
       const novas = perfis.entrarComConta(carteirinha, conta, nome, { dono: ehEmailDoDono(email) });
-      responder(callback, { perfil: perfis.verPerfil(carteirinha), conquistas: novas });
+      responder(callback, { perfil: perfilCompleto(carteirinha), conquistas: novas });
     } catch (erro) {
       console.warn('Login com Google recusado:', erro.message);
       responder(callback, { erro: 'Nao deu para entrar com o Google. Tente de novo.' });
@@ -908,7 +1001,7 @@ io.on('connection', (socket) => {
   socket.on('conta:sair', ({ cliente } = {}, callback) => {
     const carteirinha = limparCliente(cliente);
     perfis.sairDaConta(carteirinha);
-    responder(callback, { perfil: perfis.verPerfil(carteirinha) });
+    responder(callback, { perfil: perfilCompleto(carteirinha) });
   });
 
   socket.on('sala:novoJogo', (_dados, callback) => {
@@ -1056,7 +1149,7 @@ setInterval(() => {
 
 // Com banco, os contadores chegam por rede: so abre a porta depois de le-los,
 // senao a primeira partida sortearia como se nada tivesse rodado ainda.
-Promise.all([dificuldade.pronto, usos.pronto, perfis.pronto, senso.pronto]).then(() => {
+Promise.all([dificuldade.pronto, usos.pronto, perfis.pronto, senso.pronto, insignias.pronto]).then(() => {
   servidor.listen(PORTA, () => {
     const onde = banco.ativo() ? 'banco de dados' : 'arquivos em server/dados';
     console.log(`\n  🧠 PensaRápido rodando em http://localhost:${PORTA} (dados: ${onde})\n`);
@@ -1069,7 +1162,7 @@ async function encerrar() {
   if (saindo) return;
   saindo = true;
   try {
-    await Promise.all([dificuldade.salvar(), usos.salvar(), perfis.salvar(), senso.salvar()]);
+    await Promise.all([dificuldade.salvar(), usos.salvar(), perfis.salvar(), senso.salvar(), insignias.salvar()]);
     await banco.fechar();
   } catch (erro) {
     console.warn('Erro ao gravar antes de sair:', erro.message);

@@ -311,6 +311,7 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 .bloco__titulo { margin: 0 0 4px; font-size: 17px; font-weight: 700; }
 .bloco__acoes  { display: flex; gap: 14px; }
 .bloco__dica   { margin: 0 0 14px; font-size: 13.5px; color: var(--texto-fraco); }
+.bloco__dica--sub { margin: 16px 0 10px; font-weight: 600; color: var(--texto-suave); }
 
 /* Categorias */
 
@@ -689,6 +690,22 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
   transition: opacity var(--transicao);
 }
 .codigo-sala__aviso.visivel { opacity: 1; }
+
+.codigo-sala__qr { margin: 4px 0 18px; }
+.codigo-sala__qr img {
+  display: block;
+  width: clamp(170px, 32vw, 240px);
+  height: auto;
+  margin: 0 auto;
+  padding: 10px;
+  background: #fff;
+  border-radius: var(--raio);
+}
+.codigo-sala__qr figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--texto-suave);
+}
 
 .contador {
   padding: 4px 11px;
@@ -2431,6 +2448,29 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 .chat__enviar:hover:not(:disabled) { transform: translateY(-2px); }
 .chat__enviar:disabled { opacity: 0.4; cursor: not-allowed; }
 
+.chat__mic {
+  flex-shrink: 0;
+  width: 46px;
+  font-size: 18px;
+  color: var(--texto);
+  background: var(--superficie-2);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform var(--transicao), background var(--transicao);
+}
+.chat__mic[hidden] { display: none; }
+.chat__mic:hover { transform: translateY(-2px); }
+.chat__mic--ligado {
+  background: rgba(225, 29, 72, 0.25);
+  border-color: #e11d48;
+  animation: micPulsa 1.2s ease-in-out infinite;
+}
+@keyframes micPulsa {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, .45); }
+  50% { box-shadow: 0 0 0 6px rgba(225, 29, 72, 0); }
+}
+
 /* Placar lateral */
 
 .placar {
@@ -2462,7 +2502,8 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
   border-radius: var(--raio-peq);
   transition: all 320ms ease;
 }
-.placar__item.eu { border-color: var(--primaria); background: rgba(124, 92, 255, 0.14); }
+/* margin: 0 — senao herda a margem do .eu do modo Eu te conheco. */
+.placar__item.eu { margin: 0; border-color: var(--primaria); background: rgba(124, 92, 255, 0.14); }
 .placar__item.lider-placar { background: rgba(251, 191, 36, 0.12); }
 
 .placar__pos {
@@ -3084,6 +3125,51 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
   font-size: clamp(16px, 2.2vw, 20px);
   font-weight: 600;
   color: var(--texto-suave);
+}
+
+/* As insignias de categoria de quem esta no placar. */
+.placar__insignias {
+  font-size: 12px;
+  white-space: nowrap;
+  letter-spacing: -1px;
+}
+
+.insignias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.insignia {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-peq);
+}
+.insignia--minha {
+  border-color: var(--destaque);
+  background: rgba(251, 191, 36, 0.08);
+}
+.insignia__icone { font-size: 24px; }
+.insignia__texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.insignia__categoria { font-size: 12px; color: var(--texto-suave); }
+.insignia__dono { font-weight: 700; color: var(--texto); }
+.insignia__melhores { font-size: 12px; color: var(--texto-fraco); }
+.insignia--livre { opacity: .6; }
+.insignias-resumo { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--destaque); }
+.minhas-insignias { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.minha-insignia {
+  padding: 6px 12px;
+  border: 1px solid var(--destaque);
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.08);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 /* A que equipe cada pessoa pertence, no placar lateral. */
@@ -3841,6 +3927,9 @@ select.est-campo option { color: var(--texto); background: var(--fundo-2); }
 .opcao__bicho:nth-child(n+4) { animation-delay: 0.15s; }
 @keyframes bichoEntra { from { opacity: 0; transform: scale(0.3) translateY(8px); } }
 
+/* Rodada so de alternativas: nada para escrever, entao o chat (e o teclado) some. */
+html.jogando.so-alternativas #tela-jogo .chat { display: none !important; }
+
 /* ------------------------------ Presencial ------------------------------ */
 
 /* Fora do celular do presencial o aviso "olhe a tela" nao aparece. */
@@ -3857,7 +3946,6 @@ select.est-campo option { color: var(--texto); background: var(--fundo-2); }
 .presencial--tela .opcao { min-height: 76px; font-size: clamp(18px, 1.9vw, 26px); }
 .presencial--tela .opcao__letra { width: 40px; height: 40px; font-size: 18px; }
 .presencial--tela .opcao__bicho { width: 42px; height: 42px; font-size: 27px; }
-.presencial--tela .pergunta__figura img { max-height: 58vh; }
 
 /* O celular de quem joga: so o teclado (ou as opcoes). A pergunta, a imagem
    e a musica ficam na tela. O que e particular — o enunciado do leilao, a
@@ -3909,6 +3997,125 @@ select.est-campo option { color: var(--texto); background: var(--fundo-2); }
 .presencial--tela .placar__pontos { font-size: clamp(20px, 2vw, 30px); font-variant-numeric: tabular-nums; }
 .presencial--tela .placar__item.lider-placar .placar__pos::before { content: '👑 '; }
 .presencial--tela .placar__item.lider-placar .placar__pos { width: auto; min-width: 34px; }
+
+/* A tela do presencial nunca rola: e uma TV, ninguem esta com o mouse. O jogo
+   ocupa exatamente a altura da janela e a imagem encolhe para caber no que
+   sobra depois da pergunta, das opcoes e do resultado. */
+@media (min-width: 861px) {
+  body.presencial--tela { overflow: hidden; }
+  .presencial--tela #tela-jogo.ativa {
+    display: flex;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .presencial--tela #tela-jogo > .revelacao { margin: auto; }
+  .presencial--tela .jogo {
+    display: flex;
+    flex-direction: column;
+    max-width: 1600px;
+    height: 100%;
+    min-height: 0;
+  }
+  .presencial--tela .jogo__topo { flex: none; }
+  .presencial--tela .jogo__corpo {
+    flex: 1 1 0;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: 'pergunta placar';
+  }
+  .presencial--tela .pergunta,
+  .presencial--tela .placar {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .presencial--tela .pergunta::-webkit-scrollbar,
+  .presencial--tela .placar::-webkit-scrollbar { display: none; }
+  .presencial--tela .pergunta {
+    display: flex;
+    flex-direction: column;
+  }
+  .presencial--tela .pergunta > * { flex: none; }
+  .presencial--tela .pergunta__categoria { align-self: flex-start; }
+  /* A imagem fica com o espaco que sobrar, e a foto se ajusta dentro dele. */
+  .presencial--tela .pergunta > .pergunta__figura {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 120px;
+  }
+  /* No resultado a lista de quem acertou precisa de lugar: a imagem cede. */
+  .presencial--tela .pergunta:has(> .resultado:not([hidden])) > .pergunta__figura { min-height: 70px; }
+  .presencial--tela .pergunta > .resultado {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    margin-top: clamp(8px, 1.6vh, 20px);
+    padding-top: clamp(8px, 1.6vh, 20px);
+  }
+  /* Na tela, quem acertou vira uma ficha: a borda ja diz quem errou. */
+  .presencial--tela .resultado__lista { display: flex; flex-wrap: wrap; gap: 6px; }
+  .presencial--tela .resultado__item {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: clamp(4px, 0.8vh, 8px) 12px;
+    font-size: clamp(13px, min(1.1vw, 2vh), 17px);
+  }
+  .presencial--tela .resultado__item .jogador__avatar { font-size: 1.3em; }
+  .presencial--tela .resultado__item.errou .resultado__tempo { display: none; }
+  .presencial--tela .resultado__tempo { white-space: nowrap; }
+  .presencial--tela .resultado__nome { white-space: nowrap; }
+
+  /* A classificacao divide a altura entre todos: com muita gente, cada linha
+     encolhe; e, quando nem assim cabe, vira duas colunas. */
+  .presencial--tela .placar {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .presencial--tela .placar__lista {
+    flex: 1 1 0;
+    min-height: 0;
+    grid-auto-rows: minmax(0, max-content);
+    align-content: start;
+    gap: clamp(4px, 1vh, 10px);
+  }
+  .presencial--tela .placar__item {
+    min-height: 0;
+    overflow: hidden;
+    padding: clamp(3px, 1.1vh, 16px) clamp(10px, 1.3vw, 18px);
+    font-size: clamp(14px, min(1.5vw, 2.6vh), 22px);
+  }
+  .presencial--tela .placar__avatar { font-size: clamp(18px, min(2.4vw, 4vh), 36px); }
+  .presencial--tela .placar__pontos { font-size: clamp(16px, min(2vw, 3.4vh), 30px); }
+  /* Duas colunas so quando a altura nao da: numa TV alta cabem mais linhas. */
+  @media (max-height: 899px) {
+    .presencial--tela .placar__lista:has(> :nth-child(11)) { grid-template-columns: 1fr 1fr; }
+    .presencial--tela .placar__lista:has(> :nth-child(11)) .placar__item { gap: 8px; font-size: clamp(13px, min(1vw, 2.2vh), 18px); }
+    .presencial--tela .placar__lista:has(> :nth-child(11)) .placar__pos { display: none; }
+    .presencial--tela .jogo__corpo:has(.placar__lista > :nth-child(11)) { grid-template-columns: minmax(0, 1fr) clamp(360px, 34vw, 560px); }
+    .presencial--tela .placar__lista:has(> :nth-child(11)) .placar__avatar { font-size: clamp(16px, min(1.6vw, 3vh), 26px); }
+    .presencial--tela .placar__lista:has(> :nth-child(11)) .placar__pontos { font-size: clamp(14px, min(1.3vw, 2.6vh), 22px); }
+  }
+  @media (min-height: 900px) {
+    .presencial--tela .placar__lista:has(> :nth-child(17)) { grid-template-columns: 1fr 1fr; }
+    .presencial--tela .placar__lista:has(> :nth-child(17)) .placar__item { gap: 8px; font-size: clamp(13px, min(1vw, 2.2vh), 18px); }
+    .presencial--tela .placar__lista:has(> :nth-child(17)) .placar__pos { display: none; }
+    .presencial--tela .jogo__corpo:has(.placar__lista > :nth-child(17)) { grid-template-columns: minmax(0, 1fr) clamp(360px, 34vw, 560px); }
+    .presencial--tela .placar__lista:has(> :nth-child(17)) .placar__avatar { font-size: clamp(16px, min(1.6vw, 3vh), 26px); }
+    .presencial--tela .placar__lista:has(> :nth-child(17)) .placar__pontos { font-size: clamp(14px, min(1.3vw, 2.6vh), 22px); }
+  }
+
+  .presencial--tela .pergunta__figura img {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+}
 
 .placar__item.pontuou {
   border-color: var(--certo);
@@ -4491,3 +4698,281 @@ textarea.est-campo { display: block; }
   border-radius: 10px;
   background: var(--superficie);
 }
+
+/* ------------------------- Celular: tela travada ------------------------- */
+
+/* O campo trancado no aparelho de toque (ver "Celular" no app.js): parece
+   desabilitado, mas segura o foco para o teclado nao fechar. */
+.chat__form input.trancado { opacity: 0.5; }
+
+/*
+ * No celular a tela de jogo e um app: ocupa exatamente a area visivel (a que
+ * sobra acima do teclado, que o app.js mede) e nao rola. De cima para baixo:
+ * o topo, a faixa do placar (rola para o lado), a pergunta (rola por dentro
+ * se for grande) e o chat, com o campo de resposta grudado embaixo.
+ */
+@media (max-width: 860px) {
+  html.jogando,
+  html.jogando body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  html.jogando body { touch-action: manipulation; }
+
+  /* Campo com letra menor que 16px faz o iPhone dar zoom ao tocar. */
+  input, select, textarea { font-size: max(16px, 1em); }
+  .chat__form input { font-size: 16px; }
+
+  html.jogando .tela--jogo.ativa {
+    position: fixed;
+    top: var(--vv-topo, 0px);
+    left: 0;
+    right: 0;
+    height: var(--vv-altura, 100dvh);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+             max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  html.jogando.teclado-aberto .tela--jogo.ativa { padding-bottom: 6px; }
+
+  /* O jogo fica sempre na tela — a categoria e a roleta passam por cima dele,
+     sem tirar o chat (e o teclado) do lugar. */
+  html.jogando .tela--jogo #jogo,
+  html.jogando .tela--jogo #jogo[hidden] {
+    display: flex !important;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-width: none;
+    animation: none;
+  }
+  html.jogando .tela--jogo .revelacao:not([hidden]) {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    align-content: center;
+    padding: 16px 16px calc(var(--altura-chat, 150px) + 16px);
+    overflow: hidden;
+    background: linear-gradient(160deg, var(--fundo) 0%, var(--fundo-2) 100%);
+  }
+  html.jogando .tela--jogo .chat { position: relative; z-index: 21; }
+  html.jogando.teclado-aberto .revelacao { gap: 8px; }
+  html.jogando.teclado-aberto .revelacao__icone { font-size: 44px; }
+
+  /* Topo: uma linha so. As etiquetas rolam para o lado se nao couberem. */
+  html.jogando .jogo__topo { flex: none; gap: 8px; margin-bottom: 8px; }
+  html.jogando .jogo__info {
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  html.jogando .jogo__info::-webkit-scrollbar { display: none; }
+  html.jogando .etiqueta { padding: 5px 10px; font-size: 12px; white-space: nowrap; }
+  html.jogando .jogo__canto { flex: none; gap: 6px; }
+  html.jogando .jogo__canto .btn { padding: 7px 10px; font-size: 12.5px; }
+  html.jogando .cronometro { width: 40px; height: 40px; font-size: 17px; }
+
+  html.jogando .jogo__corpo {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 8px;
+  }
+
+  /* O placar: uma faixa no topo, um jogador do lado do outro, rolando para
+     o lado quando tem muita gente. */
+  html.jogando .placar {
+    order: -1;
+    flex: none;
+    padding: 6px;
+    border-radius: 16px;
+  }
+  html.jogando .placar__titulo { display: none; }
+  html.jogando .placar__lista {
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    gap: 6px;
+    padding: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+  html.jogando .placar__lista::-webkit-scrollbar { display: none; }
+  html.jogando .placar__item {
+    position: relative;
+    gap: 6px;
+    padding: 5px 10px;
+    font-size: 13px;
+    scroll-snap-align: start;
+  }
+  html.jogando .placar__pos { width: auto; font-size: 11.5px; }
+  html.jogando .placar__avatar { font-size: 16px; }
+  html.jogando .placar__nome { max-width: 92px; font-size: 13px; }
+  html.jogando .placar__ganho { top: -2px; right: 4px; font-size: 14px; }
+
+  /* A pergunta pega o espaco do meio e rola por dentro se for grande. */
+  html.jogando .pergunta {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 12px 14px;
+    border-radius: 18px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  html.jogando .pergunta__categoria { margin-bottom: 8px; padding: 4px 10px; font-size: 11.5px; }
+  html.jogando .pergunta__texto {
+    margin-bottom: 10px;
+    font-size: clamp(18px, 5.2vw, 23px);
+    line-height: 1.22;
+    letter-spacing: -0.3px;
+  }
+  html.jogando .pergunta__texto--longa { font-size: clamp(16px, 4.4vw, 19px); }
+  html.jogando .pergunta__texto--enorme { font-size: clamp(14.5px, 3.9vw, 17px); }
+  html.jogando .pergunta__figura { margin-bottom: 10px; }
+  html.jogando .status-respostas { margin-top: 8px; }
+  html.jogando .status-respostas:empty { display: none; }
+  html.jogando .resultado { margin-top: 12px; padding-top: 12px; }
+  html.jogando .pergunta__figura img { max-height: calc(var(--vv-altura, 100dvh) * 0.3); }
+
+  /* Teclado aberto: o espaco e pouco, tudo aperta mais um pouco. */
+  html.jogando.teclado-aberto .pergunta { padding: 10px 12px; }
+  html.jogando.teclado-aberto .pergunta__categoria { margin-bottom: 6px; }
+  html.jogando.teclado-aberto .pergunta__texto { font-size: clamp(16px, 4.6vw, 19px); margin-bottom: 8px; }
+  html.jogando.teclado-aberto .pergunta__texto--longa { font-size: clamp(14.5px, 4vw, 17px); }
+  html.jogando.teclado-aberto .pergunta__texto--enorme { font-size: clamp(13.5px, 3.6vw, 15.5px); }
+  html.jogando.teclado-aberto .pergunta__figura img { max-height: calc(var(--vv-altura, 100dvh) * 0.22); }
+
+  /* O chat embaixo: poucas mensagens e o campo de resposta, sempre ali. */
+  html.jogando .chat {
+    flex: none;
+    padding: 8px;
+    border-radius: 16px;
+  }
+  html.jogando .chat__titulo { display: none; }
+  html.jogando .chat__mensagens {
+    flex: none;
+    height: clamp(44px, calc(var(--vv-altura, 100dvh) * 0.15), 120px);
+    min-height: 0;
+    max-height: none;
+    font-size: 13.5px;
+    overscroll-behavior: contain;
+  }
+  html.jogando.teclado-aberto .chat__mensagens {
+    height: clamp(34px, calc(var(--vv-altura, 100dvh) * 0.11), 64px);
+  }
+
+  /* Os avisos que surgem (alguem entrou, acertou…) descem do topo: embaixo
+     cobririam o campo de resposta. */
+  html.jogando .brindes {
+    top: calc(var(--vv-topo, 0px) + max(64px, env(safe-area-inset-top) + 56px));
+    bottom: auto;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+  }
+  html.jogando .brinde { padding: 8px 14px; font-size: 13px; text-align: center; }
+  html.jogando .chat__form { margin-top: 6px; }
+  html.jogando .chat__form input { padding: 10px 12px; }
+  html.jogando .chat__enviar { width: 44px; }
+  html.jogando .chat__mic { width: 44px; }
+
+}
+
+/* ---------------------- Cante o refrao ---------------------- */
+.cante {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 16px;
+  padding: 14px 18px;
+  background: rgba(225, 29, 72, 0.12);
+  border: 1px solid rgba(225, 29, 72, 0.4);
+  border-radius: var(--raio);
+}
+.cante__botao,
+.cante__pronto {
+  flex-shrink: 0;
+  padding: 12px 18px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: #e11d48;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.cante__pronto { background: #16a34a; }
+.cante__botao:disabled { opacity: 0.4; cursor: default; }
+.cante--gravando .cante__botao { animation: cante-pulso 1s ease-in-out infinite; opacity: 1; }
+@keyframes cante-pulso {
+  50% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0.25); }
+}
+.cante__texto { flex: 1; min-width: 0; }
+.cante__status { margin: 0; font-weight: 600; }
+.cante__ouvido { margin: 4px 0 0; font-style: italic; opacity: 0.85; min-height: 1.2em; }
+
+/* A letra do trecho, linha a linha: a da vez embaixo, em negrito; as de
+   cima sobem e apagam. Na pausa, a frase do refrao entra em *. */
+.cante-letra {
+  margin: 0 0 16px;
+  padding: 12px 18px;
+  height: calc(4 * 1.5em + 24px);
+  overflow: hidden;
+  /* O rolo fica preso embaixo: o que passa do topo some. */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-align: left;
+  font-size: clamp(18px, 2.6vw, 24px);
+  line-height: 1.5;
+  background: var(--superficie-2);
+  border-radius: var(--raio);
+}
+.cante-letra__rolo { transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.cante-letra__linha {
+  min-height: 1.5em;
+  font-weight: 500;
+  color: var(--texto-suave);
+  transition: opacity 260ms ease, color 260ms ease;
+}
+.cante-letra__linha:nth-last-child(2) { opacity: 0.7; }
+.cante-letra__linha:nth-last-child(3) { opacity: 0.4; }
+.cante-letra__linha:nth-last-child(n+4) { opacity: 0.2; }
+.cante-letra__linha--atual {
+  font-weight: 800;
+  color: var(--texto);
+  animation: cante-linha-entra 260ms ease-out;
+}
+@keyframes cante-linha-entra {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.cante-letra__refrao { color: #fb7185; letter-spacing: 3px; }
+.cante-letra__refrao--aberto { letter-spacing: normal; animation: cante-linha-entra 260ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .cante-letra__rolo { transition: none; }
+  .cante-letra__linha--atual,
+  .cante-letra__refrao--aberto { animation: none; }
+}
+
+.fim__aviso {
+  display: block;
+  width: fit-content;
+  margin: 10px auto 4px;
+  font-size: 26px;
+  line-height: 1;
+  color: #facc15;
+  filter: drop-shadow(0 0 6px rgba(250, 204, 21, .45));
+}
+.fim__aviso[hidden] { display: none; }

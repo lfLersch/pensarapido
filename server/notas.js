@@ -17,7 +17,7 @@
 
 const NOTAS = [
   {
-    versao: '1.36',
+    versao: '1.42',
     data: '2026-12-20',
     titulo: 'Modo competitivo: campeonatos',
     itens: [
@@ -33,8 +33,40 @@ const NOTAS = [
     ]
   },
   {
-    versao: '1.35',
-    data: '2026-12-01',
+    versao: '1.41',
+    data: '2026-12-18',
+    titulo: 'Alternativas depois da pergunta e mais tempo no presencial',
+    itens: [
+      'Com Alternativas da para escolher quando elas aparecem: junto com a pergunta, ou 2, 3, 5, 8 ou 10 segundos depois. Antes delas ninguem clica, e o relogio so comeca quando elas aparecem.',
+      'Rodada so de alternativas nao mostra o chat, e o teclado do celular fica fechado.',
+      'No presencial, quem escreve ganha 2 segundos a mais em cada pergunta, e mais 1 segundo por resposta a mais nos modos que pedem varias.',
+      'No fim de uma partida presencial a tela voltou a ter o Jogar de novo.'
+    ]
+  },
+  {
+    versao: '1.40',
+    data: '2026-12-17',
+    titulo: 'Mais ou Menos Pontos vira O mais perto',
+    itens: [
+      'O modo agora se chama O mais perto: cada rodada sorteia uma lista e uma posicao de referencia, por exemplo "o 10o e Mexico".',
+      'Cada um diz um item da lista, e quem cair mais perto da referencia leva 10, o seguinte 9. O 9o e o 11o estao igualmente perto e empatam.',
+      'A propria referencia nao vale, e o que outra pessoa ja disse tambem nao. Fora da lista continua sendo zero, e cada um responde uma vez por rodada.',
+      'No resultado aparecem os vizinhos da referencia e o que cada um disse, com a posicao. Por isso cada rodada usa uma lista nova.'
+    ]
+  },
+  {
+    versao: '1.39',
+    data: '2026-12-12',
+    titulo: 'Presencial com QR code e Presente Grego em trio',
+    itens: [
+      'No modo presencial a tela mostra um QR code na sala de espera: e so apontar a camera do celular para entrar, com o codigo ja preenchido.',
+      'A tela do presencial nao rola mais: a imagem, o resultado e a classificacao se ajustam para caber na altura da TV.',
+      'Presente Grego com equipes de tres: quem leiloa aposta pelos outros dois, e os dois respondem ao mesmo tempo. O que cada um acerta soma na conta da equipe.'
+    ]
+  },
+  {
+    versao: '1.38',
+    data: '2026-12-09',
     titulo: 'Carrossel alfabetizado, listas maiores e sugestoes',
     itens: [
       'Modo novo, o Carrossel alfabetizado: sai um tema e o alfabeto na tela, e cada resposta usa uma letra. A letra que saiu fica marcada, com o que foi dito, e ninguem mais usa.',
@@ -44,6 +76,40 @@ const NOTAS = [
       'Listas amplas demais para saber o que tem nelas, como cidades, personagens da Disney, objetos da casa e aplicativos, nao entram no Carrossel alfabetizado.',
       'Dezesseis listas ganharam o que faltava, como Zanetti e Icardi nos argentinos, Udinese e Zenit nos times europeus e Xica da Silva nas novelas.',
       'Agora da para sugerir perguntas para qualquer modo pelo saguao, com imagem quando o modo mostra imagem. Elas passam por aprovacao antes de entrar no jogo.'
+    ]
+  },
+  {
+    versao: '1.37',
+    data: '2026-12-09',
+    titulo: 'Alternativas virou configuracao do Modo Tempo',
+    itens: [
+      'Alternativas nao e mais um modo: e a opcao Como responder, na criacao da sala, com Escrever ou Alternativas.',
+      'Vale no Modo Tempo e nas rodadas de Modo Tempo da Bagunca. O padrao continua sendo escrever a resposta no chat.',
+      'No Modo Tempo por alternativas o acerto vale de 1000 a 100 pelo relogio, e a meta vai vezes 100. Na Bagunca continua valendo ate 10.'
+    ]
+  },
+  {
+    versao: '1.36',
+    data: '2026-12-08',
+    titulo: 'Modo Alternativas e 293 perguntas de Conhecimentos gerais',
+    itens: [
+      'Modo novo, Alternativas: as mesmas perguntas de sempre, mas cada uma vem com 4 alternativas e a resposta e um clique.',
+      'Vale 1000 pontos no primeiro instante e cai em linha reta ate 100 no fim do tempo, como no Qual e a musica. Um clique por pergunta, sem troca.',
+      'A meta de pontos vai na mesma escala: escolher 120 e jogar ate 12.000.',
+      'Categoria nova, Conhecimentos gerais, com 293 perguntas no estilo Show do Milhao, das faceis as dificeis.',
+      'Algumas perguntas de Conhecimentos gerais so aparecem no modo Alternativas, porque so fazem sentido com as opcoes na tela.'
+    ]
+  },
+  {
+    versao: '1.35',
+    data: '2026-12-07',
+    titulo: '119 musicas novas: 629 para ouvir',
+    itens: [
+      'Ouvir musicas foi de 510 para 629 musicas, com foco em pop.',
+      'Pop: Taylor Swift, Sabrina Carpenter, Bruno Mars, Britney Spears, Madonna, Spice Girls, Backstreet Boys, Katy Perry, Doja Cat, Golden e mais.',
+      'Rock: Paramore, Linkin Park, Panic! at the Disco e All Time Low.',
+      'Nacional: Kelly Key, Rouge, Sandy e Junior, Skank, Pabllo Vittar, Luisa Sonza e Gloria Groove.',
+      'E sucessos de 2025 e 2026 no sertanejo, pagode, funk e forro, como Tubaroes, P do Pecado e Sua Boca Mente.'
     ]
   },
   {
