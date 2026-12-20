@@ -187,6 +187,26 @@ tratados direto no campo. Enter no meio de uma composição de verdade
 > como "quase". Numa resposta de 10 letras, 1 letra errada dá exatamente 10% e
 > cai no "quase". Para aceitar esse caso, troque `<` por `<=` em `LIMITE_CERTO`.
 
+### Responder falando
+
+O chat tem o botão **🎤**: ligado, cada frase que o navegador transcreve vai
+como resposta, igual a uma digitada. Ajuda no celular e nas rodadas de lista,
+em que dá para ir falando um item atrás do outro, com uma pausa entre eles.
+
+- Só manda com a pergunta aberta e o campo liberado: fora dela, o que se fala
+  não vai para o chat. O que ainda está sendo ouvido aparece no campo.
+- Numa rodada de lista, "Argentina, Chile e Peru" dito de uma vez vai em
+  pedaços, um item por mensagem; se nenhum valer, vai a frase inteira (para
+  itens como "Trinidad e Tobago").
+- Cada palpite errado gasta chance, como digitado: conversa perto do
+  microfone também conta.
+- Usa o reconhecimento de voz do navegador (`SpeechRecognition`): Chrome,
+  Edge e Samsung Internet no Android e Safari no iPhone. Onde ele não existe
+  (Firefox), o botão não aparece. O celular desliga o reconhecimento no
+  silêncio, e o botão religa sozinho enquanto estiver ligado.
+- Microfone recusado: o botão desliga e um aviso pede para escrever.
+- O Cante o refrão tem o microfone dele: quando ele abre, o do chat desliga.
+
 ### Cinco chances por pergunta
 
 No **Modo Tempo** e na **Escalada**, cada pessoa pode errar **5 vezes por

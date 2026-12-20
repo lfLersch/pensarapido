@@ -2441,6 +2441,29 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 .chat__enviar:hover:not(:disabled) { transform: translateY(-2px); }
 .chat__enviar:disabled { opacity: 0.4; cursor: not-allowed; }
 
+.chat__mic {
+  flex-shrink: 0;
+  width: 46px;
+  font-size: 18px;
+  color: var(--texto);
+  background: var(--superficie-2);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform var(--transicao), background var(--transicao);
+}
+.chat__mic[hidden] { display: none; }
+.chat__mic:hover { transform: translateY(-2px); }
+.chat__mic--ligado {
+  background: rgba(225, 29, 72, 0.25);
+  border-color: #e11d48;
+  animation: micPulsa 1.2s ease-in-out infinite;
+}
+@keyframes micPulsa {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, .45); }
+  50% { box-shadow: 0 0 0 6px rgba(225, 29, 72, 0); }
+}
+
 /* Placar lateral */
 
 .placar {
@@ -4374,6 +4397,7 @@ textarea.est-campo { display: block; }
   html.jogando .chat__form { margin-top: 6px; }
   html.jogando .chat__form input { padding: 10px 12px; }
   html.jogando .chat__enviar { width: 44px; }
+  html.jogando .chat__mic { width: 44px; }
 
 }
 
