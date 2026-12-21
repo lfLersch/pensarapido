@@ -168,6 +168,15 @@ insignias.pronto.then(() => {
   disputa([['cliente-cid-0003', 'Cid', 6, 2], ['cliente-ana-0001', 'Ana', 10, 3], ['cliente-bia-0002', 'Bia', 10, 1]]);
   conferir('veni: acertou numa dica antes do dono; no empate, o primeiro', dono(), 'Bia');
 
+  // Quem o dono derrotou: conta enquanto ele segura, e zera quando ela troca.
+  disputa([['cliente-bia-0002', 'Bia', 3], ['cliente-ana-0001', 'Ana', 2], ['cliente-cid-0003', 'Cid', 1]]);
+  disputa([['cliente-bia-0002', 'Bia', 1], ['cliente-ana-0001', 'Ana', 0]]);
+  const derrotados = () => insignias.quadro().find((c) => c.categoria === 'cinema').dono.derrotados;
+  conferir('derrotados de quem segurou, com as vezes', derrotados(), [{ nickname: 'Ana', vezes: 2 }, { nickname: 'Cid', vezes: 1 }]);
+  conferir('placar: derrotados por insignia', insignias.derrotadosDoCliente('cliente-bia-0002').cinema.length, 2);
+  disputa([['cliente-bia-0002', 'Bia', 0], ['cliente-ana-0001', 'Ana', 1]]);
+  conferir('trocou de mao: Ana leva e a conta zera', [dono(), derrotados()], ['Ana', []]);
+
   // O Veni nao tem assunto: insignia do modo, e a primeira fica com quem ganhou.
   const veni = (lista) => insignias.disputar('modo-veni', lista.map(([cli, nick, marca, ordem]) => ({ cliente: cli, nickname: nick, marca, ordem })));
   veni([['cliente-ana-0001', 'Ana', 6, 2], ['cliente-cid-0003', 'Cid', 10, 1]]);
@@ -190,7 +199,8 @@ insignias.pronto.then(() => {
     conferir(`${m} disputa pelo assunto`, temCategoria(modoDe(m)), true);
   }
   conferir('veni disputa a do modo', modoDe('veni'), 'modo-veni');
-  for (const m of ['escalada', 'corrida', 'qual-musica', 'leilao-geral', 'cante']) {
+  conferir('escalada disputa', temCategoria(modoDe('escalada')), true);
+  for (const m of ['corrida', 'qual-musica', 'leilao-geral', 'cante']) {
     conferir(`${m} nao disputa`, modoDe(m), null);
   }
 

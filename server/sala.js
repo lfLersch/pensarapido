@@ -6265,6 +6265,8 @@ class Sala {
   categoriaDaDisputa(pergunta) {
     if (!pergunta || pergunta.isca) return null;
     if (this.modo === 'tempo') return this.categoriaMedida(pergunta);
+    // Escalada: a primeira rodada e uma pergunta comum; as outras, uma lista com assunto.
+    if (this.modo === 'escalada') return pergunta.categoriaInsignia || this.categoriaMedida(pergunta);
     if (this.ehCarrossel() || this.ehRanking() || this.ehSecreta()) return pergunta.categoriaInsignia || null;
     if (this.ehVeni()) return insignias.CATEGORIA_VENI.id;
     return null;
@@ -6277,7 +6279,8 @@ class Sala {
    */
   marcaNaDisputa(id) {
     const acerto = this.acertos.get(id);
-    if (this.ehCarrossel() || this.ehRanking()) {
+    const escaladaDeLista = this.modo === 'escalada' && this.perguntaAtual && this.perguntaAtual.necessarias > 1;
+    if (this.ehCarrossel() || this.ehRanking() || escaladaDeLista) {
       return { marca: acerto && acerto.colocacao ? acerto.pontos : 0, ordem: null };
     }
     if (this.ehVeni()) return { marca: acerto ? acerto.pontos : 0, ordem: acerto ? acerto.posicao : null };
@@ -6447,6 +6450,8 @@ class Sala {
           tela: this.ehTela(j.id),
           // As categorias em que a pessoa tem a insignia (o melhor de agora).
           insignias: insignias.doCliente(j.cliente),
+          // Quem a pessoa ja derrotou com cada insignia (para o "passar o mouse").
+          derrotados: insignias.derrotadosDoCliente(j.cliente),
           // Nos modos em equipe todo mundo do time pontua junto, então o
           // placar precisa dizer quem é de quem.
           equipe: equipe ? equipe.id : null,

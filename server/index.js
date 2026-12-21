@@ -80,6 +80,8 @@ app.get('/api/config', (_req, res) => {
     categorias: CATEGORIAS,
     // Os estilos de musica: a categoria que a pergunta de musica mostra, com nota e insignia proprias.
     estilos: CATEGORIAS_ESTILO,
+    // Todas as insignias (as categorias, os estilos e a do Veni), para o placar desenhar o icone.
+    insignias: insignias.CATEGORIAS,
     modos: MODOS,
     // Modo Tempo (e as rodadas dele na Bagunca): escrever ou clicar numa alternativa.
     formasResposta: FORMAS_RESPOSTA,

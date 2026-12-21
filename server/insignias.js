@@ -23,7 +23,14 @@
  *   dono nao acertou). Esse modo nao tem assunto: a insignia e a do proprio
  *   modo, e a primeira vez que ela sai fica com quem ganhou a rodada.
  *
- * Os outros modos (Escalada, leiloes, musicais, Cante...) nao trocam insignia.
+ * - Escalada: na primeira rodada (uma resposta), como o Modo Tempo; nas
+ *   outras, vai para quem lembrou mais itens, se lembrou mais que o dono.
+ *
+ * Os outros modos (leiloes, musicais, Cante...) nao trocam insignia.
+ *
+ * Quando o dono fica na frente de alguem numa rodada dessas, esse alguem
+ * entra nos `derrotados` da insignia (quantas vezes, por pessoa). Quando ela
+ * troca de mao, a lista comeca do zero.
  *
  * Categoria sem dono (ninguem tinha 10 rodadas quando o servidor subiu) ganha
  * um assim que alguem chegar la, na primeira rodada dela que terminar.
@@ -69,7 +76,10 @@ const DIAS_SEM_JOGAR = 14;
 const MS_SEM_JOGAR = DIAS_SEM_JOGAR * 24 * 60 * 60 * 1000;
 const REVISAR_A_CADA = 60 * 60 * 1000;
 
-/** @type {Map<string, { chave: string, nickname: string, desde: number, trocas: number }>} */
+/**
+ * @type {Map<string, { chave: string, nickname: string, desde: number, trocas: number,
+ *   derrotados?: Record<string, { nickname: string, vezes: number }> }>}
+ */
 const donos = new Map();
 const sujos = new Set();
 let pendente = null;
@@ -94,8 +104,25 @@ function normalizar(bruto) {
     chave: bruto.chave,
     nickname: String(bruto.nickname || ''),
     desde: Number(bruto.desde) || Date.now(),
-    trocas: Number(bruto.trocas) || 0
+    trocas: Number(bruto.trocas) || 0,
+    derrotados: normalizarDerrotados(bruto.derrotados)
   };
+}
+
+function normalizarDerrotados(bruto) {
+  const limpo = {};
+  for (const [chave, d] of Object.entries(bruto && typeof bruto === 'object' ? bruto : {})) {
+    const vezes = Math.floor(Number(d && d.vezes) || 0);
+    if (chave && vezes > 0) limpo[chave] = { nickname: String((d && d.nickname) || ''), vezes };
+  }
+  return limpo;
+}
+
+/** Quem o dono ja derrotou com a insignia, de quem mais perdeu para quem menos. */
+function listaDerrotados(dono) {
+  return Object.values((dono && dono.derrotados) || {})
+    .sort((a, b) => b.vezes - a.vezes || a.nickname.localeCompare(b.nickname))
+    .map(({ nickname, vezes }) => ({ nickname, vezes }));
 }
 
 function lerArquivo() {
@@ -296,7 +323,20 @@ function disputar(categoria, rodada) {
     gente.filter((r) => !mesmaPessoa(r.cliente, dono.chave) && podeTer(r.cliente)),
     marcaDe(doDono)
   );
-  if (!tomador) return null;
+  if (!tomador) {
+    // O dono segurou: quem ficou atras dele na rodada entra nos derrotados.
+    const atras = gente.filter((r) => !mesmaPessoa(r.cliente, dono.chave) && marcaDe(r) < marcaDe(doDono));
+    if (atras.length) {
+      dono.derrotados = dono.derrotados || {};
+      for (const r of atras) {
+        const chave = perfis.chaveDe(r.cliente);
+        const antes = dono.derrotados[chave];
+        dono.derrotados[chave] = { nickname: r.nickname || (antes && antes.nickname) || '', vezes: ((antes && antes.vezes) || 0) + 1 };
+      }
+      marcar(categoria);
+    }
+    return null;
+  }
 
   const anterior = dono.nickname;
   donos.set(categoria, {
@@ -325,8 +365,16 @@ function doCliente(cliente) {
 function verDoCliente(cliente) {
   return doCliente(cliente).map((categoria) => {
     const c = dadosDaCategoria(categoria);
-    return { categoria, nome: c.nome, icone: c.icone, desde: donos.get(categoria).desde };
+    const dono = donos.get(categoria);
+    return { categoria, nome: c.nome, icone: c.icone, desde: dono.desde, derrotados: listaDerrotados(dono) };
   });
+}
+
+/** Para o placar: categoria -> quem a pessoa ja derrotou com aquela insignia. */
+function derrotadosDoCliente(cliente) {
+  const mapa = {};
+  for (const categoria of doCliente(cliente)) mapa[categoria] = listaDerrotados(donos.get(categoria));
+  return mapa;
 }
 
 /**
@@ -350,6 +398,7 @@ function quadro(cliente = null) {
             nickname: dono.nickname,
             desde: dono.desde,
             trocas: dono.trocas,
+            derrotados: listaDerrotados(dono),
             aproveitamento: ficha ? porcento(ficha) : null,
             rodadas: ficha ? ficha.rodadas : 0,
             // So quem pergunta pela propria carteirinha fica sabendo que e dele.
@@ -383,5 +432,5 @@ const pronto = Promise.all([carregar(), perfis.pronto]).then(() => {
 process.on('exit', () => { if (pendente && !banco.ativo()) gravarArquivo(); });
 
 module.exports = {
-  MIN_RODADAS, DIAS_SEM_JOGAR, CATEGORIA_VENI, CATEGORIAS, podeTer, revisar, disputar, semear, melhoresDaCategoria, doCliente, verDoCliente, quadro, salvar, pronto, esquecer
+  MIN_RODADAS, DIAS_SEM_JOGAR, CATEGORIA_VENI, CATEGORIAS, podeTer, derrotadosDoCliente, revisar, disputar, semear, melhoresDaCategoria, doCliente, verDoCliente, quadro, salvar, pronto, esquecer
 };

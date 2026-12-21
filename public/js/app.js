@@ -723,6 +723,7 @@ function noSvg(tag, atributos = {}, pai = null) {
 function categoriaDe(id) {
   return (estado.config?.categorias || []).find((c) => c.id === id)
     || (estado.config?.estilos || []).find((c) => c.id === id)
+    || (estado.config?.insignias || []).find((c) => c.id === id)
     || { id, nome: id, icone: '❓', cor: 'var(--primaria)' };
 }
 
@@ -1155,7 +1156,7 @@ function renderizarInsignias(dados) {
       d.trocas ? `tomada em ${dataCurta(d.desde)} · ja trocou de mao ${plural(d.trocas, 'vez', 'vezes')}` : `desde ${dataCurta(d.desde)}`
     ].filter(Boolean).join(' · ');
     return `
-      <li class="insignia${d.eu ? ' insignia--minha' : ''}">
+      <li class="insignia${d.eu ? ' insignia--minha' : ''}" title="${escapar(`${d.nickname} ${textoDerrotados(d.derrotados)}`)}">
         <span class="insignia__icone">${c.icone}</span>
         <span class="insignia__texto">
           <span class="insignia__categoria">${escapar(c.nome)}</span>
@@ -1169,7 +1170,7 @@ function renderizarInsignias(dados) {
 /** No perfil: so as insignias da pessoa, como chips. */
 function renderizarMinhasInsignias(minhas) {
   $('perfil-insignias').innerHTML = minhas.length
-    ? minhas.map((i) => `<span class="minha-insignia" title="Desde ${new Date(i.desde).toLocaleDateString('pt-BR')}">🏅 ${i.icone} ${escapar(i.nome)}</span>`).join('')
+    ? minhas.map((i) => `<span class="minha-insignia" title="Desde ${new Date(i.desde).toLocaleDateString('pt-BR')} · ${escapar(textoDerrotados(i.derrotados))}">🏅 ${i.icone} ${escapar(i.nome)}</span>`).join('')
     : '<p class="perfil-explica">Voce ainda nao tem nenhuma. Para tomar uma, acerte uma pergunta que o dono dela errar.</p>';
 }
 
@@ -6218,7 +6219,7 @@ function renderizarPlacar(placar) {
       <span class="placar__pos">${posicao + 1}º</span>
       <span class="placar__avatar">${jogador.avatar}</span>
       <span class="placar__nome">${escapar(jogador.nickname)}</span>
-      ${seloDeInsignias(jogador.insignias)}
+      ${seloDeInsignias(jogador.insignias, jogador.derrotados)}
       ${jogador.equipeIcone
         ? `<span class="placar__equipe" title="${escapar(jogador.equipeNome || '')}">${jogador.equipeIcone}</span>`
         : ''}
@@ -6229,12 +6230,25 @@ function renderizarPlacar(placar) {
   if (antes.size) animarClassificacao(lista, antes);
 }
 
-/** As insignias de quem esta no placar: o icone de cada categoria em que a pessoa e a melhor. */
-function seloDeInsignias(ids) {
+/** "ja derrotou Ana (3x), Cid (1x)": quem o dono venceu com a insignia desde que ela e dele. */
+function textoDerrotados(lista) {
+  if (!lista || !lista.length) return 'ainda nao derrotou ninguem com ela';
+  return 'ja derrotou ' + lista.map((d) => `${d.nickname} (${d.vezes}x)`).join(', ');
+}
+
+/**
+ * As insignias de quem esta no placar: o icone de cada categoria em que a
+ * pessoa e a melhor. Passar o mouse num icone mostra quem ela ja derrotou com ele.
+ */
+function seloDeInsignias(ids, derrotados = {}) {
   if (!ids || !ids.length) return '';
   const cats = ids.map(categoriaDe);
   const titulo = `Insignia de ${cats.map((c) => c.nome).join(', ')}`;
-  return `<span class="placar__insignias" title="${escapar(titulo)}" aria-label="${escapar(titulo)}">🏅${cats.map((c) => c.icone).join('')}</span>`;
+  const icones = cats.map((c) => {
+    const dica = `${c.icone} ${c.nome}: ${textoDerrotados(derrotados[c.id])}`;
+    return `<span class="placar__insignia" title="${escapar(dica)}">${c.icone}</span>`;
+  }).join('');
+  return `<span class="placar__insignias" aria-label="${escapar(titulo)}">🏅${icones}</span>`;
 }
 
 /**
