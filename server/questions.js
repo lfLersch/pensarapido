@@ -86,6 +86,11 @@ const CATEGORIAS = [
       { id: 'mitologia', nome: 'Mitologia', icone: '🏺' },
       { id: 'nomes', nome: 'Quem da nome', icone: '🏷️' }
     ] },
+  { id: 'kings', nome: 'Kings League', icone: '👑', cor: '#ca8a04',
+    subs: [
+      { id: 'escudos', nome: 'Escudos', icone: '🛡️' },
+      { id: 'presidentes', nome: 'Presidentes', icone: '🎙️' }
+    ] },
   { id: 'tvbr', nome: 'Televisao brasileira', icone: '📡', cor: '#0d9488',
     subs: [{ id: 'rostos', nome: 'Rostos da TV', icone: '🎙️' }] },
   { id: 'brasil', nome: 'Brasil e nostalgia', icone: '🦜', cor: '#16a34a',

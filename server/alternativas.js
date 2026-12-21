@@ -79,6 +79,7 @@ const TEMAS_DA_CATEGORIA = {
   historia: ['historia', 'geografia'],
   brasil: ['mainstream', 'historia', 'comidas'],
   tvbr: ['mainstream'],
+  kings: [],
   arte: ['historia', 'gerais'],
   biblia: [],
   ciencia: ['ciencia', 'natureza', 'animais', 'escola'],

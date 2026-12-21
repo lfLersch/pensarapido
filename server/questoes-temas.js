@@ -314,6 +314,37 @@ const QUESTOES_TEMAS = {
     { pergunta: 'Qual prato com feijao preto e carnes de porco e chamado de prato nacional?', resposta: 'Feijoada', dif: 10 }
   ],
 
+  /* ------------------------------ Kings League ------------------------------ */
+  // So de fotos: escudos (com o nome do time borrado) e presidentes. As fotos
+  // foram aprovadas uma a uma na pagina de revisao.
+  kings: [
+    { pergunta: 'Que time da Kings League e este?', sub: 'escudos', imagem: '/img/kings-escudo-capim.jpg', resposta: 'Capim FC', aceita: ['Capim'], dif: 30, fonte: 'https://github.com/ialexanderbrito/kings-league-simulator' },
+    { pergunta: 'Que time da Kings League e este?', sub: 'escudos', imagem: '/img/kings-escudo-dendele.jpg', resposta: 'Dendele FC', aceita: ['Dendele'], dif: 40, fonte: 'https://github.com/ialexanderbrito/kings-league-simulator' },
+    { pergunta: 'Que time da Kings League e este?', sub: 'escudos', imagem: '/img/kings-escudo-desimpain.jpg', resposta: 'DesimpaiN', aceita: ['Desimpain', 'Desimpedidos x Pain'], dif: 40, fonte: 'https://github.com/ialexanderbrito/kings-league-simulator' },
+    { pergunta: 'Que time da Kings League e este?', sub: 'escudos', imagem: '/img/kings-escudo-dibrados.jpg', resposta: 'Dibrados FC', aceita: ['Dibrados'], dif: 45, fonte: 'https://github.com/ialexanderbrito/kings-league-simulator' },
+    { pergunta: 'Que time da Kings League e este?', sub: 'escudos', imagem: '/img/kings-escudo-fluxo.jpg', resposta: 'Fluxo FC', aceita: ['Fluxo'], dif: 30, fonte: 'https://github.com/ialexanderbrito/kings-league-simulator' },
+    { pergunta: 'Que time da Kings League e este?', sub: 'escudos', imagem: '/img/kings-escudo-furia.jpg', resposta: 'Furia FC', aceita: ['Furia'], dif: 30, fonte: 'https://github.com/ialexanderbrito/kings-league-simulator' },
+    { pergunta: 'Que time da Kings League e este?', sub: 'escudos', imagem: '/img/kings-escudo-g3x.jpg', resposta: 'G3X FC', aceita: ['G3X'], dif: 40, fonte: 'https://github.com/ialexanderbrito/kings-league-simulator' },
+    { pergunta: 'Que time da Kings League e este?', sub: 'escudos', imagem: '/img/kings-escudo-loud.jpg', resposta: 'LOUD SC', aceita: ['LOUD', 'Loud'], dif: 35, fonte: 'https://github.com/ialexanderbrito/kings-league-simulator' },
+    { pergunta: 'Que time da Kings League e este?', sub: 'escudos', imagem: '/img/kings-escudo-nyvelados.jpg', resposta: 'Nyvelados FC', aceita: ['Nyvelados'], dif: 40, fonte: 'https://github.com/ialexanderbrito/kings-league-simulator' },
+    { pergunta: 'Que time da Kings League e este?', sub: 'escudos', imagem: '/img/kings-escudo-podpah.jpg', resposta: 'Podpah Funkbol Clube', aceita: ['Podpah', 'Funkbol Clube', 'Funkbol'], dif: 35, fonte: 'https://github.com/ialexanderbrito/kings-league-simulator' },
+    { pergunta: 'Que time da Kings League e este?', sub: 'escudos', imagem: '/img/kings-escudo-porcinos.jpg', resposta: 'Porcinos FC', aceita: ['Porcinos'], dif: 40, fonte: 'https://github.com/midudev/kings-league-project' },
+    { pergunta: 'Que time da Kings League e este?', sub: 'escudos', imagem: '/img/kings-escudo-los-troncos.jpg', resposta: 'Los Troncos FC', aceita: ['Los Troncos'], dif: 50, fonte: 'https://github.com/midudev/kings-league-project' },
+    { pergunta: 'Que time da Kings League e este?', sub: 'escudos', imagem: '/img/kings-escudo-ultimate-mostoles.jpg', resposta: 'Ultimate Mostoles', aceita: ['Ultimate', 'Ultimate Móstoles'], dif: 55, fonte: 'https://github.com/midudev/kings-league-project' },
+    { pergunta: 'Quem e este presidente da Kings League?', sub: 'presidentes', imagem: '/img/kings-pres-neymar.jpg', resposta: 'Neymar', aceita: ['Neymar Jr'], dif: 20, fonte: 'https://commons.wikimedia.org/wiki/File:Neymar_Jr._with_Al_Hilal,_3_October_2023_-_03_(cropped).jpg' },
+    { pergunta: 'De qual time da Kings League e este presidente?', sub: 'presidentes', imagem: '/img/kings-pres-neymar.jpg', resposta: 'Furia FC', aceita: ['Furia'], dif: 35, fonte: 'https://commons.wikimedia.org/wiki/File:Neymar_Jr._with_Al_Hilal,_3_October_2023_-_03_(cropped).jpg' },
+    { pergunta: 'Quem e este presidente da Kings League?', sub: 'presidentes', imagem: '/img/kings-pres-ibai-llanos.jpg', resposta: 'Ibai Llanos', aceita: ['Ibai'], dif: 35, fonte: 'https://commons.wikimedia.org/wiki/File:Ibai-Llanos.jpg' },
+    { pergunta: 'De qual time da Kings League e este presidente?', sub: 'presidentes', imagem: '/img/kings-pres-ibai-llanos.jpg', resposta: 'Porcinos FC', aceita: ['Porcinos'], dif: 45, fonte: 'https://commons.wikimedia.org/wiki/File:Ibai-Llanos.jpg' },
+    { pergunta: 'Quem e este presidente da Kings League?', sub: 'presidentes', imagem: '/img/kings-pres-mc-hariel.jpg', resposta: 'MC Hariel', aceita: ['Hariel'], dif: 40, fonte: 'https://commons.wikimedia.org/wiki/File:MC_Hariel.jpg' },
+    { pergunta: 'De qual time da Kings League e este presidente?', sub: 'presidentes', imagem: '/img/kings-pres-mc-hariel.jpg', resposta: 'Podpah Funkbol Clube', aceita: ['Podpah', 'Funkbol Clube', 'Funkbol'], dif: 50, fonte: 'https://commons.wikimedia.org/wiki/File:MC_Hariel.jpg' },
+    { pergunta: 'Quem e este presidente da Kings League?', sub: 'presidentes', imagem: '/img/kings-pres-falcao.jpg', resposta: 'Falcao', aceita: ['Falcão', 'Alessandro Rosa Vieira'], dif: 35, fonte: 'https://commons.wikimedia.org/wiki/File:Falcao_Rio_2007.jpg' },
+    { pergunta: 'De qual time da Kings League e este presidente?', sub: 'presidentes', imagem: '/img/kings-pres-falcao.jpg', resposta: 'Nyvelados FC', aceita: ['Nyvelados'], dif: 50, fonte: 'https://commons.wikimedia.org/wiki/File:Falcao_Rio_2007.jpg' },
+    { pergunta: 'Quem e este presidente da Kings League?', sub: 'presidentes', imagem: '/img/kings-pres-paulinho-o-loko.jpg', resposta: 'Paulinho o Loko', aceita: ['Paulinho Loko', 'Paulinho'], dif: 40, fonte: 'https://commons.wikimedia.org/wiki/File:PaulinhoLoko2025.png' },
+    { pergunta: 'De qual time da Kings League e este presidente?', sub: 'presidentes', imagem: '/img/kings-pres-paulinho-o-loko.jpg', resposta: 'Dendele FC', aceita: ['Dendele'], dif: 45, fonte: 'https://commons.wikimedia.org/wiki/File:PaulinhoLoko2025.png' },
+    { pergunta: 'Quem e este presidente da Kings League?', sub: 'presidentes', imagem: '/img/kings-pres-djmariio.jpg', resposta: 'DjMaRiiO', aceita: ['DjMario', 'Mario Alonso', 'DjMariio'], dif: 50, fonte: 'https://github.com/midudev/kings-league-project' },
+    { pergunta: 'De qual time da Kings League e este presidente?', sub: 'presidentes', imagem: '/img/kings-pres-djmariio.jpg', resposta: 'Ultimate Mostoles', aceita: ['Ultimate', 'Ultimate Móstoles'], dif: 55, fonte: 'https://github.com/midudev/kings-league-project' }
+  ],
+
   /* ------------------------- Televisao brasileira -------------------------- */
   // Programas, apresentadores e bordoes da TV aberta. As perguntas de TV
   // brasileira que estavam em Cinema & TV e em Brasil e nostalgia vieram para ca.
