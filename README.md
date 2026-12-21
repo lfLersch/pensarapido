@@ -2111,6 +2111,14 @@ Bunny…) e o resto em **Mainstream**, com *"Quem é este famoso?"* (Musk, Obama
 Papa Francisco, Rainha Elizabeth, MrBeast, Whindersson, Casimiro…). O apelido
 vale: *Faustão*, *Lady Di*, *Mr. Bean*, *Ye*.
 
+**CazéTV, ge TV e YouTube** (`public/img/pessoa-*.jpg`, dez. 2026): repórteres,
+apresentadores e comentaristas da CazéTV e do ge TV em **Futebol** (*"Quem e
+este reporter da CazeTV?"*), youtubers e streamers em **Internet e memes**
+(*"Quem e este youtuber?"*) e cantores de canal grande em Música → Músicos.
+Todas vieram do Wikimedia Commons e passaram pela aprovação do dono. Como a foto
+fica local, cada pergunta leva em `fonte` a página do arquivo no Commons, e o
+`npm run creditos` usa esse campo para dar o crédito ao autor.
+
 **Cenas de filmes** (`public/img/cena-*.jpg`) entram em Cinema & TV → Cenas,
 com *"Que filme é este?"* e o título em inglês valendo (*Inside Out*, *Ghostbusters*).
 O mesmo `cena-*.jpg` também serve para desenhos (*"Que desenho é este?"*, em

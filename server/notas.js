@@ -17,6 +17,16 @@
 
 const NOTAS = [
   {
+    versao: '1.45',
+    data: '2026-12-21',
+    titulo: 'Gente da CazeTV, do ge TV e do YouTube',
+    itens: [
+      '8 fotos novas de reporteres, apresentadores e comentaristas da CazeTV e do ge TV, em Futebol: Defante, Chico Moedas, Fred Bruno, Bruno Formiga, Rodrigo Caio, Elias, Nene e Djalminha.',
+      '28 youtubers e streamers grandes em Internet e memes: KondZilla, Enaldinho, Rezendeevil, AuthenticGames, T3ddy, Alanzoka, Cellbit, Kefera, Castanhari, Ibere do Manual do Mundo, Porchat, Duvivier e mais.',
+      '6 cantores com canal grande em Musica: Simone Mendes, Luisa Sonza, Pedro Sampaio, MC Kevinho, MC Livinho e Thiaguinho.'
+    ]
+  },
+  {
     versao: '1.44',
     data: '2026-12-20',
     titulo: 'Copa: quem ganha a rodada leva 5',
