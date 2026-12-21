@@ -24,7 +24,8 @@ const NOTAS = [
       'Nova lista com 92 programas da televisao brasileira, como Jornal Nacional, TV Globinho, Bom Dia e Cia, Panico na TV, Topa Tudo por Dinheiro e Os Donos da Bola.',
       'Novela vale como uma resposta so: nao adianta citar uma novela por vez.',
       'Categoria nova: Televisao brasileira, com 133 perguntas sobre programas, apresentadores e bordoes. As perguntas de TV brasileira que estavam em Cinema & TV e em Brasil e nostalgia mudaram para ela.',
-      'Dentro dela, Rostos da TV junta as fotos de apresentadores e comentaristas.'
+      'Dentro dela, Rostos da TV junta as fotos de apresentadores e comentaristas.',
+      'O 1 eh bom 2 ok 3 eh demais ganhou mais 50 palavras, como Ampulheta, Brigadeiro, Camaleao e Bumerangue.'
     ]
   },
   {
