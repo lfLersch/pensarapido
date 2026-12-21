@@ -46,6 +46,12 @@ const PONTOS_MAX_RODADA = 10;
 // outros leva 5.
 const PONTOS_LEILAO = 10;
 const CONSOLO_LEILAO = 5;
+// Partida 1 contra 1 da Copa: em todo modo em que um ganha do outro quem
+// ganha a rodada leva 5 e o outro, nada. Sem isso o carrossel (e tudo que paga
+// pela colocacao) dava 10 a um e 9 ao outro: perder quase nao custava. Ficam
+// de fora so os do relogio, o Modo Tempo e o Qual e a musica (alternativas).
+const PONTOS_DUELO = 5;
+const MODOS_FORA_DO_DUELO = ['tempo', 'qual-musica'];
 // Escalada sorteada na Bagunca: 30s, sem limite de respostas — quem lembra
 // mais fica na frente. A lista precisa ser grande para nao acabar no meio.
 const MS_ESCALADA_LIVRE = 30000;
@@ -1311,6 +1317,25 @@ class Sala {
     return this.config.porTempo ? 1 : posicao;
   }
 
+  /**
+   * Rodada de duelo da Copa: quem ganha leva 5 e o outro nada. Vale para a
+   * partida 1 contra 1 (o Tradicional junta todo mundo e paga pelo tempo) e
+   * para todo modo menos o Modo Tempo e o Qual e a musica, que pagam pelo relogio.
+   */
+  ehDuelo() {
+    return Boolean(this.config.competitivo && !this.config.porTempo) && !MODOS_FORA_DO_DUELO.includes(this.modo);
+  }
+
+  /** Quanto vale acertar o 1 eh bom 2 ok 3 eh demais nesta dica. */
+  valeVeni(indice) {
+    return this.ehDuelo() ? PONTOS_DUELO : PONTOS_VENI[indice];
+  }
+
+  /** Quanto o Leilao Geral paga a quem leva o leilao e entrega. */
+  premioDoLeilaoGeral() {
+    return this.ehDuelo() ? PONTOS_DUELO : PONTOS_LEILAO;
+  }
+
   ehLider(socketId) {
     const jogador = this.jogadores.get(socketId);
     return Boolean(jogador && jogador.lider);
@@ -2213,7 +2238,7 @@ class Sala {
       this.emitir('veni:dica', {
         indice,
         dica: this.perguntaAtual.dicas[indice],
-        vale: PONTOS_VENI[indice],
+        vale: this.valeVeni(indice),
         duracaoMs: MS_FASE_VENI + this.folgaPresencial()
       });
     }
@@ -2247,7 +2272,7 @@ class Sala {
     if (this.estado !== 'pergunta' || !this.perguntaAtual) return;
 
     const fase = this.dicaAtual;
-    const vale = PONTOS_VENI[fase];
+    const vale = this.valeVeni(fase);
     const agora = Date.now();
     const palpites = [];
 
@@ -3702,8 +3727,8 @@ class Sala {
             dica: this.perguntaAtual.dicas[0],
             indice: 0,
             total: DICAS_POR_RODADA,
-            vale: PONTOS_VENI[0],
-            valores: PONTOS_VENI,
+            vale: this.valeVeni(0),
+            valores: PONTOS_VENI.map((_, i) => this.valeVeni(i)),
             duracaoMs: MS_FASE_VENI + this.folgaPresencial()
           }
         : null,
@@ -3815,7 +3840,7 @@ class Sala {
       msPorLance: this.tempoDoLance(),
       maxAposta: this.ehDandoDicas() ? MAX_DICAS : MAX_APOSTA,
       // O que a rodada paga: 10 a quem entrega, 5 a cada um dos outros se nao.
-      premio: { entregou: PONTOS_LEILAO, naoEntregou: CONSOLO_LEILAO },
+      premio: { entregou: this.ehLeilaoGeral() ? this.premioDoLeilaoGeral() : PONTOS_LEILAO, naoEntregou: CONSOLO_LEILAO },
       // Leilao ao contrario: a tela precisa saber que o lance desce.
       reverso: this.ehLeilaoReverso(),
       equipes: this.leilao.equipes.map((id) => this.equipePublica(this.equipePorId(id)))
@@ -4452,7 +4477,8 @@ class Sala {
 
     const agora = Date.now();
     const ms = agora - this.inicioPergunta;
-    const pontos = this.perguntaAtual.palavras.length - s.reveladas;
+    // Na Copa e duelo: quem acerta ganha a rodada, e leva 5.
+    const pontos = this.ehDuelo() ? PONTOS_DUELO : this.perguntaAtual.palavras.length - s.reveladas;
 
     jogador.pontos += pontos;
     jogador.acertos += 1;
@@ -4991,6 +5017,12 @@ class Sala {
       ganhoAgora = antes ? bonus : pontos;
       jogador.pontos += ganhoAgora;
       this.pontosRodada.set(socketId, pontos);
+    } else if (this.ehDuelo()) {
+      // Duelo da Copa (Corrida musical, pergunta de uma resposta da Escalada):
+      // quem acerta primeiro ganha a rodada; quem acerta depois nao leva nada.
+      pontos = posicao === 1 ? PONTOS_DUELO : 0;
+      jogador.pontos += pontos;
+      this.pontosRodada.set(socketId, pontos);
     } else {
       // Modo Tempo: faixa de 5s menos quem acertou antes.
       pontos = calcularPontos(ms, this.posicaoQueConta(posicao));
@@ -5512,7 +5544,7 @@ class Sala {
 
     leilao.ditas = leilao.entregues.size;
     leilao.conseguiu = leilao.ditas >= leilao.aposta;
-    leilao.premio = leilao.conseguiu ? PONTOS_LEILAO : 0;
+    leilao.premio = leilao.conseguiu ? this.premioDoLeilaoGeral() : 0;
     leilao.consolo = leilao.conseguiu ? 0 : CONSOLO_LEILAO;
 
     const dono = this.jogadores.get(leilao.respondedor);
@@ -5583,6 +5615,8 @@ class Sala {
    * conta sai com menos de 1.
    */
   pagarPorColocacao(marcas) {
+    // Duelo da Copa (carrosseis, Escalada, O mais perto): so quem ganhou leva.
+    if (this.ehDuelo()) return this.pagarSoQuemGanhou(marcas);
     const valores = [...marcas.values()].filter((v) => v > 0);
     for (const [id, valor] of marcas) {
       if (!(valor > 0)) continue;
@@ -5628,6 +5662,25 @@ class Sala {
     this.eliminados.forEach((id, i) => marcas.set(id, i + 1));
     for (const id of this.vivos) marcas.set(id, this.eliminados.length + 1);
     this.pagarPorColocacao(marcas);
+  }
+
+  /**
+   * Duelo da Copa: so quem ficou na frente leva (5); o outro nao leva nada.
+   * Se os dois empatam na frente (no alfabetizado, as letras acabaram com os
+   * dois de pe), os dois levam.
+   */
+  pagarSoQuemGanhou(marcas) {
+    const melhor = Math.max(0, ...marcas.values());
+    if (!(melhor > 0)) return;
+    for (const [id, valor] of marcas) {
+      if (valor !== melhor) continue;
+      const jogador = this.jogadores.get(id);
+      if (!jogador) continue;
+      jogador.pontos += PONTOS_DUELO;
+      this.pontosRodada.set(id, PONTOS_DUELO);
+      const antes = this.acertos.get(id);
+      this.acertos.set(id, { ...(antes || { ms: null, bonus: 0 }), pontos: PONTOS_DUELO, posicao: 1, colocacao: true });
+    }
   }
 
   /** Leiloes: soma `pontos` na rodada de cada um em `ids`. */

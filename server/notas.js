@@ -17,14 +17,24 @@
 
 const NOTAS = [
   {
-    versao: '1.44',
-    data: '2026-12-20',
+    versao: '1.45',
+    data: '2026-12-21',
     titulo: 'Programas da TV brasileira',
     itens: [
       'Nova lista com 92 programas da televisao brasileira, como Jornal Nacional, TV Globinho, Bom Dia e Cia, Panico na TV, Topa Tudo por Dinheiro e Os Donos da Bola.',
       'Novela vale como uma resposta so: nao adianta citar uma novela por vez.',
       'Categoria nova: Televisao brasileira, com 133 perguntas sobre programas, apresentadores e bordoes. As perguntas de TV brasileira que estavam em Cinema & TV e em Brasil e nostalgia mudaram para ela.',
       'Dentro dela, Rostos da TV junta as fotos de apresentadores e comentaristas.'
+    ]
+  },
+  {
+    versao: '1.44',
+    data: '2026-12-20',
+    titulo: 'Copa: quem ganha a rodada leva 5',
+    itens: [
+      'Nas partidas da Copa, quem ganha a rodada leva 5 e o outro nao leva nada: carrosseis, Escalada, O mais perto, Pergunta secreta, 1 eh bom 2 ok 3 eh demais, Leilao Geral e Corrida musical.',
+      'So o Modo Tempo e o Qual e a musica (o das alternativas) continuam pagando pelo relogio.',
+      'Antes o carrossel dava 10 para quem sobrava e 9 para quem saia, e perder quase nao custava. Fora da Copa nada muda.'
     ]
   },
   {

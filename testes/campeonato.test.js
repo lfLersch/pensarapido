@@ -372,5 +372,121 @@ function campeonatoComHora(extra = {}) {
   sala.destruir();
 }
 
+/* ---------------- Duelo da Copa: quem ganha a rodada leva 5, o outro nada ---------------- */
+
+const { Sala: SalaDoDuelo, calcularPontos: pontosDoRelogio } = require('../server/sala.js');
+
+/** Sala de 2 com o relogio na mao do teste; `copa` liga o duelo, `porTempo` e o Tradicional. */
+function salaDeDuelo(config, { copa = true, porTempo = false } = {}) {
+  const sala = new SalaDoDuelo('DUE1', {
+    metaPontos: 9999, segundosPorPergunta: 20, limiteMusica: 30, ...config,
+    ...(copa ? { competitivo: { campeonato: 'TEST', nome: 'Teste', tipo: 'copa', partida: 'W1-1' } } : {}),
+    porTempo
+  }, () => {});
+  sala.agendado = null;
+  sala.agendar = (fn, ms) => { sala.agendado = { fn, ms }; };
+  sala.limparTemporizador = () => { sala.agendado = null; };
+  sala.entrar('a', 'Ana');
+  sala.entrar('b', 'Bia');
+  sala.iniciar();
+  for (const id of sala.jogadores.keys()) sala.imagemCarregada(id, sala.rodada);
+  if (sala.estado === 'categoria' && sala.agendado) sala.agendado.fn();
+  return sala;
+}
+const pontosDe = (sala) => ['a', 'b'].map((id) => sala.jogadores.get(id).pontos);
+
+for (const modo of ['carrossel', 'carrossel-cego']) {
+  const duelo = salaDeDuelo({ modo, categorias: ['geografia'] });
+  duelo.eliminados = ['b'];
+  duelo.vivos = new Set(['a']);
+  duelo.pagarCarrossel();
+  conferir(`duelo: ${modo} paga 5 a quem sobra e 0 a quem saiu`, pontosDe(duelo), [5, 0]);
+  duelo.destruir();
+
+  const normal = salaDeDuelo({ modo, categorias: ['geografia'] }, { copa: false });
+  normal.eliminados = ['b'];
+  normal.vivos = new Set(['a']);
+  normal.pagarCarrossel();
+  conferir(`fora da Copa: ${modo} segue 10 e 9`, pontosDe(normal), [10, 9]);
+  normal.destruir();
+}
+{
+  // Alfabetizado: as letras acabaram com os dois de pe, empate na frente.
+  const duelo = salaDeDuelo({ modo: 'carrossel', categorias: ['geografia'] });
+  duelo.eliminados = [];
+  duelo.vivos = new Set(['a', 'b']);
+  duelo.pagarCarrossel();
+  conferir('duelo: empate na frente, os dois levam 5', pontosDe(duelo), [5, 5]);
+  duelo.destruir();
+}
+{
+  const duelo = salaDeDuelo({ modo: 'leilao-geral', categorias: ['geografia'] });
+  conferir('duelo: o Leilao Geral promete 5 a quem entregar', duelo.premioDoLeilaoGeral(), 5);
+  duelo.leilao = { respondedor: 'a', entregues: new Set([1, 2]), aposta: 2 };
+  duelo.pagarLeilaoGeral();
+  conferir('duelo: entregou o lance, leva 5 e o outro nada', pontosDe(duelo), [5, 0]);
+  duelo.leilao = { respondedor: 'a', entregues: new Set([1]), aposta: 3 };
+  duelo.pagarLeilaoGeral();
+  conferir('duelo: nao entregou, o outro leva 5', pontosDe(duelo), [5, 5]);
+  duelo.destruir();
+  const normal = salaDeDuelo({ modo: 'leilao-geral', categorias: ['geografia'] }, { copa: false });
+  conferir('fora da Copa: o Leilao Geral segue pagando 10', normal.premioDoLeilaoGeral(), 10);
+  normal.destruir();
+  const tradicional = salaDeDuelo({ modo: 'leilao-geral', categorias: ['geografia'] }, { porTempo: true });
+  conferir('no Tradicional (todo mundo junto) nao e duelo', tradicional.premioDoLeilaoGeral(), 10);
+  tradicional.destruir();
+}
+{
+  const duelo = salaDeDuelo({ modo: 'corrida', categorias: ['bandeiras'] });
+  duelo.inicioPergunta = Date.now() - 7000;
+  const r = duelo.palpitar('a', duelo.perguntaAtual.resposta);
+  conferir('duelo: a Corrida musical paga 5 a quem acerta primeiro', [r.pontos, ...pontosDe(duelo)], [5, 5, 0]);
+  duelo.destruir();
+  const normal = salaDeDuelo({ modo: 'corrida', categorias: ['bandeiras'] }, { copa: false });
+  normal.inicioPergunta = Date.now() - 7000;
+  conferir('fora da Copa: a Corrida segue o relogio', normal.palpitar('a', normal.perguntaAtual.resposta).pontos, pontosDoRelogio(7000, 1));
+  normal.destruir();
+}
+{
+  // O mais perto e a Escalada pagam pela colocacao: no duelo, so quem ganhou.
+  const perto = salaDeDuelo({ modo: 'ranking', categorias: ['geografia'] });
+  perto.pagarPorColocacao(new Map([['a', 40], ['b', 39]]));
+  conferir('duelo: O mais perto paga 5 a quem chegou mais perto e 0 ao outro', pontosDe(perto), [5, 0]);
+  perto.destruir();
+
+  const escalada = salaDeDuelo({ modo: 'escalada', categorias: ['geografia'] });
+  escalada.progresso = new Map([['a', new Set([1, 2, 3])], ['b', new Set([4])]]);
+  escalada.pagarEscalada();
+  conferir('duelo: Escalada paga 5 a quem lembrou mais e 0 ao outro', pontosDe(escalada), [5, 0]);
+  escalada.destruir();
+}
+{
+  const veni = salaDeDuelo({ modo: 'veni', categorias: ['geografia'] });
+  conferir('duelo: o 1 eh bom 2 ok 3 eh demais vale 5 em qualquer dica', [0, 1, 2].map((i) => veni.valeVeni(i)), [5, 5, 5]);
+  veni.destruir();
+  const normal = salaDeDuelo({ modo: 'veni', categorias: ['geografia'] }, { copa: false });
+  conferir('fora da Copa: o 1 eh bom segue 10, 6 e 3', [0, 1, 2].map((i) => normal.valeVeni(i)), [10, 6, 3]);
+  normal.destruir();
+}
+{
+  const secreta = salaDeDuelo({ modo: 'pergunta-secreta', categorias: ['geografia'] });
+  if (!secreta.secreta) secreta.secreta = { reveladas: 1, daVez: 'a' };
+  secreta.pararVez = () => {};
+  secreta.acertoSecreto('a', secreta.jogadores.get('a'));
+  conferir('duelo: Pergunta secreta paga 5 a quem acerta', pontosDe(secreta), [5, 0]);
+  secreta.destruir();
+}
+{
+  // Os do relogio continuam normais na Copa.
+  const tempo = salaDeDuelo({ modo: 'tempo', categorias: ['geografia'] });
+  conferir('na Copa o Modo Tempo nao e duelo', tempo.ehDuelo(), false);
+  tempo.inicioPergunta = Date.now() - 7000;
+  conferir('  e segue pagando pelo relogio', tempo.palpitar('a', tempo.perguntaAtual.resposta).pontos, pontosDoRelogio(7000, 1));
+  tempo.destruir();
+  const qual = salaDeDuelo({ modo: 'qual-musica', categorias: ['ouvir'] });
+  conferir('na Copa o Qual e a musica (alternativas) nao e duelo', qual.ehDuelo(), false);
+  qual.destruir();
+}
+
 console.log(falhas ? `\n${falhas} falha(s).` : '\nTudo certo.');
 process.exit(falhas ? 1 : 0);
