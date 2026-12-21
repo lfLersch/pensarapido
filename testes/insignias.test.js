@@ -200,7 +200,8 @@ insignias.pronto.then(() => {
   }
   conferir('veni disputa a do modo', modoDe('veni'), 'modo-veni');
   conferir('escalada disputa', temCategoria(modoDe('escalada')), true);
-  for (const m of ['corrida', 'qual-musica', 'leilao-geral', 'cante']) {
+  conferir('corrida disputa pelo estilo da musica', String(modoDe('corrida')).startsWith('estilo-'), true);
+  for (const m of ['qual-musica', 'leilao-geral', 'cante']) {
     conferir(`${m} nao disputa`, modoDe(m), null);
   }
 
@@ -214,6 +215,16 @@ insignias.pronto.then(() => {
   conferir('secreta: errou na vez, acertou, nao teve a vez',
     ['a', 'b', 'c'].map((id) => sec.marcaNaDisputa(id) && sec.marcaNaDisputa(id).marca), [0, 1, null]);
   sec.limparTemporizador();
+
+  // Excecao: estes nicknames podem ter insignia sem a conta do Google.
+  historico('cliente-eop-0009', 'ÉOPELAS', 10, 12, 'games');
+  conferir('sem conta e fora da excecao: nao pode', insignias.podeTer('cliente-dan-0004'), false);
+  insignias.revisar();
+  conferir('ÉOPELAS sem conta, mas na excecao: pode', insignias.podeTer('cliente-eop-0009'), true);
+  conferir('  e parado 15 dias, nao pode', insignias.podeTer('cliente-eop-0009', Date.now() + 15 * 24 * 60 * 60 * 1000), false);
+  // A devolucao nao mexe em quem recebeu a insignia depois do corte.
+  insignias.devolverInsignias();
+  conferir('devolucao: dono recente fica', dono(), 'Ana');
 
   // Musica: uma insignia por estilo, no lugar da de "Ouvir musicas".
   const ids = insignias.quadro().map((c) => c.categoria);

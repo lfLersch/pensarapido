@@ -6244,11 +6244,11 @@ class Sala {
    * errou, e contar como erro puxaria a nota para baixo sem motivo.
    */
   rodadaMedeTodos() {
-    // Musicais (Corrida e Qual e a musica) ficam fora da nota por enquanto:
-    // no Qual e a musica um clique com quatro opcoes acerta no chute.
+    // A Corrida musical mede como o Modo Tempo (todo mundo responde ate o
+    // fim). No Qual e a musica um clique com quatro opcoes acerta no chute.
     // Pergunta secreta: responde um por vez, cada um com um pedaco da pergunta.
     return !this.ehLeilao() && !this.ehRanking() && !this.ehCarrossel() && !this.ehVeni()
-      && !this.ehMusical() && !this.ehSecreta() && !this.ehAlternativas();
+      && !this.ehQualMusica() && !this.ehSecreta() && !this.ehAlternativas();
   }
 
   /**
@@ -6259,7 +6259,8 @@ class Sala {
    */
   categoriaDaDisputa(pergunta) {
     if (!pergunta || pergunta.isca) return null;
-    if (this.modo === 'tempo') return this.categoriaMedida(pergunta);
+    // Corrida musical: como o Modo Tempo, pelo estilo da musica.
+    if (this.modo === 'tempo' || this.ehCorrida()) return this.categoriaMedida(pergunta);
     // Escalada: a primeira rodada e uma pergunta comum; as outras, uma lista com assunto.
     if (this.modo === 'escalada') return pergunta.categoriaInsignia || this.categoriaMedida(pergunta);
     if (this.ehCarrossel() || this.ehRanking() || this.ehSecreta()) return pergunta.categoriaInsignia || null;

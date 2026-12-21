@@ -333,6 +333,22 @@ function ehConta(chave) {
   return Boolean(chave) && chaveDe(chave).startsWith('g:');
 }
 
+/**
+ * A chave do perfil com este nickname (sem diferenca de maiusculas): se houver
+ * mais de um, o que jogou mais rodadas. null se nenhum.
+ */
+function chavePorNickname(nickname) {
+  const alvo = String(nickname || '').trim().toLowerCase();
+  if (!alvo) return null;
+  let melhor = null;
+  for (const [chave, p] of perfis) {
+    if (String(p.nickname || '').trim().toLowerCase() !== alvo) continue;
+    const rodadas = (p.geral && p.geral.rodadas) || 0;
+    if (!melhor || rodadas > melhor.rodadas) melhor = { chave, rodadas };
+  }
+  return melhor ? melhor.chave : null;
+}
+
 /** A última vez (ms) que o perfil desta chave jogou; 0 se nunca. */
 function ultimaVezDe(chave) {
   const p = chave ? perfis.get(chaveDe(chave)) : null;
@@ -814,5 +830,5 @@ module.exports = {
   anotarRodada, fimDePartida, darMedalha, verPerfil, melhores, salvar, pronto, entrarComConta, sairDaConta, ehDono,
   CONQUISTAS, MS_RELAMPAGO, MS_GATILHO, MS_ULTIMO_SEGUNDO, DIF_MUITO_DIFICIL, horaDeBrasilia,
   chanceDeAcerto, novaNota, NOTA_INICIAL, ESCALA_NOTA, RODADAS_PARA_NOTA, MAX_HISTORICO,
-  notaEfetiva, notaEfetivaDe, normalizarPerfil, chaveDe, ehConta, ultimaVezDe, fichasDaCategoria
+  notaEfetiva, notaEfetivaDe, normalizarPerfil, chaveDe, ehConta, ultimaVezDe, chavePorNickname, fichasDaCategoria
 };

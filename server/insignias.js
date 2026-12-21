@@ -92,8 +92,60 @@ const aproveitamento = (f) => (f.rodadas ? f.acertos / f.rodadas : 0);
 const porcento = (f) => Math.round(1000 * aproveitamento(f)) / 10;
 
 /** Pode ter insignia: conta do Google e jogou nos ultimos DIAS_SEM_JOGAR dias. */
+/*
+ * Excecao, a pedido do dono do jogo: estes jogadores podem ter insignia sem a
+ * conta do Google (os 14 dias sem jogar valem para eles tambem). O perfil e
+ * achado pelo nickname quando o servidor sobe: o de mais rodadas com ele.
+ */
+const EXCECOES_GOOGLE = ['ÉOPELAS', 'Sergio mergen'];
+
+/*
+ * As insignias que eles tinham antes da regra do Google, devolvidas uma vez:
+ * so se a categoria ainda estiver com quem a recebeu antes de
+ * `DEVOLVER_SE_ANTES_DE` (quem tomou depois disso, tomou jogando, e fica).
+ */
+const DEVOLVER = [
+  { nickname: 'Sergio mergen', categorias: ['musica', 'cinema'] },
+  { nickname: 'ÉOPELAS', categorias: ['games', 'marcas'] }
+];
+const DEVOLVER_SE_ANTES_DE = Date.parse('2026-12-21T15:30:00Z');
+
+/** As chaves dos perfis da excecao, achadas pelo nickname. */
+const excecoes = new Set();
+
+function acharExcecoes() {
+  excecoes.clear();
+  for (const nickname of EXCECOES_GOOGLE) {
+    const chave = perfis.chavePorNickname(nickname);
+    if (chave) excecoes.add(perfis.chaveDe(chave));
+  }
+}
+
+/** Devolve as insignias de DEVOLVER. Devolve quantas voltaram. */
+function devolverInsignias() {
+  let voltaram = 0;
+  for (const { nickname, categorias } of DEVOLVER) {
+    const chave = perfis.chavePorNickname(nickname);
+    if (!chave) continue;
+    for (const categoria of categorias) {
+      const atual = donos.get(categoria);
+      if (atual && (mesmaPessoa(chave, atual.chave) || atual.desde >= DEVOLVER_SE_ANTES_DE)) continue;
+      donos.set(categoria, {
+        chave: perfis.chaveDe(chave), nickname,
+        desde: Date.now(), trocas: atual ? atual.trocas + 1 : 0
+      });
+      marcar(categoria);
+      voltaram += 1;
+      console.log(`Insignia de ${categoria} devolvida para ${nickname}.`);
+    }
+  }
+  return voltaram;
+}
+
 function podeTer(chave, agora = Date.now()) {
-  return perfis.ehConta(chave) && agora - perfis.ultimaVezDe(chave) <= MS_SEM_JOGAR;
+  if (!chave) return false;
+  const temConta = perfis.ehConta(chave) || excecoes.has(perfis.chaveDe(chave));
+  return temConta && agora - perfis.ultimaVezDe(chave) <= MS_SEM_JOGAR;
 }
 
 /* ------------------------------ Persistencia ------------------------------ */
@@ -251,6 +303,7 @@ function revogarSePreciso(categoria, agora = Date.now()) {
  */
 function revisar(agora = Date.now()) {
   if (!lidos) return [];
+  acharExcecoes();
   const tiradas = [];
   for (const categoria of [...donos.keys()]) {
     const dono = revogarSePreciso(categoria, agora);
@@ -424,6 +477,8 @@ function revisarEContar() {
 
 const pronto = Promise.all([carregar(), perfis.pronto]).then(() => {
   if (!lidos) return;
+  acharExcecoes();
+  devolverInsignias();
   revisarEContar();
   const novas = semear();
   if (novas) console.log(`Insignias de largada: ${novas} categoria(s) ganharam dono.`);
@@ -432,5 +487,5 @@ const pronto = Promise.all([carregar(), perfis.pronto]).then(() => {
 process.on('exit', () => { if (pendente && !banco.ativo()) gravarArquivo(); });
 
 module.exports = {
-  MIN_RODADAS, DIAS_SEM_JOGAR, CATEGORIA_VENI, CATEGORIAS, podeTer, derrotadosDoCliente, revisar, disputar, semear, melhoresDaCategoria, doCliente, verDoCliente, quadro, salvar, pronto, esquecer
+  MIN_RODADAS, DIAS_SEM_JOGAR, EXCECOES_GOOGLE, devolverInsignias, CATEGORIA_VENI, CATEGORIAS, podeTer, derrotadosDoCliente, revisar, disputar, semear, melhoresDaCategoria, doCliente, verDoCliente, quadro, salvar, pronto, esquecer
 };
