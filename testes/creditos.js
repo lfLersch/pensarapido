@@ -36,7 +36,8 @@ function arquivoDe(url) {
   const i = partes.indexOf('thumb');
   // Em URL de thumb o nome vem antes do "500px-..."; senao e o ultimo pedaco.
   const bruto = i >= 0 ? partes[i + 3] : partes[partes.length - 1];
-  return decodeURIComponent(bruto);
+  // Pagina do arquivo (.../wiki/File:Nome.jpg) traz o prefixo File:.
+  return decodeURIComponent(bruto).replace(/^File:/, '');
 }
 
 function semTags(valor) {
@@ -85,8 +86,10 @@ function escapar(t) {
     for (const q of QUESTOES[categoria.id] || []) {
       if (!q.imagem) continue;
       if (q.imagem.includes('flagcdn.com')) { deFlagcdn++; continue; }
-      if (!q.imagem.startsWith('http')) { locais++; continue; }
-      const arquivo = arquivoDe(q.imagem);
+      // Foto local copiada do Commons traz o endereco da pagina em "fonte".
+      const origem = q.imagem.startsWith('http') ? q.imagem : q.fonte;
+      if (!origem) { locais++; continue; }
+      const arquivo = arquivoDe(origem);
       if (!arquivo) continue;
       if (!usados.has(arquivo)) usados.set(arquivo, new Set());
       usados.get(arquivo).add(categoria.nome);
