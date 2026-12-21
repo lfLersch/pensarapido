@@ -17,6 +17,16 @@
 
 const NOTAS = [
   {
+    versao: '1.46',
+    data: '2026-12-21',
+    titulo: 'Categoria nova: Complete a frase',
+    itens: [
+      'A frase aparece com um tracinho no lugar da palavra que falta, e voce digita so a palavra: "Pau que nasce torto nunca se ----" e Endireita.',
+      'Sao 103 ditados e frases populares, de "Agua mole em pedra dura" a "E bom porque e ruim; seria melhor se fosse pior", e 52 expressoes do dia a dia, como "Enfiar o pe na jaca" e "Chorar as pitangas".',
+      'Na sala da para escolher as duas partes juntas ou so uma delas: Ditados populares ou Expressoes.'
+    ]
+  },
+  {
     versao: '1.45',
     data: '2026-12-21',
     titulo: 'Gente da CazeTV, do ge TV e do YouTube',

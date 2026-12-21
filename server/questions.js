@@ -64,6 +64,11 @@ const CATEGORIAS = [
       { id: 'novelas', nome: 'Novelas', icone: '💃' },
       { id: 'emojis', nome: 'Emojis', icone: '😀' }
     ] },
+  { id: 'complete', nome: 'Complete a frase', icone: '✍️', cor: '#7c3aed',
+    subs: [
+      { id: 'ditados', nome: 'Ditados populares', icone: '👵' },
+      { id: 'expressoes', nome: 'Expressoes', icone: '🗣️' }
+    ] },
   { id: 'frases', nome: 'Quem disse?', icone: '💬', cor: '#0ea5e9',
     subs: [
       { id: 'filmes', nome: 'Filmes', icone: '🎬' },
@@ -6866,6 +6871,13 @@ for (const [categoria, novas] of Object.entries(require('./questoes-novas').QUES
 // que so existe la nasce aqui, vazia.
 for (const [categoria, novas] of Object.entries(require('./questoes-temas').QUESTOES_TEMAS)) {
   if (!CATEGORIAS.some((c) => c.id === categoria)) throw new Error(`questoes-temas: categoria desconhecida "${categoria}"`);
+  (QUESTOES[categoria] = QUESTOES[categoria] || []).push(...novas);
+}
+
+// Complete a frase: ditados e expressoes com a palavra que falta trocada por
+// "----" (ver questoes-complete.js).
+for (const [categoria, novas] of Object.entries(require('./questoes-complete').QUESTOES_COMPLETE)) {
+  if (!CATEGORIAS.some((c) => c.id === categoria)) throw new Error(`questoes-complete: categoria desconhecida "${categoria}"`);
   (QUESTOES[categoria] = QUESTOES[categoria] || []).push(...novas);
 }
 
