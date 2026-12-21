@@ -73,6 +73,7 @@ const TEMAS_DA_CATEGORIA = {
   rap: ['musica'],
   cinema: ['cinema', 'filmes'],
   frases: ['cinema', 'filmes'],
+  complete: [],
   herois: ['cinema', 'filmes'],
   reality: ['mainstream'],
   internet: ['mainstream'],

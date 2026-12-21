@@ -17,7 +17,7 @@
 
 const NOTAS = [
   {
-    versao: '1.46',
+    versao: '1.47',
     data: '2026-12-21',
     titulo: 'Programas da TV brasileira e Kings League',
     itens: [
@@ -27,6 +27,16 @@ const NOTAS = [
       'Dentro dela, Rostos da TV junta as fotos de apresentadores e comentaristas.',
       'O 1 eh bom 2 ok 3 eh demais ganhou mais 50 palavras, como Ampulheta, Brigadeiro, Camaleao e Bumerangue.',
       'Categoria nova: Kings League, so de fotos. Adivinhe o time pelo escudo (com o nome borrado) e o presidente pela foto, e diga de que time ele e.'
+    ]
+  },
+  {
+    versao: '1.46',
+    data: '2026-12-21',
+    titulo: 'Categoria nova: Complete a frase',
+    itens: [
+      'A frase aparece com um tracinho no lugar da palavra que falta, e voce digita so a palavra: "Pau que nasce torto nunca se ----" e Endireita.',
+      'Sao 103 ditados e frases populares, de "Agua mole em pedra dura" a "E bom porque e ruim; seria melhor se fosse pior", e 52 expressoes do dia a dia, como "Enfiar o pe na jaca" e "Chorar as pitangas".',
+      'Na sala da para escolher as duas partes juntas ou so uma delas: Ditados populares ou Expressoes.'
     ]
   },
   {
