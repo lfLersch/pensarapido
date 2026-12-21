@@ -17,6 +17,16 @@
 
 const NOTAS = [
   {
+    versao: '1.44',
+    data: '2026-12-20',
+    titulo: 'Copa: quem ganha a rodada leva 5',
+    itens: [
+      'Nas partidas da Copa, quem ganha a rodada leva 5 e o outro nao leva nada: carrosseis, Escalada, O mais perto, Pergunta secreta, 1 eh bom 2 ok 3 eh demais, Leilao Geral e Corrida musical.',
+      'So o Modo Tempo e o Qual e a musica (o das alternativas) continuam pagando pelo relogio.',
+      'Antes o carrossel dava 10 para quem sobrava e 9 para quem saia, e perder quase nao custava. Fora da Copa nada muda.'
+    ]
+  },
+  {
     versao: '1.43',
     data: '2026-12-20',
     titulo: 'Assistir as partidas, placar ao vivo e mais bans',
