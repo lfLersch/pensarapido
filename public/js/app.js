@@ -722,6 +722,7 @@ function noSvg(tag, atributos = {}, pai = null) {
 
 function categoriaDe(id) {
   return (estado.config?.categorias || []).find((c) => c.id === id)
+    || (estado.config?.estilos || []).find((c) => c.id === id)
     || { id, nome: id, icone: '❓', cor: 'var(--primaria)' };
 }
 

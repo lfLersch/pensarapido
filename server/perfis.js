@@ -528,7 +528,9 @@ function anotarRodada(cliente, nickname, r) {
     if (r.soEle) contar(p, 'soEu');
     if (r.primeiro) p.primeiros += 1;
     if (Number.isFinite(r.dificuldade) && r.dificuldade >= DIF_MUITO_DIFICIL) p.dificeis += 1;
-    if (r.categoria && !p.categorias.includes(r.categoria)) p.categorias.push(r.categoria);
+    // Estilo de musica conta como "Ouvir musicas" para o Sabe-tudo.
+    const geral = r.categoria && r.categoria.startsWith('estilo-') ? 'ouvir' : r.categoria;
+    if (geral && !p.categorias.includes(geral)) p.categorias.push(geral);
   }
   p.maiorSequencia = Math.max(p.maiorSequencia, r.sequencia || 0);
   if (r.medeCategoria && r.categoria && Number.isFinite(r.dificuldade)) {

@@ -10,7 +10,7 @@ const usos = require('./usos');
 const perfis = require('./perfis');
 const insignias = require('./insignias');
 const registro = require('./registro');
-const { musicaDe } = require('./musicas');
+const { musicaDe, categoriaDoEstilo, ehEstilo } = require('./musicas');
 const { COISAS } = require('./coisas');
 const { SECRETAS } = require('./secretas');
 const { TOPS } = require('./tops');
@@ -3045,7 +3045,9 @@ class Sala {
       saga: bruta.saga ? [].concat(bruta.saga) : null,
       necessarias: 1,
       fixo: true,
-      categoria: CATEGORIAS.find((c) => c.id === bruta.categoria),
+      // Musica mostra o estilo dela (Sertanejo, Funk...) no lugar de "Ouvir musicas".
+      categoria: (bruta.categoria === 'ouvir' && categoriaDoEstilo(bruta.audio))
+        || CATEGORIAS.find((c) => c.id === bruta.categoria),
       difBase,
       dificuldade: dificuldade.dificuldadeDe(id, difBase)
     };
@@ -6185,9 +6187,13 @@ class Sala {
     return segundo;
   }
 
-  /** A categoria de verdade da pergunta (a Escalada tem uma de mentira, so para a tela). */
+  /**
+   * A categoria de verdade da pergunta (a Escalada tem uma de mentira, so para
+   * a tela). Musica conta pelo estilo dela: cada estilo tem nota e insignia.
+   */
   categoriaMedida(pergunta) {
-    return pergunta && !pergunta.isca && pergunta.categoria && CATEGORIAS.some((c) => c.id === pergunta.categoria.id)
+    return pergunta && !pergunta.isca && pergunta.categoria
+      && (CATEGORIAS.some((c) => c.id === pergunta.categoria.id) || ehEstilo(pergunta.categoria.id))
       ? pergunta.categoria.id
       : null;
   }

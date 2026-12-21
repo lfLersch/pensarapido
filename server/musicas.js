@@ -680,4 +680,27 @@ function musicaDe(url) {
   return (nome && MUSICAS[nome[1]]) || null;
 }
 
-module.exports = { MUSICAS, ESTILOS, musicaDe };
+/**
+ * Cada estilo vira uma categoria de mentira para a pergunta de musica: a
+ * tela mostra o estilo em vez de "Ouvir musicas", e cada um tem a sua
+ * insignia. Nao entram na lista de categorias da sala: quem escolhe e o
+ * "Ouvir musicas" (ou os modos musicais).
+ */
+const ICONES_ESTILO = {
+  pop: '🎤', rock: '🎸', hiphop: '🎧', sertanejo: '🤠', funk: '🔊',
+  rap: '🎙️', nacional: '🇧🇷', pagode: '🥁', forro: '🪗', gaucha: '🧉'
+};
+const PREFIXO_ESTILO = 'estilo-';
+const CATEGORIAS_ESTILO = Object.entries(ESTILOS).map(([id, nome]) => ({
+  id: PREFIXO_ESTILO + id, nome, icone: ICONES_ESTILO[id] || '🎵', cor: '#f43f5e', estilo: true
+}));
+
+/** A categoria do estilo da musica desta pergunta (pelo audio), ou null. */
+function categoriaDoEstilo(audio) {
+  const musica = musicaDe(audio);
+  return (musica && CATEGORIAS_ESTILO.find((c) => c.id === PREFIXO_ESTILO + musica.estilo)) || null;
+}
+
+const ehEstilo = (id) => typeof id === 'string' && id.startsWith(PREFIXO_ESTILO);
+
+module.exports = { MUSICAS, ESTILOS, musicaDe, CATEGORIAS_ESTILO, categoriaDoEstilo, ehEstilo };

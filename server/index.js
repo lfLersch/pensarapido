@@ -28,6 +28,7 @@ const banco = require('./banco');
 const { origemDe } = require('./origem');
 const { Campeonato, validarCriacao } = require('./campeonato');
 const { NOTAS, VERSAO } = require('./notas');
+const { CATEGORIAS_ESTILO } = require('./musicas');
 
 const PORTA = process.env.PORT || 3000;
 const SEGUNDOS_PERMITIDOS = [15, 20, 30, 45];
@@ -77,6 +78,8 @@ app.get('/api/qr', async (req, res) => {
 app.get('/api/config', (_req, res) => {
   res.json({
     categorias: CATEGORIAS,
+    // Os estilos de musica: a categoria que a pergunta de musica mostra, com nota e insignia proprias.
+    estilos: CATEGORIAS_ESTILO,
     modos: MODOS,
     // Modo Tempo (e as rodadas dele na Bagunca): escrever ou clicar numa alternativa.
     formasResposta: FORMAS_RESPOSTA,

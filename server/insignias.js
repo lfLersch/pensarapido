@@ -38,7 +38,11 @@ const fs = require('fs');
 const path = require('path');
 const banco = require('./banco');
 const perfis = require('./perfis');
-const { CATEGORIAS } = require('./questions');
+const { CATEGORIAS: TODAS } = require('./questions');
+const { CATEGORIAS_ESTILO } = require('./musicas');
+
+// As musicas tem uma insignia por estilo, no lugar da de "Ouvir musicas".
+const CATEGORIAS = [...TODAS.filter((c) => c.id !== 'ouvir'), ...CATEGORIAS_ESTILO];
 
 const ARQUIVO = process.env.INSIGNIAS_ARQUIVO || path.join(__dirname, 'dados', 'insignias.json');
 const SALVAR_APOS = 5000;

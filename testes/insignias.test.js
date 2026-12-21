@@ -155,6 +155,11 @@ insignias.pronto.then(() => {
   insignias.salvar();
   conferir('arquivo com os donos de agora', Object.keys(JSON.parse(require('fs').readFileSync(process.env.INSIGNIAS_ARQUIVO, 'utf8'))).sort(), ['cinema', 'geografia']);
 
+  // Musica: uma insignia por estilo, no lugar da de "Ouvir musicas".
+  const ids = insignias.quadro().map((c) => c.categoria);
+  conferir('quadro tem os estilos de musica', ['estilo-pop', 'estilo-sertanejo', 'estilo-funk'].every((id) => ids.includes(id)), true);
+  conferir('quadro sem "Ouvir musicas"', ids.includes('ouvir'), false);
+
   for (const f of [process.env.PERFIS_ARQUIVO, process.env.INSIGNIAS_ARQUIVO]) {
     try { require('fs').unlinkSync(f); } catch { /* ja foi */ }
   }
