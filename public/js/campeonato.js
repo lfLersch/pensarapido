@@ -21,22 +21,28 @@ const campLembrado = {
 const METAS_CAMP = [60, 90, 120, 150, 200];
 const SEGUNDOS_CAMP = [15, 20, 30];
 const TEMAS_CAMP = [
-  { id: 'natal', nome: '🎄 Natal' },
-  { id: 'classico', nome: '🏆 Classico' }
+  { id: 'verao', icone: '☀️', nome: 'Solstício de verão', campeao: 'Campeao do Solstício de verão' },
+  { id: 'natal', icone: '🎄', nome: 'Natal', campeao: 'Campeao de Natal' },
+  { id: 'classico', icone: '🏆', nome: 'Classico', campeao: 'Campeao' }
 ];
+const temaDoCamp = (id) => TEMAS_CAMP.find((t) => t.id === id) || TEMAS_CAMP.find((t) => t.id === 'classico');
+/** O tema que ja vem marcado: no solsticio (21/12) o de verao, no resto de dezembro o de Natal. */
+function temaDoDia(hoje = new Date()) {
+  if (hoje.getMonth() !== 11) return 'classico';
+  return hoje.getDate() === 21 ? 'verao' : 'natal';
+}
 const NOMES_POSICAO = { 1: 'ouro', 2: 'prata', 3: 'bronze' };
 const INTERVALOS_CAMP = [1, 2, 3, 5, 10];
 /** A taca e a medalha de cada tema (as imagens moram em /img/copa). */
-const imagemDaTaca = (tema) => `/img/copa/taca-${tema === 'natal' ? 'natal' : 'classica'}.svg`;
-const imagemDaMedalha = (tema, posicao) => `/img/copa/medalha-${tema === 'natal' ? 'natal' : 'classica'}-${posicao}.svg`;
-const iconeDoTema = (c) => (c.tipo !== 'copa' ? '👥' : c.tema === 'natal' ? '🎄' : '🏆');
+const imagemDaTaca = (tema) => `/img/copa/taca-${arteDoTema(tema)}.svg`;
+const imagemDaMedalha = (tema, posicao) => `/img/copa/medalha-${arteDoTema(tema)}-${posicao}.svg`;
+const iconeDoTema = (c) => (c.tipo !== 'copa' ? '👥' : temaDoCamp(c.tema).icone);
 
 const comp = {
   tipo: 'copa',
   meta: 90,
   segundos: 20,
-  // Em dezembro a copa ja nasce de Natal.
-  tema: new Date().getMonth() === 11 ? 'natal' : 'classico',
+  tema: temaDoDia(),
   valendo: true,
   intervalo: 1,
   // O relogio da barra da fase (intervalo ou hora marcada).
@@ -114,7 +120,7 @@ montarPilulasCamp($('camp-metas'), METAS_CAMP, (n) => `${n} pts`, comp.meta, (n)
 montarPilulasCamp($('camp-segundos'), SEGUNDOS_CAMP, (n) => `${n}s`, comp.segundos, (n) => { comp.segundos = n; });
 montarPilulasCamp($('camp-valendo'), [true, false], (v) => (v ? '🏅 Valendo' : '🧪 Teste'), comp.valendo, (v) => { comp.valendo = v; });
 montarPilulasCamp($('camp-intervalos'), INTERVALOS_CAMP, (n) => `${n} min`, comp.intervalo, (n) => { comp.intervalo = n; });
-montarPilulasCamp($('camp-temas'), TEMAS_CAMP.map((t) => t.id), (id) => TEMAS_CAMP.find((t) => t.id === id).nome,
+montarPilulasCamp($('camp-temas'), TEMAS_CAMP.map((t) => t.id), (id) => `${temaDoCamp(id).icone} ${temaDoCamp(id).nome}`,
   comp.tema, (id) => { comp.tema = id; });
 document.querySelectorAll('#camp-tipos .modo').forEach((botao) => {
   botao.addEventListener('click', () => {
@@ -450,7 +456,7 @@ function renderizarCampeonato() {
   const c = estado.campeonato;
   if (!c) return;
   $('camp-titulo').textContent = `${iconeDoTema(c)} ${c.nome}`;
-  $('tela-campeonato').classList.toggle('camp--natal', c.tema === 'natal');
+  for (const t of TEMAS_CAMP) $('tela-campeonato').classList.toggle(`camp--${t.id}`, c.tema === t.id);
   $('camp-sub').textContent = [
     c.tipo === 'copa' ? 'Copa' : 'Tradicional',
     c.valendo ? 'valendo' : '🧪 de teste',
@@ -618,17 +624,17 @@ function desenharPodio(c) {
   const linhas = c.estado === 'fim' ? (c.classificacao || []).slice(0, NO_PODIO) : [];
   caixa.hidden = !linhas.length;
   if (!linhas.length) return;
-  caixa.classList.toggle('camp-podio--natal', c.tema === 'natal');
+  for (const t of TEMAS_CAMP) caixa.classList.toggle(`camp-podio--${t.id}`, c.tema === t.id);
 
   const campeoes = linhas.filter((l) => l.posicao === 1).map((l) => participanteCamp(l.id)).filter(Boolean);
   // O de teste nao tem taca nem medalha: so o podio.
   $('camp-podio-taca').hidden = !c.valendo;
   if (c.valendo) {
     $('camp-podio-taca').src = imagemDaTaca(c.tema);
-    $('camp-podio-taca').alt = c.tema === 'natal' ? 'Taca de Natal' : 'Taca';
+    $('camp-podio-taca').alt = `Taca: ${temaDoCamp(c.tema).nome}`;
   }
   $('camp-podio-rotulo').textContent = !c.valendo ? 'Venceu o teste'
-    : campeoes.length > 1 ? 'Campeoes' : (c.tema === 'natal' ? 'Campeao de Natal' : 'Campeao');
+    : campeoes.length > 1 ? 'Campeoes' : temaDoCamp(c.tema).campeao;
   $('camp-podio-campeao').innerHTML = campeoes.map((p) => `
     <span class="camp-podio__quem"><span class="camp-podio__icone">${p.avatar || '👤'}</span>${escapar(p.nickname)}</span>`).join('');
 

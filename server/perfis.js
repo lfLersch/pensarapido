@@ -21,6 +21,7 @@
 const fs = require('fs');
 const path = require('path');
 const banco = require('./banco');
+const { temaValido } = require('./temas');
 const { NIVEIS, chanceDeAcerto, ESCALA_NOTA } = require('./dificuldade');
 
 // Os testes apontam para um arquivo temporario, para nao sujar os perfis de verdade.
@@ -622,7 +623,7 @@ function darMedalha(cliente, nickname, medalha) {
     campeonato: String(medalha.campeonato || ''),
     nome: String(medalha.nome || '').slice(0, 60),
     tipo: medalha.tipo === 'tradicional' ? 'tradicional' : 'copa',
-    tema: medalha.tema === 'natal' ? 'natal' : 'classico',
+    tema: temaValido(medalha.tema),
     posicao: Math.max(1, Math.min(3, Number(medalha.posicao) || 3)),
     inscritos: Number(medalha.inscritos) || 0,
     quando: Number(medalha.quando) || Date.now()

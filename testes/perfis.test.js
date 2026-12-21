@@ -91,6 +91,8 @@ conferir('perfil desconhecido vem zerado', perfis.verPerfil('ninguem-000').parti
   const lista = perfis.verPerfil('cliente-bia-0002').medalhas;
   conferir('perfil mostra as medalhas, a mais nova primeiro', lista.map((m) => [m.nome, m.posicao, m.tema]),
     [['Copa de sexta', 3, 'classico'], ['Copa Pensinha de Natal', 1, 'natal']]);
+  perfis.darMedalha('cliente-bia-0002', 'Bia', { ...medalha, campeonato: 'SOLV', nome: 'Copa de verao', tema: 'verao', posicao: 2, quando: 1766400000000 });
+  conferir('a medalha do Solsticio guarda o tema dela', perfis.verPerfil('cliente-bia-0002').medalhas[0].tema, 'verao');
   conferir('sem carteirinha nao ha medalha', perfis.darMedalha('', 'X', medalha), null);
 }
 

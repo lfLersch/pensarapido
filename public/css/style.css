@@ -4441,7 +4441,43 @@ textarea.est-campo { display: block; }
   background: repeating-linear-gradient(-45deg, #dc2626 0 12px, #fff 12px 20px, #16a34a 20px 32px, #fff 32px 40px);
   opacity: 0.85;
 }
-.camp-podio > *:not(.camp-podio__neve) { position: relative; }
+.camp-podio > *:not(.camp-podio__neve):not(.camp-podio__sol) { position: relative; }
+
+/* Solsticio de verao: ceu de fim de tarde, os raios girando atras da taca e o mar embaixo. */
+.camp-podio--verao {
+  border-color: rgba(251, 146, 60, 0.55);
+  padding-bottom: 44px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='34' viewBox='0 0 160 34'%3E%3Cpath d='M0 12Q20 0 40 12T80 12T120 12T160 12V34H0Z' fill='%2322d3ee' fill-opacity='.35'/%3E%3Cpath d='M0 21Q20 11 40 21T80 21T120 21T160 21V34H0Z' fill='%230891b2' fill-opacity='.75'/%3E%3C/svg%3E") repeat-x bottom left / 160px 34px,
+    radial-gradient(ellipse at 50% 12%, rgba(253, 186, 116, 0.42), transparent 58%),
+    linear-gradient(180deg, #5b2145 0%, #7a2f3f 42%, #4a2450 74%, #12314f 100%);
+}
+/* Faixa de guarda-sol em cima. */
+.camp-podio--verao::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 7px;
+  background: repeating-linear-gradient(90deg, #f97316 0 18px, #fff7ed 18px 36px, #06b6d4 36px 54px, #fff7ed 54px 72px);
+  opacity: 0.9;
+}
+.camp-podio__sol { display: none; }
+.camp-podio--verao .camp-podio__sol {
+  display: block;
+  position: absolute;
+  top: -310px;
+  left: 50%;
+  width: 760px;
+  height: 760px;
+  margin-left: -380px;
+  pointer-events: none;
+  background: repeating-conic-gradient(rgba(253, 224, 71, 0.2) 0 9deg, transparent 9deg 24deg);
+  -webkit-mask-image: radial-gradient(circle, #000 12%, transparent 66%);
+  mask-image: radial-gradient(circle, #000 12%, transparent 66%);
+  animation: solGira 90s linear infinite;
+}
+@keyframes solGira { to { transform: rotate(360deg); } }
+.camp-podio--verao .camp-podio__nota { color: #ffedd5; }
 
 /* Neve caindo: tres camadas de pontinhos, cada uma num ritmo. */
 .camp-podio__neve { display: none; }
@@ -4575,7 +4611,13 @@ textarea.est-campo { display: block; }
 .camp-degrau--eu .camp-degrau__nome { color: var(--primaria-2); }
 .camp-podio__nota { margin: 14px 0 0; font-size: 13px; color: var(--texto-suave); }
 
-/* Natal tambem no titulo da tela do campeonato. */
+/* O tema tambem no titulo da tela do campeonato. */
+.camp--verao #camp-titulo {
+  background: linear-gradient(90deg, #fde047, #fb923c 45%, #67e8f9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 .camp--natal #camp-titulo {
   background: linear-gradient(90deg, #fca5a5, #fff 50%, #86efac);
   -webkit-background-clip: text;
@@ -4595,7 +4637,7 @@ textarea.est-campo { display: block; }
   .camp-degrau--3 .camp-degrau__bloco { height: 46px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .camp-podio__neve, .camp-podio__taca, .camp-degrau { animation: none; }
+  .camp-podio--natal .camp-podio__neve, .camp-podio--verao .camp-podio__sol, .camp-podio__taca, .camp-degrau { animation: none; }
 }
 
 /* ---------- Medalhas no perfil ---------- */
@@ -4623,6 +4665,12 @@ textarea.est-campo { display: block; }
   background:
     radial-gradient(ellipse at 0% 100%, rgba(22, 163, 74, 0.16), transparent 60%),
     radial-gradient(ellipse at 100% 100%, rgba(220, 38, 38, 0.16), transparent 60%),
+    var(--superficie);
+}
+.perfil-medalha--verao {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(251, 146, 60, 0.2), transparent 62%),
+    radial-gradient(ellipse at 50% 100%, rgba(6, 182, 212, 0.18), transparent 60%),
     var(--superficie);
 }
 .perfil-medalha__img { width: 58px; height: auto; margin-bottom: 4px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35)); }

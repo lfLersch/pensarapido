@@ -17,6 +17,15 @@
 
 const NOTAS = [
   {
+    versao: '1.47',
+    data: '2026-12-21',
+    titulo: 'Copa do Solstício de verão',
+    itens: [
+      'Os campeonatos ganharam o tema Solstício de verão: taca com o sol a pino, medalhas de ouro, prata e bronze em forma de sol e um podio de fim de tarde na praia.',
+      'Quem ficar do 1o ao 3o lugar numa copa valendo leva a medalha de verao para o perfil.'
+    ]
+  },
+  {
     versao: '1.46',
     data: '2026-12-21',
     titulo: 'Categoria nova: Complete a frase',

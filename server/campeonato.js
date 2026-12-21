@@ -20,11 +20,9 @@
  */
 
 const { CATEGORIAS } = require('./questions');
+const { TEMAS, TEMA_PADRAO, temaValido } = require('./temas');
 const { MODOS, MODOS_SORTEAVEIS, PERGUNTAS_ATE_SORTEIO_PADRAO, AVATARES } = require('./sala');
 
-// O visual do fim: a taca, as medalhas do perfil e o enfeite da tela.
-const TEMAS = ['classico', 'natal'];
-const TEMA_PADRAO = 'classico';
 // Quem fica do 1o ao 3o leva medalha para o perfil.
 const POSICOES_COM_MEDALHA = 3;
 const chave = require('./chave');
@@ -181,7 +179,7 @@ function validarCriacao(bruto) {
       tipo: b.tipo,
       metaPontos: METAS.includes(meta) ? meta : META_PADRAO,
       segundosPorPergunta: SEGUNDOS.includes(seg) ? seg : SEGUNDOS_PADRAO,
-      tema: TEMAS.includes(b.tema) ? b.tema : TEMA_PADRAO,
+      tema: temaValido(b.tema),
       // De teste: joga igual, mas sem taca e sem medalha no perfil.
       valendo: b.valendo !== false,
       intervaloMin: INTERVALOS.includes(intervalo) ? intervalo : INTERVALO_PADRAO,
@@ -207,7 +205,7 @@ class Campeonato {
       tipo: dados.tipo,
       metaPontos: dados.metaPontos,
       segundosPorPergunta: dados.segundosPorPergunta,
-      tema: TEMAS.includes(dados.tema) ? dados.tema : TEMA_PADRAO,
+      tema: temaValido(dados.tema),
       valendo: dados.valendo !== false,
       intervaloMin: INTERVALOS.includes(dados.intervaloMin) ? dados.intervaloMin : INTERVALO_PADRAO,
       inicioEm: Number.isFinite(dados.inicioEm) ? dados.inicioEm : null,

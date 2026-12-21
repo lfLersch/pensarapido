@@ -680,6 +680,10 @@ function renderizarPerfil(perfil) {
     </li>`)).join('');
 }
 
+/** O nome que cada tema de campeonato tem nas imagens de /img/copa. */
+const ARTE_DO_TEMA = { classico: 'classica', natal: 'natal', verao: 'verao' };
+const arteDoTema = (tema) => ARTE_DO_TEMA[tema] || ARTE_DO_TEMA.classico;
+
 /** As medalhas do podio dos campeonatos, da mais nova para a mais velha. */
 function renderizarMedalhas(medalhas) {
   $('perfil-medalhas-bloco').hidden = !medalhas.length;
@@ -688,11 +692,11 @@ function renderizarMedalhas(medalhas) {
     ? `${medalhas.length}${ouros ? ` · ${ouros} de ouro` : ''}` : '';
   const metal = { 1: 'Ouro', 2: 'Prata', 3: 'Bronze' };
   $('perfil-medalhas').innerHTML = medalhas.map((m) => {
-    const tema = m.tema === 'natal' ? 'natal' : 'classica';
+    const arte = arteDoTema(m.tema);
     const data = new Date(m.quando).toLocaleDateString('pt-BR');
     return `
-    <li class="perfil-medalha perfil-medalha--${m.posicao}${m.tema === 'natal' ? ' perfil-medalha--natal' : ''}" title="${escapar(m.nome)} · ${data}">
-      <img class="perfil-medalha__img" src="/img/copa/medalha-${tema}-${m.posicao}.svg" alt="" />
+    <li class="perfil-medalha perfil-medalha--${m.posicao} perfil-medalha--${arte}" title="${escapar(m.nome)} · ${data}">
+      <img class="perfil-medalha__img" src="/img/copa/medalha-${arte}-${m.posicao}.svg" alt="" />
       <span class="perfil-medalha__lugar">${metal[m.posicao] || ''} · ${m.posicao}º lugar</span>
       <span class="perfil-medalha__nome">${escapar(m.nome)}</span>
       <span class="perfil-medalha__data">${m.tipo === 'tradicional' ? 'Tradicional' : 'Copa'}${
