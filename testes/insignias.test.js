@@ -5,6 +5,7 @@
  *
  * A insignia comeca com o melhor em aproveitamento (com 10 rodadas ou mais
  * na categoria) e muda de mao quando o dono erra e um adversario acerta.
+ * So tem insignia quem entrou com a conta do Google e jogou nos ultimos 14 dias.
  */
 
 const os = require('os');
@@ -35,6 +36,9 @@ function historico(cliente, nickname, acertos, total, categoria = 'cinema') {
 }
 
 insignias.pronto.then(() => {
+  // Ana e Cid entram com a conta do Google; Bia joga sem login por enquanto.
+  perfis.entrarComConta('cliente-ana-0001', 'g:ana', 'Ana');
+  perfis.entrarComConta('cliente-cid-0003', 'g:cid', 'Cid');
   // Ana: 9 de 10 (90%). Bia: 8 de 8 (100%, mas so 8 rodadas). Cid: 14 de 20 (70%).
   historico('cliente-ana-0001', 'Ana', 9, 10);
   historico('cliente-bia-0002', 'Bia', 8, 8);
@@ -101,7 +105,12 @@ insignias.pronto.then(() => {
   conferir('rodada que nao mede: nao troca', quadro().cinema, 'Cid');
 
   rodada(['b']);
-  conferir('Cid errou e Bia acertou: vai para a Bia', quadro().cinema, 'Bia');
+  conferir('Bia sem conta do Google acertou: nao toma', quadro().cinema, 'Cid');
+
+  // Quem tem a insignia e liga a conta do Google continua dono; quem liga, passa a poder tomar.
+  perfis.entrarComConta('cliente-bia-0002', 'g:bia', 'Bia');
+  rodada(['b']);
+  conferir('Cid errou e Bia (com conta) acertou: vai para a Bia', quadro().cinema, 'Bia');
 
   // Geografia ganha dono assim que alguem chega nas 10 rodadas.
   historico('cliente-cid-0003', 'Cid', 6, 6, 'geografia');
@@ -115,17 +124,36 @@ insignias.pronto.then(() => {
   geo.anotarRodadaNosPerfis({ categoria: { id: 'geografia' } }, 50);
   conferir('geografia: a decima rodada da o primeiro dono', quadro().geografia, 'Cid');
 
-  // Quem tem a insignia e liga a conta do Google continua dono.
-  perfis.entrarComConta('cliente-bia-0002', 'g:bia', 'Bia');
-  conferir('Bia ligou a conta: continua dona', insignias.doCliente('cliente-bia-0002'), ['cinema']);
+  conferir('Bia tem a de cinema', insignias.doCliente('cliente-bia-0002'), ['cinema']);
   const cinema = (cliente) => insignias.quadro(cliente).find((c) => c.categoria === 'cinema').dono;
-  conferir('quadro: dono com o % dele e quantas trocas', [cinema().aproveitamento, cinema().trocas], [84.6, 2]);
+  conferir('quadro: dono com o % dele e quantas trocas', [cinema().aproveitamento, cinema().trocas], [85.7, 2]);
   conferir('quadro: "eu" so para a propria carteirinha', [cinema('cliente-bia-0002').eu, cinema('cliente-ana-0001').eu, cinema().eu], [true, false, false]);
   conferir('o quadro nao entrega a carteirinha', JSON.stringify(insignias.quadro()).includes('cliente-'), false);
 
   insignias.salvar();
   const gravado = require('fs').readFileSync(process.env.INSIGNIAS_ARQUIVO, 'utf8');
   conferir('gravado no arquivo', Object.keys(JSON.parse(gravado)).sort(), ['cinema', 'geografia']);
+
+  // Varios acertam e o primeiro nao tem conta: vai para o primeiro COM conta.
+  s.entrar('d', 'Dan', 'cliente-dan-0004');
+  historico('cliente-dan-0004', 'Dan', 12, 12);
+  conferir('Dan (100%, sem conta) fica fora dos melhores', insignias.melhoresDaCategoria('cinema', 5).map((m) => m.nickname).includes('Dan'), false);
+  s.naRodada = new Set(['a', 'b', 'c', 'd']);
+  rodada(['d', 'c', 'a']);
+  conferir('Bia errou; Dan, Cid e Ana acertaram: vai para o Cid', quadro().cinema, 'Cid');
+
+  // 15 dias depois, ninguem jogou: todo mundo perde, e ninguem pode receber.
+  const daqui15 = Date.now() + 15 * 24 * 60 * 60 * 1000;
+  const tiradas = insignias.revisar(daqui15).map((t) => t.categoria).sort();
+  conferir('15 dias parado: as insignias saem', tiradas, ['cinema', 'geografia']);
+  conferir('sem ninguem ativo: ficam sem dono', [quadro().cinema, quadro().geografia], [null, null]);
+  conferir('13 dias: ainda pode ter', insignias.podeTer('cliente-ana-0001', Date.now() + 13 * 24 * 60 * 60 * 1000), true);
+
+  // De volta ao agora: a revisao da cinema para o melhor ativo com conta.
+  insignias.revisar();
+  conferir('revisao devolve ao melhor com conta', quadro().cinema, 'Bia');
+  insignias.salvar();
+  conferir('arquivo com os donos de agora', Object.keys(JSON.parse(require('fs').readFileSync(process.env.INSIGNIAS_ARQUIVO, 'utf8'))).sort(), ['cinema', 'geografia']);
 
   for (const f of [process.env.PERFIS_ARQUIVO, process.env.INSIGNIAS_ARQUIVO]) {
     try { require('fs').unlinkSync(f); } catch { /* ja foi */ }
