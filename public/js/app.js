@@ -5529,6 +5529,33 @@ socket.on('rodada:acertou', (dados) => {
 // vez escreve a frase no chat: o servidor confere do mesmo jeito.
 const Reconhecedor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 
+// No iPhone e no iPad todo navegador usa o motor do Safari, mas a Apple so
+// deixa o proprio Safari transcrever: Chrome, Firefox, Edge... dizem que tem o
+// reconhecimento e recusam ao ligar (service-not-allowed). E o Safari so
+// transcreve com a Siri/Ditado ligados. (iPad novo se diz Mac: o toque entrega.)
+const NO_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IOS_FORA_DO_SAFARI = NO_IOS && /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Instagram|FBAN|FBAV/.test(navigator.userAgent);
+const VOZ_SO_NO_SAFARI = 'No iPhone so o Safari transcreve voz: abra o jogo no Safari';
+const VOZ_LIGUE_A_SIRI = 'Para transcrever, o iPhone precisa da Siri ligada (Ajustes > Siri) e do Ditado (Ajustes > Geral > Teclado > Ditado)';
+
+/** Por que a voz nao funciona aqui, ou null se deve funcionar. */
+function motivoSemVoz() {
+  if (IOS_FORA_DO_SAFARI) return VOZ_SO_NO_SAFARI;
+  if (!Reconhecedor) return NO_IOS ? VOZ_LIGUE_A_SIRI : 'Este navegador nao transcreve voz';
+  return null;
+}
+
+/** O motivo de um erro do reconhecimento, com o caminho certo no iPhone. */
+function motivoErroVoz(erro) {
+  if (NO_IOS && (erro === 'service-not-allowed' || erro === 'not-allowed')) {
+    if (IOS_FORA_DO_SAFARI) return VOZ_SO_NO_SAFARI;
+    if (erro === 'service-not-allowed') return VOZ_LIGUE_A_SIRI;
+    return 'O iPhone nao deixou usar o microfone (Ajustes > Safari > Microfone)';
+  }
+  return ERROS_VOZ[erro];
+}
+
 function mostrarCante(info) {
   pararGravacao();
   // Um microfone por vez: o do Cante o refrao tem a vez.
@@ -5689,7 +5716,11 @@ const ERROS_VOZ = {
  */
 function comecarGravacao(lingua) {
   pararGravacao();
-  if (!Reconhecedor) return false;
+  const semVoz = motivoSemVoz();
+  if (semVoz) {
+    if (estado.cante) estado.cante.semVoz = semVoz;
+    return false;
+  }
   const rec = new Reconhecedor();
   rec.lang = lingua || 'pt-BR';
   rec.continuous = true;
@@ -5717,7 +5748,7 @@ function comecarGravacao(lingua) {
     $('cante-ouvido').textContent = textoOuvido(g) || '…';
   };
   rec.onerror = (ev) => {
-    const motivo = ERROS_VOZ[ev.error];
+    const motivo = motivoErroVoz(ev.error);
     if (!motivo || g.enviado || estado.gravacao !== g) return;
     // Sem gravacao, a vez (cante:vez) ja cai no caminho do chat.
     pararGravacao();
@@ -5807,7 +5838,9 @@ const ditado = { rec: null, ligado: false, fila: [], enviando: false };
 // A pausa anti-spam do chat no servidor e de 350 ms.
 const INTERVALO_DITADO = 400;
 
-botaoMic.hidden = !Reconhecedor;
+// No iPhone o botao aparece sempre: se a voz nao funcionar ali, o toque
+// explica o que fazer (abrir no Safari, ligar a Siri).
+botaoMic.hidden = !Reconhecedor && !NO_IOS;
 botaoMic.addEventListener('mousedown', (e) => e.preventDefault());
 botaoMic.addEventListener('click', () => (ditado.ligado ? pararDitado() : comecarDitado()));
 
@@ -5816,11 +5849,15 @@ const ditadoValendo = () => estado.emRodada && !inputChat.disabled && !estado.ca
   && !document.documentElement.classList.contains('so-alternativas');
 
 function comecarDitado() {
-  if (!Reconhecedor || ditado.ligado) return;
+  if (ditado.ligado) return;
+  const semVoz = motivoSemVoz();
+  if (semVoz) { avisoParticular(`${semVoz}. Ou escreva a resposta no chat.`); return; }
   // O microfone abre aqui, no toque: fora dele o navegador pode recusar.
   const rec = new Reconhecedor();
   rec.lang = 'pt-BR';
-  rec.continuous = true;
+  // O Safari do iPhone em modo continuo nunca fecha a frase (isFinal), e o
+  // ditado so manda frase fechada: la cada frase e uma ligada, e o onend religa.
+  rec.continuous = !NO_IOS;
   rec.interimResults = true;
   rec.maxAlternatives = 1;
   ditado.rec = rec;
@@ -5844,11 +5881,13 @@ function comecarDitado() {
     if (ditadoValendo()) inputChat.value = parcial.trim();
   };
   rec.onerror = (ev) => {
-    const motivo = ERROS_VOZ[ev.error];
+    const motivo = motivoErroVoz(ev.error);
     if (!motivo) return; // silencio, cancelado: o onend religa
     pararDitado();
-    avisoParticular(`${motivo}. Escreva a resposta no chat.`);
-    if (ev.error === 'service-not-allowed' || ev.error === 'language-not-supported') botaoMic.hidden = true;
+    avisoParticular(`${motivo}. Ou escreva a resposta no chat.`);
+    // Fora do iPhone o navegador nao vai transcrever: o botao some. No iPhone
+    // ele fica, para o toque explicar de novo (a Siri pode ser ligada).
+    if (!NO_IOS && (ev.error === 'service-not-allowed' || ev.error === 'language-not-supported')) botaoMic.hidden = true;
   };
   // O navegador desliga sozinho depois de um silencio (o celular, toda hora):
   // enquanto o botao estiver ligado, volta a ouvir.
