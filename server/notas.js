@@ -17,7 +17,7 @@
 
 const NOTAS = [
   {
-    versao: '1.45',
+    versao: '1.46',
     data: '2026-12-21',
     titulo: 'Programas da TV brasileira',
     itens: [
@@ -26,6 +26,16 @@ const NOTAS = [
       'Categoria nova: Televisao brasileira, com 133 perguntas sobre programas, apresentadores e bordoes. As perguntas de TV brasileira que estavam em Cinema & TV e em Brasil e nostalgia mudaram para ela.',
       'Dentro dela, Rostos da TV junta as fotos de apresentadores e comentaristas.',
       'O 1 eh bom 2 ok 3 eh demais ganhou mais 50 palavras, como Ampulheta, Brigadeiro, Camaleao e Bumerangue.'
+    ]
+  },
+  {
+    versao: '1.45',
+    data: '2026-12-21',
+    titulo: 'Gente da CazeTV, do ge TV e do YouTube',
+    itens: [
+      '8 fotos novas de reporteres, apresentadores e comentaristas da CazeTV e do ge TV, em Futebol: Defante, Chico Moedas, Fred Bruno, Bruno Formiga, Rodrigo Caio, Elias, Nene e Djalminha.',
+      '28 youtubers e streamers grandes em Internet e memes: KondZilla, Enaldinho, Rezendeevil, AuthenticGames, T3ddy, Alanzoka, Cellbit, Kefera, Castanhari, Ibere do Manual do Mundo, Porchat, Duvivier e mais.',
+      '6 cantores com canal grande em Musica: Simone Mendes, Luisa Sonza, Pedro Sampaio, MC Kevinho, MC Livinho e Thiaguinho.'
     ]
   },
   {
