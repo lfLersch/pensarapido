@@ -358,13 +358,18 @@ let lidos = !banco.ativo();
 
 async function lerBanco() {
   const [jogadores, ligacoes] = await Promise.all([
-    banco.consultar('SELECT cliente, dados FROM jogadores'),
+    banco.consultar('SELECT cliente, dados, atualizado_em FROM jogadores'),
     banco.consultar('SELECT cliente, conta FROM vinculos')
   ]);
-  for (const { cliente, dados } of jogadores.rows) {
+  for (const { cliente, dados, atualizado_em: atualizadoEm } of jogadores.rows) {
     // Quem jogou antes da leitura terminar ja esta no mapa: fica o que tiver mais partidas.
     const atual = perfis.get(cliente);
     const lido = normalizarPerfil(dados);
+    // Perfil gravado antes de existir a ultimaVez: o historico so tem partida
+    // que terminou, entao a hora em que o banco gravou o perfil vale tambem.
+    if (!(dados && dados.ultimaVez) && atualizadoEm) {
+      lido.ultimaVez = Math.max(lido.ultimaVez, new Date(atualizadoEm).getTime() || 0);
+    }
     if (!atual || lido.partidas > atual.partidas) perfis.set(cliente, lido);
   }
   for (const { cliente, conta } of ligacoes.rows) {
