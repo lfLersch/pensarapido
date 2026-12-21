@@ -17,6 +17,20 @@
 
 const NOTAS = [
   {
+    versao: '1.48',
+    data: '2026-12-21',
+    titulo: 'Programas da TV brasileira e Kings League',
+    itens: [
+      'Nova lista com 92 programas da televisao brasileira, como Jornal Nacional, TV Globinho, Bom Dia e Cia, Panico na TV, Topa Tudo por Dinheiro e Os Donos da Bola.',
+      'Novela vale como uma resposta so: nao adianta citar uma novela por vez.',
+      'Categoria nova: Televisao brasileira, com 133 perguntas sobre programas, apresentadores e bordoes. As perguntas de TV brasileira que estavam em Cinema & TV e em Brasil e nostalgia mudaram para ela.',
+      'Dentro dela, Rostos da TV junta as fotos de apresentadores e comentaristas.',
+      'O 1 eh bom 2 ok 3 eh demais ganhou mais 50 palavras, como Ampulheta, Brigadeiro, Camaleao e Bumerangue.',
+      'Categoria nova: Kings League, so de fotos. Adivinhe o time pelo escudo (com o nome borrado) e quem e cada um dos 20 presidentes, como Neymar, Jon Vlogs e Luva de Pedreiro. Quem so passou por um time tambem pergunta de que time ele e.',
+      'Na parte Gente da Kings aparece quem nao e presidente, como Brabox e Lucaneta.'
+    ]
+  },
+  {
     versao: '1.47',
     data: '2026-12-21',
     titulo: 'Copa do Solstício de verão',
