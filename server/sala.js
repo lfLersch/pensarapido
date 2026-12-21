@@ -10,7 +10,7 @@ const usos = require('./usos');
 const perfis = require('./perfis');
 const insignias = require('./insignias');
 const registro = require('./registro');
-const { musicaDe } = require('./musicas');
+const { musicaDe, categoriaDoEstilo, ehEstilo } = require('./musicas');
 const { COISAS } = require('./coisas');
 const { SECRETAS } = require('./secretas');
 const { TOPS } = require('./tops');
@@ -51,7 +51,7 @@ const CONSOLO_LEILAO = 5;
 // pela colocacao) dava 10 a um e 9 ao outro: perder quase nao custava. Ficam
 // de fora so os do relogio, o Modo Tempo e o Qual e a musica (alternativas).
 const PONTOS_DUELO = 5;
-const MODOS_FORA_DO_DUELO = ['tempo', 'qual-musica'];
+const MODOS_FORA_DO_DUELO = ['tempo', 'qual-musica', 'corrida'];
 // Escalada sorteada na Bagunca: 30s, sem limite de respostas — quem lembra
 // mais fica na frente. A lista precisa ser grande para nao acabar no meio.
 const MS_ESCALADA_LIVRE = 30000;
@@ -109,6 +109,18 @@ const MS_ENTRE_VEZES = 900;  // respiro para a tela mostrar quem saiu
 const MS_VEZ_SECRETA = 8000;
 const MIN_PALAVRAS_SECRETA = 13;
 const CATEGORIA_SECRETA = { id: 'pergunta-secreta', nome: 'Pergunta secreta', icone: '🤫', cor: '#8b5cf6' };
+
+/** Temas das listas que nao sao categorias: de que insignia eles sao. */
+const TEMAS_PARA_CATEGORIA = {
+  lugares: 'geografia', filmes: 'cinema', natureza: 'ciencia',
+  objetos: 'gerais', escola: 'gerais', educacao: 'gerais', economia: 'gerais'
+};
+
+/** A categoria (de insignia) do tema de uma lista, ou null. */
+function categoriaDoTema(tema) {
+  const id = TEMAS_PARA_CATEGORIA[tema] || tema;
+  return CATEGORIAS.some((c) => c.id === id) ? id : null;
+}
 
 // Presente Grego: joga-se em equipes. Um integrante ve a pergunta e leiloa
 // quantas respostas o PARCEIRO consegue dizer — e o parceiro so descobre a
@@ -420,7 +432,7 @@ const MODOS = [
     id: 'corrida',
     nome: 'Corrida musical',
     icone: '🏁',
-    descricao: 'Toca um pedaco sorteado de uma musica e o primeiro que acertar no chat leva os pontos: 10 nos primeiros 5s, 1 a menos a cada 5s. A musica para assim que alguem acerta. Pode cair o nome da musica ou quem canta. Sao 5 chances por musica.',
+    descricao: 'Toca um pedaco sorteado de uma musica e todo mundo responde no chat, como no Modo Tempo: a cada 5s a base cai 1 ponto (10, 9, 8...) e cai mais 1 para cada pessoa que acertou antes de voce. A musica continua tocando depois do primeiro acerto, ate todos acertarem ou o tempo acabar. Pode cair o nome da musica ou quem canta. Sao 5 chances por musica.',
     disponivel: true,
     musical: true
   },
@@ -1481,7 +1493,7 @@ class Sala {
     return this.modo === 'senso-comum';
   }
 
-  /** Corrida musical: o primeiro que acerta leva, e a musica para ali. */
+  /** Corrida musical: todo mundo responde ate o fim, pontuando como no Modo Tempo. */
   ehCorrida() {
     return this.modo === 'corrida';
   }
@@ -2181,6 +2193,7 @@ class Sala {
       ranking: true,
       fonte: lista.fonte,
       categoria: { id: 'ranking', nome: 'O mais perto', icone: '📈', cor: '#22c55e' },
+      categoriaInsignia: lista.categoria || null,
       difBase,
       dificuldade: dificuldade.dificuldadeDe(id, difBase)
     };
@@ -3045,7 +3058,9 @@ class Sala {
       saga: bruta.saga ? [].concat(bruta.saga) : null,
       necessarias: 1,
       fixo: true,
-      categoria: CATEGORIAS.find((c) => c.id === bruta.categoria),
+      // Musica mostra o estilo dela (Sertanejo, Funk...) no lugar de "Ouvir musicas".
+      categoria: (bruta.categoria === 'ouvir' && categoriaDoEstilo(bruta.audio))
+        || CATEGORIAS.find((c) => c.id === bruta.categoria),
       difBase,
       dificuldade: dificuldade.dificuldadeDe(id, difBase)
     };
@@ -3130,6 +3145,8 @@ class Sala {
       necessarias,
       fixo: Boolean(lista.fixo),
       categoria: { id: 'escalada', nome: `${necessarias} respostas`, icone: '🧗', cor: '#f59e0b' },
+      // O assunto da lista, para a insignia do Carrossel.
+      categoriaInsignia: categoriaDoTema(lista.tema),
       difBase,
       dificuldade: dificuldade.dificuldadeDe(id, difBase)
     };
@@ -4364,6 +4381,8 @@ class Sala {
       // A categoria de verdade nao aparece: "Futebol" na tela entregaria o
       // assunto antes da primeira palavra.
       categoria: CATEGORIA_SECRETA,
+      // ...mas a insignia e a dela.
+      categoriaInsignia: q.categoria || null,
       difBase,
       dificuldade: dificuldade.dificuldadeDe(id, difBase)
     };
@@ -4382,6 +4401,7 @@ class Sala {
       // Em que ordem as palavras abrem: sorteada, e nao da esquerda para a
       // direita — ninguem sabe se a proxima e a pista ou um "de".
       sorteio: embaralhar(this.perguntaAtual.palavras.map((_, i) => i)),
+      erraram: new Set(), // quem ja teve a vez e errou ou deixou o tempo passar (para a insignia)
       reveladas: 0,     // quantas palavras ja abriram (as primeiras do sorteio)
       daVez: null       // socketId de quem pode responder agora (null entre uma vez e outra)
     };
@@ -4442,6 +4462,7 @@ class Sala {
     if (this.estado !== 'pergunta' || !s || s.daVez !== jogadorId) return;
     this.pararVez();
     s.daVez = null;
+    if (motivo === 'errou' || motivo === 'tempo') s.erraram.add(jogadorId);
 
     const jogador = this.jogadores.get(jogadorId);
     if (motivo === 'tempo' && jogador) this.avisar(`${jogador.nickname} deixou o tempo passar.`);
@@ -4921,11 +4942,8 @@ class Sala {
     }
 
     // Quem ainda disputa a pergunta: ela esta no ar e a pessoa nao fechou.
-    // Quem gastou as chances vira plateia, igual a quem ja acertou. Na
-    // Corrida musical o primeiro acerto fecha a disputa para todo mundo — a
-    // rodada acaba ali, e o palpite que chega no mesmo instante nao leva nada.
-    const disputando = this.estado === 'pergunta' && !this.acertos.has(socketId)
-      && !(this.ehCorrida() && this.acertos.size > 0);
+    // Quem gastou as chances vira plateia, igual a quem ja acertou.
+    const disputando = this.estado === 'pergunta' && !this.acertos.has(socketId);
     const semChances = disputando && this.chancesRestantes(jogador) === 0;
 
     // Filme de saga: "Harry Potter" nao e o filme, mas vale metade. Quem
@@ -5376,8 +5394,6 @@ class Sala {
     // Pergunta secreta: quem fecha e a roda — um acerto, ou a palavras acabando.
     // Cante o refrao: quem fecha e a vez — um acerto, ou todo mundo tentou.
     if (this.ehSecreta() || this.ehCante()) return false;
-    // Corrida musical: o primeiro acerto leva a rodada inteira.
-    if (this.ehCorrida() && this.acertos.size > 0) return true;
     // Qual e a musica e Alternativas: cada um clica uma vez, certo ou errado.
     if (this.ehOpcoes()) {
       return [...this.jogam.keys()].every((id) => this.opcoesEscolhidas.has(id));
@@ -6157,7 +6173,7 @@ class Sala {
       this.anunciarConquistas(jogador, novas);
     }
 
-    if (medeCategoria) this.disputarInsignia(categoria, acertaram);
+    this.disputarInsignia(pergunta);
     registro.fecharRodada(this, pergunta, acertaram);
 
     // Quem estava em ultimo quando a partida chegou na metade: se vencer, foi virada.
@@ -6185,9 +6201,13 @@ class Sala {
     return segundo;
   }
 
-  /** A categoria de verdade da pergunta (a Escalada tem uma de mentira, so para a tela). */
+  /**
+   * A categoria de verdade da pergunta (a Escalada tem uma de mentira, so para
+   * a tela). Musica conta pelo estilo dela: cada estilo tem nota e insignia.
+   */
   categoriaMedida(pergunta) {
-    return pergunta && !pergunta.isca && pergunta.categoria && CATEGORIAS.some((c) => c.id === pergunta.categoria.id)
+    return pergunta && !pergunta.isca && pergunta.categoria
+      && (CATEGORIAS.some((c) => c.id === pergunta.categoria.id) || ehEstilo(pergunta.categoria.id))
       ? pergunta.categoria.id
       : null;
   }
@@ -6224,35 +6244,69 @@ class Sala {
    * errou, e contar como erro puxaria a nota para baixo sem motivo.
    */
   rodadaMedeTodos() {
-    // Corrida: so o primeiro acerta, os outros nem chegam a errar. Qual e a
-    // musica: um clique com quatro opcoes acerta no chute.
+    // A Corrida musical mede como o Modo Tempo (todo mundo responde ate o
+    // fim). No Qual e a musica um clique com quatro opcoes acerta no chute.
     // Pergunta secreta: responde um por vez, cada um com um pedaco da pergunta.
     return !this.ehLeilao() && !this.ehRanking() && !this.ehCarrossel() && !this.ehVeni()
-      && !this.ehMusical() && !this.ehSecreta() && !this.ehAlternativas();
+      && !this.ehQualMusica() && !this.ehSecreta() && !this.ehAlternativas();
   }
 
   /**
-   * A insignia da categoria: se o dono estava na rodada, errou e alguem
-   * acertou, ela muda de mao. So quem viu a pergunta abrir disputa, igual a
-   * nota. Roda depois de a rodada entrar nos perfis, para a insignia de
-   * largada (categoria sem dono) ja contar esta rodada nas 10.
+   * De que insignia e a rodada, nos modos que disputam insignia (ver
+   * insignias.js); null nos outros. O Modo Tempo, com ou sem alternativas,
+   * vale pela categoria da pergunta; Carrossel, O mais perto e Pergunta
+   * secreta, pelo assunto da lista ou da pergunta; o Veni, pela do modo.
    */
-  disputarInsignia(categoria, acertaram) {
+  categoriaDaDisputa(pergunta) {
+    if (!pergunta || pergunta.isca) return null;
+    // Corrida musical: como o Modo Tempo, pelo estilo da musica.
+    if (this.modo === 'tempo' || this.ehCorrida()) return this.categoriaMedida(pergunta);
+    // Escalada: a primeira rodada e uma pergunta comum; as outras, uma lista com assunto.
+    if (this.modo === 'escalada') return pergunta.categoriaInsignia || this.categoriaMedida(pergunta);
+    if (this.ehCarrossel() || this.ehRanking() || this.ehSecreta()) return pergunta.categoriaInsignia || null;
+    if (this.ehVeni()) return insignias.CATEGORIA_VENI.id;
+    return null;
+  }
+
+  /**
+   * Como cada um terminou a rodada, para a disputa: `marca` (maior e melhor)
+   * e `ordem` (desempate). Fica de fora quem nao chegou a disputar — na
+   * Pergunta secreta, quem nao teve a vez.
+   */
+  marcaNaDisputa(id) {
+    const acerto = this.acertos.get(id);
+    const escaladaDeLista = this.modo === 'escalada' && this.perguntaAtual && this.perguntaAtual.necessarias > 1;
+    if (this.ehCarrossel() || this.ehRanking() || escaladaDeLista) {
+      return { marca: acerto && acerto.colocacao ? acerto.pontos : 0, ordem: null };
+    }
+    if (this.ehVeni()) return { marca: acerto ? acerto.pontos : 0, ordem: acerto ? acerto.posicao : null };
+    if (this.ehSecreta()) {
+      if (acerto) return { marca: 1, ordem: null };
+      return this.secreta && this.secreta.erraram && this.secreta.erraram.has(id) ? { marca: 0, ordem: null } : null;
+    }
+    return { marca: acerto ? 1 : 0, ordem: acerto ? acerto.posicao : null };
+  }
+
+  /**
+   * A insignia da rodada: se alguem ficou claramente na frente do dono, ela
+   * muda de mao. So quem estava na rodada disputa. Roda depois de a rodada
+   * entrar nos perfis, para a insignia de largada (categoria sem dono) ja
+   * contar esta rodada nas 10.
+   */
+  disputarInsignia(pergunta) {
+    const categoria = this.categoriaDaDisputa(pergunta);
+    if (!categoria) return;
     const rodada = [...this.naRodada]
       .map((id) => this.jogadores.get(id))
       .filter((j) => j && j.cliente)
       .map((j) => {
-        const acerto = this.acertos.get(j.id);
-        return {
-          cliente: j.cliente,
-          nickname: j.nickname,
-          acertou: acertaram.has(j.id),
-          posicao: acerto ? acerto.posicao : null
-        };
-      });
+        const marca = this.marcaNaDisputa(j.id);
+        return marca && { cliente: j.cliente, nickname: j.nickname, ...marca };
+      })
+      .filter(Boolean);
     const lance = insignias.disputar(categoria, rodada);
     if (!lance) return;
-    const c = CATEGORIAS.find((x) => x.id === categoria);
+    const c = insignias.CATEGORIAS.find((x) => x.id === categoria);
     const nome = c ? `${c.icone} ${c.nome}` : categoria;
     this.avisar(lance.tipo === 'tomou'
       ? `🏅 ${lance.para} tomou a insignia de ${nome} de ${lance.de}!`
@@ -6392,6 +6446,8 @@ class Sala {
           tela: this.ehTela(j.id),
           // As categorias em que a pessoa tem a insignia (o melhor de agora).
           insignias: insignias.doCliente(j.cliente),
+          // Quem a pessoa ja derrotou com cada insignia (para o "passar o mouse").
+          derrotados: insignias.derrotadosDoCliente(j.cliente),
           // Nos modos em equipe todo mundo do time pontua junto, então o
           // placar precisa dizer quem é de quem.
           equipe: equipe ? equipe.id : null,

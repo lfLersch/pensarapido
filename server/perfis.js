@@ -333,6 +333,22 @@ function ehConta(chave) {
   return Boolean(chave) && chaveDe(chave).startsWith('g:');
 }
 
+/**
+ * A chave do perfil com este nickname (sem diferenca de maiusculas): se houver
+ * mais de um, o que jogou mais rodadas. null se nenhum.
+ */
+function chavePorNickname(nickname) {
+  const alvo = String(nickname || '').trim().toLowerCase();
+  if (!alvo) return null;
+  let melhor = null;
+  for (const [chave, p] of perfis) {
+    if (String(p.nickname || '').trim().toLowerCase() !== alvo) continue;
+    const rodadas = (p.geral && p.geral.rodadas) || 0;
+    if (!melhor || rodadas > melhor.rodadas) melhor = { chave, rodadas };
+  }
+  return melhor ? melhor.chave : null;
+}
+
 /** A última vez (ms) que o perfil desta chave jogou; 0 se nunca. */
 function ultimaVezDe(chave) {
   const p = chave ? perfis.get(chaveDe(chave)) : null;
@@ -358,13 +374,18 @@ let lidos = !banco.ativo();
 
 async function lerBanco() {
   const [jogadores, ligacoes] = await Promise.all([
-    banco.consultar('SELECT cliente, dados FROM jogadores'),
+    banco.consultar('SELECT cliente, dados, atualizado_em FROM jogadores'),
     banco.consultar('SELECT cliente, conta FROM vinculos')
   ]);
-  for (const { cliente, dados } of jogadores.rows) {
+  for (const { cliente, dados, atualizado_em: atualizadoEm } of jogadores.rows) {
     // Quem jogou antes da leitura terminar ja esta no mapa: fica o que tiver mais partidas.
     const atual = perfis.get(cliente);
     const lido = normalizarPerfil(dados);
+    // Perfil gravado antes de existir a ultimaVez: o historico so tem partida
+    // que terminou, entao a hora em que o banco gravou o perfil vale tambem.
+    if (!(dados && dados.ultimaVez) && atualizadoEm) {
+      lido.ultimaVez = Math.max(lido.ultimaVez, new Date(atualizadoEm).getTime() || 0);
+    }
     if (!atual || lido.partidas > atual.partidas) perfis.set(cliente, lido);
   }
   for (const { cliente, conta } of ligacoes.rows) {
@@ -523,7 +544,9 @@ function anotarRodada(cliente, nickname, r) {
     if (r.soEle) contar(p, 'soEu');
     if (r.primeiro) p.primeiros += 1;
     if (Number.isFinite(r.dificuldade) && r.dificuldade >= DIF_MUITO_DIFICIL) p.dificeis += 1;
-    if (r.categoria && !p.categorias.includes(r.categoria)) p.categorias.push(r.categoria);
+    // Estilo de musica conta como "Ouvir musicas" para o Sabe-tudo.
+    const geral = r.categoria && r.categoria.startsWith('estilo-') ? 'ouvir' : r.categoria;
+    if (geral && !p.categorias.includes(geral)) p.categorias.push(geral);
   }
   p.maiorSequencia = Math.max(p.maiorSequencia, r.sequencia || 0);
   if (r.medeCategoria && r.categoria && Number.isFinite(r.dificuldade)) {
@@ -807,5 +830,5 @@ module.exports = {
   anotarRodada, fimDePartida, darMedalha, verPerfil, melhores, salvar, pronto, entrarComConta, sairDaConta, ehDono,
   CONQUISTAS, MS_RELAMPAGO, MS_GATILHO, MS_ULTIMO_SEGUNDO, DIF_MUITO_DIFICIL, horaDeBrasilia,
   chanceDeAcerto, novaNota, NOTA_INICIAL, ESCALA_NOTA, RODADAS_PARA_NOTA, MAX_HISTORICO,
-  notaEfetiva, notaEfetivaDe, normalizarPerfil, chaveDe, ehConta, ultimaVezDe, fichasDaCategoria
+  notaEfetiva, notaEfetivaDe, normalizarPerfil, chaveDe, ehConta, ultimaVezDe, chavePorNickname, fichasDaCategoria
 };
