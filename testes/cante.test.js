@@ -246,6 +246,12 @@ function adiantar(sala) {
   conferir('  sem folga, divide o tempo da de antes', colada.map((w) => [w.palavra, w.inicio, w.fim]),
     [['do', 1, 1.22], ['rap', 1.22, 1.4], ['O', 1.4, 1.6]]);
   conferir('  depois de uma palavra que nao existe, nada muda', cante.acrescentar(cantar('a b'), [{ depois: 50, palavra: 'x' }]).length, 2);
+  const limpa = (texto) => cante.semInventadas(cantar(texto)).map((w) => w.palavra.trim()).join(' ');
+  conferir('o que o Whisper inventou sai do trecho', limpa('no meu Legendas pela comunidade Amara .org Cê é'), 'no meu Cê é');
+  conferir('  convite para o canal tambem', limpa('pro céu Se inscreva no canal e ative as notificações. Não precisa'), 'pro céu Não precisa');
+  conferir('  e credito em russo', limpa('Редактор субтитров Oh sweet'), 'Oh sweet');
+  conferir('  "Música" solto sai, no verso fica', [limpa('Música Tô numa boa'), limpa('Uma Música pra dançar')], ['Tô numa boa', 'Uma Música pra dançar']);
+  conferir('  letra de verdade fica', limpa("I'll be watching you"), "I'll be watching you");
   conferir('  sem transcricao, sem trecho', cante.trechoCantado('nao-existe-esta-musica', 0, 10), null);
 }
 

@@ -21,6 +21,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { semInventadas } = require('../server/cante');
 
 const RAIZ = path.join(__dirname, '..');
 const ARQUIVO = path.join(RAIZ, 'server', 'refroes.js');
@@ -51,28 +52,6 @@ function parecidas(a, b) {
   return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
 }
 
-// Frases que o whisper inventa em trecho sem voz (o tempos_audio.py ja tira
-// as que reconhece, mas as transcricoes antigas ainda podem ter).
-const INVENTADAS = ['legendas pela comunidade amara.org', 'amara.org', 'thanks for watching',
-  'thank you for watching', 'obrigado por assistir', 'obrigada por assistir', 'inscreva-se no canal'];
-
-/**
- * Tira as frases de INVENTADAS. Compara as letras sem espaco nem pontuacao,
- * porque o whisper as vezes escreve "Amara .org" em duas palavras.
- */
-function semInventadas(w) {
-  const alvos = INVENTADAS.map((f) => f.replace(/[^a-z0-9]/g, ''));
-  const fora = new Set();
-  for (let i = 0; i < w.length; i++) {
-    let junto = '';
-    for (let j = i; j < w.length && junto.length < 40; j++) {
-      junto += w[j].n;
-      if (alvos.includes(junto)) for (let k = i; k <= j; k++) fora.add(k);
-    }
-  }
-  return w.filter((_, i) => !fora.has(i));
-}
-
 /**
  * O refrao de uma lista de palavras ({inicio, fim, palavra}): o segundo em que
  * comeca e a primeira frase. null se nada se repete.
@@ -85,7 +64,7 @@ function semInventadas(w) {
  * nossa").
  */
 function acharRefrao(palavras) {
-  const w = semInventadas(palavras.map((p) => ({ ...p, n: normal(p.palavra) })).filter((p) => p.n));
+  const w = semInventadas(palavras).map((p) => ({ ...p, n: normal(p.palavra) })).filter((p) => p.n);
   if (w.length < ANCORA * 3) return null;
 
   const repete = (i, j) => {

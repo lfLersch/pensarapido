@@ -136,7 +136,8 @@ function rodadaDe(nome) {
   const corte = r.inicio - MS_FOLGA_REFRAO / 1000;
   const antes = Math.min(MS_ANTES_REFRAO / 1000, corte - 0.5);
   const ficha = fichaDa(nome);
-  const audioInicio = Math.round((corte - antes) * 10) / 10;
+  // Para cima: arredondado para baixo, tocaria mais que MS_ANTES_REFRAO.
+  const audioInicio = Math.ceil(Math.round((corte - antes) * 1000) / 100) / 10;
   return {
     nome,
     audio: `/audio/musica-${nome}.mp3`,
@@ -163,13 +164,49 @@ const transcricoes = new Map();
 // { "<musica>": [{ "depois": <inicio da palavra de antes, em s>, "palavra": "rap" }] }
 let acrescentadas = null;
 
+// Frases que o Whisper inventa em trecho sem voz (aprendeu com legendas de
+// video). So letras e numeros, sem acento nem espaco: ele as vezes escreve
+// "Amara .org" em duas palavras.
+const INVENTADAS = new Set([
+  'legendas pela comunidade amara org', 'legendas e legendas pela comunidade amara org', 'amara org',
+  'o que voce achou do video', 'o que voce acha se inscreva no canal e ative as notificacoes ate mais',
+  'deixe seu like e se inscreva no canal', 'e se inscreva no canal', 'se inscreva no canal', 'inscreva se no canal',
+  'se inscreva no canal e ative as notificacoes', 'se inscreva no canal e ative o sininho',
+  'musica de fundo', 'music playing', 'obrigado por assistir', 'obrigada por assistir',
+  'thanks for watching', 'thank you for watching', 'thank you so much for watching this video'
+].map((f) => f.replace(/ /g, '')));
+const MAIOR_INVENTADA = Math.max(...[...INVENTADAS].map((f) => f.length));
+const letrasDe = (p) => String(p).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/**
+ * Tira o que o Whisper inventou: as frases de INVENTADAS, creditos de legenda
+ * em russo e o "Musica" solto que ele poe no instrumental (seguido de
+ * maiuscula ou de nada; "musica" no meio do verso fica).
+ */
+function semInventadas(palavras) {
+  const letras = palavras.map((w) => letrasDe(w.palavra));
+  const fora = new Set();
+  for (let i = 0; i < palavras.length; i++) {
+    const texto = String(palavras[i].palavra).trim();
+    if (/\p{Script=Cyrillic}/u.test(texto)) fora.add(i);
+    if (/^(Música|MÚSICA)$/.test(texto)
+      && (i + 1 === palavras.length || /^\p{Lu}/u.test(String(palavras[i + 1].palavra).trim()))) fora.add(i);
+    let junto = '';
+    for (let j = i; j < palavras.length && junto.length < MAIOR_INVENTADA; j++) {
+      junto += letras[j];
+      if (INVENTADAS.has(junto)) for (let k = i; k <= j; k++) fora.add(k);
+    }
+  }
+  return palavras.filter((_, i) => !fora.has(i));
+}
+
 function palavrasDaTranscricao(nome) {
   if (transcricoes.has(nome)) return transcricoes.get(nome);
   let palavras = null;
   try {
     const dados = JSON.parse(fs.readFileSync(path.join(PASTA_TRANSCRICOES, `${nome}.json`), 'utf8'));
     if (Array.isArray(dados.palavras) && dados.palavras.length && dados.palavras[0].palavra) {
-      palavras = acrescentar(dados.palavras, acrescentadasDe(nome));
+      palavras = semInventadas(acrescentar(dados.palavras, acrescentadasDe(nome)));
     }
   } catch (_) { /* sem transcricao: so a mascara */ }
   transcricoes.set(nome, palavras);
@@ -287,6 +324,7 @@ module.exports = {
   trechoCantado,
   linhasDoTrecho,
   acrescentar,
+  semInventadas,
   musicasComRefrao,
   palavrasDe,
   CATEGORIA_CANTE,
