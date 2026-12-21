@@ -110,6 +110,18 @@ const MS_VEZ_SECRETA = 8000;
 const MIN_PALAVRAS_SECRETA = 13;
 const CATEGORIA_SECRETA = { id: 'pergunta-secreta', nome: 'Pergunta secreta', icone: '🤫', cor: '#8b5cf6' };
 
+/** Temas das listas que nao sao categorias: de que insignia eles sao. */
+const TEMAS_PARA_CATEGORIA = {
+  lugares: 'geografia', filmes: 'cinema', natureza: 'ciencia',
+  objetos: 'gerais', escola: 'gerais', educacao: 'gerais', economia: 'gerais'
+};
+
+/** A categoria (de insignia) do tema de uma lista, ou null. */
+function categoriaDoTema(tema) {
+  const id = TEMAS_PARA_CATEGORIA[tema] || tema;
+  return CATEGORIAS.some((c) => c.id === id) ? id : null;
+}
+
 // Presente Grego: joga-se em equipes. Um integrante ve a pergunta e leiloa
 // quantas respostas o PARCEIRO consegue dizer — e o parceiro so descobre a
 // pergunta quando o leilao acaba. Dai o nome: o lance e um presente
@@ -2181,6 +2193,7 @@ class Sala {
       ranking: true,
       fonte: lista.fonte,
       categoria: { id: 'ranking', nome: 'O mais perto', icone: '📈', cor: '#22c55e' },
+      categoriaInsignia: lista.categoria || null,
       difBase,
       dificuldade: dificuldade.dificuldadeDe(id, difBase)
     };
@@ -3132,6 +3145,8 @@ class Sala {
       necessarias,
       fixo: Boolean(lista.fixo),
       categoria: { id: 'escalada', nome: `${necessarias} respostas`, icone: '🧗', cor: '#f59e0b' },
+      // O assunto da lista, para a insignia do Carrossel.
+      categoriaInsignia: categoriaDoTema(lista.tema),
       difBase,
       dificuldade: dificuldade.dificuldadeDe(id, difBase)
     };
@@ -4366,6 +4381,8 @@ class Sala {
       // A categoria de verdade nao aparece: "Futebol" na tela entregaria o
       // assunto antes da primeira palavra.
       categoria: CATEGORIA_SECRETA,
+      // ...mas a insignia e a dela.
+      categoriaInsignia: q.categoria || null,
       difBase,
       dificuldade: dificuldade.dificuldadeDe(id, difBase)
     };
@@ -4384,6 +4401,7 @@ class Sala {
       // Em que ordem as palavras abrem: sorteada, e nao da esquerda para a
       // direita — ninguem sabe se a proxima e a pista ou um "de".
       sorteio: embaralhar(this.perguntaAtual.palavras.map((_, i) => i)),
+      erraram: new Set(), // quem ja teve a vez e errou ou deixou o tempo passar (para a insignia)
       reveladas: 0,     // quantas palavras ja abriram (as primeiras do sorteio)
       daVez: null       // socketId de quem pode responder agora (null entre uma vez e outra)
     };
@@ -4444,6 +4462,7 @@ class Sala {
     if (this.estado !== 'pergunta' || !s || s.daVez !== jogadorId) return;
     this.pararVez();
     s.daVez = null;
+    if (motivo === 'errou' || motivo === 'tempo') s.erraram.add(jogadorId);
 
     const jogador = this.jogadores.get(jogadorId);
     if (motivo === 'tempo' && jogador) this.avisar(`${jogador.nickname} deixou o tempo passar.`);
@@ -6159,7 +6178,7 @@ class Sala {
       this.anunciarConquistas(jogador, novas);
     }
 
-    if (medeCategoria) this.disputarInsignia(categoria, acertaram);
+    this.disputarInsignia(pergunta);
     registro.fecharRodada(this, pergunta, acertaram);
 
     // Quem estava em ultimo quando a partida chegou na metade: se vencer, foi virada.
@@ -6238,27 +6257,57 @@ class Sala {
   }
 
   /**
-   * A insignia da categoria: se o dono estava na rodada, errou e alguem
-   * acertou, ela muda de mao. So quem viu a pergunta abrir disputa, igual a
-   * nota. Roda depois de a rodada entrar nos perfis, para a insignia de
-   * largada (categoria sem dono) ja contar esta rodada nas 10.
+   * De que insignia e a rodada, nos modos que disputam insignia (ver
+   * insignias.js); null nos outros. O Modo Tempo, com ou sem alternativas,
+   * vale pela categoria da pergunta; Carrossel, O mais perto e Pergunta
+   * secreta, pelo assunto da lista ou da pergunta; o Veni, pela do modo.
    */
-  disputarInsignia(categoria, acertaram) {
+  categoriaDaDisputa(pergunta) {
+    if (!pergunta || pergunta.isca) return null;
+    if (this.modo === 'tempo') return this.categoriaMedida(pergunta);
+    if (this.ehCarrossel() || this.ehRanking() || this.ehSecreta()) return pergunta.categoriaInsignia || null;
+    if (this.ehVeni()) return insignias.CATEGORIA_VENI.id;
+    return null;
+  }
+
+  /**
+   * Como cada um terminou a rodada, para a disputa: `marca` (maior e melhor)
+   * e `ordem` (desempate). Fica de fora quem nao chegou a disputar — na
+   * Pergunta secreta, quem nao teve a vez.
+   */
+  marcaNaDisputa(id) {
+    const acerto = this.acertos.get(id);
+    if (this.ehCarrossel() || this.ehRanking()) {
+      return { marca: acerto && acerto.colocacao ? acerto.pontos : 0, ordem: null };
+    }
+    if (this.ehVeni()) return { marca: acerto ? acerto.pontos : 0, ordem: acerto ? acerto.posicao : null };
+    if (this.ehSecreta()) {
+      if (acerto) return { marca: 1, ordem: null };
+      return this.secreta && this.secreta.erraram && this.secreta.erraram.has(id) ? { marca: 0, ordem: null } : null;
+    }
+    return { marca: acerto ? 1 : 0, ordem: acerto ? acerto.posicao : null };
+  }
+
+  /**
+   * A insignia da rodada: se alguem ficou claramente na frente do dono, ela
+   * muda de mao. So quem estava na rodada disputa. Roda depois de a rodada
+   * entrar nos perfis, para a insignia de largada (categoria sem dono) ja
+   * contar esta rodada nas 10.
+   */
+  disputarInsignia(pergunta) {
+    const categoria = this.categoriaDaDisputa(pergunta);
+    if (!categoria) return;
     const rodada = [...this.naRodada]
       .map((id) => this.jogadores.get(id))
       .filter((j) => j && j.cliente)
       .map((j) => {
-        const acerto = this.acertos.get(j.id);
-        return {
-          cliente: j.cliente,
-          nickname: j.nickname,
-          acertou: acertaram.has(j.id),
-          posicao: acerto ? acerto.posicao : null
-        };
-      });
+        const marca = this.marcaNaDisputa(j.id);
+        return marca && { cliente: j.cliente, nickname: j.nickname, ...marca };
+      })
+      .filter(Boolean);
     const lance = insignias.disputar(categoria, rodada);
     if (!lance) return;
-    const c = CATEGORIAS.find((x) => x.id === categoria);
+    const c = insignias.CATEGORIAS.find((x) => x.id === categoria);
     const nome = c ? `${c.icone} ${c.nome}` : categoria;
     this.avisar(lance.tipo === 'tomou'
       ? `🏅 ${lance.para} tomou a insignia de ${nome} de ${lance.de}!`

@@ -31,6 +31,7 @@ const item = (oficial, ...variantes) => ({ oficial, variantes });
 const RANKINGS = [
   {
     id: 'paises-populosos',
+    categoria: 'geografia',
     pergunta: 'Cite um dos 100 paises mais populosos do mundo',
     fonte: 'Wikipedia, lista de paises por populacao (2026)',
     tema: 'geografia',
@@ -67,6 +68,7 @@ const RANKINGS = [
   },
   {
     id: 'paises-area',
+    categoria: 'geografia',
     pergunta: 'Cite um dos 100 maiores paises do mundo em area',
     fonte: 'Wikipedia, lista de paises por area (2026)',
     tema: 'geografia',
@@ -103,6 +105,7 @@ const RANKINGS = [
   },
   {
     id: 'cidades-brasil',
+    categoria: 'geografia',
     pergunta: 'Cite uma das 100 cidades mais populosas do Brasil',
     fonte: 'IBGE, Censo 2022, via Wikipedia',
     tema: 'geografia',
@@ -139,6 +142,7 @@ const RANKINGS = [
   },
   {
     id: 'cidades-mundo',
+    categoria: 'geografia',
     pergunta: 'Cite uma das 60 cidades mais populosas do mundo',
     fonte: 'Wikipedia, cidades por populacao dentro do limite da cidade',
     tema: 'geografia',
@@ -166,6 +170,7 @@ const RANKINGS = [
   },
   {
     id: 'paises-pib',
+    categoria: 'gerais',
     pergunta: 'Cite uma das 100 maiores economias do mundo',
     fonte: 'Wikipedia, paises por PIB nominal (2026) — da 61a posicao em diante, estimativas do FMI e ordem aproximada',
     tema: 'geografia',
@@ -202,6 +207,7 @@ const RANKINGS = [
   },
   {
     id: 'paises-visitados',
+    categoria: 'geografia',
     pergunta: 'Cite um dos 50 paises mais visitados por turistas',
     fonte: 'ONU Turismo, chegadas internacionais (2024), via Wikipedia — ordem aproximada',
     tema: 'geografia',
@@ -224,6 +230,7 @@ const RANKINGS = [
   },
   {
     id: 'rios-extensos',
+    categoria: 'geografia',
     pergunta: 'Cite um dos 40 rios mais extensos do mundo',
     fonte: 'Wikipedia, lista dos rios mais extensos do mundo',
     tema: 'geografia',
@@ -244,6 +251,7 @@ const RANKINGS = [
   },
   {
     id: 'filmes-bilheteria',
+    categoria: 'cinema',
     pergunta: 'Cite um dos filmes de maior bilheteria da historia',
     fonte: 'Wikipedia, lista de filmes de maior bilheteria (2026) — sem Velozes e Furiosos 8, que o corretor nao distingue do 7',
     tema: 'cinema',
@@ -270,6 +278,7 @@ const RANKINGS = [
   },
   {
     id: 'jogos-vendidos',
+    categoria: 'games',
     pergunta: 'Cite um dos 40 jogos eletronicos mais vendidos da historia',
     fonte: 'Wikipedia, lista de jogos eletronicos mais vendidos',
     tema: 'games',
@@ -297,6 +306,7 @@ const RANKINGS = [
   },
   {
     id: 'artistas-spotify',
+    categoria: 'musica',
     pergunta: 'Cite um dos 40 artistas mais ouvidos no Spotify',
     fonte: 'Wikipedia, artistas com mais ouvintes mensais no Spotify',
     tema: 'musica',
@@ -316,6 +326,7 @@ const RANKINGS = [
   },
   {
     id: 'canais-youtube',
+    categoria: 'internet',
     pergunta: 'Cite um dos 40 canais com mais inscritos do YouTube',
     fonte: 'Wikipedia, canais do YouTube com mais inscritos (2026)',
     tema: 'mainstream',
@@ -337,6 +348,7 @@ const RANKINGS = [
   },
   {
     id: 'estadios',
+    categoria: 'futebol',
     pergunta: 'Cite um dos 40 maiores estadios de futebol do mundo',
     fonte: 'Wikipedia, estadios de futebol por capacidade',
     tema: 'futebol',
@@ -361,6 +373,7 @@ const RANKINGS = [
   },
   {
     id: 'linguas-faladas',
+    categoria: 'gerais',
     pergunta: 'Cite uma das 40 linguas mais faladas do mundo',
     fonte: 'Ethnologue, via Wikipedia (total de falantes) — da 31a em diante, ordem aproximada',
     tema: 'geografia',
@@ -381,6 +394,7 @@ const RANKINGS = [
   },
   {
     id: 'medalhas-olimpicas',
+    categoria: 'esportes',
     pergunta: 'Cite um dos 50 paises com mais medalhas olimpicas',
     fonte: 'Quadro geral dos Jogos de Verao — ordem aproximada',
     tema: 'esportes',
@@ -404,6 +418,7 @@ const RANKINGS = [
   },
   {
     id: 'copas-participacoes',
+    categoria: 'futebol',
     pergunta: 'Cite uma das 40 selecoes com mais Copas do Mundo disputadas',
     fonte: 'Participacoes em Copas do Mundo — ordem aproximada',
     tema: 'futebol',
@@ -424,6 +439,7 @@ const RANKINGS = [
   },
   {
     id: 'musicas-spotify',
+    categoria: 'musica',
     pergunta: 'Cite uma das musicas mais ouvidas da historia do Spotify',
     fonte: 'Wikipedia, most-streamed songs on Spotify (2026) — sem Lose Yourself, que o corretor nao distingue de Love Yourself',
     tema: 'musica',
@@ -467,6 +483,7 @@ const RANKINGS = [
   },
   {
     id: 'albuns-vendidos',
+    categoria: 'musica',
     pergunta: 'Cite um dos 80 albuns mais vendidos da historia',
     fonte: 'Wikipedia, list of best-selling albums (2026)',
     tema: 'musica',
@@ -503,6 +520,7 @@ const RANKINGS = [
   },
   {
     id: 'empresas-valiosas',
+    categoria: 'marcas',
     pergunta: 'Cite uma das 100 empresas mais valiosas do mundo',
     fonte: 'CompaniesMarketCap, valor de mercado (2026)',
     tema: 'economia',
@@ -546,6 +564,7 @@ const RANKINGS = [
   },
   {
     id: 'instagram-mundo',
+    categoria: 'internet',
     pergunta: 'Cite uma das 50 contas mais seguidas do Instagram',
     fonte: 'Wikipedia, most-followed Instagram accounts (2026)',
     tema: 'internet',
@@ -572,6 +591,7 @@ const RANKINGS = [
   },
   {
     id: 'instagram-brasil',
+    categoria: 'internet',
     pergunta: 'Cite um dos 20 brasileiros mais seguidos no Instagram',
     fonte: 'TechTudo, ranking de brasileiros no Instagram (2026)',
     tema: 'internet',
@@ -589,6 +609,7 @@ const RANKINGS = [
   },
   {
     id: 'artilheiros-mundo',
+    categoria: 'futebol',
     pergunta: 'Cite um dos maiores artilheiros da historia do futebol',
     fonte: 'Wikipedia, footballers with 500 or more goals',
     tema: 'futebol',
@@ -627,6 +648,7 @@ const RANKINGS = [
   },
   {
     id: 'artilheiros-brasil',
+    categoria: 'futebol',
     pergunta: 'Cite um dos 25 maiores artilheiros da Selecao Brasileira',
     fonte: 'Bolavip, ranking de artilheiros da Selecao',
     tema: 'futebol',
@@ -646,6 +668,7 @@ const RANKINGS = [
   },
   {
     id: 'livros-vendidos',
+    categoria: 'arte',
     pergunta: 'Cite um dos 98 livros mais vendidos da historia',
     fonte: 'Wikipedia, list of best-selling books (2026)',
     tema: 'literatura',
@@ -688,6 +711,7 @@ const RANKINGS = [
   },
   {
     id: 'jogadores-titulos',
+    categoria: 'futebol',
     pergunta: 'Cite um dos 25 jogadores com mais titulos na carreira',
     fonte: 'Consenso de scores24, SportsMole e GiveMeSport — ordem aproximada, as fontes divergem',
     tema: 'futebol',
@@ -707,6 +731,7 @@ const RANKINGS = [
   },
   {
     id: 'estados-populosos',
+    categoria: 'geografia',
     pergunta: 'Cite um dos 27 estados do Brasil, do mais populoso ao menos',
     fonte: 'IBGE via Wikipedia, populacao das unidades federativas (2026)',
     tema: 'geografia',

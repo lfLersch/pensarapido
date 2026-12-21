@@ -8,14 +8,22 @@
  * `MIN_RODADAS` nela. Empate vai para quem jogou mais rodadas, depois para a
  * maior nota.
  *
- * Depois disso ela troca de mao no jogo: numa rodada da categoria em que o
- * dono ERRA e um adversario ACERTA, a insignia vai para o adversario (o
- * primeiro a acertar, se foram varios). Quem toma nao precisa das 10 rodadas:
- * tomou do dono, e dela.
+ * Depois disso ela troca de mao no jogo, numa rodada da categoria em que
+ * alguem fica CLARAMENTE na frente do dono. Quem toma nao precisa das 10
+ * rodadas: tomou do dono, e dela. A sala da a cada um uma `marca` (maior e
+ * melhor) e, quando ha, uma `ordem` para desempatar:
  *
- * Contam as mesmas rodadas da nota por categoria (Modo Tempo e Escalada, so
- * quem viu a pergunta abrir): nos leiloes e no Carrossel quem nao acertou nem
- * sempre errou.
+ * - Modo Tempo, digitando ou com alternativas: so quando o dono ERRA e alguem
+ *   ACERTA; vai para o primeiro que acertou.
+ * - Carrossel (os tres), O mais perto: vai para quem ganhou a rodada, se ele
+ *   ficou na frente do dono. Empate la em cima nao e vitoria clara: nada troca.
+ * - Pergunta secreta: o dono teve a vez e errou (ou deixou o tempo passar), e
+ *   outro acertou.
+ * - 1 eh bom 2 ok 3 eh demais: quem acertou numa dica antes do dono (ou o
+ *   dono nao acertou). Esse modo nao tem assunto: a insignia e a do proprio
+ *   modo, e a primeira vez que ela sai fica com quem ganhou a rodada.
+ *
+ * Os outros modos (Escalada, leiloes, musicais, Cante...) nao trocam insignia.
  *
  * Categoria sem dono (ninguem tinha 10 rodadas quando o servidor subiu) ganha
  * um assim que alguem chegar la, na primeira rodada dela que terminar.
@@ -41,8 +49,14 @@ const perfis = require('./perfis');
 const { CATEGORIAS: TODAS } = require('./questions');
 const { CATEGORIAS_ESTILO } = require('./musicas');
 
+/** O 1 eh bom 2 ok 3 eh demais nao tem assunto: a insignia e do proprio modo. */
+const CATEGORIA_VENI = { id: 'modo-veni', nome: '1 eh bom 2 ok 3 eh demais', icone: '🥇', cor: '#f59e0b' };
+
 // As musicas tem uma insignia por estilo, no lugar da de "Ouvir musicas".
-const CATEGORIAS = [...TODAS.filter((c) => c.id !== 'ouvir'), ...CATEGORIAS_ESTILO];
+const CATEGORIAS = [...TODAS.filter((c) => c.id !== 'ouvir'), ...CATEGORIAS_ESTILO, CATEGORIA_VENI];
+
+/** As categorias sem rodadas medidas: a primeira dona e quem ganha a rodada. */
+const LARGADA_PELO_VENCEDOR = new Set([CATEGORIA_VENI.id]);
 
 const ARQUIVO = process.env.INSIGNIAS_ARQUIVO || path.join(__dirname, 'dados', 'insignias.json');
 const SALVAR_APOS = 5000;
@@ -219,12 +233,32 @@ function revisar(agora = Date.now()) {
   return tiradas;
 }
 
+/** A marca de quem esta na rodada: `marca` (ou acertou = 1) e a `ordem` (ou posicao). */
+const marcaDe = (r) => (Number.isFinite(r.marca) ? r.marca : (r.acertou ? 1 : 0));
+const ordemDe = (r) => (Number.isFinite(r.ordem) ? r.ordem : (Number.isFinite(r.posicao) ? r.posicao : null));
+
 /**
- * Uma rodada medida da categoria terminou.
+ * Quem leva entre os que ficaram acima de `piso`: o de maior marca, e no
+ * empate o de menor ordem. Empate sem ordem nao e vitoria clara: ninguem.
+ */
+function vencedorAcimaDe(candidatos, piso) {
+  const acima = candidatos.filter((r) => marcaDe(r) > piso);
+  if (!acima.length) return null;
+  const topo = Math.max(...acima.map(marcaDe));
+  const empatados = acima.filter((r) => marcaDe(r) === topo)
+    .sort((a, b) => (ordemDe(a) ?? Infinity) - (ordemDe(b) ?? Infinity));
+  if (empatados.length > 1 && ordemDe(empatados[0]) === ordemDe(empatados[1])) return null;
+  return empatados[0];
+}
+
+/**
+ * Uma rodada da categoria terminou num modo que disputa insignia.
  *
  * @param {string} categoria
- * @param {Array<{ cliente: string, nickname: string, acertou: boolean, posicao?: number|null }>} rodada
- *   quem viu a pergunta abrir (so com carteirinha)
+ * @param {Array<{ cliente: string, nickname: string, marca?: number, ordem?: number|null,
+ *   acertou?: boolean, posicao?: number|null }>} rodada
+ *   quem estava na rodada (so com carteirinha). `marca`: maior e melhor (sem ela,
+ *   acertou vale 1 e errou 0). `ordem`: desempate, menor na frente (sem ela, a posicao).
  * @returns {null | { tipo: 'tomou', categoria, de, para } | { tipo: 'largada', categoria, para }}
  *   o que aconteceu com a insignia, para a sala anunciar
  */
@@ -236,7 +270,15 @@ function disputar(categoria, rodada) {
   revogarSePreciso(categoria);
   const dono = donos.get(categoria);
   if (!dono) {
-    const novo = semearCategoria(categoria);
+    let novo = semearCategoria(categoria);
+    if (!novo && LARGADA_PELO_VENCEDOR.has(categoria)) {
+      const vencedor = vencedorAcimaDe(gente.filter((r) => podeTer(r.cliente)), 0);
+      if (vencedor) {
+        novo = { chave: perfis.chaveDe(vencedor.cliente), nickname: vencedor.nickname, desde: Date.now(), trocas: 0 };
+        donos.set(categoria, novo);
+        marcar(categoria);
+      }
+    }
     return novo ? { tipo: 'largada', categoria, para: novo.nickname, chave: novo.chave } : null;
   }
 
@@ -247,16 +289,15 @@ function disputar(categoria, rodada) {
     dono.nickname = doDono.nickname;
     marcar(categoria);
   }
-  if (doDono.acertou) return null;
+  // Leva quem ficou mais na frente do dono (no empate, o primeiro); quem nao
+  // pode ter insignia (sem conta do Google) fica de fora, e ela vai para o
+  // proximo que ficou na frente.
+  const tomador = vencedorAcimaDe(
+    gente.filter((r) => !mesmaPessoa(r.cliente, dono.chave) && podeTer(r.cliente)),
+    marcaDe(doDono)
+  );
+  if (!tomador) return null;
 
-  // O primeiro a acertar leva; quem nao pode ter insignia (sem conta do
-  // Google) fica de fora, e ela vai para o proximo que acertou.
-  const quemAcertou = gente
-    .filter((r) => r.acertou && !mesmaPessoa(r.cliente, dono.chave) && podeTer(r.cliente))
-    .sort((a, b) => (a.posicao ?? Infinity) - (b.posicao ?? Infinity));
-  if (!quemAcertou.length) return null;
-
-  const tomador = quemAcertou[0];
   const anterior = dono.nickname;
   donos.set(categoria, {
     chave: perfis.chaveDe(tomador.cliente),
@@ -342,5 +383,5 @@ const pronto = Promise.all([carregar(), perfis.pronto]).then(() => {
 process.on('exit', () => { if (pendente && !banco.ativo()) gravarArquivo(); });
 
 module.exports = {
-  MIN_RODADAS, DIAS_SEM_JOGAR, podeTer, revisar, disputar, semear, melhoresDaCategoria, doCliente, verDoCliente, quadro, salvar, pronto, esquecer
+  MIN_RODADAS, DIAS_SEM_JOGAR, CATEGORIA_VENI, CATEGORIAS, podeTer, revisar, disputar, semear, melhoresDaCategoria, doCliente, verDoCliente, quadro, salvar, pronto, esquecer
 };
