@@ -2194,6 +2194,25 @@ emojis das charadas. Por ser parte do enunciado, a frase chega também a quem l�
 a pergunta no leilão e sai palavra por palavra na Pergunta secreta. Como o
 enunciado começa por "Quem", o sobrenome sozinho vale (*Vader*, *Stark*).
 
+### Complete a frase — ditados e expressões
+
+A categoria **Complete a frase** mostra um ditado popular ou uma expressão com
+a palavra que falta trocada por `----`, e a pessoa digita **só a palavra**:
+*"Pau que nasce torto nunca se ----"* → **Endireita**. São duas partes:
+Ditados populares e Expressões. As perguntas estão em
+[`server/questoes-complete.js`](server/questoes-complete.js), no mesmo formato
+do *Quem disse?* — a frase no fim, entre aspas, depois do "?" — e por isso a
+tela a mostra no mesmo bloco em destaque:
+
+```js
+{ pergunta: 'Qual palavra completa a frase? "Ruim com ele, ---- sem ele"',
+  sub: 'ditados', resposta: 'Pior', dif: 15 }
+```
+
+A palavra que falta não pode aparecer em outro lugar da frase (o teste de
+`perguntas.test.js` recusa enunciado que entrega a resposta): *"Olho por olho,
+dente por ----"* fica de fora.
+
 ### A leva de temas populares
 
 As perguntas abaixo estão em [`server/questoes-temas.js`](server/questoes-temas.js),
