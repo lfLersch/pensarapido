@@ -17,7 +17,7 @@
 
 const NOTAS = [
   {
-    versao: '1.47',
+    versao: '1.48',
     data: '2026-12-21',
     titulo: 'Programas da TV brasileira e Kings League',
     itens: [
@@ -28,6 +28,15 @@ const NOTAS = [
       'O 1 eh bom 2 ok 3 eh demais ganhou mais 50 palavras, como Ampulheta, Brigadeiro, Camaleao e Bumerangue.',
       'Categoria nova: Kings League, so de fotos. Adivinhe o time pelo escudo (com o nome borrado) e quem e cada um dos 20 presidentes, como Neymar, Jon Vlogs e Luva de Pedreiro. Quem so passou por um time tambem pergunta de que time ele e.',
       'Na parte Gente da Kings aparece quem nao e presidente, como Brabox e Lucaneta.'
+    ]
+  },
+  {
+    versao: '1.47',
+    data: '2026-12-21',
+    titulo: 'Copa do Solstício de verão',
+    itens: [
+      'Os campeonatos ganharam o tema Solstício de verão: taca com o sol a pino, medalhas de ouro, prata e bronze em forma de sol e um podio de fim de tarde na praia.',
+      'Quem ficar do 1o ao 3o lugar numa copa valendo leva a medalha de verao para o perfil.'
     ]
   },
   {

@@ -166,6 +166,21 @@ conferir('criar: nome curto recusa', Boolean(validarCriacao({ nome: 'a', tipo: '
 conferir('criar: tipo invalido recusa', Boolean(validarCriacao({ nome: 'Copa X', tipo: 'liga' }).erro), true);
 conferir('criar: meta fora da lista vira a padrao', validarCriacao({ nome: 'Copa X', tipo: 'copa', metaPontos: 7 }).dados.metaPontos, 90);
 conferir('criar: tema de Natal', validarCriacao({ nome: 'Copa Pensinha de Natal', tipo: 'copa', tema: 'natal' }).dados.tema, 'natal');
+conferir('criar: tema do Solsticio de verao', validarCriacao({ nome: 'Copa de hoje', tipo: 'copa', tema: 'verao' }).dados.tema, 'verao');
+{
+  // Todo tema precisa da taca e das tres medalhas, e de aparecer nas telas.
+  const fs = require('fs');
+  const path = require('path');
+  const publico = (...p) => path.join(__dirname, '..', 'public', ...p);
+  const { TEMAS } = require('../server/temas.js');
+  const app = fs.readFileSync(publico('js', 'app.js'), 'utf8');
+  const tela = fs.readFileSync(publico('js', 'campeonato.js'), 'utf8');
+  const artes = Object.fromEntries([...app.match(/ARTE_DO_TEMA = \{([^}]*)\}/)[1].matchAll(/(\w+): '(\w+)'/g)].map((m) => [m[1], m[2]]));
+  const faltando = TEMAS.flatMap((t) => [`taca-${artes[t]}.svg`, ...[1, 2, 3].map((n) => `medalha-${artes[t]}-${n}.svg`)])
+    .filter((arq) => !fs.existsSync(publico('img', 'copa', arq)));
+  conferir('temas: todos tem taca e medalhas', faltando, []);
+  conferir('temas: todos aparecem no formulario', TEMAS.filter((t) => !tela.includes(`{ id: '${t}', icone:`)), []);
+}
 conferir('criar: tema desconhecido vira o classico', validarCriacao({ nome: 'Copa X', tipo: 'copa', tema: 'pascoa' }).dados.tema, 'classico');
 
 /* ---------------- O campeonato andando ---------------- */
