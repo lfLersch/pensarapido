@@ -94,7 +94,8 @@ const CATEGORIAS = [
   { id: 'kings', nome: 'Kings League', icone: '👑', cor: '#ca8a04',
     subs: [
       { id: 'escudos', nome: 'Escudos', icone: '🛡️' },
-      { id: 'presidentes', nome: 'Presidentes', icone: '🎙️' }
+      { id: 'presidentes', nome: 'Presidentes', icone: '🎙️' },
+      { id: 'personagens', nome: 'Gente da Kings', icone: '🎥' }
     ] },
   { id: 'tvbr', nome: 'Televisao brasileira', icone: '📡', cor: '#0d9488',
     subs: [{ id: 'rostos', nome: 'Rostos da TV', icone: '🎙️' }] },

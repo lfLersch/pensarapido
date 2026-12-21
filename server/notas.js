@@ -26,7 +26,8 @@ const NOTAS = [
       'Categoria nova: Televisao brasileira, com 133 perguntas sobre programas, apresentadores e bordoes. As perguntas de TV brasileira que estavam em Cinema & TV e em Brasil e nostalgia mudaram para ela.',
       'Dentro dela, Rostos da TV junta as fotos de apresentadores e comentaristas.',
       'O 1 eh bom 2 ok 3 eh demais ganhou mais 50 palavras, como Ampulheta, Brigadeiro, Camaleao e Bumerangue.',
-      'Categoria nova: Kings League, so de fotos. Adivinhe o time pelo escudo (com o nome borrado) e o presidente pela foto, e diga de que time ele e.'
+      'Categoria nova: Kings League, so de fotos. Adivinhe o time pelo escudo (com o nome borrado) e quem e cada um dos 20 presidentes, como Neymar, Jon Vlogs e Luva de Pedreiro. Quem so passou por um time tambem pergunta de que time ele e.',
+      'Na parte Gente da Kings aparece quem nao e presidente, como Brabox e Lucaneta.'
     ]
   },
   {
