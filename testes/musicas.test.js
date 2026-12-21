@@ -5,8 +5,8 @@
  *
  * O arquivo de cada musica e ela inteira e a sala sorteia de que ponto ela
  * toca. Aqui: o arquivo, a duracao e as duas perguntas de cada musica batem;
- * o sorteio fica longe do comeco e do fim; a Corrida musical fecha no primeiro
- * acerto; o Qual e a musica da quatro opcoes honestas e um clique por pessoa;
+ * o sorteio fica longe do comeco e do fim; a Corrida musical pontua como o
+ * Modo Tempo e segue tocando depois do primeiro acerto; o Qual e a musica da quatro opcoes honestas e um clique por pessoa;
  * e a partida pode acabar pelo numero de musicas.
  */
 
@@ -176,12 +176,13 @@ function abrir(sala) {
   sala.inicioPergunta = Date.now() - 7000; // acertou aos 7s
   const ana = sala.palpitar('a', sala.perguntaAtual.resposta);
   conferir('o primeiro acerto leva os pontos do Modo Tempo', ana.pontos, calcularPontos(7000, 1));
-  conferir('  e fecha a rodada na hora', sala.agendado && sala.agendado.ms, 0);
+  conferir('  e a musica continua: a rodada nao fecha', sala.estado === 'pergunta' && !(sala.agendado && sala.agendado.ms === 0), true);
 
   sala.jogadores.get('b').ultimaMensagem = 0;
+  sala.inicioPergunta = Date.now() - 12000; // a Bia acertou aos 12s, depois da Ana
   const bia = sala.palpitar('b', sala.perguntaAtual.resposta);
-  conferir('quem acerta no mesmo instante nao leva nada', bia.veredito, 'bloqueado');
-  conferir('  e os pontos dela continuam zero', sala.jogadores.get('b').pontos, 0);
+  conferir('quem acerta depois tambem pontua, como no Modo Tempo', bia.pontos, calcularPontos(12000, 2));
+  conferir('  todos acertaram: ai a rodada fecha', Boolean(sala.agendado), true);
 }
 
 /* ---------------- 7. Qual e a musica ---------------- */

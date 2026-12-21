@@ -437,11 +437,12 @@ for (const modo of ['carrossel', 'carrossel-cego']) {
   tradicional.destruir();
 }
 {
-  const duelo = salaDeDuelo({ modo: 'corrida', categorias: ['bandeiras'] });
-  duelo.inicioPergunta = Date.now() - 7000;
-  const r = duelo.palpitar('a', duelo.perguntaAtual.resposta);
-  conferir('duelo: a Corrida musical paga 5 a quem acerta primeiro', [r.pontos, ...pontosDe(duelo)], [5, 5, 0]);
-  duelo.destruir();
+  // A Corrida musical funciona como o Modo Tempo: na Copa tambem paga pelo relogio.
+  const copa = salaDeDuelo({ modo: 'corrida', categorias: ['bandeiras'] });
+  conferir('na Copa a Corrida musical nao e duelo', copa.ehDuelo(), false);
+  copa.inicioPergunta = Date.now() - 7000;
+  conferir('na Copa a Corrida segue o relogio', copa.palpitar('a', copa.perguntaAtual.resposta).pontos, pontosDoRelogio(7000, 1));
+  copa.destruir();
   const normal = salaDeDuelo({ modo: 'corrida', categorias: ['bandeiras'] }, { copa: false });
   normal.inicioPergunta = Date.now() - 7000;
   conferir('fora da Copa: a Corrida segue o relogio', normal.palpitar('a', normal.perguntaAtual.resposta).pontos, pontosDoRelogio(7000, 1));

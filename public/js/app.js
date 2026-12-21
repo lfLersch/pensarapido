@@ -3331,7 +3331,7 @@ socket.on('rodada:pergunta', (dados) => {
     inputChat.placeholder = 'Clique numa das opcoes. Aqui e so conversa…';
     $('status-respostas').textContent = 'Ninguem escolheu ainda.';
   } else if (modoDaRodada() === 'corrida') {
-    inputChat.placeholder = `Seja o primeiro a acertar… (${plural(dados.chances, 'chance', 'chances')})`;
+    inputChat.placeholder = `Nome da musica ou quem canta… (${plural(dados.chances, 'chance', 'chances')})`;
   }
 
   pararContagem();

@@ -51,7 +51,7 @@ const CONSOLO_LEILAO = 5;
 // pela colocacao) dava 10 a um e 9 ao outro: perder quase nao custava. Ficam
 // de fora so os do relogio, o Modo Tempo e o Qual e a musica (alternativas).
 const PONTOS_DUELO = 5;
-const MODOS_FORA_DO_DUELO = ['tempo', 'qual-musica'];
+const MODOS_FORA_DO_DUELO = ['tempo', 'qual-musica', 'corrida'];
 // Escalada sorteada na Bagunca: 30s, sem limite de respostas — quem lembra
 // mais fica na frente. A lista precisa ser grande para nao acabar no meio.
 const MS_ESCALADA_LIVRE = 30000;
@@ -432,7 +432,7 @@ const MODOS = [
     id: 'corrida',
     nome: 'Corrida musical',
     icone: '🏁',
-    descricao: 'Toca um pedaco sorteado de uma musica e o primeiro que acertar no chat leva os pontos: 10 nos primeiros 5s, 1 a menos a cada 5s. A musica para assim que alguem acerta. Pode cair o nome da musica ou quem canta. Sao 5 chances por musica.',
+    descricao: 'Toca um pedaco sorteado de uma musica e todo mundo responde no chat, como no Modo Tempo: a cada 5s a base cai 1 ponto (10, 9, 8...) e cai mais 1 para cada pessoa que acertou antes de voce. A musica continua tocando depois do primeiro acerto, ate todos acertarem ou o tempo acabar. Pode cair o nome da musica ou quem canta. Sao 5 chances por musica.',
     disponivel: true,
     musical: true
   },
@@ -1493,7 +1493,7 @@ class Sala {
     return this.modo === 'senso-comum';
   }
 
-  /** Corrida musical: o primeiro que acerta leva, e a musica para ali. */
+  /** Corrida musical: todo mundo responde ate o fim, pontuando como no Modo Tempo. */
   ehCorrida() {
     return this.modo === 'corrida';
   }
@@ -4942,11 +4942,8 @@ class Sala {
     }
 
     // Quem ainda disputa a pergunta: ela esta no ar e a pessoa nao fechou.
-    // Quem gastou as chances vira plateia, igual a quem ja acertou. Na
-    // Corrida musical o primeiro acerto fecha a disputa para todo mundo — a
-    // rodada acaba ali, e o palpite que chega no mesmo instante nao leva nada.
-    const disputando = this.estado === 'pergunta' && !this.acertos.has(socketId)
-      && !(this.ehCorrida() && this.acertos.size > 0);
+    // Quem gastou as chances vira plateia, igual a quem ja acertou.
+    const disputando = this.estado === 'pergunta' && !this.acertos.has(socketId);
     const semChances = disputando && this.chancesRestantes(jogador) === 0;
 
     // Filme de saga: "Harry Potter" nao e o filme, mas vale metade. Quem
@@ -5397,8 +5394,6 @@ class Sala {
     // Pergunta secreta: quem fecha e a roda — um acerto, ou a palavras acabando.
     // Cante o refrao: quem fecha e a vez — um acerto, ou todo mundo tentou.
     if (this.ehSecreta() || this.ehCante()) return false;
-    // Corrida musical: o primeiro acerto leva a rodada inteira.
-    if (this.ehCorrida() && this.acertos.size > 0) return true;
     // Qual e a musica e Alternativas: cada um clica uma vez, certo ou errado.
     if (this.ehOpcoes()) {
       return [...this.jogam.keys()].every((id) => this.opcoesEscolhidas.has(id));
@@ -6249,8 +6244,8 @@ class Sala {
    * errou, e contar como erro puxaria a nota para baixo sem motivo.
    */
   rodadaMedeTodos() {
-    // Corrida: so o primeiro acerta, os outros nem chegam a errar. Qual e a
-    // musica: um clique com quatro opcoes acerta no chute.
+    // Musicais (Corrida e Qual e a musica) ficam fora da nota por enquanto:
+    // no Qual e a musica um clique com quatro opcoes acerta no chute.
     // Pergunta secreta: responde um por vez, cada um com um pedaco da pergunta.
     return !this.ehLeilao() && !this.ehRanking() && !this.ehCarrossel() && !this.ehVeni()
       && !this.ehMusical() && !this.ehSecreta() && !this.ehAlternativas();
