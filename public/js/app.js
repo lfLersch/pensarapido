@@ -5848,26 +5848,43 @@ botaoMic.addEventListener('click', () => (ditado.ligado ? pararDitado() : comeca
 const ditadoValendo = () => estado.emRodada && !inputChat.disabled && !estado.cante
   && !document.documentElement.classList.contains('so-alternativas');
 
+// No iPhone o Safari em modo continuo nunca fecha a frase (isFinal) e, se o
+// reconhecimento para, so religa com um toque. Entao ali ele fica ligado e a
+// frase vai quando a fala da uma pausa: o texto ouvido vem acumulado, e
+// `ditado.mandado` marca ate onde ja foi.
+const PAUSA_FRASE_IOS = 1100;
+
 function comecarDitado() {
   if (ditado.ligado) return;
   const semVoz = motivoSemVoz();
   if (semVoz) { avisoParticular(`${semVoz}. Ou escreva a resposta no chat.`); return; }
-  // O microfone abre aqui, no toque: fora dele o navegador pode recusar.
-  const rec = new Reconhecedor();
-  rec.lang = 'pt-BR';
-  // O Safari do iPhone em modo continuo nunca fecha a frase (isFinal), e o
-  // ditado so manda frase fechada: la cada frase e uma ligada, e o onend religa.
-  rec.continuous = !NO_IOS;
-  rec.interimResults = true;
-  rec.maxAlternatives = 1;
-  ditado.rec = rec;
   ditado.ligado = true;
   botaoMic.classList.add('chat__mic--ligado');
   botaoMic.setAttribute('aria-pressed', 'true');
   inputChat.dataset.placeholderAntes = inputChat.placeholder;
   inputChat.placeholder = 'Ouvindo… fale a resposta';
+  // O microfone abre aqui, no toque: fora dele o navegador pode recusar.
+  ligarDitado(true);
+}
+
+/** Um reconhecimento novo a cada ligada: o Safari nao gosta de reusar o velho. */
+function ligarDitado(noToque) {
+  const rec = new Reconhecedor();
+  rec.lang = 'pt-BR';
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  ditado.rec = rec;
+  ditado.mandado = 0;
+  ditado.ouvido = '';
+  clearTimeout(ditado.pausa);
+  if (noToque) ditado.vazias = 0;
+  const ligouEm = Date.now();
+  let ouviuAlgo = false;
 
   rec.onresult = (ev) => {
+    ouviuAlgo = true;
+    if (NO_IOS) return ouvirNoIOS(rec, ev);
     let parcial = '';
     for (let i = ev.resultIndex; i < ev.results.length; i++) {
       const t = ev.results[i][0].transcript.trim();
@@ -5881,6 +5898,13 @@ function comecarDitado() {
     if (ditadoValendo()) inputChat.value = parcial.trim();
   };
   rec.onerror = (ev) => {
+    if (ditado.rec !== rec) return;
+    // Religou sozinho e o iPhone recusou: falta um toque, nao e defeito.
+    if (!noToque && NO_IOS && ev.error === 'not-allowed') {
+      pararDitado();
+      avisoParticular('O microfone parou. Toque no 🎤 para falar de novo.');
+      return;
+    }
     const motivo = motivoErroVoz(ev.error);
     if (!motivo) return; // silencio, cancelado: o onend religa
     pararDitado();
@@ -5893,17 +5917,54 @@ function comecarDitado() {
   // enquanto o botao estiver ligado, volta a ouvir.
   rec.onend = () => {
     if (!ditado.ligado || ditado.rec !== rec) return;
+    if (NO_IOS) mandarPedacoIOS(); // o que faltou mandar antes de parar
+    // Ligada que acaba logo sem ouvir nada, varias vezes: o navegador nao
+    // esta deixando religar sozinho. Para, e pede um toque.
+    ditado.vazias = !ouviuAlgo && Date.now() - ligouEm < 2000 ? (ditado.vazias || 0) + 1 : 0;
+    if (ditado.vazias >= 3) {
+      pararDitado();
+      avisoParticular('O microfone parou. Toque no 🎤 para falar de novo.');
+      return;
+    }
     setTimeout(() => {
       if (!ditado.ligado || ditado.rec !== rec) return;
-      try { rec.start(); } catch (_) { /* ja ligado */ }
+      try {
+        ligarDitado(false);
+      } catch (_) {
+        pararDitado();
+        if (ouviuAlgo) avisoParticular('O microfone parou. Toque no 🎤 para falar de novo.');
+      }
     }, 150);
   };
   try {
     rec.start();
   } catch (_) {
+    if (!noToque) throw _;
     pararDitado();
     avisoParticular('Nao deu para ligar o microfone. Escreva a resposta no chat.');
   }
+}
+
+/** iPhone: junta tudo o que foi ouvido e espera a pausa para mandar o pedaco novo. */
+function ouvirNoIOS(rec, ev) {
+  let tudo = '';
+  for (let i = 0; i < ev.results.length; i++) tudo += ' ' + ev.results[i][0].transcript;
+  tudo = tudo.replace(/\s+/g, ' ').trim();
+  // O Safari as vezes reescreve o comeco: se encolheu, recomeca a contagem.
+  if (tudo.length < ditado.mandado) ditado.mandado = 0;
+  ditado.ouvido = tudo;
+  const novo = tudo.slice(ditado.mandado).trim();
+  if (ditadoValendo()) inputChat.value = novo;
+  clearTimeout(ditado.pausa);
+  ditado.pausa = setTimeout(() => { if (ditado.rec === rec) mandarPedacoIOS(); }, PAUSA_FRASE_IOS);
+}
+
+function mandarPedacoIOS() {
+  clearTimeout(ditado.pausa);
+  const novo = (ditado.ouvido || '').slice(ditado.mandado).trim();
+  ditado.mandado = (ditado.ouvido || '').length;
+  if (novo && ditadoValendo()) ditarResposta(novo);
+  else if (ditadoValendo()) inputChat.value = '';
 }
 
 function pararDitado() {
@@ -5911,6 +5972,7 @@ function pararDitado() {
   ditado.ligado = false;
   ditado.rec = null;
   ditado.fila = [];
+  clearTimeout(ditado.pausa);
   botaoMic.classList.remove('chat__mic--ligado');
   botaoMic.setAttribute('aria-pressed', 'false');
   if (inputChat.dataset.placeholderAntes !== undefined) {
