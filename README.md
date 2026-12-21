@@ -106,7 +106,7 @@ e que a versão do topo seja a do jogo.
 
 | Ajuste | Opções |
 | --- | --- |
-| Categorias | Bandeiras, Geografia, Matemática, Esportes (com a parte **Fórmula 1**), **Futebol**, Anime (com as partes **Naruto**, **Dragon Ball Z** e **Pokémon**), Música, **Ouvir músicas** (toca a música), Cinema & TV, História (com as partes Mitologia e **Quem dá nome**), **Ciência** (com as partes Botânica, Biologia e Química), Games, **Mainstream**, **Marcas**, **Conhecimentos gerais** |
+| Categorias | Bandeiras, Geografia, Matemática, Esportes (com a parte **Fórmula 1**), **Futebol**, Anime (com as partes **Naruto**, **Dragon Ball Z** e **Pokémon**), Música, **Ouvir músicas** (toca a música), Cinema & TV, História (com as partes Mitologia e **Quem dá nome**), **Ciência** (com as partes Botânica, Biologia e Química), Games, **RuneScape** (com as partes Habilidades, Armas e armaduras, Bosses e Cidades), **Mainstream**, **Marcas**, **Conhecimentos gerais** |
 | Tipo de jogo | **Modo Tempo**, **Escalada**, **Carrossel** (visível, às cegas ou alfabetizado), **Pergunta secreta**, **1 é bom 2 ok 3 é demais**, **O mais perto**, **Presente Grego**, **Leilão Geral**, **Dando dicas**, **Corrida musical**, **Qual é a música** ou **Bagunça**, todos num só (Equipes aparece como *em breve*) |
 | Como responder | só no Modo Tempo e na Bagunça: **Escrever** (padrão, no chat) ou **Alternativas** (4 opções, a resposta é o clique) — ver [Alternativas](#alternativas) |
 | Dificuldade das perguntas | só no Modo Tempo: uma faixa de **0 a 100** (padrão, *Normal*), que dá o título da sala — ver [Faixa de dificuldade](#faixa-de-dificuldade-modo-tempo) |
@@ -2173,6 +2173,14 @@ o primeiro nome e o sobrenome do personagem vão escritos no `aceita`. Cuidado
 com sobrenome solto ali: ele **tira o atalho de outra pergunta** que tenha o
 mesmo sobrenome — *"Cooper"* para Winnie Cooper fazia *"Cooper"* parar de valer
 para Sheldon Cooper. Na dúvida, deixe só o primeiro nome.
+
+### RuneScape
+
+A categoria **RuneScape** é toda com imagem e mora em
+[`server/questoes-runescape.js`](server/questoes-runescape.js); as imagens são
+`public/img/rs-*.webp`. Nas Cidades o nome é apagado e riscado **na própria
+imagem**: ao acrescentar um mapa, confira que ele não sobra em outro canto
+(*Lumbridge Swamp*, *Catherby Bay*).
 
 ### Quem disse? — frases famosas
 

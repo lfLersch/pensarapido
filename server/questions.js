@@ -122,6 +122,13 @@ const CATEGORIAS = [
       { id: 'skills', nome: 'Habilidades', icone: '✨' },
       { id: 'itens', nome: 'Itens', icone: '🛡️' }
     ] },
+  { id: 'runescape', nome: 'RuneScape', icone: '🏰', cor: '#b45309',
+    subs: [
+      { id: 'habilidades', nome: 'Habilidades', icone: '📊' },
+      { id: 'itens', nome: 'Armas e armaduras', icone: '🗡️' },
+      { id: 'bosses', nome: 'Bosses', icone: '🐲' },
+      { id: 'cidades', nome: 'Cidades', icone: '🗺️' }
+    ] },
   { id: 'mainstream', nome: 'Mainstream', icone: '⭐', cor: '#f59e0b' },
   { id: 'marcas', nome: 'Marcas', icone: '🏷️', cor: '#14b8a6',
     subs: [
@@ -6891,6 +6898,9 @@ for (const [categoria, novas] of Object.entries(require('./questoes-curiosidades
 // Conhecimentos gerais: o banco no estilo do Show do Milhao, com as quatro
 // alternativas de cada pergunta (ver questoes-milhao.js).
 QUESTOES.gerais = require('./questoes-milhao').QUESTOES_MILHAO.slice();
+
+// RuneScape: habilidades, itens, bosses e cidades, tudo com imagem.
+QUESTOES.runescape = require('./questoes-runescape').QUESTOES_RUNESCAPE.slice();
 
 // As tres erradas escritas a mao para o modo Alternativas (ver erradas/).
 // Sem elas a errada sai sorteada do banco, e pergunta avulsa ganhava opcao
