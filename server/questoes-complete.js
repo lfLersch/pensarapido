@@ -21,6 +21,7 @@ const QUESTOES_COMPLETE = {
   complete: [
     /* --------------------------- Ditados populares --------------------------- */
     d('Pau que nasce torto nunca se ----', 'Endireita', ['Endireitar'], 10),
+    d('E bom porque e ruim; seria melhor se fosse ----', 'Pior', [], 15),
     d('Ruim com ele, ---- sem ele', 'Pior', [], 15),
     d('Nada esta tao ruim que nao possa ----', 'Piorar', ['Piora'], 20),
     d('Agua mole em pedra dura, tanto bate ate que ----', 'Fura', ['Furar'], 10),
