@@ -20,6 +20,12 @@
  * Categoria sem dono (ninguem tinha 10 rodadas quando o servidor subiu) ganha
  * um assim que alguem chegar la, na primeira rodada dela que terminar.
  *
+ * So tem insignia quem entrou com a conta do Google e jogou nos ultimos
+ * `DIAS_SEM_JOGAR` dias. Quem nao cumpre isso nao ganha a de largada, nao
+ * toma de ninguem (vai para o proximo que acertou, se ele cumprir) e perde a
+ * que tinha: a categoria volta para o melhor entre quem cumpre. A revisao
+ * roda quando o servidor sobe, de hora em hora, e antes de cada disputa.
+ *
  * O dono e guardado pela chave do perfil (a carteirinha, ou a conta do
  * Google). Quem liga a conta depois de ganhar continua dono: a chave antiga
  * passa pela ligacao antes de comparar.
@@ -40,6 +46,11 @@ const SALVAR_APOS = 5000;
 /** Rodadas medidas na categoria para disputar a insignia de largada. */
 const MIN_RODADAS = 10;
 
+/** Dias sem jogar ate perder as insignias. */
+const DIAS_SEM_JOGAR = 14;
+const MS_SEM_JOGAR = DIAS_SEM_JOGAR * 24 * 60 * 60 * 1000;
+const REVISAR_A_CADA = 60 * 60 * 1000;
+
 /** @type {Map<string, { chave: string, nickname: string, desde: number, trocas: number }>} */
 const donos = new Map();
 const sujos = new Set();
@@ -51,6 +62,11 @@ const dadosDaCategoria = (id) => CATEGORIAS.find((c) => c.id === id) || { id, no
 const mesmaPessoa = (a, b) => Boolean(a && b) && perfis.chaveDe(a) === perfis.chaveDe(b);
 const aproveitamento = (f) => (f.rodadas ? f.acertos / f.rodadas : 0);
 const porcento = (f) => Math.round(1000 * aproveitamento(f)) / 10;
+
+/** Pode ter insignia: conta do Google e jogou nos ultimos DIAS_SEM_JOGAR dias. */
+function podeTer(chave, agora = Date.now()) {
+  return perfis.ehConta(chave) && agora - perfis.ultimaVezDe(chave) <= MS_SEM_JOGAR;
+}
 
 /* ------------------------------ Persistencia ------------------------------ */
 
@@ -104,9 +120,11 @@ function gravarArquivo() {
 async function gravarBanco() {
   if (!sujos.size || !lidos) return;
   const categorias = [...sujos].filter((c) => donos.has(c));
+  const semDono = [...sujos].filter((c) => !donos.has(c));
   sujos.clear();
-  if (!categorias.length) return;
   try {
+    if (semDono.length) await banco.consultar('DELETE FROM insignias WHERE categoria = ANY($1::text[])', [semDono]);
+    if (!categorias.length) return;
     await banco.consultar(
       `INSERT INTO insignias (categoria, dados, atualizado_em)
        SELECT c, d::jsonb, now() FROM unnest($1::text[], $2::text[]) AS t(c, d)
@@ -114,7 +132,7 @@ async function gravarBanco() {
       [categorias, categorias.map((c) => JSON.stringify(donos.get(c)))]
     );
   } catch (erro) {
-    for (const c of categorias) sujos.add(c);
+    for (const c of [...categorias, ...semDono]) sujos.add(c);
     console.warn('Nao consegui gravar as insignias no banco:', erro.message);
   }
 }
@@ -141,12 +159,12 @@ function marcar(categoria) {
 /* --------------------------------- Regras --------------------------------- */
 
 /**
- * Os melhores da categoria em aproveitamento, com pelo menos `minimo` rodadas.
- * Empate: mais rodadas, depois maior nota.
+ * Os melhores da categoria em aproveitamento, com pelo menos `minimo` rodadas,
+ * entre quem pode ter insignia. Empate: mais rodadas, depois maior nota.
  */
-function melhoresDaCategoria(categoria, limite = 3, minimo = MIN_RODADAS) {
+function melhoresDaCategoria(categoria, limite = 3, minimo = MIN_RODADAS, agora = Date.now()) {
   return perfis.fichasDaCategoria(categoria)
-    .filter((f) => f.rodadas >= minimo && f.nickname)
+    .filter((f) => f.rodadas >= minimo && f.nickname && podeTer(f.chave, agora))
     .sort((a, b) => aproveitamento(b) - aproveitamento(a) || b.rodadas - a.rodadas || b.nota - a.nota)
     .slice(0, limite)
     .map((f) => ({ chave: f.chave, nickname: f.nickname, rodadas: f.rodadas, acertos: f.acertos, aproveitamento: porcento(f) }));
@@ -156,9 +174,9 @@ function melhoresDaCategoria(categoria, limite = 3, minimo = MIN_RODADAS) {
  * Da a insignia de largada a categoria que ainda nao tem dono, se alguem ja
  * tiver as 10 rodadas. Devolve o dono novo (ou null).
  */
-function semearCategoria(categoria) {
+function semearCategoria(categoria, agora = Date.now()) {
   if (donos.has(categoria) || !categoriaValida(categoria)) return null;
-  const [melhor] = melhoresDaCategoria(categoria, 1);
+  const [melhor] = melhoresDaCategoria(categoria, 1, MIN_RODADAS, agora);
   if (!melhor) return null;
   const dono = { chave: melhor.chave, nickname: melhor.nickname, desde: Date.now(), trocas: 0 };
   donos.set(categoria, dono);
@@ -167,10 +185,34 @@ function semearCategoria(categoria) {
 }
 
 /** Semeia todas as categorias sem dono. Devolve quantas ganharam. */
-function semear() {
+function semear(agora = Date.now()) {
   let novas = 0;
-  for (const c of CATEGORIAS) if (semearCategoria(c.id)) novas += 1;
+  for (const c of CATEGORIAS) if (semearCategoria(c.id, agora)) novas += 1;
   return novas;
+}
+
+/** Tira a insignia de quem nao pode mais ter (sem conta do Google, ou parado). */
+function revogarSePreciso(categoria, agora = Date.now()) {
+  const dono = donos.get(categoria);
+  if (!dono || podeTer(dono.chave, agora)) return null;
+  donos.delete(categoria);
+  marcar(categoria);
+  return dono;
+}
+
+/**
+ * A revisao: tira as insignias de quem nao pode mais ter e da as categorias
+ * que ficaram sem dono para o melhor entre quem pode. Devolve as que sairam.
+ */
+function revisar(agora = Date.now()) {
+  if (!lidos) return [];
+  const tiradas = [];
+  for (const categoria of [...donos.keys()]) {
+    const dono = revogarSePreciso(categoria, agora);
+    if (dono) tiradas.push({ categoria, nickname: dono.nickname });
+  }
+  semear(agora);
+  return tiradas;
 }
 
 /**
@@ -187,6 +229,7 @@ function disputar(categoria, rodada) {
   if (!lidos || !categoria || !categoriaValida(categoria)) return null;
   const gente = (rodada || []).filter((r) => r && r.cliente);
 
+  revogarSePreciso(categoria);
   const dono = donos.get(categoria);
   if (!dono) {
     const novo = semearCategoria(categoria);
@@ -202,8 +245,10 @@ function disputar(categoria, rodada) {
   }
   if (doDono.acertou) return null;
 
+  // O primeiro a acertar leva; quem nao pode ter insignia (sem conta do
+  // Google) fica de fora, e ela vai para o proximo que acertou.
   const quemAcertou = gente
-    .filter((r) => r.acertou && !mesmaPessoa(r.cliente, dono.chave))
+    .filter((r) => r.acertou && !mesmaPessoa(r.cliente, dono.chave) && podeTer(r.cliente))
     .sort((a, b) => (a.posicao ?? Infinity) - (b.posicao ?? Infinity));
   if (!quemAcertou.length) return null;
 
@@ -277,13 +322,21 @@ function esquecer() {
   sujos.clear();
 }
 
+function revisarEContar() {
+  const tiradas = revisar();
+  for (const t of tiradas) console.log(`Insignia de ${t.categoria} saiu de ${t.nickname} (sem conta do Google ou ${DIAS_SEM_JOGAR}+ dias sem jogar).`);
+  return tiradas;
+}
+
 const pronto = Promise.all([carregar(), perfis.pronto]).then(() => {
   if (!lidos) return;
+  revisarEContar();
   const novas = semear();
   if (novas) console.log(`Insignias de largada: ${novas} categoria(s) ganharam dono.`);
+  setInterval(revisarEContar, REVISAR_A_CADA).unref();
 });
 process.on('exit', () => { if (pendente && !banco.ativo()) gravarArquivo(); });
 
 module.exports = {
-  MIN_RODADAS, disputar, semear, melhoresDaCategoria, doCliente, verDoCliente, quadro, salvar, pronto, esquecer
+  MIN_RODADAS, DIAS_SEM_JOGAR, podeTer, revisar, disputar, semear, melhoresDaCategoria, doCliente, verDoCliente, quadro, salvar, pronto, esquecer
 };

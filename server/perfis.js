@@ -286,7 +286,9 @@ function perfilVazio() {
     mexidas: [],
     conquistas: {}, // id -> quando foi alcançada (ms)
     // Do podio dos campeonatos: { campeonato, nome, tipo, tema, posicao, inscritos, quando }.
-    medalhas: []
+    medalhas: [],
+    // A ultima vez que a pessoa jogou (ms): as insignias saem de quem para de jogar.
+    ultimaVez: 0
   };
 }
 
@@ -313,12 +315,28 @@ function normalizarPerfil(bruto) {
   if (!Array.isArray(p.historico)) p.historico = [];
   if (!Array.isArray(p.mexidas)) p.mexidas = [];
   if (!Array.isArray(p.medalhas)) p.medalhas = [];
+  // Perfil de antes da ultimaVez: a hora mais recente que ele guarda.
+  p.ultimaVez = Number(p.ultimaVez) || Math.max(0,
+    ...p.historico.map((h) => Number(h && h.quando) || 0),
+    ...Object.values(p.conquistas).map((q) => Number(q) || 0),
+    ...p.medalhas.map((m) => Number(m && m.quando) || 0));
   return p;
 }
 
 /** De quem é o perfil desta carteirinha: da conta ligada, ou dela mesma. */
 function chaveDe(cliente) {
   return vinculos.get(cliente) || cliente;
+}
+
+/** Esta chave (ou a conta ligada a ela) é uma conta do Google? */
+function ehConta(chave) {
+  return Boolean(chave) && chaveDe(chave).startsWith('g:');
+}
+
+/** A última vez (ms) que o perfil desta chave jogou; 0 se nunca. */
+function ultimaVezDe(chave) {
+  const p = chave ? perfis.get(chaveDe(chave)) : null;
+  return p ? p.ultimaVez || 0 : 0;
 }
 
 /* ------------------------------ Persistência ------------------------------ */
@@ -496,6 +514,7 @@ function anotarRodada(cliente, nickname, r) {
   if (!cliente) return [];
   const chave = chaveDe(cliente);
   const p = perfilDe(chave, nickname);
+  p.ultimaVez = Date.now();
   if (r.acertou) {
     p.acertos += 1;
     if (Number.isFinite(r.ms) && r.ms < MS_RELAMPAGO) p.relampagos += 1;
@@ -551,6 +570,7 @@ function fimDePartida(cliente, nickname, fim) {
   const { venceu, pontos } = fim;
   const chave = chaveDe(cliente);
   const p = perfilDe(chave, nickname);
+  p.ultimaVez = Date.now();
   p.partidas += 1;
   if (venceu) p.vitorias += 1;
   p.pontos += Math.max(0, pontos || 0);
@@ -597,6 +617,7 @@ const SOMAM = ['partidas', 'vitorias', 'acertos', 'pontos', 'relampagos', 'prime
 function somar(para, de) {
   for (const campo of SOMAM) para[campo] += de[campo] || 0;
   para.maiorSequencia = Math.max(para.maiorSequencia, de.maiorSequencia || 0);
+  para.ultimaVez = Math.max(para.ultimaVez || 0, de.ultimaVez || 0);
   for (const c of de.categorias) if (!para.categorias.includes(c)) para.categorias.push(c);
   for (const [id, quando] of Object.entries(de.conquistas)) {
     para.conquistas[id] = para.conquistas[id] ? Math.min(para.conquistas[id], quando) : quando;
@@ -786,5 +807,5 @@ module.exports = {
   anotarRodada, fimDePartida, darMedalha, verPerfil, melhores, salvar, pronto, entrarComConta, sairDaConta, ehDono,
   CONQUISTAS, MS_RELAMPAGO, MS_GATILHO, MS_ULTIMO_SEGUNDO, DIF_MUITO_DIFICIL, horaDeBrasilia,
   chanceDeAcerto, novaNota, NOTA_INICIAL, ESCALA_NOTA, RODADAS_PARA_NOTA, MAX_HISTORICO,
-  notaEfetiva, notaEfetivaDe, normalizarPerfil, chaveDe, fichasDaCategoria
+  notaEfetiva, notaEfetivaDe, normalizarPerfil, chaveDe, ehConta, ultimaVezDe, fichasDaCategoria
 };
