@@ -487,15 +487,18 @@ const ganchosDoCampeonato = {
     }
   },
 
-  abrirSala(camp, alvo, { config: cru, semTempo, porTempo }, jogadores) {
+  abrirSala(camp, alvo, { config: cru, semTempo, porTempo, porReta }, jogadores) {
     let validacao = validarConfig(cru);
     if (validacao.erro) {
       // Nao devia acontecer (os bans so tiram o que existe), mas a partida nao pode travar.
       console.warn(`Campeonato ${camp.codigo}: configuracao recusada (${validacao.erro}), vai o Modo Tempo.`);
       validacao = validarConfig({ ...cru, modo: 'tempo', categorias: CATEGORIAS.map((c) => c.id), fora: [] });
     }
+    // So alternativas: a Bagunca dos dois modos de clicar paga na escala deles.
+    const reta = Boolean(porReta) && validacao.config.modo === 'bagunca';
     const sala = criarSala({
       ...validacao.config,
+      ...(reta ? { porReta: true, metaPontos: validacao.config.metaPontos * QUAL_ESCALA_META } : {}),
       semTempo: Boolean(semTempo),
       porTempo: Boolean(porTempo),
       competitivo: { campeonato: camp.codigo, nome: camp.nome, tipo: camp.tipo, partida: alvo.id }

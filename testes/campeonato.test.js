@@ -387,6 +387,65 @@ function campeonatoComHora(extra = {}) {
   sala.destruir();
 }
 
+/* ---------------- So alternativas (para jogar no celular) ---------------- */
+{
+  const so = { ...regras, soAlternativas: true };
+  conferir('so alternativas: opcao guardada na criacao', [true, undefined, 'sim'].map((v) =>
+    validarCriacao({ nome: 'Copa X', tipo: 'copa', soAlternativas: v }).dados.soAlternativas), [true, false, false]);
+
+  const livre = configDaPartida([], so);
+  conferir('so alternativas: os dois modos de clicar', livre.modos, ['tempo', 'qual-musica']);
+  conferir('so alternativas: Bagunca com alternativas', [livre.config.modo, livre.config.modosBagunca, livre.config.resposta, livre.porReta],
+    ['bagunca', ['qual-musica'], 'alternativas', true]);
+  const semMusica = configDaPartida([{ modo: 'qual-musica' }, {}], so);
+  conferir('so alternativas: musica banida, fica o Modo Tempo', [semMusica.config.modo, semMusica.config.resposta, semMusica.porReta], ['tempo', 'alternativas', false]);
+  conferir('so alternativas: Modo Tempo banido, fica a musica', configDaPartida([{ modo: 'tempo' }], so).config.modo, 'qual-musica');
+  conferir('so alternativas: cada um bane um, voltam os dois', configDaPartida([{ modo: 'tempo' }, { modo: 'qual-musica' }], so).modos, ['tempo', 'qual-musica']);
+  conferir('so alternativas: categorias banidas continuam saindo', configDaPartida([{ categorias: ['futebol'] }], so).config.categorias.includes('futebol'), false);
+  conferir('so alternativas: nao da para banir modo que nao entra', Boolean(limparBan({ modo: 'escalada' }, true).erro), true);
+  conferir('sem a opcao, a partida segue escrita', configDaPartida([], regras).config.resposta, undefined);
+
+  const camp = new Campeonato({ codigo: 'CELU', nome: 'Celular', tipo: 'copa', ...so, dono: 'dono' }, { agendar: () => 0, cancelar: () => {} });
+  conferir('so alternativas: a tela recebe a meta na escala de 1000', camp.publico().metaPontos, 9000);
+  conferir('so alternativas: so os dois modos para banir', camp.publico().modosParaBanir.map((m) => m.id), ['tempo', 'qual-musica']);
+}
+for (const [nome, porTempo] of [['Copa', false], ['Tradicional', true]]) {
+  const sala = new Sala('RETA', {
+    ...configDaPartida([], { ...regras, soAlternativas: true }).config, limiteMusica: 30, metaPontos: 9000, porReta: true, porTempo,
+    competitivo: { campeonato: 'TEST', nome: 'Teste', tipo: 'copa', partida: 'W1-1' }
+  }, () => {});
+  sala.agendar = (fn) => { sala.proximo = fn; };
+  sala.limparTemporizador = () => {};
+  sala.entrar('a', 'Ana');
+  sala.entrar('b', 'Bia');
+  sala.iniciar();
+  const vistos = {};
+  // Joga ate ver os dois modos: a Ana acerta com 3s, a Bia com 6s.
+  for (let passo = 0; passo < 200 && Object.keys(vistos).length < 2; passo++) {
+    for (const id of sala.jogadores.keys()) sala.imagemCarregada(id, sala.rodada);
+    if (sala.estado === 'pergunta' && !sala.acertos.size) {
+      const antes = ['a', 'b'].map((id) => sala.jogadores.get(id).pontos);
+      const certa = sala.perguntaAtual.opcaoCerta;
+      conferir(`${nome}: rodada de ${sala.modo} tem quatro opcoes`, sala.perguntaAtual.opcoes.length, 4);
+      sala.inicioPergunta = Date.now() - 3000;
+      sala.escolherOpcao('a', certa);
+      sala.inicioPergunta = Date.now() - 6000;
+      sala.escolherOpcao('b', certa);
+      vistos[sala.modo] = ['a', 'b'].map((id, i) => Math.round((sala.jogadores.get(id).pontos - antes[i]) / 10) * 10);
+      sala.encerrarRodada();
+      continue;
+    }
+    const f = sala.proximo;
+    sala.proximo = null;
+    if (!f) break;
+    f();
+  }
+  // 1000 a 100 em linha reta: 20s na pergunta, 30s na musica.
+  conferir(`${nome}: Modo Tempo paga pelo relogio`, vistos.tempo, [870, 730]);
+  conferir(`${nome}: Qual e a musica paga pelo relogio`, vistos['qual-musica'], [910, 820]);
+  sala.destruir();
+}
+
 /* ---------------- Duelo da Copa: quem ganha a rodada leva 5, o outro nada ---------------- */
 
 const { Sala: SalaDoDuelo, calcularPontos: pontosDoRelogio } = require('../server/sala.js');

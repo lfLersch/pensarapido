@@ -5450,9 +5450,10 @@ class Sala {
       // acertou antes tira mais 1.
       const posicao = this.acertos.size + 1;
       // No Modo Tempo por alternativas a reta vai do inicio ao fim do tempo da pergunta.
-      const pontos = this.config.modo === 'qual-musica'
+      // E no campeonato so de alternativas (`porReta`) as duas rodadas pagam assim.
+      const pontos = this.config.modo === 'qual-musica' || (this.config.porReta && this.ehQualMusica())
         ? pontosQualMusica(ms, this.limiteMusicaMs())
-        : this.config.modo === 'tempo'
+        : this.config.modo === 'tempo' || this.config.porReta
           ? pontosQualMusica(ms, this.duracaoPerguntaMs || this.config.segundosPorPergunta * 1000)
           : calcularPontos(ms, this.posicaoQueConta(posicao));
       jogador.pontos += pontos;

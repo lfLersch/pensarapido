@@ -43,6 +43,8 @@ const comp = {
   meta: 90,
   segundos: 20,
   tema: temaDoDia(),
+  // So os modos de tocar numa alternativa, para jogar no celular.
+  soAlternativas: false,
   valendo: true,
   intervalo: 1,
   // O relogio da barra da fase (intervalo ou hora marcada).
@@ -116,7 +118,20 @@ function montarPilulasCamp(caixa, valores, rotulo, atual, escolher) {
   }
 }
 
-montarPilulasCamp($('camp-metas'), METAS_CAMP, (n) => `${n} pts`, comp.meta, (n) => { comp.meta = n; });
+/** A meta: nas alternativas o acerto vale ate 1000, e ela vai na mesma escala. */
+function montarMetasCamp() {
+  const escala = comp.soAlternativas ? estado.config?.meta?.escalaQual || 100 : 1;
+  montarPilulasCamp($('camp-metas'), METAS_CAMP, (n) => `${(n * escala).toLocaleString('pt-BR')} pts`, comp.meta, (n) => { comp.meta = n; });
+}
+function escolherRespostaCamp(so) {
+  comp.soAlternativas = so;
+  $('camp-dica-resposta').textContent = so
+    ? 'Bom para o celular: so o Modo Tempo com 4 alternativas e o Qual e a musica. Ninguem digita, e cada acerto vale de 1000 a 100, pelo tempo.'
+    : 'Todos os modos do competitivo: a maioria pede para digitar.';
+  montarMetasCamp();
+}
+montarPilulasCamp($('camp-respostas'), [false, true], (so) => (so ? '📱 So alternativas' : '⌨️ Todos os modos'), comp.soAlternativas, escolherRespostaCamp);
+escolherRespostaCamp(comp.soAlternativas);
 montarPilulasCamp($('camp-segundos'), SEGUNDOS_CAMP, (n) => `${n}s`, comp.segundos, (n) => { comp.segundos = n; });
 montarPilulasCamp($('camp-valendo'), [true, false], (v) => (v ? '🏅 Valendo' : '🧪 Teste'), comp.valendo, (v) => { comp.valendo = v; });
 montarPilulasCamp($('camp-intervalos'), INTERVALOS_CAMP, (n) => `${n} min`, comp.intervalo, (n) => { comp.intervalo = n; });
@@ -144,6 +159,7 @@ $('btn-camp-criar').addEventListener('click', () => {
     metaPontos: comp.meta,
     segundosPorPergunta: comp.segundos,
     tema: comp.tema,
+    soAlternativas: comp.soAlternativas,
     valendo: comp.valendo,
     intervaloMin: comp.intervalo,
     // O campo e no horario do navegador: vira o instante certo aqui mesmo.
@@ -198,7 +214,7 @@ async function carregarCampeonatos() {
     const item = criar('li', 'sala-aberta');
     item.innerHTML = `
       <span class="sala-aberta__lider">${iconeDoTema(c)} ${escapar(c.nome)}</span>
-      <span class="sala-aberta__modo">${c.valendo ? '' : '🧪 Teste · '}${c.tipo === 'copa' ? 'Copa' : 'Tradicional'} · ${
+      <span class="sala-aberta__modo">${c.valendo ? '' : '🧪 Teste · '}${c.tipo === 'copa' ? 'Copa' : 'Tradicional'}${c.soAlternativas ? ' · 📱 Alternativas' : ''} · ${
         c.estado === 'inscricao' && c.inicioEm ? `comeca ${quandoCurto(c.inicioEm)}` : NOMES_ESTADO_CAMP[c.estado] || c.estado} · por ${escapar(c.donoNome)}</span>
       <span class="sala-aberta__gente">${c.inscritos}</span>
       <button class="btn btn--secundario sala-aberta__entrar" type="button">${c.estado === 'inscricao' ? 'Entrar' : 'Ver'}</button>`;
@@ -460,7 +476,8 @@ function renderizarCampeonato() {
   $('camp-sub').textContent = [
     c.tipo === 'copa' ? 'Copa' : 'Tradicional',
     c.valendo ? 'valendo' : '🧪 de teste',
-    `meta de ${c.metaPontos} pts`,
+    c.soAlternativas ? '📱 so alternativas' : null,
+    `meta de ${c.metaPontos.toLocaleString('pt-BR')} pts`,
     `${c.segundosPorPergunta}s por pergunta`,
     c.tipo === 'copa' ? `${c.intervaloMin} min entre as fases` : null,
     `organizado por ${c.donoNome}`
@@ -755,6 +772,10 @@ function desenharBans(c) {
 }
 
 function montarBans(c) {
+  $('camp-bans-dica').textContent = `Bana 1 modo, ate ${c.maxCategorias || 2} categorias e ate ${c.maxPartes || 2} partes de categorias. ${
+    c.soAlternativas
+      ? 'A partida e so de tocar na alternativa: banir um modo deixa ela inteira no outro.'
+      : 'A partida e uma Bagunca com os modos que sobrarem.'} O outro lado so ve seus bans quando a partida comecar.`;
   const modos = $('camp-bans-modos');
   modos.innerHTML = '';
   for (const m of c.modosParaBanir) {

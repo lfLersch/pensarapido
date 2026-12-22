@@ -17,6 +17,15 @@
 
 const NOTAS = [
   {
+    versao: '1.50',
+    data: '2026-12-21',
+    titulo: 'Campeonato so de alternativas, para o celular',
+    itens: [
+      'Ao criar um campeonato da para escolher "So alternativas": a partida mistura o Modo Tempo com 4 alternativas e o Qual e a musica, e ninguem precisa digitar.',
+      'Nele cada acerto vale de 1000 a 100, so pelo tempo da resposta, na Copa e no Tradicional.'
+    ]
+  },
+  {
     versao: '1.49',
     data: '2026-12-21',
     titulo: 'Categoria nova: RuneScape',

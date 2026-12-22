@@ -21,7 +21,7 @@
 
 const { CATEGORIAS } = require('./questions');
 const { TEMAS, TEMA_PADRAO, temaValido } = require('./temas');
-const { MODOS, MODOS_SORTEAVEIS, PERGUNTAS_ATE_SORTEIO_PADRAO, AVATARES } = require('./sala');
+const { MODOS, MODOS_SORTEAVEIS, PERGUNTAS_ATE_SORTEIO_PADRAO, AVATARES, QUAL_ESCALA_META } = require('./sala');
 
 // Quem fica do 1o ao 3o leva medalha para o perfil.
 const POSICOES_COM_MEDALHA = 3;
@@ -72,8 +72,20 @@ const MODOS_COMPETITIVOS = ['tempo', ...MODOS_SORTEAVEIS]
     return modo && modo.disponivel && !modo.equipes;
   });
 
+/**
+ * Campeonato so de alternativas, para jogar no celular: os dois modos em que
+ * a resposta e um toque. O Modo Tempo vem com quatro alternativas em vez do chat.
+ */
+const MODOS_DE_ALTERNATIVAS = ['tempo', 'qual-musica'];
+const modosDoCampeonato = (soAlternativas) => (soAlternativas ? MODOS_DE_ALTERNATIVAS : MODOS_COMPETITIVOS);
+
 /** Os modos como a tela de bans mostra: os que valem e os desligados, com o motivo. */
-function modosParaBanir() {
+function modosParaBanir(soAlternativas = false) {
+  if (soAlternativas) {
+    return MODOS.filter((m) => MODOS_DE_ALTERNATIVAS.includes(m.id)).map((m) => ({
+      id: m.id, nome: m.nome, icone: m.icone, liberado: true, motivo: null
+    }));
+  }
   return MODOS
     .filter((m) => !m.bagunca && m.id !== 'equipes' && (MODOS_COMPETITIVOS.includes(m.id) || FORA_DO_COMPETITIVO[m.id]))
     .map((m) => ({
@@ -92,9 +104,9 @@ const PARTES = new Set(CATEGORIAS.flatMap((c) => (c.subs || []).map((s) => `${c.
  * Confere o ban vindo do cliente: no maximo 1 modo, 2 categorias e 2
  * partes. Tudo opcional — quem nao quer banir nada, nao bane.
  */
-function limparBan(bruto) {
+function limparBan(bruto, soAlternativas = false) {
   const b = bruto && typeof bruto === 'object' ? bruto : {};
-  const modo = MODOS_COMPETITIVOS.includes(b.modo) ? b.modo : null;
+  const modo = modosDoCampeonato(soAlternativas).includes(b.modo) ? b.modo : null;
   if (b.modo && !modo) return { erro: 'Esse modo nao pode ser banido.' };
   // `categoria` (uma so) e o formato antigo do cliente: ainda vale.
   const pedidas = Array.isArray(b.categorias) ? b.categorias : b.categoria ? [b.categoria] : [];
@@ -129,14 +141,30 @@ function sobra(todos, conta) {
  * A configuracao da partida a partir dos bans. Sai "crua", no formato que o
  * cliente mandaria: o index.js passa pela mesma validacao das salas normais.
  */
-function configDaPartida(bans, { metaPontos, segundosPorPergunta }) {
-  const modos = sobra(MODOS_COMPETITIVOS, contar(bans.map((b) => b.modo)));
+function configDaPartida(bans, { metaPontos, segundosPorPergunta, soAlternativas = false }) {
+  const modos = sobra(modosDoCampeonato(soAlternativas), contar(bans.map((b) => b.modo)));
   const categorias = sobra(CATEGORIAS.map((c) => c.id), contar(bans.flatMap((b) => b.categorias || [])));
   const fora = [...new Set(bans.flatMap((b) => b.subs || []))]
     .filter((s) => categorias.includes(s.split(':')[0]));
   const comTempo = modos.includes('tempo');
   const outros = modos.filter((id) => id !== 'tempo');
   const base = { categorias, subs: [], fora, metaPontos, segundosPorPergunta, proporcaoImagem: 'livre' };
+
+  if (soAlternativas) {
+    // Um dos dois banido: a partida e o outro, sem roleta. Com os dois, a
+    // Bagunca paga na escala deles (`porReta`): 1000 a 100, so pelo relogio.
+    const soUm = modos.length === 1;
+    return {
+      config: {
+        ...base,
+        resposta: 'alternativas',
+        ...(soUm ? { modo: modos[0] } : { modo: 'bagunca', modosBagunca: outros, perguntasAteSorteio: PERGUNTAS_ATE_SORTEIO_PADRAO })
+      },
+      modos,
+      semTempo: !comTempo,
+      porReta: !soUm
+    };
+  }
 
   // So sobrou o Modo Tempo: a partida e ele, sem roleta.
   if (!outros.length) return { config: { ...base, modo: 'tempo' }, modos, semTempo: false };
@@ -180,6 +208,7 @@ function validarCriacao(bruto) {
       metaPontos: METAS.includes(meta) ? meta : META_PADRAO,
       segundosPorPergunta: SEGUNDOS.includes(seg) ? seg : SEGUNDOS_PADRAO,
       tema: temaValido(b.tema),
+      soAlternativas: b.soAlternativas === true,
       // De teste: joga igual, mas sem taca e sem medalha no perfil.
       valendo: b.valendo !== false,
       intervaloMin: INTERVALOS.includes(intervalo) ? intervalo : INTERVALO_PADRAO,
@@ -206,6 +235,7 @@ class Campeonato {
       metaPontos: dados.metaPontos,
       segundosPorPergunta: dados.segundosPorPergunta,
       tema: temaValido(dados.tema),
+      soAlternativas: dados.soAlternativas === true,
       valendo: dados.valendo !== false,
       intervaloMin: INTERVALOS.includes(dados.intervaloMin) ? dados.intervaloMin : INTERVALO_PADRAO,
       inicioEm: Number.isFinite(dados.inicioEm) ? dados.inicioEm : null,
@@ -399,7 +429,7 @@ class Campeonato {
     if (!p) return { erro: 'Voce nao esta inscrito neste campeonato.' };
     const alvo = this.banindoAgora(p.id);
     if (!alvo) return { erro: 'Nao e hora de banir.' };
-    const { ban, erro } = limparBan(bruto);
+    const { ban, erro } = limparBan(bruto, this.soAlternativas);
     if (erro) return { erro };
     alvo.bans.set(p.id, ban);
     if (this.jogadoresDe(alvo).every((id) => alvo.bans.has(id))) this.fecharBans(alvo);
@@ -411,12 +441,12 @@ class Campeonato {
     if (alvo.estado !== 'bans') return;
     this.ganchos.cancelar(alvo.relogio);
     alvo.relogio = null;
-    const { config, modos, semTempo } = configDaPartida([...alvo.bans.values()], this);
+    const { config, modos, semTempo, porReta } = configDaPartida([...alvo.bans.values()], this);
     alvo.modos = modos;
     alvo.categorias = config.categorias;
     alvo.estado = 'jogando';
     const jogadores = this.jogadoresDe(alvo).map((id) => this.participantes.get(id));
-    alvo.sala = this.ganchos.abrirSala(this, alvo, { config, semTempo, porTempo: this.tipo === 'tradicional' }, jogadores) || null;
+    alvo.sala = this.ganchos.abrirSala(this, alvo, { config, semTempo, porReta, porTempo: this.tipo === 'tradicional' }, jogadores) || null;
     if (alvo.sala) this.salas.set(alvo.sala, alvo);
     this.ganchos.publicar(this);
   }
@@ -607,7 +637,9 @@ class Campeonato {
       tipo: this.tipo,
       tema: this.tema,
       estado: this.estado,
-      metaPontos: this.metaPontos,
+      soAlternativas: this.soAlternativas,
+      // Nas alternativas o acerto vale ate 1000, e a meta vai na mesma escala.
+      metaPontos: this.metaPontos * (this.soAlternativas ? QUAL_ESCALA_META : 1),
       segundosPorPergunta: this.segundosPorPergunta,
       donoNome: this.donoNome,
       valendo: this.valendo,
@@ -632,7 +664,7 @@ class Campeonato {
       })),
       geral: this.geral ? { jogadores: this.geral.jogadores, aoVivo: this.placarAoVivo(this.geral), ...fase(this.geral) } : null,
       classificacao: this.classificacao,
-      modosParaBanir: modosParaBanir(),
+      modosParaBanir: modosParaBanir(this.soAlternativas),
       maxPartes: MAX_PARTES_BANIDAS,
       maxCategorias: MAX_CATEGORIAS_BANIDAS
     };
@@ -646,6 +678,7 @@ class Campeonato {
       tipo: this.tipo,
       tema: this.tema,
       valendo: this.valendo,
+      soAlternativas: this.soAlternativas,
       inicioEm: this.inicioEm,
       estado: this.estado,
       inscritos: this.participantes.size,
@@ -656,6 +689,6 @@ class Campeonato {
 
 module.exports = {
   Campeonato, validarCriacao, limparBan, configDaPartida, modosParaBanir,
-  MODOS_COMPETITIVOS, FORA_DO_COMPETITIVO, TIPOS, TEMAS, TEMA_PADRAO, POSICOES_COM_MEDALHA, METAS, META_PADRAO, SEGUNDOS, SEGUNDOS_PADRAO,
+  MODOS_COMPETITIVOS, MODOS_DE_ALTERNATIVAS, FORA_DO_COMPETITIVO, TIPOS, TEMAS, TEMA_PADRAO, POSICOES_COM_MEDALHA, METAS, META_PADRAO, SEGUNDOS, SEGUNDOS_PADRAO,
   MS_BANS, MS_VOLTA, MAX_PARTES_BANIDAS, MAX_CATEGORIAS_BANIDAS, INTERVALOS, INTERVALO_PADRAO, MS_MAX_ATE_COMECAR
 };
