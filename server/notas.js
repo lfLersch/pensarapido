@@ -17,6 +17,17 @@
 
 const NOTAS = [
   {
+    versao: '1.51',
+    data: '2026-12-23',
+    titulo: 'Modo novo: Carta na manga',
+    itens: [
+      'Um jogador sorteado recebe 3 palavras e 10 cartas com fotos de famosos, atletas e personagens, e escolhe uma palavra e uma carta em 1 minuto.',
+      'Os outros recebem 3 cartas cada e poem na mesa a que mais combina com a palavra. Depois todos votam em qual e a carta de quem estava na vez.',
+      'Achar a carta vale 2 pontos, e cada voto na sua carta vale 1. Precisa de 3 ou mais jogadores, e tambem entra no sorteio da Bagunca.',
+      'No RuneScape ficaram so tres bosses: Nex, The Nightmare e King Black Dragon.'
+    ]
+  },
+  {
     versao: '1.50',
     data: '2026-12-21',
     titulo: 'Campeonato so de alternativas, para o celular',

@@ -15,6 +15,7 @@ const { COISAS } = require('./coisas');
 const { SECRETAS } = require('./secretas');
 const { TOPS } = require('./tops');
 const senso = require('./senso');
+const { CARTAS, PALAVRAS_CARTA, tirarCartas } = require('./cartas');
 const { montarAlternativas } = require('./alternativas');
 const cante = require('./cante');
 
@@ -232,6 +233,22 @@ const MS_REVELA_SENSO = 4000;     // os chutes ficam na tela antes da proxima ve
 const MS_RESULTADO_SENSO = 9000;
 const QUADRO_SENSO = 8;           // linhas do quadro; o resto vira "outras"
 const CATEGORIA_SENSO = { id: 'senso-comum', nome: 'Senso Comum', icone: '📊', cor: '#14b8a6' };
+
+/* Carta na manga: um jogador escolhe uma palavra e uma carta, os outros poem
+   na mesa a carta que mais combina com a palavra, e a mesa tenta achar qual e
+   a dele. Achar vale 2; cada voto na sua carta vale 1. */
+const MIN_JOGADORES_CARTA = 3;   // com dois, so sobraria uma carta para votar
+const PALAVRAS_POR_VEZ = 3;
+const MAO_DA_VEZ = 10;
+const MAO_DA_MESA = 3;
+const PONTOS_ACHAR_CARTA = 2;
+const PONTOS_VOTO_CARTA = 1;
+const MS_VEZ_CARTA = 60000;
+const MS_MESA_CARTA = 30000;
+const MS_VOTO_CARTA = 30000;
+const MS_RESULTADO_CARTA = 12000; // da tempo de ver de quem era cada carta
+const CATEGORIA_CARTA = { id: 'carta-na-manga', nome: 'Carta na manga', icone: '🃏', cor: '#a855f7' };
+
 /* Musica: o arquivo e a musica inteira, e a sala sorteia de que ponto ela
    toca. O sorteio fica longe do comeco (silencio, plateia do ao vivo) e do
    fim (o fade-out), e a musica para no limite que a sala escolheu. */
@@ -474,6 +491,18 @@ const MODOS = [
     // As perguntas vem de tops.js, nao do banco. Na Bagunca entra na roleta
     // com 2 ou mais na sala, e a rodada paga no maximo 10, como as outras.
     semCategorias: true
+  },
+  {
+    id: 'carta-na-manga',
+    nome: 'Carta na manga',
+    icone: '🃏',
+    descricao: 'Um jogador sorteado recebe 3 palavras e 10 cartas com fotos de famosos, atletas e personagens, e tem 1 minuto para escolher uma palavra e uma carta. Depois cada um dos outros recebe 3 cartas e poe na mesa a que mais combina com a palavra. No fim, todos menos ele votam na carta que acham que e a dele: acertou, 2 pontos. E cada voto na sua carta vale 1 ponto para voce, inclusive para quem escolheu a palavra. Precisa de 3 ou mais jogadores.',
+    disponivel: true,
+    // As cartas vem de cartas.js. Na Bagunca entra na roleta com 3 ou mais.
+    semCategorias: true,
+    minJogadores: MIN_JOGADORES_CARTA,
+    // A rodada e longa e paga pouco (2, mais os votos): a meta e menor.
+    metas: [20, 30, 40, 60]
   },
   {
     id: 'senso-comum',
@@ -1031,6 +1060,14 @@ class Sala {
     this.senso = null;
     this.sensosUsados = new Set();
 
+    // Carta na manga: a rodada no ar e, na partida, quem ja teve a vez e as
+    // cartas e palavras que ja sairam.
+    this.carta = null;
+    this.jaNarraram = new Set();    // nicknames normalizados
+    this.ultimoNarrador = null;
+    this.cartasUsadas = new Set();
+    this.palavrasUsadas = new Set();
+
     this.temporizador = null;
     this.temporizadorVez = null; // o relógio dos 9s corre à parte do da rodada
     // O que cada relogio vai fazer e quando: a pausa precisa saber quanto faltava.
@@ -1278,6 +1315,11 @@ class Sala {
       if (this.senso.vez.delete(socketId)) this.fecharSeTodosChutaram();
     }
 
+    // Carta na manga: quem saiu nao segura mais a fase.
+    if (this.ehCarta() && this.carta && this.estado === 'pergunta' && !this.vazia) {
+      this.saiuDaCarta(socketId, jogador);
+    }
+
     // Saiu o ultimo: a sala para de rodar e fica esperando alguem voltar.
     if (this.vazia) this.congelar();
 
@@ -1438,6 +1480,9 @@ class Sala {
     if (this.ehMaria() && this.jogam.size < 2) {
       return { erro: 'O Maria vai com as outras precisa de pelo menos dois jogadores: o ponto e pensar igual a alguem.' };
     }
+    if (this.ehCarta() && this.jogam.size < MIN_JOGADORES_CARTA) {
+      return { erro: `O Carta na manga precisa de pelo menos ${MIN_JOGADORES_CARTA} jogadores: com menos, nao ha entre o que votar.` };
+    }
     if (this.ehSenso() && !senso.liberado()) {
       const perto = senso.prontas().length ? null : senso.maisPerto();
       return {
@@ -1477,6 +1522,11 @@ class Sala {
     this.topsUsados.clear();
     this.senso = null;
     this.sensosUsados.clear();
+    this.carta = null;
+    this.jaNarraram.clear();
+    this.ultimoNarrador = null;
+    this.cartasUsadas.clear();
+    this.palavrasUsadas.clear();
     // desdeSorteio: perguntas do Modo Tempo desde o ultimo sorteio. vezes:
     // quantas vezes cada modo ja saiu (a Escalada e o Carrossel crescem com
     // isso). ultimo: o modo do sorteio anterior, que espera a vez.
@@ -1526,6 +1576,11 @@ class Sala {
   /** Senso Comum: adivinhar o que a mesa respondeu no Maria. */
   ehSenso() {
     return this.modo === 'senso-comum';
+  }
+
+  /** Carta na manga: achar a carta que combina com a palavra de quem esta na vez. */
+  ehCarta() {
+    return this.modo === 'carta-na-manga';
   }
 
   /** Corrida musical: todo mundo responde ate o fim, pontuando como no Modo Tempo. */
@@ -2381,16 +2436,22 @@ class Sala {
    * Vai pelo nickname, que sobrevive a cair e voltar.
    */
   proximoARankear() {
+    const quem = this.sortearDaVez(this.jaRankearam, this.ultimaBaseEu);
+    this.ultimaBaseEu = normalizar(quem.nickname);
+    return quem;
+  }
+
+  /** O sorteio acima, com a volta (`jaForam`) e o ultimo de cada modo. */
+  sortearDaVez(jaForam, ultimo) {
     const todos = [...this.jogam.values()];
-    let falta = todos.filter((j) => !this.jaRankearam.has(normalizar(j.nickname)));
+    let falta = todos.filter((j) => !jaForam.has(normalizar(j.nickname)));
     if (!falta.length) {
-      this.jaRankearam.clear();
-      const semRepetir = todos.filter((j) => normalizar(j.nickname) !== this.ultimaBaseEu);
+      jaForam.clear();
+      const semRepetir = todos.filter((j) => normalizar(j.nickname) !== ultimo);
       falta = semRepetir.length ? semRepetir : todos;
     }
     const quem = falta[Math.floor(Math.random() * falta.length)];
-    this.jaRankearam.add(normalizar(quem.nickname));
-    this.ultimaBaseEu = normalizar(quem.nickname);
+    jaForam.add(normalizar(quem.nickname));
     return quem;
   }
 
@@ -2845,6 +2906,322 @@ class Sala {
     });
 
     this.seguirOuTerminar(MS_RESULTADO_MARIA);
+  }
+
+  /* ---------------------------- Carta na manga ---------------------------- */
+
+  /**
+   * A rodada tem tres fases, todas dentro do estado 'pergunta':
+   *
+   *   vez   quem foi sorteado escolhe uma palavra e uma carta (60s)
+   *   mesa  os outros recebem 3 cartas e escolhem a que combina (30s)
+   *   voto  as cartas vao para a mesa embaralhadas e todos menos ele votam (30s)
+   *
+   * A mao de cada um vai so para ele, e de quem e cada carta da mesa so sai
+   * no resultado.
+   */
+  perguntaCarta() {
+    const quem = this.sortearDaVez(this.jaNarraram, this.ultimoNarrador);
+    this.ultimoNarrador = normalizar(quem.nickname);
+
+    // Baralho no fim: volta tudo antes de dar as cartas, nunca no meio da rodada.
+    if (CARTAS.length - this.cartasUsadas.size < MAO_DA_VEZ + MAO_DA_MESA * MAX_JOGADORES) this.cartasUsadas.clear();
+    if (PALAVRAS_CARTA.length - this.palavrasUsadas.size < PALAVRAS_POR_VEZ) this.palavrasUsadas.clear();
+    const livres = PALAVRAS_CARTA.filter((p) => !this.palavrasUsadas.has(p));
+    const palavras = usos.embaralharPorUso(livres, (p) => 'palavra-carta:' + p).slice(0, PALAVRAS_POR_VEZ);
+    for (const p of palavras) {
+      this.palavrasUsadas.add(p);
+      usos.registrar('palavra-carta:' + p);
+    }
+
+    this.carta = {
+      fase: 'vez',
+      narrador: quem.id,
+      nickname: quem.nickname,
+      avatar: quem.avatar,
+      palavras,
+      palavra: null,
+      // Quem poe carta na mesa e vota: os outros que estavam na sala.
+      mesa: new Set(),
+      maos: new Map([[quem.id, tirarCartas(MAO_DA_VEZ, this.cartasUsadas)]]),
+      // A escolha de cada um na fase: { carta, palavra }. Sem confirmar ela
+      // ja vale, se o tempo acabar antes.
+      escolhas: new Map(),
+      travados: new Set(),
+      // Na mesa, ja embaralhadas: { dono, carta }.
+      cartas: [],
+      votos: new Map()
+    };
+    return {
+      id: `carta-na-manga:${this.rodada}`,
+      pergunta: `${quem.nickname} esta escolhendo uma palavra e uma carta`,
+      imagem: null,
+      audio: null,
+      letra: null,
+      resposta: null,
+      aceita: [],
+      itens: [],
+      necessarias: 1,
+      fixo: true,
+      categoria: CATEGORIA_CARTA,
+      difBase: 0,
+      dificuldade: 0
+    };
+  }
+
+  /** O que a mesa toda sabe: quem esta na vez, a fase e a palavra, se ja saiu. */
+  publicoCarta() {
+    const c = this.carta;
+    return {
+      fase: c.fase,
+      narrador: c.narrador,
+      nickname: c.nickname,
+      avatar: c.avatar,
+      palavra: c.palavra,
+      pontosAchar: PONTOS_ACHAR_CARTA,
+      pontosVoto: PONTOS_VOTO_CARTA
+    };
+  }
+
+  /** Quem a fase espera, entre os que continuam na sala. */
+  esperadosCarta() {
+    const c = this.carta;
+    return (c.fase === 'vez' ? [c.narrador] : [...c.mesa]).filter((id) => this.jogam.has(id));
+  }
+
+  abrirCarta() {
+    const c = this.carta;
+    if (!this.jogam.has(c.narrador)) return this.cancelarRodada(`${c.nickname} saiu na vez de escolher`);
+    c.mesa = new Set([...this.jogam.keys()].filter((id) => id !== c.narrador));
+    if (c.mesa.size < MIN_JOGADORES_CARTA - 1) return this.cancelarRodada('faltou gente para votar');
+    this.emitirPara(c.narrador, 'carta:mao', { fase: 'vez', palavras: c.palavras, cartas: c.maos.get(c.narrador) });
+    this.agendar(() => this.abrirMesaCarta(), MS_VEZ_CARTA);
+  }
+
+  /** A palavra saiu: cada um dos outros recebe a mao dele. */
+  abrirMesaCarta() {
+    const c = this.carta;
+    if (this.estado !== 'pergunta' || c.fase !== 'vez') return;
+    // O tempo acabou sem escolha (ou com ela pela metade): a sorte completa,
+    // para a rodada nao morrer por causa de um.
+    const escolha = c.escolhas.get(c.narrador) || {};
+    c.palavra = c.palavras[escolha.palavra ?? Math.floor(Math.random() * c.palavras.length)];
+    c.fase = 'mesa';
+    c.travados.clear();
+    const mesa = this.esperadosCarta();
+    this.emitir('carta:fase', { ...this.publicoCarta(), quem: mesa, total: mesa.length, duracaoMs: MS_MESA_CARTA });
+    for (const id of mesa) {
+      const mao = tirarCartas(MAO_DA_MESA, this.cartasUsadas);
+      c.maos.set(id, mao);
+      this.emitirPara(id, 'carta:mao', { fase: 'mesa', cartas: mao });
+    }
+    this.agendar(() => this.abrirVotoCarta(), MS_MESA_CARTA);
+  }
+
+  /** Todas as cartas na mesa, embaralhadas e sem dono. */
+  abrirVotoCarta() {
+    const c = this.carta;
+    if (this.estado !== 'pergunta' || c.fase !== 'mesa') return;
+    const votam = this.esperadosCarta();
+    c.cartas = embaralhar([c.narrador, ...votam].map((dono) => {
+      const mao = c.maos.get(dono);
+      const escolha = c.escolhas.get(dono) || {};
+      return { dono, carta: mao[escolha.carta ?? Math.floor(Math.random() * mao.length)] };
+    }));
+    c.fase = 'voto';
+    c.travados.clear();
+    this.emitir('carta:fase', {
+      ...this.publicoCarta(),
+      quem: votam,
+      total: votam.length,
+      cartas: c.cartas.map(({ carta }) => ({ imagem: carta.imagem, nome: carta.nome })),
+      duracaoMs: MS_VOTO_CARTA
+    });
+    // Cada um sabe qual e a propria: nela nao da para votar.
+    c.cartas.forEach(({ dono }, indice) => this.emitirPara(dono, 'carta:minha', { indice }));
+    this.agendar(() => this.encerrarRodada(), MS_VOTO_CARTA);
+  }
+
+  /**
+   * O clique de qualquer uma das fases. `final` confirma; sem ele e so a
+   * marcacao, que vale se o tempo acabar antes. A fase vem junto: um clique
+   * que chega atrasado nao pode virar voto na fase seguinte.
+   */
+  escolherCarta(socketId, { fase, carta, palavra, final } = {}) {
+    if (!this.jogadores.has(socketId)) return { erro: 'Voce nao esta nesta sala.' };
+    if (!this.ehCarta()) return { erro: 'Esta sala nao joga o Carta na manga.' };
+    if (this.ehTela(socketId)) return { erro: 'Este aparelho e a tela do jogo presencial: ele nao joga.' };
+    if (this.pausa) return { erro: 'O jogo esta pausado.' };
+    const c = this.carta;
+    if (this.estado !== 'pergunta' || !c) return { erro: 'Nao ha carta para escolher agora.' };
+    if (fase !== c.fase) return { erro: 'Essa escolha ja fechou.' };
+    if (!this.esperadosCarta().includes(socketId)) {
+      return { erro: c.narrador === socketId ? 'Agora e com os outros.' : 'Espere a sua vez de escolher.' };
+    }
+    if (c.travados.has(socketId)) return { erro: 'Voce ja confirmou.' };
+
+    const vale = (n, tamanho) => Number.isInteger(n) && n >= 0 && n < tamanho;
+    const opcoes = c.fase === 'voto' ? c.cartas : c.maos.get(socketId);
+    const temCarta = vale(carta, opcoes.length);
+    const temPalavra = c.fase === 'vez' && vale(palavra, c.palavras.length);
+    if (c.fase === 'voto' && temCarta && c.cartas[carta].dono === socketId) {
+      return { erro: 'Essa carta e sua: vote em outra.' };
+    }
+    if (final && !temCarta) return { erro: 'Escolha uma carta.' };
+    if (final && c.fase === 'vez' && !temPalavra) return { erro: 'Escolha uma palavra.' };
+
+    if (c.fase === 'voto') {
+      if (temCarta) c.votos.set(socketId, carta);
+    } else {
+      const antes = c.escolhas.get(socketId) || {};
+      c.escolhas.set(socketId, {
+        carta: temCarta ? carta : antes.carta,
+        palavra: temPalavra ? palavra : antes.palavra
+      });
+    }
+    if (!final) return { ok: true, travou: false };
+
+    c.travados.add(socketId);
+    const esperados = this.esperadosCarta();
+    this.emitir('carta:escolheu', {
+      fase: c.fase,
+      jogadorId: socketId,
+      quantos: esperados.filter((id) => c.travados.has(id)).length,
+      total: esperados.length
+    });
+    this.fecharFaseCarta();
+    return { ok: true, travou: true };
+  }
+
+  /** Todo mundo que a fase esperava ja confirmou: ela fecha sem o relogio. */
+  fecharFaseCarta() {
+    const c = this.carta;
+    if (this.esperadosCarta().some((id) => !c.travados.has(id))) return;
+    const seguir = {
+      vez: () => this.abrirMesaCarta(),
+      mesa: () => this.abrirVotoCarta(),
+      voto: () => this.encerrarRodada()
+    }[c.fase];
+    this.agendar(seguir, MS_TODOS_TRAVARAM);
+  }
+
+  /** Alguem saiu com a rodada no ar. */
+  saiuDaCarta(socketId, jogador) {
+    const c = this.carta;
+    if (socketId === c.narrador) {
+      // Depois de confirmar, a palavra e a carta dele continuam valendo.
+      if (c.fase === 'vez' && !c.travados.has(socketId)) {
+        this.cancelarRodada(`${jogador.nickname} saiu antes de escolher`);
+      }
+      return;
+    }
+    if (!c.mesa.has(socketId)) return;
+    const sobram = [...c.mesa].filter((id) => this.jogam.has(id)).length;
+    // Com as cartas na mesa, um votante so ja basta: ha entre o que escolher.
+    if (sobram < (c.fase === 'voto' ? 1 : MIN_JOGADORES_CARTA - 1)) {
+      this.cancelarRodada('nao sobrou gente para votar');
+    } else if (c.fase !== 'vez') {
+      this.fecharFaseCarta();
+    }
+  }
+
+  /**
+   * Fim da rodada: quem achou a carta de quem estava na vez leva 2, e o dono
+   * de cada carta leva 1 por voto nela. Quem nao votou so nao acha.
+   */
+  encerrarCarta() {
+    this.limparTemporizador();
+    const c = this.carta;
+    // Encerrada antes do voto: nao ha o que contar.
+    if (c.fase !== 'voto') return this.cancelarRodada('a rodada acabou antes da votacao');
+
+    const conta = new Map([...this.jogam.keys()].map((id) => [id, { achou: false, votos: 0 }]));
+    const quemVotou = c.cartas.map(() => []);
+    for (const [id, indice] of c.votos) {
+      if (!this.jogam.has(id)) continue;   // o voto de quem saiu vai junto
+      quemVotou[indice].push(id);
+      const dono = c.cartas[indice].dono;
+      if (dono === c.narrador) conta.get(id).achou = true;
+      if (conta.has(dono)) conta.get(dono).votos += 1;
+    }
+    for (const [id, { achou, votos }] of conta) {
+      const soma = (achou ? PONTOS_ACHAR_CARTA : 0) + votos * PONTOS_VOTO_CARTA;
+      // Na Bagunca a rodada segue o teto de 10 dos outros modos.
+      const pontos = this.ehBagunca() ? Math.min(soma, PONTOS_MAX_RODADA) : soma;
+      if (!pontos) continue;
+      const jogador = this.jogadores.get(id);
+      jogador.pontos += pontos;
+      jogador.acertos += 1;
+      this.pontosRodada.set(id, pontos);
+    }
+    // A rodada nao entra no perfil (nao e pergunta de categoria nenhuma),
+    // mas a conta de acertos anotados segue em dia.
+    for (const j of this.jogam.values()) j.acertosAnotados = j.acertos;
+
+    this.estado = 'resultado';
+    const detalhes = [...this.jogam.values()].map((jogador) => {
+      const dele = conta.get(jogador.id);
+      const ganhou = this.pontosRodada.get(jogador.id) || 0;
+      return {
+        jogadorId: jogador.id,
+        nickname: jogador.nickname,
+        avatar: jogador.avatar,
+        acertou: ganhou > 0,
+        posicao: null,
+        colocacao: false,
+        ganhou,
+        bonus: 0,
+        ms: null,
+        total: jogador.pontos,
+        itens: [],
+        necessarias: 1,
+        eliminado: false,
+        equipe: null,
+        papel: null,
+        carta: {
+          papel: jogador.id === c.narrador ? 'vez' : c.mesa.has(jogador.id) ? 'mesa' : 'fora',
+          achou: dele.achou,
+          votos: dele.votos,
+          votou: c.votos.has(jogador.id)
+        }
+      };
+    });
+    detalhes.sort((a, b) => b.ganhou - a.ganhou);
+
+    const pessoa = (id) => {
+      const j = this.jogadores.get(id);
+      return j ? { id, nickname: j.nickname, avatar: j.avatar } : null;
+    };
+    const certa = c.cartas.findIndex((x) => x.dono === c.narrador);
+    const texto = `${c.palavra}: ${c.cartas[certa].carta.nome}`;
+    this.avisar(`A carta de ${c.nickname} era ${c.cartas[certa].carta.nome} (${c.palavra}).`, true);
+
+    this.emitir('rodada:resultado', {
+      rodada: this.rodada,
+      titulo: `A carta de ${c.nickname}`,
+      resposta: texto,
+      carta: {
+        ...this.publicoCarta(),
+        certa,
+        cartas: c.cartas.map(({ dono, carta }, k) => ({
+          imagem: carta.imagem,
+          nome: carta.nome,
+          dono: pessoa(dono) || (dono === c.narrador ? { id: dono, nickname: c.nickname, avatar: c.avatar } : null),
+          votos: quemVotou[k].map(pessoa)
+        }))
+      },
+      listaCompleta: [],
+      listaParcial: false,
+      necessarias: 1,
+      aceita: [],
+      dificuldade: { valor: 0, nivel: 'sem conta', cor: '#6f6791' },
+      detalhes,
+      placar: this.placar(),
+      duracaoMs: MS_RESULTADO_CARTA,
+      acabou: this.acabouAPartida()
+    });
+
+    this.seguirOuTerminar(MS_RESULTADO_CARTA);
   }
 
   /* ----------------------------- Senso Comum ----------------------------- */
@@ -3346,6 +3723,7 @@ class Sala {
       // Sozinho nao tem leilao, nem quem adivinhe o ranking de ninguem, nem
       // com quem pensar igual.
       if (id === 'leilao-geral' || id === 'eu-te-conheco' || id === 'maria') return gente >= 2;
+      if (modo.minJogadores) return gente >= modo.minJogadores;
       return true;
     });
   }
@@ -3480,6 +3858,17 @@ class Sala {
       }
     }
 
+    // Carta na manga: com dois so sobraria uma carta para votar.
+    if (this.ehCarta() && this.jogam.size < MIN_JOGADORES_CARTA) {
+      if (this.ehBagunca()) {
+        this.avisar('A sala encolheu e o Carta na manga nao cabe mais. Segue o Modo Tempo.', true);
+        this.modoAtual = 'tempo';
+      } else {
+        this.avisar(`Nao sobraram ${MIN_JOGADORES_CARTA} jogadores para o Carta na manga. Fim de jogo.`, true);
+        return this.terminar();
+      }
+    }
+
     // Quem chegou com a rodada no ar ficou de fora dela; entre uma rodada e
     // outra da para encaixar sem trocar papel de ninguem no meio do caminho.
     for (const id of this.semEquipe()) this.encaixarNaEquipe(id);
@@ -3492,6 +3881,8 @@ class Sala {
       this.perguntaAtual = this.perguntaMaria();
     } else if (this.ehSenso()) {
       this.perguntaAtual = this.perguntaSenso();
+    } else if (this.ehCarta()) {
+      this.perguntaAtual = this.perguntaCarta();
     } else if (this.ehLeilao()) {
       this.perguntaAtual = this.ehDandoDicas() ? this.perguntaDica() : this.perguntaPresente();
       this.prepararLeilao();
@@ -3654,7 +4045,7 @@ class Sala {
   folgaDaRodada() {
     if (!this.config.presencial || !this.perguntaAtual) return 0;
     // Clicar numa opcao ou arrastar cartas nao e escrever.
-    if (this.ehOpcoes() || this.ehEuTeConheco()) return 0;
+    if (this.ehOpcoes() || this.ehEuTeConheco() || this.ehCarta()) return 0;
     if (this.ehDandoDicas()) return this.folgaPresencial((this.leilao && this.leilao.aposta) || 1);
     if (this.ehMaria()) return this.folgaPresencial(ITENS_MARIA);
     // Veni, Senso e Pergunta secreta: a folga vai em cada janela (abaixo).
@@ -3687,6 +4078,8 @@ class Sala {
     if (this.ehEuTeConheco()) return MS_RANKING_EU;
     // Maria vai com as outras: um minuto para pensar no top 5.
     if (this.ehMaria()) return MS_MARIA;
+    // Carta na manga: a primeira fase; as outras mandam o relogio delas.
+    if (this.ehCarta()) return MS_VEZ_CARTA;
     // Senso Comum: o relogio e o de cada vez de chutar, nao o da rodada.
     if (this.ehSenso()) return MS_PRIMEIRO_CHUTE_SENSO;
     // Pergunta secreta: nao ha relogio de rodada, so o de cada vez.
@@ -3802,6 +4195,8 @@ class Sala {
       maria: this.ehMaria() && this.maria ? this.publicoMaria() : null,
       // Senso Comum: so o tamanho do quadro — as respostas abrem com os acertos.
       senso: this.ehSenso() && this.senso ? this.publicoSenso() : null,
+      // Carta na manga: quem esta na vez. As maos vao so para o dono, em 'carta:mao'.
+      carta: this.ehCarta() && this.carta ? this.publicoCarta() : null,
       // Presente Grego: agora a pergunta é pública, mas só uma pessoa responde
       // — e a mesa inteira sabe quanto ela prometeu entregar.
       presente: this.ehLeilao() && this.leilao
@@ -3828,6 +4223,7 @@ class Sala {
     else if (this.ehEuTeConheco()) this.abrirEu();
     else if (this.ehMaria()) this.abrirMaria(duracaoMs);
     else if (this.ehSenso()) this.abrirVezSenso(new Set(this.jogam.keys()));
+    else if (this.ehCarta()) this.abrirCarta();
     else if (atrasoMs) this.agendar(() => this.abrirAlternativas(duracaoMs), atrasoMs);
     else this.agendar(() => this.encerrarRodada(), duracaoMs);
   }
@@ -4806,6 +5202,16 @@ class Sala {
       return { erro: 'Agora e escrever o seu top 5. O chat volta no resultado.' };
     }
 
+    // Carta na manga: o chat fecha ate o resultado — uma frase entregaria de
+    // quem e a carta.
+    if (this.ehCarta() && this.estado === 'pergunta') {
+      return { erro: 'Agora e escolher as cartas. O chat volta no resultado.' };
+    }
+    if (this.ehCarta()) {
+      this.publicarChat(jogador, limpo);
+      return { veredito: 'chat' };
+    }
+
     // Dando dicas tem duas bocas na rodada, e elas dizem coisas diferentes:
     // uma manda palavras soltas, a outra chuta a palavra secreta. Resolve tudo
     // ali, antes da conta de itens que os outros modos fazem.
@@ -5425,7 +5831,7 @@ class Sala {
   ninguemMaisPontua() {
     if (this.jogam.size === 0) return false;
     // Eu te conheço: quem fecha a rodada sao as confirmacoes, nao os acertos.
-    if (this.ehEuTeConheco() || this.ehMaria() || this.ehSenso()) return false;
+    if (this.ehEuTeConheco() || this.ehMaria() || this.ehSenso() || this.ehCarta()) return false;
     // Pergunta secreta: quem fecha e a roda — um acerto, ou a palavras acabando.
     // Cante o refrao: quem fecha e a vez — um acerto, ou todo mundo tentou.
     if (this.ehSecreta() || this.ehCante()) return false;
@@ -5445,7 +5851,7 @@ class Sala {
   usaChances() {
     return !this.ehCarrossel() && !this.ehLeilao() && !this.ehRanking() && !this.ehVeni()
       && !this.ehOpcoes() && !this.ehEuTeConheco() && !this.ehSecreta() && !this.ehMaria() && !this.ehSenso()
-      && !this.ehCante();
+      && !this.ehCante() && !this.ehCarta();
   }
 
   /**
@@ -5901,6 +6307,10 @@ class Sala {
     }
     // Maria vai com as outras nao tem resposta: era so a pergunta.
     if (this.ehMaria()) return { texto: pergunta.pergunta, lista: [], parcial: false };
+    // Carta na manga: a palavra, se ja tinha saido. A carta de ninguem e revelada.
+    if (this.ehCarta() && this.carta) {
+      return { texto: this.carta.palavra || `${this.carta.nickname} ainda estava escolhendo`, lista: [], parcial: false };
+    }
     // Senso Comum: o quadro inteiro.
     if (this.ehSenso() && this.senso) {
       const lista = this.senso.quadro.map((r) => `${r.texto} ${r.porcento}%`);
@@ -5953,6 +6363,7 @@ class Sala {
     if (this.ehEuTeConheco()) return this.encerrarEu();
     if (this.ehMaria()) return this.encerrarMaria();
     if (this.ehSenso()) return this.encerrarSenso();
+    if (this.ehCarta()) return this.encerrarCarta();
     this.limparTemporizador();
 
     if (this.ehDandoDicas()) this.pagarDicas();

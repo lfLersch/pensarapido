@@ -66,6 +66,7 @@ const FORA_DO_COMPETITIVO = {
   'dando-dicas': 'Precisa de equipes',
   'eu-te-conheco': 'Precisa de mais gente',
   maria: 'Precisa de mais gente',
+  'carta-na-manga': 'Precisa de mais gente',
   cante: 'Em beta'
 };
 

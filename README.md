@@ -838,6 +838,36 @@ fim, o ranking de cada um é comparado com o dela.
   vez do próximo. Se a sala encolher para 1 entre o sorteio e a rodada, segue o
   Modo Tempo. `testes/eu-te-conheco.test.js` cobre o modo.
 
+### Carta na manga
+
+Uma rodada em três fases, com as fotos de gente e de personagens que o jogo
+já tem:
+
+1. **A vez (60 s)**: um jogador sorteado recebe **3 palavras e 10 cartas** e
+   escolhe uma de cada.
+2. **A mesa (30 s)**: a palavra aparece, e cada um dos outros recebe **3
+   cartas** e põe na mesa a que mais combina com ela.
+3. **O voto (30 s)**: as cartas aparecem embaralhadas e sem dono, e todos menos
+   quem estava na vez votam na que acham que é a dele. Na própria não dá.
+
+- **Achar a carta vale 2**, e **cada voto na sua carta vale 1** para o dono —
+  inclusive para quem escolheu a palavra. Na Bagunça a rodada paga até 10.
+- Clicar marca e **Confirmar** trava; todo mundo confirmou, a fase fecha. Se o
+  tempo acabar, vale o que estava marcado; sem nada marcado, a palavra e a carta
+  saem no sorteio (o voto, não).
+- A vez é sorteada entre quem ainda não foi na volta, como no
+  [Eu te conheço](#eu-te-conheço).
+- **O baralho** ([`server/cartas.js`](server/cartas.js)) é montado sozinho: toda
+  pergunta de imagem que pede o nome de quem aparece vira carta, uma por nome. O
+  sorteio passa primeiro pelo grupo (personagens, famosos, atletas),
+  com peso, para o futebol não tomar a mão. Carta não repete até o baralho acabar.
+- **A mão vai só para o dono**, e de quem é cada carta só sai no resultado. O
+  chat fecha até lá.
+- Precisa de **3 jogadores**. Se quem está na vez sai antes de confirmar, a
+  rodada é cancelada; depois de confirmar, ela segue com a escolha dele.
+- As metas sugeridas são menores (20 a 60): a rodada é longa e paga pouco.
+  `testes/carta.test.js` cobre o modo.
+
 ### Maria vai com as outras
 
 Sai uma pergunta de **top 5** — *Top 5 bandas*, *Top 5 animais mais fofos*,
@@ -1656,6 +1686,7 @@ server/
   alternativas.js as 4 opções de quem responde por alternativas
   musicas.js     duração e estilo de cada música de Ouvir músicas
   coisas.js      as coisas que o Eu te conheço sorteia para rankear
+  cartas.js      o baralho e as palavras do Carta na manga
   tops.js        as perguntas de top 5 do Maria vai com as outras
   senso.js       o top 3 gravado do Maria e o quadro do Senso Comum
   dados/         estatísticas acumuladas (criado sozinho)

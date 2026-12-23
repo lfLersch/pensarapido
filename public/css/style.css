@@ -1927,6 +1927,116 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
   .maria-repetida { font-size: 12px; }
 }
 
+/* ---------------------------- Carta na manga ---------------------------- */
+
+.carta { margin: 0 0 20px; }
+.carta__palavras { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.carta__opcao {
+  flex: 1 1 0;
+  min-width: max-content;
+  min-height: 48px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--texto);
+  background: var(--superficie);
+  border: 2px solid var(--borda);
+  border-radius: var(--raio-peq);
+  cursor: pointer;
+}
+.carta__opcao.escolhida { border-color: var(--destaque); background: rgba(251, 191, 36, 0.14); }
+.carta__palavra {
+  margin: 0 0 14px;
+  font-size: clamp(26px, 5vw, 40px);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--destaque);
+}
+.carta__mesa {
+  display: grid;
+  grid-template-columns: repeat(var(--colunas-carta, 5), minmax(0, 1fr));
+  gap: 10px;
+}
+.carta-foto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  font: inherit;
+  text-align: center;
+  color: var(--texto);
+  background: var(--superficie);
+  border: 3px solid var(--borda);
+  border-radius: var(--raio-peq);
+}
+/* O alto da foto primeiro: e onde fica o rosto. */
+.carta-foto img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 20%;
+  background: var(--superficie-2);
+}
+.carta-foto__nome {
+  padding: 5px 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+button.carta-foto { cursor: pointer; transition: border-color var(--transicao), transform var(--transicao); }
+button.carta-foto:disabled, .carta__opcao:disabled { cursor: default; }
+button.carta-foto:focus-visible, .carta__opcao:focus-visible { outline: 3px solid var(--primaria-2); outline-offset: 2px; }
+@media (hover: hover) {
+  button.carta-foto:not(:disabled):hover { border-color: var(--primaria-2); transform: translateY(-3px); }
+  .carta__opcao:not(:disabled):hover { border-color: var(--primaria-2); }
+}
+.carta-foto.escolhida, button.carta-foto.escolhida:hover { border-color: var(--destaque); }
+.carta-foto.escolhida .carta-foto__nome { color: var(--destaque); }
+.carta-foto--minha { border-style: dashed; }
+button.carta-foto--minha { opacity: 0.55; }
+.carta-foto--minha .carta-foto__nome::after { content: ' (sua)'; color: var(--texto-suave); }
+.carta-foto--certa { border-color: var(--certo); }
+.carta-foto__dono { padding: 0 4px 6px; font-size: 12.5px; color: var(--texto-suave); overflow-wrap: anywhere; }
+.carta-foto--certa .carta-foto__dono { font-weight: 700; color: var(--certo); }
+.carta-lugar { min-width: 0; }
+.carta-lugar__votos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 4px;
+  min-height: 34px;
+  padding-top: 5px;
+}
+.carta-lugar__voto { font-size: 22px; line-height: 1.2; cursor: default; }
+/* A mao e mais alta que a tela do celular: o botao fica sempre a mao. */
+.carta__confirmar:disabled { opacity: 1; filter: grayscale(0.7) brightness(0.6); }
+.carta__confirmar { position: sticky; bottom: 8px; z-index: 2; display: block; width: 100%; margin-top: 14px; }
+
+@media (max-width: 560px) {
+  .carta__mesa { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .carta-foto { border-width: 2px; }
+  .carta-foto__nome { font-size: 11.5px; }
+  .carta__opcao { padding: 8px 10px; font-size: 15px; }
+}
+
+/* Na TV as cartas ocupam a altura que sobrar, sem rolar. */
+@media (min-width: 861px) {
+  .presencial--tela .carta__mesa {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .presencial--tela .carta-foto { width: clamp(92px, min(13vw, 19vh), 200px); }
+  .presencial--tela .carta--resultado .carta-foto { width: clamp(84px, min(9vw, 13vh), 150px); }
+  .presencial--tela .carta__mesa:has(> :nth-child(9)) .carta-foto { width: clamp(76px, min(8vw, 12vh), 130px); }
+}
+
 /* ----------------------------- Senso Comum ----------------------------- */
 
 /* O quadro em duas colunas, a 1a resposta no alto da esquerda: as linhas
