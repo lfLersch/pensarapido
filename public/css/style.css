@@ -5085,3 +5085,6 @@ body.assistindo .chat__form { display: none !important; }
 .camp-placar-vivo li.camp-placar-vivo__eu { border-color: var(--primaria); }
 .camp-placar-vivo li b { font-variant-numeric: tabular-nums; }
 .camp-placar-vivo .camp-placar-vivo__titulo { display: block; background: none; border: 0; padding: 0 0 2px; }
+
+/* Campeonato presencial: so no Tradicional, a Copa fica travada. */
+#camp-tipos .modo:disabled { opacity: 0.4; cursor: not-allowed; }

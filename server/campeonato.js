@@ -15,9 +15,9 @@
  * perguntas saem de todas as categorias menos as banidas.
  *
  * Presencial: todo mundo no mesmo lugar, e o jogo aparece numa tela so (a
- * TV). Quem organiza escolhe qual aparelho e a tela; ela assiste cada
- * partida sozinha e os jogadores respondem pelo celular. Na Copa as partidas
- * de uma fase vao uma de cada vez, porque a tela so mostra uma.
+ * TV). Quem organiza escolhe qual aparelho e a tela; ela assiste a partida
+ * sozinha e os jogadores respondem pelo celular. E so no Tradicional: todo
+ * mundo na mesma sala, sem 1 contra 1.
  *
  * So o dono do jogo cria campeonato (quem e o dono, o index.js confere pela
  * conta do Google). Esta classe nao fala com socket nem cria sala: ela pede
@@ -195,6 +195,9 @@ function validarCriacao(bruto) {
   const nome = typeof b.nome === 'string' ? b.nome.replace(/\s+/g, ' ').trim().slice(0, MAX_NOME) : '';
   if (nome.length < 3) return { erro: 'De um nome ao campeonato (3 letras ou mais).' };
   if (!TIPOS.includes(b.tipo)) return { erro: 'Escolha Copa ou Tradicional.' };
+  // O presencial e so no Tradicional: uma partida so, todo mundo na tela.
+  const presencial = b.presencial === true;
+  const tipo = presencial ? 'tradicional' : b.tipo;
   const meta = Number(b.metaPontos);
   const seg = Number(b.segundosPorPergunta);
   const intervalo = Number(b.intervaloMin);
@@ -209,12 +212,12 @@ function validarCriacao(bruto) {
   return {
     dados: {
       nome,
-      tipo: b.tipo,
+      tipo,
       metaPontos: METAS.includes(meta) ? meta : META_PADRAO,
       segundosPorPergunta: SEGUNDOS.includes(seg) ? seg : SEGUNDOS_PADRAO,
       tema: temaParaCriar(b.tema),
       soAlternativas: b.soAlternativas === true,
-      presencial: b.presencial === true,
+      presencial,
       // De teste: joga igual, mas sem taca e sem medalha no perfil.
       valendo: b.valendo !== false,
       intervaloMin: INTERVALOS.includes(intervalo) ? intervalo : INTERVALO_PADRAO,
@@ -411,26 +414,13 @@ class Campeonato {
     if (!this.fase || this.fase.estado !== 'intervalo') return { erro: 'Nao ha intervalo agora.' };
     if (this.fase.relogio) this.ganchos.cancelar(this.fase.relogio);
     Object.assign(this.fase, { estado: 'partidas', prazo: null, relogio: null });
-    if (this.presencial) {
-      // Uma tela so: uma partida de cada vez.
-      this.abrirProximaDaFase();
-    } else {
-      for (const p of this.partidas) {
-        if (p.fase === this.fase.numero && p.estado === 'pronta') this.abrirBans(p);
-      }
+    for (const p of this.partidas) {
+      if (p.fase === this.fase.numero && p.estado === 'pronta') this.abrirBans(p);
     }
     this.ganchos.publicar(this);
     return { ok: true };
   }
 
-  /** Presencial: abre os bans da proxima partida da fase, se nenhuma estiver em jogo. */
-  abrirProximaDaFase() {
-    if (!this.fase || this.fase.estado !== 'partidas') return;
-    const daFase = this.partidas.filter((p) => p.fase === this.fase.numero);
-    if (daFase.some((p) => p.estado === 'bans' || p.estado === 'jogando')) return;
-    const proxima = daFase.find((p) => p.estado === 'pronta');
-    if (proxima) this.abrirBans(proxima);
-  }
 
   /** As partidas da fase da vez acabaram todas? */
   faseAcabou() {
@@ -554,9 +544,6 @@ class Campeonato {
     } else if (this.faseAcabou()) {
       // A ultima partida da fase acabou: comeca a contar o intervalo da proxima.
       this.proximaFase();
-    } else if (this.presencial) {
-      // Presencial: a tela ficou livre, vem a proxima partida da fase.
-      this.abrirProximaDaFase();
     }
     return r;
   }

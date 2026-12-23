@@ -273,27 +273,18 @@ function campeonatoDeTeste(tipo, extra = {}) {
 /* ---------------- Campeonato presencial: uma tela so ---------------- */
 {
   conferir('criar: presencial', validarCriacao({ nome: 'Copa da sala', tipo: 'copa', presencial: true }).dados.presencial, true);
+  conferir('criar: presencial e so no Tradicional', validarCriacao({ nome: 'Copa da sala', tipo: 'copa', presencial: true }).dados.tipo, 'tradicional');
   conferir('criar: sem marcar nao e presencial', validarCriacao({ nome: 'Copa X', tipo: 'copa' }).dados.presencial, false);
 
-  const { camp } = campeonatoDeTeste('copa', { presencial: true });
+  const { camp } = campeonatoDeTeste('tradicional', { presencial: true });
   for (const nome of ['Ana', 'Bia', 'Caio', 'Duda']) camp.inscrever(`cli-${nome}`, nome);
   conferir('presencial: quem esta inscrito nao vira a tela', Boolean(camp.definirTela('cli-Ana', 'Ana').erro), true);
   conferir('presencial: a TV vira a tela', camp.definirTela('cli-tv', 'TV da sala').ok, true);
   conferir('  e aparece para todos', camp.publico().telaNome, 'TV da sala');
   conferir('  a tela nao se inscreve', Boolean(camp.inscrever('cli-tv', 'TV').erro), true);
-  camp.iniciar();
-  camp.abrirFase();
-  conferir('presencial: a fase abre uma partida de cada vez', camp.partidas.filter((x) => x.estado === 'bans').length, 1);
-  const primeira = camp.partidas.find((x) => x.estado === 'bans');
-  camp.darVitoria(primeira.id, primeira.a);
-  conferir('  acabou uma, abre a proxima da fase', camp.partidas.filter((x) => x.estado === 'bans' && x.id !== primeira.id).length, 1);
-  for (let guarda = 0; guarda < 20 && camp.estado !== 'fim'; guarda++) {
-    if (camp.fase.estado === 'intervalo') camp.abrirFase();
-    const daVez = camp.partidas.filter((x) => x.estado === 'bans');
-    if (daVez.length > 1) conferir('presencial: nunca duas partidas juntas', daVez.length, 1);
-    camp.darVitoria(daVez[0].id, daVez[0].a);
-  }
-  conferir('presencial: chega ao campeao', camp.estado, 'fim');
+  conferir('presencial: comeca', camp.iniciar().ok, true);
+  conferir('  sem 1 contra 1: a partida geral com os quatro', camp.geral && camp.geral.jogadores.length, 4);
+  conferir('  e nenhuma partida da chave', camp.partidas.length, 0);
 
   const { camp: normal } = campeonatoDeTeste('copa');
   conferir('sem presencial nao tem tela', Boolean(normal.definirTela('cli-tv', 'TV').erro), true);

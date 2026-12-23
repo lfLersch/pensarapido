@@ -433,8 +433,8 @@ function aparelhosDoCampeonato(camp) {
  */
 function levarTelaParaPartida(camp) {
   if (!camp.presencial || !camp.telaCliente) return;
-  const alvo = camp.geral && camp.geral.estado === 'jogando' ? camp.geral
-    : camp.partidas.find((p) => p.estado === 'jogando' && p.sala);
+  // O presencial e so no Tradicional: a partida e a geral.
+  const alvo = camp.geral && camp.geral.estado === 'jogando' ? camp.geral : null;
   const sala = alvo && alvo.sala ? salas.get(alvo.sala) : null;
   if (!sala) return;
   for (const s of io.sockets.sockets.values()) {

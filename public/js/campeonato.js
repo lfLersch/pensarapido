@@ -129,20 +129,30 @@ function escolherRespostaCamp(so) {
     : 'Todos os modos do competitivo: a maioria pede para digitar.';
   montarMetasCamp();
 }
+/** Escolhe Copa ou Tradicional na tela de criar. */
+function escolherTipoCamp(tipo) {
+  comp.tipo = tipo;
+  // O Tradicional e uma partida so: nao tem fases, nem intervalo.
+  $('camp-linha-intervalo').hidden = tipo !== 'copa';
+  document.querySelectorAll('#camp-tipos .modo').forEach((b) => b.classList.toggle('escolhido', b.dataset.tipo === tipo));
+}
+/** O presencial e so no Tradicional: a Copa (1 contra 1) fica travada. */
+function escolherPresencialCamp(p) {
+  comp.presencial = p;
+  const copa = document.querySelector('#camp-tipos .modo[data-tipo="copa"]');
+  copa.disabled = p;
+  copa.title = p ? 'O presencial e so no Tradicional' : '';
+  if (p) escolherTipoCamp('tradicional');
+}
 montarPilulasCamp($('camp-presencial'), [false, true], (p) => (p ? '📺 Presencial, numa tela' : '📱 Cada um no seu'), comp.presencial,
-  (p) => { comp.presencial = p; });
+  escolherPresencialCamp);
 montarPilulasCamp($('camp-respostas'), [false, true], (so) => (so ? '📱 So alternativas' : '⌨️ Todos os modos'), comp.soAlternativas, escolherRespostaCamp);
 escolherRespostaCamp(comp.soAlternativas);
 montarPilulasCamp($('camp-segundos'), SEGUNDOS_CAMP, (n) => `${n}s`, comp.segundos, (n) => { comp.segundos = n; });
 montarPilulasCamp($('camp-valendo'), [true, false], (v) => (v ? '🏅 Valendo' : '🧪 Teste'), comp.valendo, (v) => { comp.valendo = v; });
 montarPilulasCamp($('camp-intervalos'), INTERVALOS_CAMP, (n) => `${n} min`, comp.intervalo, (n) => { comp.intervalo = n; });
 document.querySelectorAll('#camp-tipos .modo').forEach((botao) => {
-  botao.addEventListener('click', () => {
-    comp.tipo = botao.dataset.tipo;
-    // O Tradicional e uma partida so: nao tem fases, nem intervalo.
-    $('camp-linha-intervalo').hidden = comp.tipo !== 'copa';
-    document.querySelectorAll('#camp-tipos .modo').forEach((b) => b.classList.toggle('escolhido', b === botao));
-  });
+  botao.addEventListener('click', () => escolherTipoCamp(botao.dataset.tipo));
 });
 
 $('btn-camp-criar').addEventListener('click', () => {
