@@ -186,14 +186,14 @@ conferir('criar: tema desconhecido vira o classico', validarCriacao({ nome: 'Cop
 
 /* ---------------- O campeonato andando ---------------- */
 
-function campeonatoDeTeste(tipo) {
+function campeonatoDeTeste(tipo, extra = {}) {
   const relogios = [];
   const aoVivo = new Map();
   const abertas = [];
   const fechadas = [];
   const acabados = [];
   let n = 0;
-  const camp = new Campeonato({ codigo: 'TEST', nome: 'Teste', tipo, tema: 'natal', metaPontos: 90, segundosPorPergunta: 20, dono: 'dono' }, {
+  const camp = new Campeonato({ codigo: 'TEST', nome: 'Teste', tipo, tema: 'natal', metaPontos: 90, segundosPorPergunta: 20, dono: 'dono', ...extra }, {
     acabou: (c) => acabados.push(c.medalhas().map((m) => [m.nickname, m.posicao])),
     agendar: (fn) => { relogios.push(fn); return relogios.length; },
     cancelar: () => {},
@@ -268,6 +268,35 @@ function campeonatoDeTeste(tipo) {
   conferir('copa: medalha para o 1o, o 2o e o 3o', acabados[0].map(([, pos]) => pos), [1, 2, 3]);
   const podio = camp.classificacao.slice(0, 3).map((l) => camp.participantes.get(l.id).nickname);
   conferir('copa: as medalhas sao de quem subiu no podio', acabados[0].map(([nome]) => nome), podio);
+}
+
+/* ---------------- Campeonato presencial: uma tela so ---------------- */
+{
+  conferir('criar: presencial', validarCriacao({ nome: 'Copa da sala', tipo: 'copa', presencial: true }).dados.presencial, true);
+  conferir('criar: sem marcar nao e presencial', validarCriacao({ nome: 'Copa X', tipo: 'copa' }).dados.presencial, false);
+
+  const { camp } = campeonatoDeTeste('copa', { presencial: true });
+  for (const nome of ['Ana', 'Bia', 'Caio', 'Duda']) camp.inscrever(`cli-${nome}`, nome);
+  conferir('presencial: quem esta inscrito nao vira a tela', Boolean(camp.definirTela('cli-Ana', 'Ana').erro), true);
+  conferir('presencial: a TV vira a tela', camp.definirTela('cli-tv', 'TV da sala').ok, true);
+  conferir('  e aparece para todos', camp.publico().telaNome, 'TV da sala');
+  conferir('  a tela nao se inscreve', Boolean(camp.inscrever('cli-tv', 'TV').erro), true);
+  camp.iniciar();
+  camp.abrirFase();
+  conferir('presencial: a fase abre uma partida de cada vez', camp.partidas.filter((x) => x.estado === 'bans').length, 1);
+  const primeira = camp.partidas.find((x) => x.estado === 'bans');
+  camp.darVitoria(primeira.id, primeira.a);
+  conferir('  acabou uma, abre a proxima da fase', camp.partidas.filter((x) => x.estado === 'bans' && x.id !== primeira.id).length, 1);
+  for (let guarda = 0; guarda < 20 && camp.estado !== 'fim'; guarda++) {
+    if (camp.fase.estado === 'intervalo') camp.abrirFase();
+    const daVez = camp.partidas.filter((x) => x.estado === 'bans');
+    if (daVez.length > 1) conferir('presencial: nunca duas partidas juntas', daVez.length, 1);
+    camp.darVitoria(daVez[0].id, daVez[0].a);
+  }
+  conferir('presencial: chega ao campeao', camp.estado, 'fim');
+
+  const { camp: normal } = campeonatoDeTeste('copa');
+  conferir('sem presencial nao tem tela', Boolean(normal.definirTela('cli-tv', 'TV').erro), true);
 }
 
 {

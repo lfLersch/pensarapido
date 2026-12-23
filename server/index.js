@@ -404,11 +404,53 @@ const salaDoCampeonato = (codigo) => `camp:${codigo}`;
 function visaoDoCampeonato(camp, socket) {
   const cliente = socket.data.cliente;
   const eu = camp.participanteDe(cliente);
+  const souDono = Boolean(cliente) && (cliente === camp.dono || perfis.ehDono(cliente));
   return {
     ...camp.publico(),
     eu: eu ? eu.id : null,
-    souDono: Boolean(cliente) && (cliente === camp.dono || perfis.ehDono(cliente))
+    souDono,
+    // Presencial: este aparelho e a tela do campeonato.
+    souTela: Boolean(camp.presencial && cliente && cliente === camp.telaCliente),
+    // Presencial: os aparelhos abertos no campeonato que nao jogam, para o dono escolher a tela.
+    aparelhos: camp.presencial && souDono ? aparelhosDoCampeonato(camp) : null
   };
+}
+
+/** Os aparelhos abertos no campeonato sem inscricao: um deles pode ser a tela. */
+function aparelhosDoCampeonato(camp) {
+  const vistos = new Map();
+  for (const s of io.sockets.sockets.values()) {
+    const cliente = s.data.cliente;
+    if (s.data.campeonato !== camp.codigo || !cliente || camp.participanteDe(cliente)) continue;
+    vistos.set(cliente, { cliente, nome: s.data.nomeAparelho || 'Aparelho sem nome', tela: cliente === camp.telaCliente });
+  }
+  return [...vistos.values()];
+}
+
+/**
+ * Campeonato presencial: a tela assiste a partida que esta rolando, sozinha.
+ * Os jogadores respondem pelo celular.
+ */
+function levarTelaParaPartida(camp) {
+  if (!camp.presencial || !camp.telaCliente) return;
+  const alvo = camp.geral && camp.geral.estado === 'jogando' ? camp.geral
+    : camp.partidas.find((p) => p.estado === 'jogando' && p.sala);
+  const sala = alvo && alvo.sala ? salas.get(alvo.sala) : null;
+  if (!sala) return;
+  for (const s of io.sockets.sockets.values()) {
+    if (s.data.campeonato !== camp.codigo || s.data.cliente !== camp.telaCliente) continue;
+    if (s.data.codigo || s.data.assistindo === sala.codigo) continue;
+    if (s.data.assistindo) {
+      const antiga = salas.get(s.data.assistindo);
+      if (antiga && antiga.plateia) antiga.plateia.delete(s.id);
+      s.leave(s.data.assistindo);
+    }
+    s.join(sala.codigo);
+    s.data.assistindo = sala.codigo;
+    if (!sala.plateia) sala.plateia = new Set();
+    sala.plateia.add(s.id);
+    s.emit('camp:tela', { codigo: sala.codigo, sala: sala.estadoPublico() });
+  }
 }
 
 /** Os eventos da sala que mexem nos pontos (o placar ao vivo da chave ouve estes). */
@@ -454,7 +496,7 @@ function colocarNaSala(sala, participante) {
   if (erro) return;
   s.join(sala.codigo);
   s.data.codigo = sala.codigo;
-  s.emit('camp:partida', { codigo: sala.codigo, eu: jogador, sala: sala.estadoPublico() });
+  s.emit('camp:partida', { codigo: sala.codigo, eu: { ...jogador, tela: sala.ehTela(jogador.id) }, sala: sala.estadoPublico() });
 }
 
 /**
@@ -501,11 +543,15 @@ const ganchosDoCampeonato = {
       ...(reta ? { porReta: true, metaPontos: validacao.config.metaPontos * QUAL_ESCALA_META } : {}),
       semTempo: Boolean(semTempo),
       porTempo: Boolean(porTempo),
+      // Presencial: o jogo aparece na tela do campeonato e os celulares viram controle.
+      presencial: Boolean(camp.presencial),
       competitivo: { campeonato: camp.codigo, nome: camp.nome, tipo: camp.tipo, partida: alvo.id }
     });
     sala.campeonato = camp;
     for (const j of jogadores) colocarNaSala(sala, j);
     publicarEstado(sala);
+    // Depois que o campeonato anota o codigo desta sala na partida.
+    setImmediate(() => levarTelaParaPartida(camp));
     const clientes = jogadores.map((j) => j.cliente);
     setTimeout(() => comecarPartidaQuandoDer(sala, clientes), MS_ANTES_DA_PARTIDA).unref();
     return sala.codigo;
@@ -703,7 +749,7 @@ io.on('connection', (socket) => {
     socket.join(sala.codigo);
     socket.data.codigo = sala.codigo;
 
-    responder(callback, { ok: true, codigo: sala.codigo, eu: jogador, sala: sala.estadoPublico() });
+    responder(callback, { ok: true, codigo: sala.codigo, eu: { ...jogador, tela: sala.ehTela(jogador.id) }, sala: sala.estadoPublico() });
     publicarEstado(sala);
   });
 
@@ -739,7 +785,7 @@ io.on('connection', (socket) => {
     socket.data.codigo = sala.codigo;
 
     responder(callback, {
-      ok: true, codigo: sala.codigo, eu: jogador, sala: sala.estadoPublico(), voltou
+      ok: true, codigo: sala.codigo, eu: { ...jogador, tela: sala.ehTela(jogador.id) }, sala: sala.estadoPublico(), voltou
     });
     io.to(sala.codigo).emit('sala:entrou', {
       nickname: jogador.nickname, avatar: jogador.avatar, voltou
@@ -768,8 +814,13 @@ io.on('connection', (socket) => {
     if (participante) {
       participante.socketId = socket.id;
       camp.marcarOnline(cliente, true);
+    } else {
+      // Quem so abre o campeonato aparece para o dono escolher a tela, com este nome.
+      socket.data.nomeAparelho = nickname || socket.data.nomeAparelho || null;
     }
     publicarCampeonato(camp);
+    // A tela voltou (ou abriu agora) com uma partida rolando: ja vai para ela.
+    if (camp.presencial && cliente === camp.telaCliente) setImmediate(() => levarTelaParaPartida(camp));
     return { ok: true, aviso, campeonato: visaoDoCampeonato(camp, socket), salaAtiva: camp.salaDe(cliente) };
   }
 
@@ -821,6 +872,21 @@ io.on('connection', (socket) => {
     responder(callback, { ok: true, codigo: sala.codigo, sala: sala.estadoPublico() });
   });
 
+  // Campeonato presencial: o dono escolhe qual aparelho aberto no campeonato e a tela.
+  socket.on('camp:tela', ({ cliente } = {}, callback) => {
+    const camp = campeonatoDoSocket();
+    if (!camp) return responder(callback, { erro: 'Voce nao esta em um campeonato.' });
+    const meu = socket.data.cliente;
+    if (!(meu && (meu === camp.dono || perfis.ehDono(meu)))) return responder(callback, { erro: 'So quem organiza escolhe a tela.' });
+    const alvo = limparCliente(cliente);
+    const aparelho = aparelhosDoCampeonato(camp).find((a) => a.cliente === alvo);
+    if (!aparelho) return responder(callback, { erro: 'Esse aparelho nao esta aberto no campeonato.' });
+    const r = camp.definirTela(alvo, aparelho.nome);
+    if (r.erro) return responder(callback, r);
+    levarTelaParaPartida(camp);
+    responder(callback, { ok: true });
+  });
+
   socket.on('camp:pararDeAssistir', (_dados, callback) => {
     pararDeAssistir();
     responder(callback, { ok: true });
@@ -847,6 +913,8 @@ io.on('connection', (socket) => {
     const camp = new Campeonato({ ...dados, codigo, dono: carteirinha, donoNome: nome || 'Organizador' },
       ganchosDoCampeonato);
     campeonatos.set(codigo, camp);
+    // Presencial e quem organiza nao joga: o aparelho dele ja comeca como a tela.
+    if (camp.presencial && !joga) camp.definirTela(carteirinha, nome || 'Organizador');
     responder(callback, entrarNoCampeonato(camp, carteirinha, nome, Boolean(joga)));
   });
 

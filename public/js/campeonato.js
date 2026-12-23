@@ -42,6 +42,8 @@ const comp = {
   tema: 'classico',
   // So os modos de tocar numa alternativa, para jogar no celular.
   soAlternativas: false,
+  // Presencial: o jogo numa tela so, cada um responde pelo celular.
+  presencial: false,
   valendo: true,
   intervalo: 1,
   // O relogio da barra da fase (intervalo ou hora marcada).
@@ -127,6 +129,8 @@ function escolherRespostaCamp(so) {
     : 'Todos os modos do competitivo: a maioria pede para digitar.';
   montarMetasCamp();
 }
+montarPilulasCamp($('camp-presencial'), [false, true], (p) => (p ? '📺 Presencial, numa tela' : '📱 Cada um no seu'), comp.presencial,
+  (p) => { comp.presencial = p; });
 montarPilulasCamp($('camp-respostas'), [false, true], (so) => (so ? '📱 So alternativas' : '⌨️ Todos os modos'), comp.soAlternativas, escolherRespostaCamp);
 escolherRespostaCamp(comp.soAlternativas);
 montarPilulasCamp($('camp-segundos'), SEGUNDOS_CAMP, (n) => `${n}s`, comp.segundos, (n) => { comp.segundos = n; });
@@ -155,6 +159,7 @@ $('btn-camp-criar').addEventListener('click', () => {
     segundosPorPergunta: comp.segundos,
     tema: comp.tema,
     soAlternativas: comp.soAlternativas,
+    presencial: comp.presencial,
     valendo: comp.valendo,
     intervaloMin: comp.intervalo,
     // O campo e no horario do navegador: vira o instante certo aqui mesmo.
@@ -304,6 +309,7 @@ function assistirPartida(partida) {
 /** Volta da partida que estava assistindo para a chave. */
 function pararDeAssistir() {
   socket.emit('camp:pararDeAssistir', {});
+  estado.telaDoCampeonato = false;
   estado.assistindo = null;
   document.body.classList.remove('assistindo');
   estado.sala = null;
@@ -363,9 +369,21 @@ socket.on('camp:partida', ({ codigo, eu, sala } = {}) => {
   brindar('Sua partida vai comecar!');
 });
 
+// Campeonato presencial: sou a tela, e a partida da vez comecou. Mostra sem jogar.
+socket.on('camp:tela', ({ codigo, sala } = {}) => {
+  estado.assistindo = codigo;
+  estado.telaDoCampeonato = true;
+  document.body.classList.add('assistindo');
+  estado.eu = null;
+  estado.sala = sala;
+  pararRelogioDosBans();
+  abrirTelaDaSala(sala);
+});
+
 // A partida acabou e o podio ja ficou na tela: de volta para a chave.
 socket.on('camp:voltar', () => {
   salaLembrada.esquecer();
+  estado.telaDoCampeonato = false;
   estado.assistindo = null;
   document.body.classList.remove('assistindo');
   estado.sala = null;
@@ -385,7 +403,7 @@ socket.on('connect', () => {
   const codigo = (estado.campeonato && estado.campeonato.codigo) || campLembrado.ler();
   if (!codigo) return;
   const recarregou = !estado.campeonato;
-  socket.emit('camp:entrar', { codigo, cliente: carteirinha(), nickname: '', inscrever: false }, (r) => {
+  socket.emit('camp:entrar', { codigo, cliente: carteirinha(), nickname: nicknameDoSaguao() || '', inscrever: false }, (r) => {
     if (r?.erro) {
       estado.campeonato = null;
       return campLembrado.esquecer();
@@ -471,6 +489,7 @@ function renderizarCampeonato() {
   $('camp-sub').textContent = [
     c.tipo === 'copa' ? 'Copa' : 'Tradicional',
     c.valendo ? 'valendo' : '🧪 de teste',
+    c.presencial ? '📺 presencial' : null,
     c.soAlternativas ? '📱 so alternativas' : null,
     `meta de ${c.metaPontos.toLocaleString('pt-BR')} pts`,
     `${c.segundosPorPergunta}s por pergunta`,
@@ -496,6 +515,40 @@ function renderizarCampeonato() {
   desenharClassificacao(c);
   desenharChave(c);
   desenharInscritos(c);
+  desenharTela(c);
+}
+
+/**
+ * Campeonato presencial: o dono ve os aparelhos abertos no campeonato (sem
+ * inscricao) e escolhe qual e a tela. Os outros so veem quem e a tela.
+ */
+function desenharTela(c) {
+  const bloco = $('camp-tela-bloco');
+  bloco.hidden = !c.presencial || c.estado === 'fim';
+  if (bloco.hidden) return;
+  const ul = $('camp-aparelhos');
+  ul.innerHTML = '';
+  if (c.souTela) {
+    $('camp-tela-dica').textContent = '📺 Este aparelho e a tela: cada partida aparece aqui sozinha. Deixe esta pagina aberta.';
+    return;
+  }
+  if (!c.souDono || !c.aparelhos) {
+    $('camp-tela-dica').textContent = c.telaNome ? `📺 A tela e ${c.telaNome}. Jogue pelo celular.` : 'A tela ainda nao foi escolhida.';
+    return;
+  }
+  $('camp-tela-dica').textContent = c.aparelhos.length
+    ? 'Escolha qual aparelho e a tela. Ela mostra cada partida e nao joga.'
+    : 'Abra este campeonato na TV (pelo codigo, sem se inscrever) e ela aparece aqui para voce escolher.';
+  for (const a of c.aparelhos) {
+    const li = criar('li', 'jogador');
+    li.innerHTML = `<span class="jogador__nome">${escapar(a.nome)}</span>
+      ${a.tela ? '<span class="coroa">📺 Tela</span>' : '<button class="btn btn--secundario" type="button">📺 Usar como tela</button>'}`;
+    const botao = li.querySelector('button');
+    if (botao) {
+      botao.addEventListener('click', () => emitirCamp('camp:tela', { cliente: a.cliente }, () => brindar(`📺 ${a.nome} e a tela.`)));
+    }
+    ul.appendChild(li);
+  }
 }
 
 /** O numero da fase como as pessoas contam: so as fases com partida de verdade. */

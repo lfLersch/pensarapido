@@ -126,6 +126,11 @@
           </button>
         </div>
         <div class="camp-linha">
+          <span class="campo__rotulo">Onde jogar</span>
+          <div class="meta__opcoes" id="camp-presencial"></div>
+          <small class="camp-dica">Presencial: todo mundo no mesmo lugar, o jogo numa tela so (a TV) e cada um responde pelo celular. Voce escolhe a tela na pagina do campeonato. Na Copa as partidas vao uma de cada vez.</small>
+        </div>
+        <div class="camp-linha">
           <span class="campo__rotulo">Como responder</span>
           <div class="meta__opcoes" id="camp-respostas"></div>
           <small class="camp-dica" id="camp-dica-resposta"></small>
@@ -263,6 +268,15 @@
           <span class="contador" id="camp-contador">0</span>
         </div>
         <ul class="lista-jogadores camp-inscritos" id="camp-inscritos"></ul>
+      </div>
+
+      <!-- Presencial: o dono escolhe qual aparelho aberto no campeonato e a tela. -->
+      <div class="bloco" id="camp-tela-bloco" hidden>
+        <div class="bloco__cabecalho">
+          <h3 class="bloco__titulo">📺 A tela</h3>
+        </div>
+        <p class="bloco__dica" id="camp-tela-dica">Abra este campeonato na TV (pelo codigo, sem se inscrever) e escolha ela aqui. A tela mostra cada partida e nao joga.</p>
+        <ul class="lista-jogadores" id="camp-aparelhos"></ul>
       </div>
     </div>
   </section>
