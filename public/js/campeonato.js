@@ -26,11 +26,6 @@ const TEMAS_CAMP = [
   { id: 'classico', icone: '🏆', nome: 'Classico', campeao: 'Campeao' }
 ];
 const temaDoCamp = (id) => TEMAS_CAMP.find((t) => t.id === id) || TEMAS_CAMP.find((t) => t.id === 'classico');
-/** O tema que ja vem marcado: no solsticio (21/12) o de verao, no resto de dezembro o de Natal. */
-function temaDoDia(hoje = new Date()) {
-  if (hoje.getMonth() !== 11) return 'classico';
-  return hoje.getDate() === 21 ? 'verao' : 'natal';
-}
 const NOMES_POSICAO = { 1: 'ouro', 2: 'prata', 3: 'bronze' };
 const INTERVALOS_CAMP = [1, 2, 3, 5, 10];
 /** A taca e a medalha de cada tema (as imagens moram em /img/copa). */
@@ -42,7 +37,9 @@ const comp = {
   tipo: 'copa',
   meta: 90,
   segundos: 20,
-  tema: temaDoDia(),
+  // O Natal e o Solsticio sairam: campeonato novo e sempre classico. Os dois
+  // continuam em TEMAS_CAMP para desenhar as medalhas que ja sairam com eles.
+  tema: 'classico',
   // So os modos de tocar numa alternativa, para jogar no celular.
   soAlternativas: false,
   valendo: true,
@@ -135,8 +132,6 @@ escolherRespostaCamp(comp.soAlternativas);
 montarPilulasCamp($('camp-segundos'), SEGUNDOS_CAMP, (n) => `${n}s`, comp.segundos, (n) => { comp.segundos = n; });
 montarPilulasCamp($('camp-valendo'), [true, false], (v) => (v ? '🏅 Valendo' : '🧪 Teste'), comp.valendo, (v) => { comp.valendo = v; });
 montarPilulasCamp($('camp-intervalos'), INTERVALOS_CAMP, (n) => `${n} min`, comp.intervalo, (n) => { comp.intervalo = n; });
-montarPilulasCamp($('camp-temas'), TEMAS_CAMP.map((t) => t.id), (id) => `${temaDoCamp(id).icone} ${temaDoCamp(id).nome}`,
-  comp.tema, (id) => { comp.tema = id; });
 document.querySelectorAll('#camp-tipos .modo').forEach((botao) => {
   botao.addEventListener('click', () => {
     comp.tipo = botao.dataset.tipo;

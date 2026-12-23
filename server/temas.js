@@ -8,8 +8,15 @@
  */
 const TEMAS = ['classico', 'natal', 'verao'];
 const TEMA_PADRAO = 'classico';
+/**
+ * Os temas de campeonato novo: so o classico. O de Natal e o do Solsticio de
+ * verao sairam, mas continuam aqui para as medalhas que ja foram dadas com eles.
+ */
+const TEMAS_PARA_CRIAR = ['classico'];
 
 /** O tema, se existir; senao, o classico. */
 const temaValido = (tema) => (TEMAS.includes(tema) ? tema : TEMA_PADRAO);
+/** O tema de um campeonato novo: so os que ainda dao para escolher. */
+const temaParaCriar = (tema) => (TEMAS_PARA_CRIAR.includes(tema) ? tema : TEMA_PADRAO);
 
-module.exports = { TEMAS, TEMA_PADRAO, temaValido };
+module.exports = { TEMAS, TEMA_PADRAO, TEMAS_PARA_CRIAR, temaValido, temaParaCriar };

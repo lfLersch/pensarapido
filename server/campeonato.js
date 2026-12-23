@@ -20,7 +20,7 @@
  */
 
 const { CATEGORIAS } = require('./questions');
-const { TEMAS, TEMA_PADRAO, temaValido } = require('./temas');
+const { TEMAS, TEMA_PADRAO, temaValido, temaParaCriar } = require('./temas');
 const { MODOS, MODOS_SORTEAVEIS, PERGUNTAS_ATE_SORTEIO_PADRAO, AVATARES, QUAL_ESCALA_META } = require('./sala');
 
 // Quem fica do 1o ao 3o leva medalha para o perfil.
@@ -207,7 +207,7 @@ function validarCriacao(bruto) {
       tipo: b.tipo,
       metaPontos: METAS.includes(meta) ? meta : META_PADRAO,
       segundosPorPergunta: SEGUNDOS.includes(seg) ? seg : SEGUNDOS_PADRAO,
-      tema: temaValido(b.tema),
+      tema: temaParaCriar(b.tema),
       soAlternativas: b.soAlternativas === true,
       // De teste: joga igual, mas sem taca e sem medalha no perfil.
       valendo: b.valendo !== false,
