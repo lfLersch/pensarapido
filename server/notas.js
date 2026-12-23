@@ -26,7 +26,7 @@ const NOTAS = [
       'Achar a carta vale 2 pontos, e cada voto na sua carta vale 1. Precisa de 3 ou mais jogadores, e tambem entra no sorteio da Bagunca.',
       'No RuneScape ficaram so tres bosses: Nex, The Nightmare e King Black Dragon.',
       'Fotos novas para 25 atores e atrizes.',
-      '111 personagens novos com imagem: Mario, Sonic, princesas e viloes da Disney, Chucky, Freddy Krueger e muitos outros.'
+      '232 personagens novos com imagem: Mario, Sonic, princesas e viloes da Disney, desenhos do Cartoon e da Hanna-Barbera, herois da Marvel e da DC e muitos outros.'
     ]
   },
   {
