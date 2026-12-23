@@ -17,6 +17,16 @@
 
 const NOTAS = [
   {
+    versao: '1.46',
+    data: '2026-12-23',
+    titulo: '73 musicas novas para ouvir',
+    itens: [
+      'Entraram 44 musicas brasileiras em Ouvir musicas: Raul Seixas, Belchior, Elis Regina, Djavan, Ze Ramalho, Cazuza, Cidade Negra, Skank e outros.',
+      'E mais 29, quase todas de sertanejo classico: Trio Parada Dura, Sergio Reis, Joao Mineiro e Marciano, Milionario e Jose Rico, Rick e Renner e outros.',
+      'Agora sao 702 musicas no jogo.'
+    ]
+  },
+  {
     versao: '1.45',
     data: '2026-12-21',
     titulo: 'Categoria nova: RuneScape',

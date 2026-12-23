@@ -1921,7 +1921,7 @@ transparente sumiria na tela escura do jogo.
 ### Categoria Ouvir músicas
 
 A categoria **Ouvir músicas** toca **um pedaço sorteado** de uma música — não
-é sempre o começo. São 510 músicas, do rock ao sertanejo, ao funk e ao rap
+é sempre o começo. São 702 músicas, do rock ao sertanejo, ao funk e ao rap
 nacional (Yellow, Waka Waka, Billie Jean, Racionais, Djonga, Comunidade
 Nin-Jitsu e outras), e cada uma tem **duas perguntas**: *"Qual é o nome desta
 música?"* e *"Quem canta esta música?"* — ou *"Qual banda canta…"*, para banda
@@ -1942,8 +1942,8 @@ O estilo **Gaúcha** (Teixeirinha, Baitaca, César Passarinho, Elton Saldanha,
 Tchê Garotos) tem as suas próprias opções no Qual é a música.
 
 - **O arquivo é a música inteira**, em `public/audio/musica-<nome>.mp3`: MP3 de
-  64 kbps mono, todas no mesmo volume (-14 LUFS), uns 1,7 MB por música e 790
-  MB no total. A **taxa é fixa** de propósito: com taxa variável o navegador
+  64 kbps mono, todas no mesmo volume (-14 LUFS), uns 1,7 MB por música e 1,2
+  GB no total. A **taxa é fixa** de propósito: com taxa variável o navegador
   pula para um ponto aproximado do meio da música, e cada um ouviria um pedaço
   diferente.
 - **O trecho não abre com o nome da música.** Os primeiros 5 s nunca caem
