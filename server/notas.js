@@ -17,6 +17,16 @@
 
 const NOTAS = [
   {
+    versao: '1.47',
+    data: '2026-12-23',
+    titulo: 'Mais 16 musicas para ouvir',
+    itens: [
+      'Classicos de fora: Imagine, I Will Survive, September, Africa, Never Gonna Give You Up, Sweet Home Alabama e The Final Countdown.',
+      'E daqui: Pescador de Ilusoes, A Cera, Tropa de Elite, Olhos Certos, Dias Atras, Um Anjo do Ceu, Dona, Sina e So Love.',
+      'Agora sao 718 musicas no jogo.'
+    ]
+  },
+  {
     versao: '1.46',
     data: '2026-12-23',
     titulo: '73 musicas novas para ouvir',

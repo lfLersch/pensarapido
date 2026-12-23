@@ -194,6 +194,11 @@ const MUSICAS = {
   'womanizer': { duracao: 225.0, estilo: 'pop' },
   'wrecking-ball': { duracao: 221.4, estilo: 'pop' },
   'youre-beautiful': { duracao: 199.0, estilo: 'pop' },
+  'africa': { duracao: 292.7, estilo: 'pop' },
+  'i-will-survive': { duracao: 192.0, estilo: 'pop' },
+  'imagine': { duracao: 180.4, estilo: 'pop' },
+  'never-gonna-give-you-up': { duracao: 210.9, estilo: 'pop' },
+  'september': { duracao: 213.5, estilo: 'pop' },
   // rock
   'a-sky-full-of-stars': { duracao: 267.9, estilo: 'rock' },
   'all-the-small-things': { duracao: 166.5, estilo: 'rock' },
@@ -277,6 +282,8 @@ const MUSICAS = {
   'yellow': { duracao: 266.8, estilo: 'rock' },
   'you-shook-me-all-night-long': { duracao: 210.4, estilo: 'rock' },
   'zombie': { duracao: 301.5, estilo: 'rock' },
+  'sweet-home-alabama': { duracao: 282.2, estilo: 'rock' },
+  'the-final-countdown': { duracao: 307.5, estilo: 'rock' },
   // hiphop
   '21-questions': { duracao: 256.0, estilo: 'hiphop' },
   'all-girls-are-the-same': { duracao: 161.5, estilo: 'hiphop' },
@@ -480,6 +487,7 @@ const MUSICAS = {
   'vai-sentando-sem-compromisso': { duracao: 192.1, estilo: 'funk' },
   'verdinha': { duracao: 155.5, estilo: 'funk' },
   'vida-louca': { duracao: 154.5, estilo: 'funk' },
+  'so-love': { duracao: 258.9, estilo: 'funk' },
   // rap
   'a-procura-da-batida-perfeita': { duracao: 184.0, estilo: 'rap' },
   'a-rezadeira': { duracao: 263.1, estilo: 'rap' },
@@ -675,6 +683,14 @@ const MUSICAS = {
   'eva': { duracao: 206.7, estilo: 'nacional' },
   'menina-veneno': { duracao: 274.0, estilo: 'nacional' },
   'o-segundo-sol': { duracao: 250.5, estilo: 'nacional' },
+  'a-cera': { duracao: 226.3, estilo: 'nacional' },
+  'dias-atras': { duracao: 245.8, estilo: 'nacional' },
+  'dona': { duracao: 239.6, estilo: 'nacional' },
+  'olhos-certos': { duracao: 260.1, estilo: 'nacional' },
+  'pescador-de-ilusoes': { duracao: 306.3, estilo: 'nacional' },
+  'sina': { duracao: 327.9, estilo: 'nacional' },
+  'tropa-de-elite': { duracao: 193.0, estilo: 'nacional' },
+  'um-anjo-do-ceu': { duracao: 198.1, estilo: 'nacional' },
   // pagode
   'a-gente-bota-pra-quebrar': { duracao: 224.0, estilo: 'pagode' },
   'assim-voce-mata-o-papai': { duracao: 196.5, estilo: 'pagode' },
