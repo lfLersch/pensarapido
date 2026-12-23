@@ -1,0 +1,2421 @@
+{
+ "arquivo": "public/audio/musica-dont-matter.mp3",
+ "duracao": 293.09,
+ "vozes": [
+  {
+   "inicio": 2.42,
+   "fim": 4.36
+  },
+  {
+   "inicio": 33.75,
+   "fim": 93.99
+  },
+  {
+   "inicio": 94.94,
+   "fim": 100.07
+  },
+  {
+   "inicio": 108.06,
+   "fim": 109.67
+  },
+  {
+   "inicio": 125.43,
+   "fim": 129.32
+  },
+  {
+   "inicio": 130.14,
+   "fim": 148.42
+  },
+  {
+   "inicio": 150.58,
+   "fim": 153.93
+  }
+ ],
+ "lingua": "ru",
+ "canto": [
+  {
+   "inicio": 26.44,
+   "fim": 29.38
+  },
+  {
+   "inicio": 59.42,
+   "fim": 99.04
+  },
+  {
+   "inicio": 101.92,
+   "fim": 186.96
+  },
+  {
+   "inicio": 191.8,
+   "fim": 194.96
+  },
+  {
+   "inicio": 199.58,
+   "fim": 208.92
+  },
+  {
+   "inicio": 213.56,
+   "fim": 253.16
+  }
+ ],
+ "palavras": [
+  {
+   "inicio": 26.44,
+   "fim": 27.84,
+   "palavra": "Валерий",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 27.84,
+   "fim": 27.9,
+   "palavra": "Курас",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 27.92,
+   "fim": 29.32,
+   "palavra": "Валерий",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 29.32,
+   "fim": 29.38,
+   "palavra": "Курас",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 59.42,
+   "fim": 60.0,
+   "palavra": "Не",
+   "certeza": 0.01
+  },
+  {
+   "inicio": 60.0,
+   "fim": 60.58,
+   "palavra": "важно,",
+   "certeza": 0.07
+  },
+  {
+   "inicio": 60.7,
+   "fim": 61.82,
+   "palavra": "не",
+   "certeza": 0.2
+  },
+  {
+   "inicio": 61.82,
+   "fim": 61.96,
+   "palavra": "Потому",
+   "certeza": 0.0
+  },
+  {
+   "inicio": 61.96,
+   "fim": 62.22,
+   "palavra": "что",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 62.22,
+   "fim": 62.5,
+   "palavra": "я",
+   "certeza": 0.46
+  },
+  {
+   "inicio": 62.5,
+   "fim": 62.5,
+   "palavra": "не",
+   "certeza": 0.21
+  },
+  {
+   "inicio": 62.5,
+   "fim": 62.5,
+   "palavra": "знаю",
+   "certeza": 0.13
+  },
+  {
+   "inicio": 62.5,
+   "fim": 62.64,
+   "palavra": "Никто",
+   "certeza": 0.36
+  },
+  {
+   "inicio": 62.64,
+   "fim": 62.64,
+   "palavra": "не",
+   "certeza": 0.4
+  },
+  {
+   "inicio": 62.64,
+   "fim": 62.82,
+   "palavra": "хочет",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 62.82,
+   "fim": 63.14,
+   "palavra": "видеть",
+   "certeza": 0.61
+  },
+  {
+   "inicio": 63.14,
+   "fim": 63.36,
+   "palavra": "нас",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 63.36,
+   "fim": 63.94,
+   "palavra": "вместе",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 63.94,
+   "fim": 64.54,
+   "palavra": "Никто",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 64.54,
+   "fim": 64.7,
+   "palavra": "не",
+   "certeza": 0.34
+  },
+  {
+   "inicio": 64.7,
+   "fim": 64.76,
+   "palavra": "думал,",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 64.88,
+   "fim": 64.88,
+   "palavra": "что",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 64.88,
+   "fim": 65.04,
+   "palavra": "мы",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 65.04,
+   "fim": 65.36,
+   "palavra": "останемся",
+   "certeza": 0.46
+  },
+  {
+   "inicio": 65.36,
+   "fim": 65.96,
+   "palavra": "навсегда",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 65.96,
+   "fim": 66.26,
+   "palavra": "Я",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 66.26,
+   "fim": 66.56,
+   "palavra": "чувствую,",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 66.84,
+   "fim": 66.84,
+   "palavra": "что",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 66.84,
+   "fim": 66.84,
+   "palavra": "я",
+   "certeza": 0.51
+  },
+  {
+   "inicio": 66.84,
+   "fim": 67.22,
+   "palavra": "надеялся",
+   "certeza": 0.45
+  },
+  {
+   "inicio": 67.22,
+   "fim": 67.4,
+   "palavra": "и",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 67.4,
+   "fim": 67.82,
+   "palavra": "молчу",
+   "certeza": 0.36
+  },
+  {
+   "inicio": 67.82,
+   "fim": 68.1,
+   "palavra": "Что",
+   "certeza": 0.04
+  },
+  {
+   "inicio": 68.1,
+   "fim": 68.54,
+   "palavra": "между",
+   "certeza": 0.17
+  },
+  {
+   "inicio": 68.54,
+   "fim": 68.84,
+   "palavra": "нами",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 68.84,
+   "fim": 69.14,
+   "palavra": "не",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 69.14,
+   "fim": 69.22,
+   "palavra": "будет",
+   "certeza": 0.31
+  },
+  {
+   "inicio": 69.22,
+   "fim": 69.7,
+   "palavra": "лучше",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 69.7,
+   "fim": 70.22,
+   "palavra": "Вместо",
+   "certeza": 0.44
+  },
+  {
+   "inicio": 70.22,
+   "fim": 71.46,
+   "palavra": "тебя,",
+   "certeza": 0.5
+  },
+  {
+   "inicio": 71.6,
+   "fim": 72.16,
+   "palavra": "вместо",
+   "certeza": 0.62
+  },
+  {
+   "inicio": 72.16,
+   "fim": 73.4,
+   "palavra": "меня",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 73.4,
+   "fim": 73.9,
+   "palavra": "Мне",
+   "certeza": 0.04
+  },
+  {
+   "inicio": 73.9,
+   "fim": 74.02,
+   "palavra": "кажется,",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 74.24,
+   "fim": 74.52,
+   "palavra": "что",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 74.52,
+   "fim": 74.52,
+   "palavra": "все",
+   "certeza": 0.44
+  },
+  {
+   "inicio": 74.52,
+   "fim": 74.82,
+   "palavra": "хотят",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 74.82,
+   "fim": 75.1,
+   "palavra": "идти",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 75.1,
+   "fim": 75.16,
+   "palavra": "по",
+   "certeza": 0.08
+  },
+  {
+   "inicio": 75.16,
+   "fim": 75.5,
+   "palavra": "себе",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 75.5,
+   "fim": 75.72,
+   "palavra": "И",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 75.72,
+   "fim": 75.9,
+   "palavra": "не",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 75.9,
+   "fim": 76.02,
+   "palavra": "хотят",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 76.02,
+   "fim": 76.56,
+   "palavra": "уважать",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 76.56,
+   "fim": 77.44,
+   "palavra": "границы",
+   "certeza": 0.49
+  },
+  {
+   "inicio": 77.44,
+   "fim": 77.7,
+   "palavra": "Я",
+   "certeza": 0.22
+  },
+  {
+   "inicio": 77.7,
+   "fim": 77.86,
+   "palavra": "вам",
+   "certeza": 0.37
+  },
+  {
+   "inicio": 77.86,
+   "fim": 77.96,
+   "palavra": "скажу",
+   "certeza": 0.6
+  },
+  {
+   "inicio": 77.96,
+   "fim": 78.5,
+   "palavra": "все",
+   "certeza": 0.31
+  },
+  {
+   "inicio": 78.5,
+   "fim": 79.0,
+   "palavra": "эти",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 79.0,
+   "fim": 79.1,
+   "palavra": "слова",
+   "certeza": 0.08
+  },
+  {
+   "inicio": 79.1,
+   "fim": 79.66,
+   "palavra": "Просто",
+   "certeza": 0.1
+  },
+  {
+   "inicio": 79.66,
+   "fim": 79.86,
+   "palavra": "для",
+   "certeza": 0.05
+  },
+  {
+   "inicio": 79.86,
+   "fim": 80.02,
+   "palavra": "того,",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 80.02,
+   "fim": 80.02,
+   "palavra": "чтобы",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 80.02,
+   "fim": 80.08,
+   "palavra": "на",
+   "certeza": 0.04
+  },
+  {
+   "inicio": 80.08,
+   "fim": 81.04,
+   "palavra": "вашей",
+   "certeza": 0.44
+  },
+  {
+   "inicio": 81.04,
+   "fim": 81.04,
+   "palavra": "стороне",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 81.04,
+   "fim": 81.52,
+   "palavra": "Но",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 81.52,
+   "fim": 81.64,
+   "palavra": "я",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 81.64,
+   "fim": 81.86,
+   "palavra": "должен",
+   "certeza": 0.16
+  },
+  {
+   "inicio": 81.86,
+   "fim": 82.14,
+   "palavra": "admit,",
+   "certeza": 0.11
+  },
+  {
+   "inicio": 82.62,
+   "fim": 82.62,
+   "palavra": "что",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 82.62,
+   "fim": 82.72,
+   "palavra": "было",
+   "certeza": 0.23
+  },
+  {
+   "inicio": 82.72,
+   "fim": 83.06,
+   "palavra": "несколько",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 83.06,
+   "fim": 83.72,
+   "palavra": "секретов",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 83.72,
+   "fim": 84.12,
+   "palavra": "Которые",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 84.12,
+   "fim": 84.24,
+   "palavra": "находились",
+   "certeza": 0.42
+  },
+  {
+   "inicio": 84.24,
+   "fim": 84.92,
+   "palavra": "внутри",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 84.92,
+   "fim": 85.24,
+   "palavra": "Но",
+   "certeza": 0.25
+  },
+  {
+   "inicio": 85.24,
+   "fim": 85.28,
+   "palavra": "вы",
+   "certeza": 0.15
+  },
+  {
+   "inicio": 85.28,
+   "fim": 85.62,
+   "palavra": "знаете,",
+   "certeza": 0.3
+  },
+  {
+   "inicio": 85.78,
+   "fim": 85.96,
+   "palavra": "что",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 85.96,
+   "fim": 86.3,
+   "palavra": "я",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 86.3,
+   "fim": 86.98,
+   "palavra": "пытаюсь",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 86.98,
+   "fim": 87.56,
+   "palavra": "Я",
+   "certeza": 0.02
+  },
+  {
+   "inicio": 87.56,
+   "fim": 87.56,
+   "palavra": "всегда",
+   "certeza": 0.15
+  },
+  {
+   "inicio": 87.56,
+   "fim": 88.82,
+   "palavra": "прощаюсь",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 88.82,
+   "fim": 89.02,
+   "palavra": "И",
+   "certeza": 0.13
+  },
+  {
+   "inicio": 89.02,
+   "fim": 89.22,
+   "palavra": "я",
+   "certeza": 0.43
+  },
+  {
+   "inicio": 89.22,
+   "fim": 89.32,
+   "palavra": "буду",
+   "certeza": 0.15
+  },
+  {
+   "inicio": 89.32,
+   "fim": 89.62,
+   "palavra": "тебя",
+   "certeza": 0.26
+  },
+  {
+   "inicio": 89.62,
+   "fim": 89.92,
+   "palavra": "первым",
+   "certeza": 0.46
+  },
+  {
+   "inicio": 89.92,
+   "fim": 90.1,
+   "palavra": "У",
+   "certeza": 0.14
+  },
+  {
+   "inicio": 90.1,
+   "fim": 90.64,
+   "palavra": "меня",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 90.64,
+   "fim": 90.64,
+   "palavra": "всегда",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 90.64,
+   "fim": 90.64,
+   "palavra": "есть",
+   "certeza": 0.3
+  },
+  {
+   "inicio": 90.64,
+   "fim": 91.1,
+   "palavra": "сердце",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 91.1,
+   "fim": 91.2,
+   "palavra": "Чтобы",
+   "certeza": 0.03
+  },
+  {
+   "inicio": 91.2,
+   "fim": 91.62,
+   "palavra": "тебя",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 91.62,
+   "fim": 92.98,
+   "palavra": "удовлетворило",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 94.22,
+   "fim": 94.98,
+   "palavra": "Никто",
+   "certeza": 0.44
+  },
+  {
+   "inicio": 94.98,
+   "fim": 94.98,
+   "palavra": "не",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 94.98,
+   "fim": 95.46,
+   "palavra": "хочет",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 95.46,
+   "fim": 95.78,
+   "palavra": "увидеть",
+   "certeza": 0.45
+  },
+  {
+   "inicio": 95.78,
+   "fim": 96.0,
+   "palavra": "нас",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 96.0,
+   "fim": 97.14,
+   "palavra": "вместе",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 97.14,
+   "fim": 97.74,
+   "palavra": "Но",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 97.74,
+   "fim": 97.86,
+   "palavra": "это",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 97.86,
+   "fim": 98.4,
+   "palavra": "не",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 98.4,
+   "fim": 99.04,
+   "palavra": "важно",
+   "certeza": 0.29
+  },
+  {
+   "inicio": 101.92,
+   "fim": 102.68,
+   "palavra": "Никто",
+   "certeza": 0.5
+  },
+  {
+   "inicio": 102.68,
+   "fim": 102.74,
+   "palavra": "не",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 102.74,
+   "fim": 103.12,
+   "palavra": "хочет",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 103.12,
+   "fim": 103.42,
+   "palavra": "увидеть",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 103.42,
+   "fim": 103.66,
+   "palavra": "нас",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 103.66,
+   "fim": 104.82,
+   "palavra": "вместе",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 104.82,
+   "fim": 105.34,
+   "palavra": "Но",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 105.34,
+   "fim": 105.64,
+   "palavra": "это",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 105.64,
+   "fim": 106.08,
+   "palavra": "не",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 106.08,
+   "fim": 106.98,
+   "palavra": "важно",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 107.5,
+   "fim": 108.1,
+   "palavra": "Потому",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 108.1,
+   "fim": 108.28,
+   "palavra": "что",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 108.28,
+   "fim": 108.46,
+   "palavra": "мы",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 108.46,
+   "fim": 108.76,
+   "palavra": "будем",
+   "certeza": 0.19
+  },
+  {
+   "inicio": 108.76,
+   "fim": 109.46,
+   "palavra": "бороться",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 109.46,
+   "fim": 109.9,
+   "palavra": "О,",
+   "certeza": 0.42
+  },
+  {
+   "inicio": 110.0,
+   "fim": 110.14,
+   "palavra": "да,",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 110.16,
+   "fim": 110.34,
+   "palavra": "мы",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 110.34,
+   "fim": 110.62,
+   "palavra": "будем",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 110.62,
+   "fim": 111.28,
+   "palavra": "бороться",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 111.28,
+   "fim": 112.06,
+   "palavra": "Думайте,",
+   "certeza": 0.42
+  },
+  {
+   "inicio": 112.06,
+   "fim": 112.18,
+   "palavra": "что",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 112.18,
+   "fim": 112.32,
+   "palavra": "мы",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 112.32,
+   "fim": 112.56,
+   "palavra": "будем",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 112.56,
+   "fim": 112.98,
+   "palavra": "бороться",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 113.64,
+   "fim": 114.32,
+   "palavra": "Боремся",
+   "certeza": 0.4
+  },
+  {
+   "inicio": 114.32,
+   "fim": 114.48,
+   "palavra": "за",
+   "certeza": 0.14
+  },
+  {
+   "inicio": 114.48,
+   "fim": 115.06,
+   "palavra": "право",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 115.06,
+   "fim": 116.08,
+   "palavra": "любить",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 116.98,
+   "fim": 117.84,
+   "palavra": "Nobody",
+   "certeza": 0.28
+  },
+  {
+   "inicio": 117.84,
+   "fim": 118.42,
+   "palavra": "wanna",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 118.42,
+   "fim": 118.86,
+   "palavra": "see",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 118.86,
+   "fim": 119.1,
+   "palavra": "us",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 119.1,
+   "fim": 120.02,
+   "palavra": "together",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 120.04,
+   "fim": 120.68,
+   "palavra": "Но",
+   "certeza": 0.01
+  },
+  {
+   "inicio": 120.68,
+   "fim": 120.88,
+   "palavra": "это",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 120.88,
+   "fim": 121.18,
+   "palavra": "не",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 121.18,
+   "fim": 122.08,
+   "palavra": "важно,",
+   "certeza": 0.24
+  },
+  {
+   "inicio": 123.28,
+   "fim": 123.28,
+   "palavra": "нет",
+   "certeza": 0.37
+  },
+  {
+   "inicio": 123.28,
+   "fim": 123.52,
+   "palavra": "Потому",
+   "certeza": 0.19
+  },
+  {
+   "inicio": 123.52,
+   "fim": 123.52,
+   "palavra": "что",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 123.52,
+   "fim": 123.92,
+   "palavra": "ты",
+   "certeza": 0.31
+  },
+  {
+   "inicio": 123.92,
+   "fim": 123.92,
+   "palavra": "должен",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 123.92,
+   "fim": 123.98,
+   "palavra": "быть",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 123.98,
+   "fim": 124.32,
+   "palavra": "правым,",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 124.52,
+   "fim": 124.52,
+   "palavra": "не",
+   "certeza": 0.62
+  },
+  {
+   "inicio": 124.52,
+   "fim": 124.84,
+   "palavra": "хочешь",
+   "certeza": 0.13
+  },
+  {
+   "inicio": 124.84,
+   "fim": 125.36,
+   "palavra": "уходить",
+   "certeza": 0.58
+  },
+  {
+   "inicio": 125.36,
+   "fim": 125.6,
+   "palavra": "Ты",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 125.6,
+   "fim": 125.74,
+   "palavra": "должен",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 125.74,
+   "fim": 125.86,
+   "palavra": "быть",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 125.86,
+   "fim": 126.1,
+   "palavra": "правым,",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 126.1,
+   "fim": 126.42,
+   "palavra": "чтобы",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 126.42,
+   "fim": 126.78,
+   "palavra": "хотел",
+   "certeza": 0.08
+  },
+  {
+   "inicio": 126.78,
+   "fim": 127.2,
+   "palavra": "идти",
+   "certeza": 0.62
+  },
+  {
+   "inicio": 127.2,
+   "fim": 127.44,
+   "palavra": "Ты",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 127.44,
+   "fim": 127.64,
+   "palavra": "должен",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 127.64,
+   "fim": 127.78,
+   "palavra": "быть",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 127.78,
+   "fim": 128.06,
+   "palavra": "правым,",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 128.06,
+   "fim": 128.28,
+   "palavra": "чтобы",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 128.28,
+   "fim": 128.68,
+   "palavra": "ударить",
+   "certeza": 0.31
+  },
+  {
+   "inicio": 128.68,
+   "fim": 129.22,
+   "palavra": "дорогу",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 129.22,
+   "fim": 129.54,
+   "palavra": "И",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 129.54,
+   "fim": 129.72,
+   "palavra": "никогда",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 129.72,
+   "fim": 129.72,
+   "palavra": "не",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 129.72,
+   "fim": 130.2,
+   "palavra": "говори",
+   "certeza": 0.58
+  },
+  {
+   "inicio": 130.2,
+   "fim": 130.44,
+   "palavra": "мне",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 130.44,
+   "fim": 131.04,
+   "palavra": "больше",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 131.04,
+   "fim": 131.68,
+   "palavra": "Ты",
+   "certeza": 0.23
+  },
+  {
+   "inicio": 131.68,
+   "fim": 132.04,
+   "palavra": "не",
+   "certeza": 0.5
+  },
+  {
+   "inicio": 132.04,
+   "fim": 132.22,
+   "palavra": "даже",
+   "certeza": 0.08
+  },
+  {
+   "inicio": 132.22,
+   "fim": 132.44,
+   "palavra": "должен",
+   "certeza": 0.27
+  },
+  {
+   "inicio": 132.44,
+   "fim": 133.1,
+   "palavra": "приходить",
+   "certeza": 0.5
+  },
+  {
+   "inicio": 133.1,
+   "fim": 133.58,
+   "palavra": "Даже",
+   "certeza": 0.16
+  },
+  {
+   "inicio": 133.58,
+   "fim": 133.9,
+   "palavra": "не",
+   "certeza": 0.09
+  },
+  {
+   "inicio": 133.9,
+   "fim": 133.92,
+   "palavra": "смотри",
+   "certeza": 0.37
+  },
+  {
+   "inicio": 133.92,
+   "fim": 133.92,
+   "palavra": "на",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 133.92,
+   "fim": 134.64,
+   "palavra": "меня",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 134.64,
+   "fim": 135.4,
+   "palavra": "Потому",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 135.4,
+   "fim": 135.68,
+   "palavra": "что",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 135.68,
+   "fim": 135.94,
+   "palavra": "так,",
+   "certeza": 0.12
+  },
+  {
+   "inicio": 136.06,
+   "fim": 136.06,
+   "palavra": "как",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 136.06,
+   "fim": 136.3,
+   "palavra": "я",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 136.3,
+   "fim": 136.92,
+   "palavra": "актуал,",
+   "certeza": 0.32
+  },
+  {
+   "inicio": 137.0,
+   "fim": 137.42,
+   "palavra": "последние",
+   "certeza": 0.24
+  },
+  {
+   "inicio": 137.42,
+   "fim": 137.42,
+   "palavra": "дни",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 137.42,
+   "fim": 137.9,
+   "palavra": "было",
+   "certeza": 0.13
+  },
+  {
+   "inicio": 137.9,
+   "fim": 138.22,
+   "palavra": "от",
+   "certeza": 0.15
+  },
+  {
+   "inicio": 138.22,
+   "fim": 138.54,
+   "palavra": "стен",
+   "certeza": 0.16
+  },
+  {
+   "inicio": 138.54,
+   "fim": 139.5,
+   "palavra": "Особенно",
+   "certeza": 0.61
+  },
+  {
+   "inicio": 139.5,
+   "fim": 139.82,
+   "palavra": "к",
+   "certeza": 0.1
+  },
+  {
+   "inicio": 139.82,
+   "fim": 140.52,
+   "palavra": "тебе",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 140.52,
+   "fim": 140.98,
+   "palavra": "Сделал",
+   "certeza": 0.14
+  },
+  {
+   "inicio": 140.98,
+   "fim": 141.42,
+   "palavra": "девушек",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 141.42,
+   "fim": 141.84,
+   "palavra": "перед",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 141.84,
+   "fim": 142.44,
+   "palavra": "тобой",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 142.44,
+   "fim": 142.82,
+   "palavra": "И",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 142.82,
+   "fim": 142.96,
+   "palavra": "они",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 142.96,
+   "fim": 143.34,
+   "palavra": "смотрят",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 143.34,
+   "fim": 143.44,
+   "palavra": "на",
+   "certeza": 0.29
+  },
+  {
+   "inicio": 143.44,
+   "fim": 143.9,
+   "palavra": "все,",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 143.94,
+   "fim": 143.98,
+   "palavra": "что",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 143.98,
+   "fim": 144.22,
+   "palavra": "я",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 144.22,
+   "fim": 144.76,
+   "palavra": "делаю",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 144.76,
+   "fim": 145.12,
+   "palavra": "Просто",
+   "certeza": 0.07
+  },
+  {
+   "inicio": 145.12,
+   "fim": 145.22,
+   "palavra": "чтобы",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 145.22,
+   "fim": 145.22,
+   "palavra": "тебя",
+   "certeza": 0.07
+  },
+  {
+   "inicio": 145.22,
+   "fim": 147.0,
+   "palavra": "угрожать",
+   "certeza": 0.4
+  },
+  {
+   "inicio": 147.0,
+   "fim": 147.0,
+   "palavra": "This",
+   "certeza": 0.0
+  },
+  {
+   "inicio": 147.0,
+   "fim": 147.74,
+   "palavra": "ain't",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 147.74,
+   "fim": 148.26,
+   "palavra": "true,",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 148.3,
+   "fim": 148.72,
+   "palavra": "and",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 148.72,
+   "fim": 148.96,
+   "palavra": "they",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 148.96,
+   "fim": 149.18,
+   "palavra": "won't",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 149.18,
+   "fim": 149.68,
+   "palavra": "show",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 149.68,
+   "fim": 150.22,
+   "palavra": "you",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 150.22,
+   "fim": 150.62,
+   "palavra": "How",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 150.62,
+   "fim": 150.9,
+   "palavra": "much",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 150.9,
+   "fim": 151.08,
+   "palavra": "of",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 151.08,
+   "fim": 151.18,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 151.18,
+   "fim": 151.34,
+   "palavra": "queen",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 151.34,
+   "fim": 151.6,
+   "palavra": "you",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 151.6,
+   "fim": 151.84,
+   "palavra": "are",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 151.84,
+   "fim": 152.06,
+   "palavra": "to",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 152.06,
+   "fim": 152.34,
+   "palavra": "me",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 152.34,
+   "fim": 152.5,
+   "palavra": "And",
+   "certeza": 0.58
+  },
+  {
+   "inicio": 152.5,
+   "fim": 152.8,
+   "palavra": "why",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 152.8,
+   "fim": 153.12,
+   "palavra": "I",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 153.12,
+   "fim": 153.56,
+   "palavra": "love",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 153.56,
+   "fim": 154.0,
+   "palavra": "you,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 154.32,
+   "fim": 155.22,
+   "palavra": "baby",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 155.22,
+   "fim": 156.22,
+   "palavra": "Nobody",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 156.22,
+   "fim": 156.78,
+   "palavra": "wanna",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 156.78,
+   "fim": 157.16,
+   "palavra": "see",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.16,
+   "fim": 157.38,
+   "palavra": "us",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 157.38,
+   "fim": 158.0,
+   "palavra": "together",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 158.52,
+   "fim": 159.06,
+   "palavra": "But",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 159.06,
+   "fim": 159.24,
+   "palavra": "it",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 159.24,
+   "fim": 159.6,
+   "palavra": "don't",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 159.6,
+   "fim": 160.38,
+   "palavra": "matter,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 161.16,
+   "fim": 161.16,
+   "palavra": "no",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 161.16,
+   "fim": 161.64,
+   "palavra": "Cause",
+   "certeza": 0.07
+  },
+  {
+   "inicio": 161.64,
+   "fim": 162.06,
+   "palavra": "I",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 162.06,
+   "fim": 162.44,
+   "palavra": "got",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 162.44,
+   "fim": 162.9,
+   "palavra": "you",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 162.9,
+   "fim": 163.74,
+   "palavra": "Nobody",
+   "certeza": 0.08
+  },
+  {
+   "inicio": 163.74,
+   "fim": 164.46,
+   "palavra": "wanna",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 164.46,
+   "fim": 164.84,
+   "palavra": "see",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 164.84,
+   "fim": 165.1,
+   "palavra": "us",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 165.1,
+   "fim": 166.18,
+   "palavra": "together",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 166.18,
+   "fim": 166.74,
+   "palavra": "But",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 166.74,
+   "fim": 166.96,
+   "palavra": "it",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 166.96,
+   "fim": 167.28,
+   "palavra": "don't",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 167.28,
+   "fim": 168.12,
+   "palavra": "matter,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 168.16,
+   "fim": 168.96,
+   "palavra": "no",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 168.96,
+   "fim": 169.54,
+   "palavra": "Cause",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 169.54,
+   "fim": 169.72,
+   "palavra": "we",
+   "certeza": 0.14
+  },
+  {
+   "inicio": 169.72,
+   "fim": 170.12,
+   "palavra": "gon'",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 170.16,
+   "fim": 170.88,
+   "palavra": "fight",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 170.88,
+   "fim": 171.3,
+   "palavra": "Oh",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 171.3,
+   "fim": 171.48,
+   "palavra": "yes,",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 171.48,
+   "fim": 171.72,
+   "palavra": "we",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 171.72,
+   "fim": 172.08,
+   "palavra": "gon'",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 172.08,
+   "fim": 172.4,
+   "palavra": "fight",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 173.0,
+   "fim": 173.38,
+   "palavra": "Believe",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 173.38,
+   "fim": 173.68,
+   "palavra": "we",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 173.68,
+   "fim": 173.98,
+   "palavra": "gon'",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 174.02,
+   "fim": 174.96,
+   "palavra": "fight",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 174.96,
+   "fim": 174.96,
+   "palavra": "I",
+   "certeza": 0.01
+  },
+  {
+   "inicio": 174.96,
+   "fim": 175.36,
+   "palavra": "fight",
+   "certeza": 0.62
+  },
+  {
+   "inicio": 175.36,
+   "fim": 175.78,
+   "palavra": "for",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 175.78,
+   "fim": 176.12,
+   "palavra": "our",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 176.12,
+   "fim": 176.42,
+   "palavra": "right",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 176.42,
+   "fim": 177.0,
+   "palavra": "to",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 177.0,
+   "fim": 177.52,
+   "palavra": "love,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 177.52,
+   "fim": 178.0,
+   "palavra": "yeah",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 178.6,
+   "fim": 179.22,
+   "palavra": "Nobody",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 179.22,
+   "fim": 179.76,
+   "palavra": "wanna",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 179.76,
+   "fim": 180.12,
+   "palavra": "see",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 180.12,
+   "fim": 180.4,
+   "palavra": "us",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 180.4,
+   "fim": 180.96,
+   "palavra": "together",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 181.48,
+   "fim": 182.04,
+   "palavra": "But",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 182.04,
+   "fim": 182.26,
+   "palavra": "it",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 182.26,
+   "fim": 182.56,
+   "palavra": "don't",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 182.56,
+   "fim": 183.44,
+   "palavra": "matter,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 183.46,
+   "fim": 184.22,
+   "palavra": "no",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 184.22,
+   "fim": 184.7,
+   "palavra": "Cause",
+   "certeza": 0.35
+  },
+  {
+   "inicio": 184.7,
+   "fim": 185.0,
+   "palavra": "I",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 185.0,
+   "fim": 185.46,
+   "palavra": "got",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 185.46,
+   "fim": 185.78,
+   "palavra": "you",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 185.78,
+   "fim": 186.96,
+   "palavra": "back",
+   "certeza": 0.06
+  },
+  {
+   "inicio": 191.8,
+   "fim": 192.28,
+   "palavra": "Cause",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 192.28,
+   "fim": 192.66,
+   "palavra": "I",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 192.66,
+   "fim": 193.1,
+   "palavra": "got",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 193.1,
+   "fim": 193.6,
+   "palavra": "you",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 193.6,
+   "fim": 194.96,
+   "palavra": "back",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 199.58,
+   "fim": 200.06,
+   "palavra": "Cause",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 200.06,
+   "fim": 200.3,
+   "palavra": "I",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 200.3,
+   "fim": 200.84,
+   "palavra": "got",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 200.84,
+   "fim": 201.24,
+   "palavra": "you",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 201.24,
+   "fim": 201.94,
+   "palavra": "back",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 201.94,
+   "fim": 201.94,
+   "palavra": "У",
+   "certeza": 0.01
+  },
+  {
+   "inicio": 201.94,
+   "fim": 202.96,
+   "palavra": "-у",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 202.96,
+   "fim": 203.74,
+   "palavra": "-у",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 203.74,
+   "fim": 204.94,
+   "palavra": "-у",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 206.5,
+   "fim": 207.62,
+   "palavra": "Cause",
+   "certeza": 0.0
+  },
+  {
+   "inicio": 207.62,
+   "fim": 208.12,
+   "palavra": "I",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 208.12,
+   "fim": 208.5,
+   "palavra": "got",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 208.5,
+   "fim": 208.92,
+   "palavra": "you",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 213.56,
+   "fim": 214.68,
+   "palavra": "Cause",
+   "certeza": 0.01
+  },
+  {
+   "inicio": 214.68,
+   "fim": 215.68,
+   "palavra": "I",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 215.68,
+   "fim": 216.16,
+   "palavra": "got",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 216.16,
+   "fim": 216.82,
+   "palavra": "you",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 216.82,
+   "fim": 217.56,
+   "palavra": "Nobody",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 217.56,
+   "fim": 218.12,
+   "palavra": "wanna",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 218.12,
+   "fim": 218.52,
+   "palavra": "see",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 218.52,
+   "fim": 218.74,
+   "palavra": "us",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 218.74,
+   "fim": 219.8,
+   "palavra": "together",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 219.8,
+   "fim": 220.4,
+   "palavra": "But",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 220.4,
+   "fim": 220.62,
+   "palavra": "it",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 220.62,
+   "fim": 221.02,
+   "palavra": "don't",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 221.02,
+   "fim": 221.72,
+   "palavra": "matter,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 221.72,
+   "fim": 222.42,
+   "palavra": "no",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 222.56,
+   "fim": 223.12,
+   "palavra": "Cause",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 223.12,
+   "fim": 223.36,
+   "palavra": "I",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 223.36,
+   "fim": 223.8,
+   "palavra": "got",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 223.8,
+   "fim": 224.34,
+   "palavra": "you",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 224.78,
+   "fim": 225.34,
+   "palavra": "Nobody",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 225.34,
+   "fim": 225.78,
+   "palavra": "wanna",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 225.78,
+   "fim": 226.22,
+   "palavra": "see",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 226.22,
+   "fim": 226.48,
+   "palavra": "us",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 226.48,
+   "fim": 227.54,
+   "palavra": "together",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 227.54,
+   "fim": 228.1,
+   "palavra": "But",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 228.1,
+   "fim": 228.34,
+   "palavra": "it",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 228.34,
+   "fim": 228.62,
+   "palavra": "don't",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 228.62,
+   "fim": 229.42,
+   "palavra": "matter,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 229.46,
+   "fim": 230.3,
+   "palavra": "no",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 230.3,
+   "fim": 230.7,
+   "palavra": "Because",
+   "certeza": 0.0
+  },
+  {
+   "inicio": 230.7,
+   "fim": 231.08,
+   "palavra": "we",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 231.08,
+   "fim": 231.46,
+   "palavra": "gon'",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 231.56,
+   "fim": 232.08,
+   "palavra": "fight,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 232.28,
+   "fim": 232.62,
+   "palavra": "oh",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 232.62,
+   "fim": 232.86,
+   "palavra": "yes",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 232.86,
+   "fim": 233.06,
+   "palavra": "we",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 233.06,
+   "fim": 233.42,
+   "palavra": "gon'",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 233.44,
+   "fim": 233.76,
+   "palavra": "fight,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 234.24,
+   "fim": 234.7,
+   "palavra": "believe",
+   "certeza": 0.51
+  },
+  {
+   "inicio": 234.7,
+   "fim": 235.0,
+   "palavra": "we",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 235.0,
+   "fim": 235.32,
+   "palavra": "gon'",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 235.36,
+   "fim": 236.34,
+   "palavra": "fight,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 236.48,
+   "fim": 236.68,
+   "palavra": "fight",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 236.68,
+   "fim": 237.16,
+   "palavra": "for",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 237.16,
+   "fim": 237.46,
+   "palavra": "our",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 237.46,
+   "fim": 237.76,
+   "palavra": "right",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 237.76,
+   "fim": 238.26,
+   "palavra": "to",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 238.26,
+   "fim": 238.86,
+   "palavra": "love,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 238.86,
+   "fim": 239.3,
+   "palavra": "yeah",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 239.92,
+   "fim": 240.54,
+   "palavra": "Nobody",
+   "certeza": 0.52
+  },
+  {
+   "inicio": 240.54,
+   "fim": 241.1,
+   "palavra": "wanna",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 241.1,
+   "fim": 241.46,
+   "palavra": "see",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 241.46,
+   "fim": 241.76,
+   "palavra": "us",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 241.76,
+   "fim": 242.86,
+   "palavra": "together,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 243.06,
+   "fim": 243.4,
+   "palavra": "but",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 243.4,
+   "fim": 243.62,
+   "palavra": "it",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 243.62,
+   "fim": 244.46,
+   "palavra": "don't",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 244.46,
+   "fim": 244.74,
+   "palavra": "matter,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 245.0,
+   "fim": 245.62,
+   "palavra": "no",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 245.62,
+   "fim": 246.12,
+   "palavra": "Cause",
+   "certeza": 0.2
+  },
+  {
+   "inicio": 246.12,
+   "fim": 246.48,
+   "palavra": "I",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 246.48,
+   "fim": 246.8,
+   "palavra": "got",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 246.8,
+   "fim": 247.22,
+   "palavra": "proof,",
+   "certeza": 0.07
+  },
+  {
+   "inicio": 247.34,
+   "fim": 247.62,
+   "palavra": "yeah",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 247.62,
+   "fim": 248.28,
+   "palavra": "Nobody",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 248.28,
+   "fim": 248.84,
+   "palavra": "wanna",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 248.84,
+   "fim": 249.18,
+   "palavra": "see",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 249.18,
+   "fim": 249.44,
+   "palavra": "us",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 249.44,
+   "fim": 250.54,
+   "palavra": "together,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 250.88,
+   "fim": 251.08,
+   "palavra": "but",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 251.08,
+   "fim": 251.32,
+   "palavra": "it",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 251.32,
+   "fim": 251.7,
+   "palavra": "don't",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 251.7,
+   "fim": 252.44,
+   "palavra": "matter,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 252.46,
+   "fim": 253.16,
+   "palavra": "no",
+   "certeza": 1.0
+  }
+ ]
+}

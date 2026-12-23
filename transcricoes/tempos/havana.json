@@ -1,0 +1,3341 @@
+{
+ "arquivo": "public/audio/musica-havana.mp3",
+ "duracao": 158.0,
+ "vozes": [
+  {
+   "inicio": 0.02,
+   "fim": 1.99
+  }
+ ],
+ "lingua": "en",
+ "canto": [
+  {
+   "inicio": 0.0,
+   "fim": 5.38
+  },
+  {
+   "inicio": 10.18,
+   "fim": 157.98
+  }
+ ],
+ "palavras": [
+  {
+   "inicio": 0.0,
+   "fim": 0.0,
+   "palavra": "I",
+   "certeza": 0.05
+  },
+  {
+   "inicio": 0.0,
+   "fim": 0.18,
+   "palavra": "don't",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 0.18,
+   "fim": 0.42,
+   "palavra": "know",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 0.42,
+   "fim": 0.58,
+   "palavra": "what",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 0.58,
+   "fim": 0.86,
+   "palavra": "I",
+   "certeza": 0.3
+  },
+  {
+   "inicio": 0.86,
+   "fim": 0.86,
+   "palavra": "have",
+   "certeza": 0.15
+  },
+  {
+   "inicio": 0.86,
+   "fim": 1.18,
+   "palavra": "to",
+   "certeza": 0.36
+  },
+  {
+   "inicio": 1.18,
+   "fim": 1.24,
+   "palavra": "do",
+   "certeza": 0.26
+  },
+  {
+   "inicio": 3.08,
+   "fim": 3.76,
+   "palavra": "I",
+   "certeza": 0.01
+  },
+  {
+   "inicio": 3.76,
+   "fim": 4.44,
+   "palavra": "don't",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 4.44,
+   "fim": 4.64,
+   "palavra": "know",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 4.64,
+   "fim": 4.9,
+   "palavra": "what",
+   "certeza": 0.39
+  },
+  {
+   "inicio": 4.9,
+   "fim": 5.38,
+   "palavra": "to",
+   "certeza": 0.5
+  },
+  {
+   "inicio": 5.38,
+   "fim": 5.38,
+   "palavra": "do",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 10.18,
+   "fim": 10.86,
+   "palavra": "Havana,",
+   "certeza": 0.5
+  },
+  {
+   "inicio": 10.88,
+   "fim": 11.34,
+   "palavra": "ooh",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 11.34,
+   "fim": 11.58,
+   "palavra": "na",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 11.58,
+   "fim": 12.36,
+   "palavra": "na",
+   "certeza": 0.49
+  },
+  {
+   "inicio": 12.96,
+   "fim": 13.3,
+   "palavra": "Half",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 13.3,
+   "fim": 13.58,
+   "palavra": "of",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 13.58,
+   "fim": 13.9,
+   "palavra": "my",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 13.9,
+   "fim": 14.22,
+   "palavra": "heart",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 14.22,
+   "fim": 14.58,
+   "palavra": "is",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 14.58,
+   "fim": 14.86,
+   "palavra": "in",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 14.86,
+   "fim": 15.48,
+   "palavra": "Havana,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 15.48,
+   "fim": 15.92,
+   "palavra": "ooh",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 15.92,
+   "fim": 16.2,
+   "palavra": "na",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 16.2,
+   "fim": 16.78,
+   "palavra": "na",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 16.78,
+   "fim": 17.78,
+   "palavra": "He",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 17.78,
+   "fim": 18.04,
+   "palavra": "took",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 18.04,
+   "fim": 18.46,
+   "palavra": "me",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 18.46,
+   "fim": 18.76,
+   "palavra": "back",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 18.76,
+   "fim": 19.08,
+   "palavra": "to",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 19.08,
+   "fim": 19.4,
+   "palavra": "East",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 19.4,
+   "fim": 19.98,
+   "palavra": "Atlanta,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 19.98,
+   "fim": 20.48,
+   "palavra": "na",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 20.48,
+   "fim": 20.78,
+   "palavra": "na",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 20.78,
+   "fim": 21.12,
+   "palavra": "na",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 21.86,
+   "fim": 22.46,
+   "palavra": "All",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 22.46,
+   "fim": 22.66,
+   "palavra": "of",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 22.66,
+   "fim": 22.98,
+   "palavra": "my",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 22.98,
+   "fim": 23.38,
+   "palavra": "heart",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 23.38,
+   "fim": 23.74,
+   "palavra": "is",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 23.74,
+   "fim": 24.0,
+   "palavra": "in",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 24.0,
+   "fim": 24.7,
+   "palavra": "Havana",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 24.7,
+   "fim": 25.44,
+   "palavra": "There's",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 25.44,
+   "fim": 25.74,
+   "palavra": "something",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 25.74,
+   "fim": 26.12,
+   "palavra": "about",
+   "certeza": 0.24
+  },
+  {
+   "inicio": 26.12,
+   "fim": 26.5,
+   "palavra": "his",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 26.5,
+   "fim": 26.92,
+   "palavra": "manners",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 26.92,
+   "fim": 28.02,
+   "palavra": "Havana,",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 28.1,
+   "fim": 28.44,
+   "palavra": "ooh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 28.44,
+   "fim": 28.44,
+   "palavra": "na",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 28.44,
+   "fim": 28.44,
+   "palavra": "na",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 28.44,
+   "fim": 28.94,
+   "palavra": "He",
+   "certeza": 0.29
+  },
+  {
+   "inicio": 28.94,
+   "fim": 29.02,
+   "palavra": "didn't",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 29.02,
+   "fim": 29.28,
+   "palavra": "walk",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 29.28,
+   "fim": 29.54,
+   "palavra": "up",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 29.54,
+   "fim": 29.78,
+   "palavra": "without,",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 30.12,
+   "fim": 30.12,
+   "palavra": "how",
+   "certeza": 0.1
+  },
+  {
+   "inicio": 30.12,
+   "fim": 30.42,
+   "palavra": "you",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 30.42,
+   "fim": 31.02,
+   "palavra": "doing?",
+   "certeza": 0.45
+  },
+  {
+   "inicio": 31.8,
+   "fim": 32.08,
+   "palavra": "When",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 32.08,
+   "fim": 32.5,
+   "palavra": "he",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 32.5,
+   "fim": 32.74,
+   "palavra": "came",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 32.74,
+   "fim": 33.02,
+   "palavra": "in",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 33.02,
+   "fim": 33.02,
+   "palavra": "the",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 33.02,
+   "fim": 33.02,
+   "palavra": "room",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 33.02,
+   "fim": 33.32,
+   "palavra": "He",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 33.32,
+   "fim": 33.4,
+   "palavra": "said,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 33.62,
+   "fim": 33.74,
+   "palavra": "there's",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 33.74,
+   "fim": 33.94,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 33.94,
+   "fim": 34.08,
+   "palavra": "lot",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 34.08,
+   "fim": 34.22,
+   "palavra": "of",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 34.22,
+   "fim": 34.38,
+   "palavra": "girls",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 34.38,
+   "fim": 34.66,
+   "palavra": "I",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 34.66,
+   "fim": 34.96,
+   "palavra": "can",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 34.96,
+   "fim": 35.38,
+   "palavra": "do",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 35.38,
+   "fim": 35.76,
+   "palavra": "with",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 35.76,
+   "fim": 36.62,
+   "palavra": "But",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 36.62,
+   "fim": 36.96,
+   "palavra": "I",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 36.96,
+   "fim": 37.34,
+   "palavra": "can't",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 37.34,
+   "fim": 37.74,
+   "palavra": "without",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 37.74,
+   "fim": 37.76,
+   "palavra": "you",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 37.76,
+   "fim": 38.02,
+   "palavra": "I'll",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 38.02,
+   "fim": 38.02,
+   "palavra": "do",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 38.02,
+   "fim": 38.16,
+   "palavra": "him",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 38.16,
+   "fim": 38.98,
+   "palavra": "forever",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 38.98,
+   "fim": 39.5,
+   "palavra": "in",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 39.5,
+   "fim": 39.64,
+   "palavra": "a",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 39.64,
+   "fim": 40.36,
+   "palavra": "minute",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 40.36,
+   "fim": 41.5,
+   "palavra": "That's",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 41.5,
+   "fim": 41.66,
+   "palavra": "all",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 41.66,
+   "fim": 41.92,
+   "palavra": "my",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 41.92,
+   "fim": 42.2,
+   "palavra": "life",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 42.2,
+   "fim": 42.22,
+   "palavra": "is",
+   "certeza": 0.49
+  },
+  {
+   "inicio": 42.22,
+   "fim": 42.3,
+   "palavra": "The",
+   "certeza": 0.01
+  },
+  {
+   "inicio": 42.3,
+   "fim": 42.68,
+   "palavra": "Bible",
+   "certeza": 0.28
+  },
+  {
+   "inicio": 42.68,
+   "fim": 42.96,
+   "palavra": "says",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 42.96,
+   "fim": 43.24,
+   "palavra": "he",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 43.24,
+   "fim": 43.52,
+   "palavra": "got",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 43.52,
+   "fim": 43.92,
+   "palavra": "my",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 43.92,
+   "fim": 44.16,
+   "palavra": "love",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 44.16,
+   "fim": 44.48,
+   "palavra": "in",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 44.48,
+   "fim": 45.18,
+   "palavra": "him",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 45.18,
+   "fim": 45.78,
+   "palavra": "He",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 45.78,
+   "fim": 46.04,
+   "palavra": "got",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 46.04,
+   "fim": 46.42,
+   "palavra": "me",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 46.42,
+   "fim": 46.82,
+   "palavra": "feelin'",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 46.82,
+   "fim": 47.08,
+   "palavra": "like",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 47.08,
+   "fim": 49.26,
+   "palavra": "ooh",
+   "certeza": 0.38
+  },
+  {
+   "inicio": 49.92,
+   "fim": 50.22,
+   "palavra": "I",
+   "certeza": 0.41
+  },
+  {
+   "inicio": 50.22,
+   "fim": 50.68,
+   "palavra": "knew",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 50.68,
+   "fim": 51.04,
+   "palavra": "it",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 51.04,
+   "fim": 51.28,
+   "palavra": "when",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 51.28,
+   "fim": 51.54,
+   "palavra": "I",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 51.54,
+   "fim": 51.9,
+   "palavra": "met",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 51.9,
+   "fim": 52.24,
+   "palavra": "him",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 52.24,
+   "fim": 52.62,
+   "palavra": "I",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 52.62,
+   "fim": 53.0,
+   "palavra": "loved",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 53.0,
+   "fim": 53.26,
+   "palavra": "him",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 53.26,
+   "fim": 53.54,
+   "palavra": "when",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 53.54,
+   "fim": 53.84,
+   "palavra": "I",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 53.84,
+   "fim": 54.16,
+   "palavra": "left",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 54.16,
+   "fim": 55.0,
+   "palavra": "him",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 55.0,
+   "fim": 55.34,
+   "palavra": "Got",
+   "certeza": 0.02
+  },
+  {
+   "inicio": 55.34,
+   "fim": 55.58,
+   "palavra": "me",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 55.58,
+   "fim": 55.94,
+   "palavra": "feelin'",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 55.96,
+   "fim": 56.3,
+   "palavra": "like",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 56.3,
+   "fim": 57.56,
+   "palavra": "ooh",
+   "certeza": 0.34
+  },
+  {
+   "inicio": 57.56,
+   "fim": 57.6,
+   "palavra": "-ooh",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 57.6,
+   "fim": 58.18,
+   "palavra": "-ooh",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 58.18,
+   "fim": 58.58,
+   "palavra": "-ooh",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 58.58,
+   "fim": 58.9,
+   "palavra": "-ooh",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 58.9,
+   "fim": 59.4,
+   "palavra": "And",
+   "certeza": 0.49
+  },
+  {
+   "inicio": 59.4,
+   "fim": 59.9,
+   "palavra": "then",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 59.9,
+   "fim": 60.16,
+   "palavra": "I",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 60.16,
+   "fim": 60.44,
+   "palavra": "had",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 60.44,
+   "fim": 60.8,
+   "palavra": "to",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 60.8,
+   "fim": 61.04,
+   "palavra": "tell",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 61.04,
+   "fim": 61.34,
+   "palavra": "him",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 61.34,
+   "fim": 61.76,
+   "palavra": "I",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 61.76,
+   "fim": 62.26,
+   "palavra": "had",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 62.26,
+   "fim": 62.64,
+   "palavra": "to",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 62.64,
+   "fim": 63.16,
+   "palavra": "go",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 63.16,
+   "fim": 63.62,
+   "palavra": "Oh,",
+   "certeza": 0.47
+  },
+  {
+   "inicio": 63.7,
+   "fim": 63.88,
+   "palavra": "na",
+   "certeza": 0.48
+  },
+  {
+   "inicio": 63.88,
+   "fim": 64.06,
+   "palavra": "-na",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 64.06,
+   "fim": 64.42,
+   "palavra": "-na",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 64.42,
+   "fim": 64.8,
+   "palavra": "-na",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 64.8,
+   "fim": 65.2,
+   "palavra": "-na",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 65.2,
+   "fim": 65.74,
+   "palavra": "Havana,",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 65.88,
+   "fim": 66.18,
+   "palavra": "ooh",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 66.18,
+   "fim": 66.42,
+   "palavra": "na",
+   "certeza": 0.44
+  },
+  {
+   "inicio": 66.42,
+   "fim": 67.26,
+   "palavra": "-na",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 67.26,
+   "fim": 68.12,
+   "palavra": "Half",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 68.12,
+   "fim": 68.44,
+   "palavra": "of",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 68.44,
+   "fim": 68.8,
+   "palavra": "my",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 68.8,
+   "fim": 69.02,
+   "palavra": "heart",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 69.02,
+   "fim": 69.4,
+   "palavra": "is",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 69.4,
+   "fim": 69.56,
+   "palavra": "in",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 69.56,
+   "fim": 70.34,
+   "palavra": "Havana,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 70.34,
+   "fim": 70.76,
+   "palavra": "ooh",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 70.76,
+   "fim": 71.0,
+   "palavra": "na",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 71.0,
+   "fim": 71.8,
+   "palavra": "-na",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 71.8,
+   "fim": 72.68,
+   "palavra": "He",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 72.68,
+   "fim": 72.9,
+   "palavra": "took",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 72.9,
+   "fim": 73.34,
+   "palavra": "me",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 73.34,
+   "fim": 73.62,
+   "palavra": "back",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 73.62,
+   "fim": 73.96,
+   "palavra": "to",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 73.96,
+   "fim": 74.22,
+   "palavra": "East",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 74.22,
+   "fim": 74.78,
+   "palavra": "Atlanta,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 74.92,
+   "fim": 75.34,
+   "palavra": "na",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 75.34,
+   "fim": 75.64,
+   "palavra": "-na",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 75.64,
+   "fim": 76.0,
+   "palavra": "-na",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 76.92,
+   "fim": 77.3,
+   "palavra": "All",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 77.3,
+   "fim": 77.5,
+   "palavra": "of",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 77.5,
+   "fim": 77.86,
+   "palavra": "my",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 77.86,
+   "fim": 78.18,
+   "palavra": "heart",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 78.18,
+   "fim": 78.58,
+   "palavra": "is",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 78.58,
+   "fim": 78.76,
+   "palavra": "in",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 78.76,
+   "fim": 79.56,
+   "palavra": "Havana",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 79.56,
+   "fim": 80.08,
+   "palavra": "My",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 80.08,
+   "fim": 80.44,
+   "palavra": "heart",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 80.44,
+   "fim": 80.9,
+   "palavra": "is",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 80.9,
+   "fim": 81.1,
+   "palavra": "in",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 81.1,
+   "fim": 81.98,
+   "palavra": "Havana",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 81.98,
+   "fim": 82.84,
+   "palavra": "Havana,",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 82.94,
+   "fim": 83.3,
+   "palavra": "ooh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 83.3,
+   "fim": 83.58,
+   "palavra": "na",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 83.58,
+   "fim": 83.94,
+   "palavra": "-na",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 85.16,
+   "fim": 85.68,
+   "palavra": "Just",
+   "certeza": 0.1
+  },
+  {
+   "inicio": 85.68,
+   "fim": 86.2,
+   "palavra": "graduated,",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 86.36,
+   "fim": 86.66,
+   "palavra": "fresh",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 86.66,
+   "fim": 87.02,
+   "palavra": "on",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 87.02,
+   "fim": 87.52,
+   "palavra": "campus,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 87.52,
+   "fim": 88.1,
+   "palavra": "uh",
+   "certeza": 0.37
+  },
+  {
+   "inicio": 89.02,
+   "fim": 89.52,
+   "palavra": "Fresh",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 89.52,
+   "fim": 89.84,
+   "palavra": "out",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 89.84,
+   "fim": 90.18,
+   "palavra": "East",
+   "certeza": 0.58
+  },
+  {
+   "inicio": 90.18,
+   "fim": 90.78,
+   "palavra": "Atlanta",
+   "certeza": 0.21
+  },
+  {
+   "inicio": 90.78,
+   "fim": 91.2,
+   "palavra": "with",
+   "certeza": 0.26
+  },
+  {
+   "inicio": 91.2,
+   "fim": 91.52,
+   "palavra": "no",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 91.52,
+   "fim": 92.1,
+   "palavra": "mountains",
+   "certeza": 0.44
+  },
+  {
+   "inicio": 92.1,
+   "fim": 92.56,
+   "palavra": "down",
+   "certeza": 0.52
+  },
+  {
+   "inicio": 92.56,
+   "fim": 92.94,
+   "palavra": "Fresh",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 92.94,
+   "fim": 93.36,
+   "palavra": "out",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 93.36,
+   "fim": 93.68,
+   "palavra": "East",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 93.68,
+   "fim": 94.44,
+   "palavra": "Atlanta,",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 94.44,
+   "fim": 95.06,
+   "palavra": "up",
+   "certeza": 0.23
+  },
+  {
+   "inicio": 95.06,
+   "fim": 95.26,
+   "palavra": "on",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 95.26,
+   "fim": 95.48,
+   "palavra": "the",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 95.48,
+   "fim": 95.64,
+   "palavra": "pole",
+   "certeza": 0.07
+  },
+  {
+   "inicio": 95.64,
+   "fim": 95.9,
+   "palavra": "like",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 95.9,
+   "fim": 96.18,
+   "palavra": "a",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 96.18,
+   "fim": 96.54,
+   "palavra": "traffic",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 96.54,
+   "fim": 97.68,
+   "palavra": "jam",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 98.52,
+   "fim": 99.04,
+   "palavra": "I",
+   "certeza": 0.28
+  },
+  {
+   "inicio": 99.04,
+   "fim": 99.22,
+   "palavra": "was",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 99.22,
+   "fim": 99.36,
+   "palavra": "quick",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 99.36,
+   "fim": 99.54,
+   "palavra": "to",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 99.54,
+   "fim": 99.76,
+   "palavra": "pay",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 99.76,
+   "fim": 100.06,
+   "palavra": "that",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 100.06,
+   "fim": 100.34,
+   "palavra": "girl",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 100.34,
+   "fim": 100.72,
+   "palavra": "like,",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 101.3,
+   "fim": 101.3,
+   "palavra": "uh,",
+   "certeza": 0.6
+  },
+  {
+   "inicio": 101.54,
+   "fim": 101.54,
+   "palavra": "a",
+   "certeza": 0.29
+  },
+  {
+   "inicio": 101.54,
+   "fim": 101.54,
+   "palavra": "sound",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 101.54,
+   "fim": 101.8,
+   "palavra": "He",
+   "certeza": 0.47
+  },
+  {
+   "inicio": 101.8,
+   "fim": 101.9,
+   "palavra": "ain't",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 101.9,
+   "fim": 102.08,
+   "palavra": "go,",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 102.08,
+   "fim": 102.46,
+   "palavra": "ayy,",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 102.5,
+   "fim": 102.58,
+   "palavra": "make",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 102.58,
+   "fim": 102.8,
+   "palavra": "it",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 102.8,
+   "fim": 103.0,
+   "palavra": "on",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 103.0,
+   "fim": 103.34,
+   "palavra": "me,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 103.34,
+   "fim": 103.8,
+   "palavra": "ayy",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 103.8,
+   "fim": 104.06,
+   "palavra": "Shawty",
+   "certeza": 0.49
+  },
+  {
+   "inicio": 104.06,
+   "fim": 104.3,
+   "palavra": "craving",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 104.3,
+   "fim": 104.6,
+   "palavra": "on",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 104.6,
+   "fim": 104.86,
+   "palavra": "me,",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 105.02,
+   "fim": 105.1,
+   "palavra": "get",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 105.1,
+   "fim": 105.26,
+   "palavra": "the",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 105.26,
+   "fim": 105.52,
+   "palavra": "eating",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 105.52,
+   "fim": 105.88,
+   "palavra": "on",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 105.88,
+   "fim": 106.04,
+   "palavra": "me,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 106.18,
+   "fim": 106.4,
+   "palavra": "on",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 106.4,
+   "fim": 106.62,
+   "palavra": "me",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 106.62,
+   "fim": 106.94,
+   "palavra": "She",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 106.94,
+   "fim": 107.18,
+   "palavra": "waited",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 107.18,
+   "fim": 107.52,
+   "palavra": "on",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 107.52,
+   "fim": 107.78,
+   "palavra": "me,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 107.9,
+   "fim": 108.08,
+   "palavra": "now,",
+   "certeza": 0.14
+  },
+  {
+   "inicio": 108.12,
+   "fim": 108.66,
+   "palavra": "Shawty",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 108.66,
+   "fim": 108.9,
+   "palavra": "caking",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 108.9,
+   "fim": 109.24,
+   "palavra": "on",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 109.24,
+   "fim": 109.42,
+   "palavra": "me,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 109.46,
+   "fim": 109.6,
+   "palavra": "got",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 109.6,
+   "fim": 109.84,
+   "palavra": "the",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 109.84,
+   "fim": 110.0,
+   "palavra": "baking",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 110.0,
+   "fim": 110.42,
+   "palavra": "on",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 110.42,
+   "fim": 110.76,
+   "palavra": "me",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 110.76,
+   "fim": 111.34,
+   "palavra": "This",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 111.34,
+   "fim": 111.58,
+   "palavra": "is",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 111.58,
+   "fim": 111.82,
+   "palavra": "history",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 111.82,
+   "fim": 111.98,
+   "palavra": "and",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 111.98,
+   "fim": 112.16,
+   "palavra": "I'm",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 112.16,
+   "fim": 112.36,
+   "palavra": "making",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 112.36,
+   "fim": 112.74,
+   "palavra": "on",
+   "certeza": 0.51
+  },
+  {
+   "inicio": 112.74,
+   "fim": 112.92,
+   "palavra": "me,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 112.92,
+   "fim": 113.3,
+   "palavra": "on",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 113.3,
+   "fim": 113.46,
+   "palavra": "me",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 113.46,
+   "fim": 113.78,
+   "palavra": "One",
+   "certeza": 0.18
+  },
+  {
+   "inicio": 113.78,
+   "fim": 114.08,
+   "palavra": "blink,",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 114.38,
+   "fim": 114.38,
+   "palavra": "close",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 114.38,
+   "fim": 114.66,
+   "palavra": "range,",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 115.02,
+   "fim": 115.02,
+   "palavra": "that",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 115.02,
+   "fim": 115.44,
+   "palavra": "feel",
+   "certeza": 0.28
+  },
+  {
+   "inicio": 115.44,
+   "fim": 115.92,
+   "palavra": "If",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 115.92,
+   "fim": 116.14,
+   "palavra": "it",
+   "certeza": 0.26
+  },
+  {
+   "inicio": 116.14,
+   "fim": 116.28,
+   "palavra": "cost",
+   "certeza": 0.58
+  },
+  {
+   "inicio": 116.28,
+   "fim": 116.46,
+   "palavra": "a",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 116.46,
+   "fim": 116.84,
+   "palavra": "million,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 116.84,
+   "fim": 117.5,
+   "palavra": "that's",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 117.5,
+   "fim": 117.7,
+   "palavra": "me",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 117.7,
+   "fim": 118.18,
+   "palavra": "I",
+   "certeza": 0.45
+  },
+  {
+   "inicio": 118.18,
+   "fim": 118.38,
+   "palavra": "was",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 118.38,
+   "fim": 118.62,
+   "palavra": "gettin'",
+   "certeza": 0.43
+  },
+  {
+   "inicio": 118.86,
+   "fim": 119.2,
+   "palavra": "moolah",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 119.2,
+   "fim": 119.72,
+   "palavra": "baby",
+   "certeza": 0.45
+  },
+  {
+   "inicio": 119.72,
+   "fim": 120.62,
+   "palavra": "Havana,",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 120.68,
+   "fim": 121.04,
+   "palavra": "ooh",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 121.04,
+   "fim": 121.26,
+   "palavra": "na",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 121.26,
+   "fim": 121.86,
+   "palavra": "-na",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 121.86,
+   "fim": 123.0,
+   "palavra": "Half",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 123.0,
+   "fim": 123.3,
+   "palavra": "of",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 123.3,
+   "fim": 123.66,
+   "palavra": "my",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 123.66,
+   "fim": 123.88,
+   "palavra": "heart",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 123.88,
+   "fim": 124.26,
+   "palavra": "is",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 124.26,
+   "fim": 124.48,
+   "palavra": "in",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 124.48,
+   "fim": 125.18,
+   "palavra": "Havana,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 125.18,
+   "fim": 125.6,
+   "palavra": "ooh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 125.6,
+   "fim": 125.84,
+   "palavra": "na",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 125.84,
+   "fim": 126.74,
+   "palavra": "-na",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 126.74,
+   "fim": 127.54,
+   "palavra": "He",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 127.54,
+   "fim": 127.74,
+   "palavra": "took",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 127.74,
+   "fim": 128.2,
+   "palavra": "me",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 128.2,
+   "fim": 128.5,
+   "palavra": "back",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 128.5,
+   "fim": 128.84,
+   "palavra": "to",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 128.84,
+   "fim": 129.06,
+   "palavra": "East",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 129.06,
+   "fim": 129.72,
+   "palavra": "Atlanta,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 129.84,
+   "fim": 130.18,
+   "palavra": "na",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 130.18,
+   "fim": 130.46,
+   "palavra": "-na",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 130.46,
+   "fim": 130.82,
+   "palavra": "-na",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 130.82,
+   "fim": 132.18,
+   "palavra": "All",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 132.18,
+   "fim": 132.38,
+   "palavra": "of",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 132.38,
+   "fim": 132.72,
+   "palavra": "my",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 132.72,
+   "fim": 133.06,
+   "palavra": "heart",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 133.06,
+   "fim": 133.44,
+   "palavra": "is",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 133.44,
+   "fim": 133.6,
+   "palavra": "in",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 133.6,
+   "fim": 134.38,
+   "palavra": "Havana",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 134.38,
+   "fim": 134.92,
+   "palavra": "My",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 134.92,
+   "fim": 135.32,
+   "palavra": "heart",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 135.32,
+   "fim": 135.74,
+   "palavra": "is",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 135.74,
+   "fim": 135.96,
+   "palavra": "in",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 135.96,
+   "fim": 136.7,
+   "palavra": "Havana",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 136.7,
+   "fim": 137.78,
+   "palavra": "Havana,",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 137.78,
+   "fim": 138.22,
+   "palavra": "ooh",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 138.22,
+   "fim": 138.22,
+   "palavra": "na",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 138.22,
+   "fim": 139.74,
+   "palavra": "-na",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 139.8,
+   "fim": 140.12,
+   "palavra": "Oh",
+   "certeza": 0.06
+  },
+  {
+   "inicio": 140.12,
+   "fim": 140.12,
+   "palavra": "oh",
+   "certeza": 0.07
+  },
+  {
+   "inicio": 140.12,
+   "fim": 140.7,
+   "palavra": "oh",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 140.7,
+   "fim": 141.4,
+   "palavra": "oh",
+   "certeza": 0.5
+  },
+  {
+   "inicio": 141.4,
+   "fim": 141.52,
+   "palavra": "oh",
+   "certeza": 0.22
+  },
+  {
+   "inicio": 141.52,
+   "fim": 141.68,
+   "palavra": "oh",
+   "certeza": 0.2
+  },
+  {
+   "inicio": 141.68,
+   "fim": 141.68,
+   "palavra": "oh",
+   "certeza": 0.24
+  },
+  {
+   "inicio": 141.68,
+   "fim": 141.68,
+   "palavra": "oh",
+   "certeza": 0.33
+  },
+  {
+   "inicio": 141.68,
+   "fim": 141.72,
+   "palavra": "oh",
+   "certeza": 0.37
+  },
+  {
+   "inicio": 141.72,
+   "fim": 141.82,
+   "palavra": "oh",
+   "certeza": 0.39
+  },
+  {
+   "inicio": 141.82,
+   "fim": 141.86,
+   "palavra": "oh",
+   "certeza": 0.44
+  },
+  {
+   "inicio": 141.86,
+   "fim": 141.86,
+   "palavra": "oh",
+   "certeza": 0.52
+  },
+  {
+   "inicio": 141.86,
+   "fim": 141.9,
+   "palavra": "oh",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 141.9,
+   "fim": 141.9,
+   "palavra": "oh",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 141.9,
+   "fim": 141.9,
+   "palavra": "oh",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 141.9,
+   "fim": 141.9,
+   "palavra": "oh",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 141.9,
+   "fim": 142.2,
+   "palavra": "oh",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 142.2,
+   "fim": 142.2,
+   "palavra": "oh",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 142.2,
+   "fim": 145.38,
+   "palavra": "oh",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 145.38,
+   "fim": 145.38,
+   "palavra": "oh",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 145.38,
+   "fim": 145.7,
+   "palavra": "oh",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 145.7,
+   "fim": 145.8,
+   "palavra": "oh",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 145.8,
+   "fim": 146.12,
+   "palavra": "oh",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 146.12,
+   "fim": 146.14,
+   "palavra": "oh",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 146.14,
+   "fim": 146.14,
+   "palavra": "oh",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 146.14,
+   "fim": 146.14,
+   "palavra": "oh",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 146.14,
+   "fim": 146.26,
+   "palavra": "oh",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 146.26,
+   "fim": 146.26,
+   "palavra": "oh",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 146.26,
+   "fim": 146.42,
+   "palavra": "oh",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 146.42,
+   "fim": 147.1,
+   "palavra": "oh",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 147.1,
+   "fim": 147.14,
+   "palavra": "oh",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 147.14,
+   "fim": 147.14,
+   "palavra": "oh",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 147.14,
+   "fim": 147.5,
+   "palavra": "oh",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 147.5,
+   "fim": 149.76,
+   "palavra": "oh",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 149.76,
+   "fim": 150.42,
+   "palavra": "oh",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 150.42,
+   "fim": 150.42,
+   "palavra": "oh",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 150.42,
+   "fim": 150.42,
+   "palavra": "oh",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 150.42,
+   "fim": 150.64,
+   "palavra": "oh",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 150.64,
+   "fim": 150.64,
+   "palavra": "oh",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 150.64,
+   "fim": 150.64,
+   "palavra": "oh",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 150.64,
+   "fim": 150.64,
+   "palavra": "oh",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 150.64,
+   "fim": 150.66,
+   "palavra": "oh",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 150.66,
+   "fim": 150.66,
+   "palavra": "oh",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 150.66,
+   "fim": 150.68,
+   "palavra": "oh",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 150.68,
+   "fim": 150.68,
+   "palavra": "oh",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 150.68,
+   "fim": 150.68,
+   "palavra": "oh",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 150.68,
+   "fim": 150.68,
+   "palavra": "oh",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 150.68,
+   "fim": 150.7,
+   "palavra": "oh",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 150.7,
+   "fim": 150.72,
+   "palavra": "oh",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 150.72,
+   "fim": 150.72,
+   "palavra": "oh",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 150.72,
+   "fim": 151.34,
+   "palavra": "oh",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 151.34,
+   "fim": 151.34,
+   "palavra": "oh",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 151.34,
+   "fim": 151.46,
+   "palavra": "oh",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 151.46,
+   "fim": 151.46,
+   "palavra": "oh",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 151.46,
+   "fim": 151.46,
+   "palavra": "oh",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 151.46,
+   "fim": 151.46,
+   "palavra": "oh",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 151.46,
+   "fim": 151.46,
+   "palavra": "oh",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 151.46,
+   "fim": 151.46,
+   "palavra": "oh",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 151.46,
+   "fim": 151.58,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 151.58,
+   "fim": 151.9,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 151.9,
+   "fim": 152.16,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 152.16,
+   "fim": 152.16,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 152.16,
+   "fim": 152.16,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 152.16,
+   "fim": 152.24,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 152.24,
+   "fim": 154.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 154.98,
+   "fim": 154.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 154.98,
+   "fim": 155.04,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 155.04,
+   "fim": 155.04,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 155.04,
+   "fim": 155.04,
+   "palavra": "oh",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 155.04,
+   "fim": 155.04,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 155.04,
+   "fim": 155.04,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 155.04,
+   "fim": 155.04,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 155.04,
+   "fim": 155.04,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 155.04,
+   "fim": 155.04,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 155.04,
+   "fim": 155.04,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 155.04,
+   "fim": 155.04,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 155.04,
+   "fim": 155.04,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 155.04,
+   "fim": 155.04,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 155.04,
+   "fim": 155.04,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 155.04,
+   "fim": 155.04,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 155.04,
+   "fim": 155.3,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 155.3,
+   "fim": 155.3,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 155.3,
+   "fim": 155.3,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 155.3,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.64,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.64,
+   "fim": 156.7,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.7,
+   "fim": 156.7,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.7,
+   "fim": 156.7,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.7,
+   "fim": 156.7,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.7,
+   "fim": 156.7,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.7,
+   "fim": 156.7,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.7,
+   "fim": 156.7,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.7,
+   "fim": 156.7,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.7,
+   "fim": 156.7,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.7,
+   "fim": 156.7,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.7,
+   "fim": 156.7,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.7,
+   "fim": 156.7,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.7,
+   "fim": 156.7,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.7,
+   "fim": 156.7,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.7,
+   "fim": 156.7,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.7,
+   "fim": 156.7,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.7,
+   "fim": 156.7,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.7,
+   "fim": 156.7,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 156.7,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.06,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.1,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.1,
+   "fim": 157.1,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.1,
+   "fim": 157.1,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.1,
+   "fim": 157.1,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.1,
+   "fim": 157.9,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.9,
+   "fim": 157.9,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.9,
+   "fim": 157.9,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.9,
+   "fim": 157.9,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.9,
+   "fim": 157.9,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.9,
+   "fim": 157.9,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.9,
+   "fim": 157.9,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.9,
+   "fim": 157.9,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.9,
+   "fim": 157.9,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.9,
+   "fim": 157.9,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.9,
+   "fim": 157.9,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.9,
+   "fim": 157.9,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.9,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.98,
+   "fim": 157.98,
+   "palavra": "oh",
+   "certeza": 0.99
+  }
+ ]
+}

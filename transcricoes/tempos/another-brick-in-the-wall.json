@@ -1,0 +1,671 @@
+{
+ "arquivo": "public/audio/musica-another-brick-in-the-wall.mp3",
+ "duracao": 185.0,
+ "vozes": [
+  {
+   "inicio": 0.34,
+   "fim": 4.3
+  },
+  {
+   "inicio": 9.5,
+   "fim": 9.93
+  },
+  {
+   "inicio": 12.82,
+   "fim": 13.54
+  }
+ ],
+ "lingua": "en",
+ "canto": [
+  {
+   "inicio": 8.52,
+   "fim": 14.28
+  },
+  {
+   "inicio": 18.52,
+   "fim": 23.7
+  },
+  {
+   "inicio": 26.76,
+   "fim": 41.84
+  },
+  {
+   "inicio": 47.42,
+   "fim": 51.64
+  },
+  {
+   "inicio": 54.84,
+   "fim": 61.22
+  },
+  {
+   "inicio": 65.16,
+   "fim": 70.28
+  },
+  {
+   "inicio": 72.42,
+   "fim": 87.54
+  },
+  {
+   "inicio": 91.56,
+   "fim": 97.48
+  },
+  {
+   "inicio": 102.34,
+   "fim": 105.86
+  },
+  {
+   "inicio": 112.04,
+   "fim": 117.04
+  },
+  {
+   "inicio": 120.34,
+   "fim": 125.88
+  },
+  {
+   "inicio": 129.7,
+   "fim": 135.16
+  }
+ ],
+ "palavras": [
+  {
+   "inicio": 8.52,
+   "fim": 9.92,
+   "palavra": "We",
+   "certeza": 0.15
+  },
+  {
+   "inicio": 9.92,
+   "fim": 10.6,
+   "palavra": "don't",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 10.6,
+   "fim": 11.22,
+   "palavra": "need",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 11.22,
+   "fim": 12.14,
+   "palavra": "no",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 12.14,
+   "fim": 14.28,
+   "palavra": "education.",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 18.52,
+   "fim": 19.22,
+   "palavra": "We",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 19.22,
+   "fim": 19.78,
+   "palavra": "don't",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 19.78,
+   "fim": 20.54,
+   "palavra": "need",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 20.54,
+   "fim": 21.24,
+   "palavra": "no",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 21.24,
+   "fim": 21.76,
+   "palavra": "thought",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 21.76,
+   "fim": 23.7,
+   "palavra": "control.",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 26.76,
+   "fim": 28.16,
+   "palavra": "No",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 28.16,
+   "fim": 28.78,
+   "palavra": "dark",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 28.78,
+   "fim": 30.14,
+   "palavra": "sarcasm",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 30.14,
+   "fim": 31.06,
+   "palavra": "in",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 31.06,
+   "fim": 31.44,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 31.44,
+   "fim": 33.18,
+   "palavra": "classroom",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 33.18,
+   "fim": 38.06,
+   "palavra": "Teacher,",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 38.5,
+   "fim": 38.86,
+   "palavra": "leave",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 38.86,
+   "fim": 39.58,
+   "palavra": "them",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 39.58,
+   "fim": 40.22,
+   "palavra": "kids",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 40.22,
+   "fim": 41.84,
+   "palavra": "alone",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 47.42,
+   "fim": 48.38,
+   "palavra": "Hey!",
+   "certeza": 0.51
+  },
+  {
+   "inicio": 48.86,
+   "fim": 49.3,
+   "palavra": "Ginger!",
+   "certeza": 0.26
+  },
+  {
+   "inicio": 50.1,
+   "fim": 50.38,
+   "palavra": "Leave",
+   "certeza": 0.45
+  },
+  {
+   "inicio": 50.38,
+   "fim": 50.64,
+   "palavra": "them",
+   "certeza": 0.2
+  },
+  {
+   "inicio": 50.64,
+   "fim": 50.94,
+   "palavra": "kids",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 50.94,
+   "fim": 51.64,
+   "palavra": "alone!",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 54.84,
+   "fim": 55.88,
+   "palavra": "All",
+   "certeza": 0.07
+  },
+  {
+   "inicio": 55.88,
+   "fim": 56.92,
+   "palavra": "in",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 56.92,
+   "fim": 57.18,
+   "palavra": "all,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 57.42,
+   "fim": 57.62,
+   "palavra": "it's",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 57.62,
+   "fim": 58.02,
+   "palavra": "just",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 58.02,
+   "fim": 58.6,
+   "palavra": "a",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 58.6,
+   "fim": 59.2,
+   "palavra": "mellow",
+   "certeza": 0.3
+  },
+  {
+   "inicio": 59.2,
+   "fim": 59.66,
+   "palavra": "break",
+   "certeza": 0.44
+  },
+  {
+   "inicio": 59.66,
+   "fim": 59.98,
+   "palavra": "in",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 59.98,
+   "fim": 60.6,
+   "palavra": "the",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 60.6,
+   "fim": 61.22,
+   "palavra": "wall",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 65.16,
+   "fim": 65.96,
+   "palavra": "All",
+   "certeza": 0.52
+  },
+  {
+   "inicio": 65.96,
+   "fim": 66.26,
+   "palavra": "in",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 66.26,
+   "fim": 66.48,
+   "palavra": "all,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 66.7,
+   "fim": 66.9,
+   "palavra": "you're",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 66.9,
+   "fim": 67.24,
+   "palavra": "just",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 67.24,
+   "fim": 68.28,
+   "palavra": "another",
+   "certeza": 0.33
+  },
+  {
+   "inicio": 68.28,
+   "fim": 68.86,
+   "palavra": "brick",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 68.86,
+   "fim": 69.38,
+   "palavra": "in",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 69.38,
+   "fim": 69.88,
+   "palavra": "the",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 69.88,
+   "fim": 70.28,
+   "palavra": "wall",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 72.42,
+   "fim": 73.82,
+   "palavra": "We",
+   "certeza": 0.02
+  },
+  {
+   "inicio": 73.82,
+   "fim": 75.22,
+   "palavra": "don't",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 75.22,
+   "fim": 75.8,
+   "palavra": "need",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 75.8,
+   "fim": 76.62,
+   "palavra": "no",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 76.62,
+   "fim": 78.68,
+   "palavra": "education",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 78.68,
+   "fim": 83.82,
+   "palavra": "We",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 83.82,
+   "fim": 84.58,
+   "palavra": "don't",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 84.58,
+   "fim": 85.24,
+   "palavra": "need",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 85.24,
+   "fim": 85.9,
+   "palavra": "no",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 85.9,
+   "fim": 86.34,
+   "palavra": "full",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 86.34,
+   "fim": 87.54,
+   "palavra": "control",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 91.56,
+   "fim": 92.96,
+   "palavra": "For",
+   "certeza": 0.06
+  },
+  {
+   "inicio": 92.96,
+   "fim": 93.36,
+   "palavra": "dogs",
+   "certeza": 0.44
+  },
+  {
+   "inicio": 93.36,
+   "fim": 93.78,
+   "palavra": "of",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 93.78,
+   "fim": 94.54,
+   "palavra": "cancer",
+   "certeza": 0.37
+  },
+  {
+   "inicio": 94.54,
+   "fim": 95.62,
+   "palavra": "in",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 95.62,
+   "fim": 96.06,
+   "palavra": "the",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 96.06,
+   "fim": 97.48,
+   "palavra": "classroom,",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 102.34,
+   "fim": 102.76,
+   "palavra": "teachers,",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 103.38,
+   "fim": 104.0,
+   "palavra": "leaders,",
+   "certeza": 0.39
+  },
+  {
+   "inicio": 104.72,
+   "fim": 104.9,
+   "palavra": "kids",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 104.9,
+   "fim": 105.86,
+   "palavra": "alone.",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 112.04,
+   "fim": 113.08,
+   "palavra": "Hey,",
+   "certeza": 0.42
+  },
+  {
+   "inicio": 113.72,
+   "fim": 114.1,
+   "palavra": "teacher,",
+   "certeza": 0.58
+  },
+  {
+   "inicio": 114.74,
+   "fim": 114.94,
+   "palavra": "leave",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 114.94,
+   "fim": 115.28,
+   "palavra": "us",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 115.28,
+   "fim": 115.54,
+   "palavra": "in",
+   "certeza": 0.6
+  },
+  {
+   "inicio": 115.54,
+   "fim": 115.96,
+   "palavra": "to",
+   "certeza": 0.27
+  },
+  {
+   "inicio": 115.96,
+   "fim": 117.04,
+   "palavra": "know",
+   "certeza": 0.31
+  },
+  {
+   "inicio": 120.34,
+   "fim": 121.38,
+   "palavra": "Oh",
+   "certeza": 0.05
+  },
+  {
+   "inicio": 121.38,
+   "fim": 121.66,
+   "palavra": "they",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 121.66,
+   "fim": 121.84,
+   "palavra": "know",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 121.84,
+   "fim": 122.4,
+   "palavra": "you're",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 122.4,
+   "fim": 122.6,
+   "palavra": "just",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 122.6,
+   "fim": 123.16,
+   "palavra": "a",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 123.16,
+   "fim": 123.8,
+   "palavra": "another",
+   "certeza": 0.18
+  },
+  {
+   "inicio": 123.8,
+   "fim": 124.3,
+   "palavra": "brick",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 124.3,
+   "fim": 124.96,
+   "palavra": "in",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 124.96,
+   "fim": 125.34,
+   "palavra": "the",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 125.34,
+   "fim": 125.88,
+   "palavra": "wall",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 129.7,
+   "fim": 130.66,
+   "palavra": "All",
+   "certeza": 0.13
+  },
+  {
+   "inicio": 130.66,
+   "fim": 130.96,
+   "palavra": "in",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 130.96,
+   "fim": 131.18,
+   "palavra": "all",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 131.18,
+   "fim": 131.6,
+   "palavra": "you're",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 131.6,
+   "fim": 131.9,
+   "palavra": "just",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 131.9,
+   "fim": 132.38,
+   "palavra": "a",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 132.38,
+   "fim": 133.1,
+   "palavra": "another",
+   "certeza": 0.14
+  },
+  {
+   "inicio": 133.1,
+   "fim": 133.62,
+   "palavra": "brick",
+   "certeza": 0.43
+  },
+  {
+   "inicio": 133.62,
+   "fim": 134.18,
+   "palavra": "in",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 134.18,
+   "fim": 134.64,
+   "palavra": "the",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 134.64,
+   "fim": 135.16,
+   "palavra": "wall",
+   "certeza": 0.89
+  }
+ ]
+}

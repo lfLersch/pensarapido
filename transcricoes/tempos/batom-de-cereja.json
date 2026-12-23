@@ -1,0 +1,1483 @@
+{
+ "arquivo": "public/audio/musica-batom-de-cereja.mp3",
+ "duracao": 168.5,
+ "vozes": [
+  {
+   "inicio": 0.0,
+   "fim": 1.16
+  },
+  {
+   "inicio": 35.9,
+   "fim": 62.12
+  },
+  {
+   "inicio": 102.14,
+   "fim": 104.2
+  },
+  {
+   "inicio": 107.19,
+   "fim": 110.25
+  }
+ ],
+ "lingua": "pt",
+ "canto": [
+  {
+   "inicio": 2.62,
+   "fim": 7.72
+  },
+  {
+   "inicio": 10.24,
+   "fim": 13.04
+  },
+  {
+   "inicio": 19.02,
+   "fim": 31.2
+  },
+  {
+   "inicio": 33.28,
+   "fim": 85.32
+  },
+  {
+   "inicio": 89.62,
+   "fim": 152.9
+  },
+  {
+   "inicio": 157.14,
+   "fim": 163.7
+  },
+  {
+   "inicio": 167.22,
+   "fim": 168.48
+  }
+ ],
+ "palavras": [
+  {
+   "inicio": 2.62,
+   "fim": 4.02,
+   "palavra": "Música",
+   "certeza": 0.5
+  },
+  {
+   "inicio": 4.92,
+   "fim": 6.32,
+   "palavra": "E",
+   "certeza": 0.04
+  },
+  {
+   "inicio": 6.32,
+   "fim": 7.72,
+   "palavra": "aí",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 10.24,
+   "fim": 11.64,
+   "palavra": "E",
+   "certeza": 0.58
+  },
+  {
+   "inicio": 11.64,
+   "fim": 13.04,
+   "palavra": "aí",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 19.02,
+   "fim": 20.42,
+   "palavra": "E",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 20.42,
+   "fim": 20.42,
+   "palavra": "aí",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 21.92,
+   "fim": 23.32,
+   "palavra": "E",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 23.32,
+   "fim": 23.9,
+   "palavra": "aí",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 23.9,
+   "fim": 25.5,
+   "palavra": "E",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 25.5,
+   "fim": 31.2,
+   "palavra": "aí",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 33.28,
+   "fim": 33.92,
+   "palavra": "Alô",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 33.92,
+   "fim": 34.3,
+   "palavra": "São",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 34.3,
+   "fim": 34.98,
+   "palavra": "Paulo!",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 35.44,
+   "fim": 36.02,
+   "palavra": "Parei,",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 36.1,
+   "fim": 36.64,
+   "palavra": "pensei,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 36.82,
+   "fim": 37.02,
+   "palavra": "quase",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 37.02,
+   "fim": 37.98,
+   "palavra": "travei",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 37.98,
+   "fim": 38.52,
+   "palavra": "Será",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 38.52,
+   "fim": 38.88,
+   "palavra": "que",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 38.88,
+   "fim": 39.14,
+   "palavra": "agora",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 39.14,
+   "fim": 39.34,
+   "palavra": "eu",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 39.34,
+   "fim": 39.46,
+   "palavra": "vou",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 39.46,
+   "fim": 39.9,
+   "palavra": "passar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 39.9,
+   "fim": 40.1,
+   "palavra": "a",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 40.1,
+   "fim": 40.66,
+   "palavra": "vez?",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 40.82,
+   "fim": 41.18,
+   "palavra": "Será",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 41.18,
+   "fim": 41.32,
+   "palavra": "que",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 41.32,
+   "fim": 41.48,
+   "palavra": "eu",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 41.48,
+   "fim": 41.62,
+   "palavra": "vou",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 41.62,
+   "fim": 41.92,
+   "palavra": "ficar",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 41.92,
+   "fim": 42.24,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 42.24,
+   "fim": 43.06,
+   "palavra": "boa?",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 43.44,
+   "fim": 43.82,
+   "palavra": "Pegando",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 43.82,
+   "fim": 44.14,
+   "palavra": "outra",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 44.14,
+   "fim": 44.42,
+   "palavra": "e",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 44.42,
+   "fim": 44.64,
+   "palavra": "vendo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 44.64,
+   "fim": 45.06,
+   "palavra": "você",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 45.06,
+   "fim": 45.38,
+   "palavra": "ficar",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 45.38,
+   "fim": 45.64,
+   "palavra": "com",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 45.64,
+   "fim": 45.88,
+   "palavra": "outra",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 45.88,
+   "fim": 46.92,
+   "palavra": "pessoa",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 46.92,
+   "fim": 47.72,
+   "palavra": "Não",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 47.72,
+   "fim": 47.94,
+   "palavra": "vou",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 47.94,
+   "fim": 48.72,
+   "palavra": "não",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 48.72,
+   "fim": 49.1,
+   "palavra": "Já",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 49.1,
+   "fim": 49.7,
+   "palavra": "despecei",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 49.7,
+   "fim": 49.82,
+   "palavra": "a",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 49.82,
+   "fim": 50.02,
+   "palavra": "gata",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 50.02,
+   "fim": 50.28,
+   "palavra": "que",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 50.28,
+   "fim": 50.6,
+   "palavra": "eu",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 50.6,
+   "fim": 51.44,
+   "palavra": "tava",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 51.44,
+   "fim": 51.92,
+   "palavra": "Eu",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 51.92,
+   "fim": 52.1,
+   "palavra": "vim",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 52.1,
+   "fim": 52.32,
+   "palavra": "aqui",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 52.32,
+   "fim": 52.52,
+   "palavra": "foi",
+   "certeza": 0.48
+  },
+  {
+   "inicio": 52.52,
+   "fim": 52.74,
+   "palavra": "pra",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 52.74,
+   "fim": 53.08,
+   "palavra": "beber",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 53.08,
+   "fim": 53.32,
+   "palavra": "e",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 53.32,
+   "fim": 53.56,
+   "palavra": "passa",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 53.56,
+   "fim": 54.08,
+   "palavra": "raiva",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 54.08,
+   "fim": 54.34,
+   "palavra": "Tô",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 54.34,
+   "fim": 54.78,
+   "palavra": "sofrendo",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 54.78,
+   "fim": 55.02,
+   "palavra": "na",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 55.02,
+   "fim": 55.52,
+   "palavra": "noite",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 55.52,
+   "fim": 56.04,
+   "palavra": "Você",
+   "certeza": 0.3
+  },
+  {
+   "inicio": 56.04,
+   "fim": 56.28,
+   "palavra": "tá",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 56.28,
+   "fim": 56.7,
+   "palavra": "batendo",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 56.7,
+   "fim": 57.12,
+   "palavra": "muito",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 57.12,
+   "fim": 57.24,
+   "palavra": "mais",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 57.24,
+   "fim": 57.36,
+   "palavra": "que",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 57.36,
+   "fim": 57.6,
+   "palavra": "o",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 57.6,
+   "fim": 58.48,
+   "palavra": "grave",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 58.48,
+   "fim": 59.84,
+   "palavra": "Quem",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 59.84,
+   "fim": 60.12,
+   "palavra": "sabe",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 60.12,
+   "fim": 60.32,
+   "palavra": "é",
+   "certeza": 0.18
+  },
+  {
+   "inicio": 60.32,
+   "fim": 60.74,
+   "palavra": "o",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 60.74,
+   "fim": 60.74,
+   "palavra": "senhor?",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 61.3,
+   "fim": 61.52,
+   "palavra": "Enquanto",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 61.52,
+   "fim": 61.56,
+   "palavra": "o",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 61.56,
+   "fim": 61.76,
+   "palavra": "som",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 61.76,
+   "fim": 62.22,
+   "palavra": "do",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 62.22,
+   "fim": 63.0,
+   "palavra": "paredão",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 63.0,
+   "fim": 63.68,
+   "palavra": "toca",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 63.68,
+   "fim": 64.14,
+   "palavra": "Cê",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 64.14,
+   "fim": 64.3,
+   "palavra": "gasta",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 64.3,
+   "fim": 64.44,
+   "palavra": "o",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 64.44,
+   "fim": 64.62,
+   "palavra": "seu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 64.62,
+   "fim": 65.16,
+   "palavra": "batom",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 65.16,
+   "fim": 65.56,
+   "palavra": "de",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 65.56,
+   "fim": 66.74,
+   "palavra": "cereja",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 66.74,
+   "fim": 67.24,
+   "palavra": "Eu",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 67.24,
+   "fim": 68.26,
+   "palavra": "bebo",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 68.26,
+   "fim": 68.72,
+   "palavra": "cerveja",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 69.6,
+   "fim": 69.96,
+   "palavra": "Eu",
+   "certeza": 0.4
+  },
+  {
+   "inicio": 69.96,
+   "fim": 71.04,
+   "palavra": "bebo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 71.04,
+   "fim": 71.5,
+   "palavra": "cerveja",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 72.16,
+   "fim": 72.7,
+   "palavra": "Enquanto",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 72.7,
+   "fim": 72.86,
+   "palavra": "o",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 72.86,
+   "fim": 72.94,
+   "palavra": "som",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 72.94,
+   "fim": 73.18,
+   "palavra": "do",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 73.18,
+   "fim": 74.14,
+   "palavra": "paredão",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 74.14,
+   "fim": 74.8,
+   "palavra": "toca",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 74.8,
+   "fim": 75.22,
+   "palavra": "Cê",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 75.22,
+   "fim": 75.44,
+   "palavra": "gasta",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 75.44,
+   "fim": 75.6,
+   "palavra": "o",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 75.6,
+   "fim": 75.74,
+   "palavra": "seu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 75.74,
+   "fim": 76.3,
+   "palavra": "batom",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 76.3,
+   "fim": 76.74,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 76.74,
+   "fim": 77.86,
+   "palavra": "cereja",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 77.86,
+   "fim": 78.42,
+   "palavra": "Eu",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 78.42,
+   "fim": 79.38,
+   "palavra": "bebo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 79.38,
+   "fim": 80.74,
+   "palavra": "cerveja",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 80.74,
+   "fim": 81.16,
+   "palavra": "Eu",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 81.16,
+   "fim": 82.18,
+   "palavra": "bebo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 82.18,
+   "fim": 83.96,
+   "palavra": "cerveja",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 83.96,
+   "fim": 84.72,
+   "palavra": "Ah,",
+   "certeza": 0.06
+  },
+  {
+   "inicio": 84.84,
+   "fim": 85.32,
+   "palavra": "vai!",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 89.62,
+   "fim": 90.38,
+   "palavra": "Tá",
+   "certeza": 0.37
+  },
+  {
+   "inicio": 90.38,
+   "fim": 90.6,
+   "palavra": "tão",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 90.6,
+   "fim": 91.06,
+   "palavra": "calmo,",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 91.2,
+   "fim": 91.24,
+   "palavra": "para",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 91.24,
+   "fim": 91.62,
+   "palavra": "não!",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 93.0,
+   "fim": 93.6,
+   "palavra": "Não",
+   "certeza": 0.09
+  },
+  {
+   "inicio": 93.6,
+   "fim": 93.9,
+   "palavra": "vou",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 93.9,
+   "fim": 94.7,
+   "palavra": "não,",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 94.9,
+   "fim": 95.14,
+   "palavra": "já",
+   "certeza": 0.46
+  },
+  {
+   "inicio": 95.14,
+   "fim": 95.72,
+   "palavra": "dispensei",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 95.72,
+   "fim": 95.86,
+   "palavra": "a",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 95.86,
+   "fim": 96.06,
+   "palavra": "gata",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 96.06,
+   "fim": 96.38,
+   "palavra": "que",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 96.38,
+   "fim": 96.66,
+   "palavra": "eu",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 96.66,
+   "fim": 97.54,
+   "palavra": "tava",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 97.54,
+   "fim": 97.92,
+   "palavra": "Eu",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 97.92,
+   "fim": 98.18,
+   "palavra": "vim",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 98.18,
+   "fim": 98.4,
+   "palavra": "aqui",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 98.4,
+   "fim": 98.82,
+   "palavra": "cantar",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 98.82,
+   "fim": 99.28,
+   "palavra": "bebê",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 99.28,
+   "fim": 99.36,
+   "palavra": "e",
+   "certeza": 0.43
+  },
+  {
+   "inicio": 99.36,
+   "fim": 99.64,
+   "palavra": "passa",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 99.64,
+   "fim": 100.1,
+   "palavra": "raiva",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 100.1,
+   "fim": 100.32,
+   "palavra": "Tô",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 100.32,
+   "fim": 100.82,
+   "palavra": "sofrendo",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 100.82,
+   "fim": 101.08,
+   "palavra": "na",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 101.08,
+   "fim": 101.58,
+   "palavra": "noite,",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 101.86,
+   "fim": 102.1,
+   "palavra": "cê",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 102.1,
+   "fim": 102.3,
+   "palavra": "tá",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 102.3,
+   "fim": 102.76,
+   "palavra": "batendo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 102.76,
+   "fim": 103.16,
+   "palavra": "muito",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 103.16,
+   "fim": 103.26,
+   "palavra": "mais",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 103.26,
+   "fim": 103.4,
+   "palavra": "que",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 103.4,
+   "fim": 104.26,
+   "palavra": "o",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 104.26,
+   "fim": 106.28,
+   "palavra": "Gravi",
+   "certeza": 0.18
+  },
+  {
+   "inicio": 106.98,
+   "fim": 107.58,
+   "palavra": "Enquanto",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 107.58,
+   "fim": 107.6,
+   "palavra": "o",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 107.6,
+   "fim": 107.84,
+   "palavra": "som",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 107.84,
+   "fim": 108.14,
+   "palavra": "do",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 108.14,
+   "fim": 109.02,
+   "palavra": "paredão",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 109.02,
+   "fim": 109.74,
+   "palavra": "toca,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 110.04,
+   "fim": 110.14,
+   "palavra": "cê",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 110.14,
+   "fim": 110.32,
+   "palavra": "gasta",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 110.32,
+   "fim": 110.5,
+   "palavra": "o",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 110.5,
+   "fim": 110.66,
+   "palavra": "seu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 110.66,
+   "fim": 111.2,
+   "palavra": "batom",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 111.2,
+   "fim": 111.6,
+   "palavra": "de",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 111.6,
+   "fim": 112.8,
+   "palavra": "cereja",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 112.8,
+   "fim": 113.24,
+   "palavra": "Eu",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 113.24,
+   "fim": 114.32,
+   "palavra": "bebo",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 114.32,
+   "fim": 115.58,
+   "palavra": "cerveja,",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 115.58,
+   "fim": 116.06,
+   "palavra": "eu",
+   "certeza": 0.47
+  },
+  {
+   "inicio": 116.06,
+   "fim": 117.12,
+   "palavra": "bebo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 117.12,
+   "fim": 118.24,
+   "palavra": "cerveja",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 118.24,
+   "fim": 118.78,
+   "palavra": "Enquanto",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 118.78,
+   "fim": 118.86,
+   "palavra": "o",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 118.86,
+   "fim": 119.0,
+   "palavra": "som",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 119.0,
+   "fim": 119.34,
+   "palavra": "do",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 119.34,
+   "fim": 120.22,
+   "palavra": "paredão",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 120.22,
+   "fim": 120.84,
+   "palavra": "toca",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 120.84,
+   "fim": 121.44,
+   "palavra": "Cega",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 121.44,
+   "fim": 121.6,
+   "palavra": "-se",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 121.6,
+   "fim": 121.66,
+   "palavra": "o",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 121.66,
+   "fim": 121.86,
+   "palavra": "seu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 121.86,
+   "fim": 122.42,
+   "palavra": "batom",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 122.42,
+   "fim": 122.7,
+   "palavra": "de",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 122.7,
+   "fim": 123.92,
+   "palavra": "cereja",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 123.92,
+   "fim": 124.36,
+   "palavra": "Eu",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 124.36,
+   "fim": 125.42,
+   "palavra": "bebo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 125.42,
+   "fim": 126.7,
+   "palavra": "cerveja,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 126.86,
+   "fim": 127.26,
+   "palavra": "eu",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 127.26,
+   "fim": 128.26,
+   "palavra": "bebo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 128.26,
+   "fim": 128.8,
+   "palavra": "cerveja",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 129.32,
+   "fim": 129.94,
+   "palavra": "Enquanto",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 129.94,
+   "fim": 130.08,
+   "palavra": "o",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 130.08,
+   "fim": 130.14,
+   "palavra": "som",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 130.14,
+   "fim": 130.36,
+   "palavra": "do",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 130.36,
+   "fim": 131.38,
+   "palavra": "paredão",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 131.38,
+   "fim": 132.0,
+   "palavra": "toca",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 132.0,
+   "fim": 132.6,
+   "palavra": "Cega",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 132.6,
+   "fim": 132.78,
+   "palavra": "-se",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 132.78,
+   "fim": 132.84,
+   "palavra": "o",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 132.84,
+   "fim": 133.0,
+   "palavra": "seu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 133.0,
+   "fim": 133.56,
+   "palavra": "batom",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 133.56,
+   "fim": 133.92,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 133.92,
+   "fim": 135.06,
+   "palavra": "cereja",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 135.06,
+   "fim": 135.94,
+   "palavra": "Eu",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 135.94,
+   "fim": 136.66,
+   "palavra": "bebo",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 136.66,
+   "fim": 137.94,
+   "palavra": "cerveja,",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 137.94,
+   "fim": 138.94,
+   "palavra": "eu",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 138.94,
+   "fim": 139.5,
+   "palavra": "bebo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 139.5,
+   "fim": 140.52,
+   "palavra": "cerveja",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 140.52,
+   "fim": 141.14,
+   "palavra": "Enquanto",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 141.14,
+   "fim": 141.22,
+   "palavra": "o",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 141.22,
+   "fim": 141.32,
+   "palavra": "som",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 141.32,
+   "fim": 141.66,
+   "palavra": "do",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 141.66,
+   "fim": 142.56,
+   "palavra": "parelhão",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 142.56,
+   "fim": 143.26,
+   "palavra": "toca",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 143.26,
+   "fim": 143.78,
+   "palavra": "Cega",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 143.78,
+   "fim": 143.98,
+   "palavra": "-se",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 143.98,
+   "fim": 144.14,
+   "palavra": "o",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 144.14,
+   "fim": 144.68,
+   "palavra": "batom",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 144.68,
+   "fim": 145.04,
+   "palavra": "de",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 145.04,
+   "fim": 146.24,
+   "palavra": "cereja",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 146.24,
+   "fim": 146.76,
+   "palavra": "Eu",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 146.76,
+   "fim": 147.76,
+   "palavra": "bebo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 147.76,
+   "fim": 149.02,
+   "palavra": "cerveja,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 149.32,
+   "fim": 150.04,
+   "palavra": "eu",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 150.04,
+   "fim": 150.6,
+   "palavra": "bebo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 150.6,
+   "fim": 152.9,
+   "palavra": "cerveja",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 157.14,
+   "fim": 157.84,
+   "palavra": "Eu",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 157.84,
+   "fim": 158.92,
+   "palavra": "bebo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 158.92,
+   "fim": 160.18,
+   "palavra": "cerveja,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 160.42,
+   "fim": 160.74,
+   "palavra": "eu",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 160.74,
+   "fim": 161.72,
+   "palavra": "bebo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 161.72,
+   "fim": 163.7,
+   "palavra": "cerveja",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 167.22,
+   "fim": 167.9,
+   "palavra": "Eu",
+   "certeza": 0.61
+  },
+  {
+   "inicio": 167.9,
+   "fim": 168.24,
+   "palavra": "bebo,",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 168.48,
+   "fim": 168.48,
+   "palavra": "você",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 168.48,
+   "fim": 168.48,
+   "palavra": "bebe.",
+   "certeza": 0.91
+  }
+ ]
+}

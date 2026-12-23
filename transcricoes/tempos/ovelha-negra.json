@@ -1,0 +1,921 @@
+{
+ "arquivo": "public/audio/musica-ovelha-negra.mp3",
+ "duracao": 276.0,
+ "vozes": [
+  {
+   "inicio": 0.09,
+   "fim": 9.93
+  }
+ ],
+ "lingua": "pt",
+ "canto": [
+  {
+   "inicio": 0.0,
+   "fim": 23.86
+  },
+  {
+   "inicio": 30.0,
+   "fim": 41.32
+  },
+  {
+   "inicio": 44.86,
+   "fim": 51.5
+  },
+  {
+   "inicio": 55.36,
+   "fim": 78.5
+  },
+  {
+   "inicio": 108.5,
+   "fim": 111.5
+  },
+  {
+   "inicio": 114.28,
+   "fim": 122.5
+  },
+  {
+   "inicio": 125.5,
+   "fim": 140.14
+  },
+  {
+   "inicio": 145.0,
+   "fim": 150.5
+  },
+  {
+   "inicio": 152.72,
+   "fim": 157.7
+  },
+  {
+   "inicio": 160.42,
+   "fim": 167.7
+  },
+  {
+   "inicio": 173.02,
+   "fim": 204.46
+  },
+  {
+   "inicio": 272.38,
+   "fim": 275.2
+  }
+ ],
+ "palavras": [
+  {
+   "inicio": 0.0,
+   "fim": 1.2,
+   "palavra": "Eu",
+   "certeza": 0.14
+  },
+  {
+   "inicio": 1.2,
+   "fim": 1.56,
+   "palavra": "vago",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 1.56,
+   "fim": 2.0,
+   "palavra": "uma",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 2.0,
+   "fim": 3.0,
+   "palavra": "vida",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 3.0,
+   "fim": 6.76,
+   "palavra": "sossegada",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 8.0,
+   "fim": 9.48,
+   "palavra": "Gostava",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 9.48,
+   "fim": 9.9,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 9.9,
+   "fim": 10.84,
+   "palavra": "sombra",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 10.84,
+   "fim": 11.16,
+   "palavra": "e",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 11.16,
+   "fim": 11.66,
+   "palavra": "água",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 11.66,
+   "fim": 15.12,
+   "palavra": "fresca",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 16.0,
+   "fim": 16.8,
+   "palavra": "E",
+   "certeza": 0.2
+  },
+  {
+   "inicio": 16.8,
+   "fim": 16.82,
+   "palavra": "ao",
+   "certeza": 0.15
+  },
+  {
+   "inicio": 16.82,
+   "fim": 17.26,
+   "palavra": "gasto",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 17.26,
+   "fim": 17.48,
+   "palavra": "do",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 17.48,
+   "fim": 18.48,
+   "palavra": "tempo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 18.48,
+   "fim": 19.04,
+   "palavra": "eu",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 19.04,
+   "fim": 20.42,
+   "palavra": "passei",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 20.42,
+   "fim": 21.12,
+   "palavra": "sem",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 21.12,
+   "fim": 23.86,
+   "palavra": "saber",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 30.0,
+   "fim": 30.2,
+   "palavra": "Foi",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 30.2,
+   "fim": 30.66,
+   "palavra": "quando",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 30.66,
+   "fim": 30.74,
+   "palavra": "o",
+   "certeza": 0.36
+  },
+  {
+   "inicio": 30.74,
+   "fim": 30.92,
+   "palavra": "meu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 30.92,
+   "fim": 31.44,
+   "palavra": "pai",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 31.44,
+   "fim": 32.12,
+   "palavra": "me",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 32.12,
+   "fim": 32.86,
+   "palavra": "disse,",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 33.62,
+   "fim": 35.48,
+   "palavra": "filha",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 37.24,
+   "fim": 37.94,
+   "palavra": "Você",
+   "certeza": 0.22
+  },
+  {
+   "inicio": 37.94,
+   "fim": 38.06,
+   "palavra": "é",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 38.06,
+   "fim": 38.18,
+   "palavra": "o",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 38.18,
+   "fim": 38.36,
+   "palavra": "pé",
+   "certeza": 0.07
+  },
+  {
+   "inicio": 38.36,
+   "fim": 38.7,
+   "palavra": "da",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 38.7,
+   "fim": 39.92,
+   "palavra": "negra,",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 40.3,
+   "fim": 41.32,
+   "palavra": "família",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 44.86,
+   "fim": 45.56,
+   "palavra": "Agora",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 45.56,
+   "fim": 45.92,
+   "palavra": "é",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 45.92,
+   "fim": 45.92,
+   "palavra": "a",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 45.92,
+   "fim": 46.7,
+   "palavra": "hora",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 46.7,
+   "fim": 47.42,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 47.42,
+   "fim": 48.64,
+   "palavra": "você",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 48.64,
+   "fim": 51.5,
+   "palavra": "assumir",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 55.36,
+   "fim": 56.76,
+   "palavra": "Uh,",
+   "certeza": 0.04
+  },
+  {
+   "inicio": 56.76,
+   "fim": 57.5,
+   "palavra": "assumir",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 57.5,
+   "fim": 59.02,
+   "palavra": "Baby,",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 59.16,
+   "fim": 60.84,
+   "palavra": "baby",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 60.84,
+   "fim": 62.04,
+   "palavra": "Não",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 62.04,
+   "fim": 62.6,
+   "palavra": "adianta",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 62.6,
+   "fim": 64.5,
+   "palavra": "chamar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 65.24,
+   "fim": 65.84,
+   "palavra": "Quando",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 65.84,
+   "fim": 66.32,
+   "palavra": "alguém",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 66.32,
+   "fim": 66.7,
+   "palavra": "está",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 66.7,
+   "fim": 68.1,
+   "palavra": "perdido",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 68.1,
+   "fim": 70.1,
+   "palavra": "Procurando",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 70.1,
+   "fim": 70.52,
+   "palavra": "se",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 70.52,
+   "fim": 72.54,
+   "palavra": "encontrar",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 72.54,
+   "fim": 74.18,
+   "palavra": "Baby,",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 74.34,
+   "fim": 75.88,
+   "palavra": "baby",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 75.88,
+   "fim": 76.88,
+   "palavra": "Não",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 76.88,
+   "fim": 77.22,
+   "palavra": "vale",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 77.22,
+   "fim": 77.42,
+   "palavra": "a",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 77.42,
+   "fim": 77.68,
+   "palavra": "pena",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 77.68,
+   "fim": 78.5,
+   "palavra": "esperar",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 108.5,
+   "fim": 108.8,
+   "palavra": "Tchê,",
+   "certeza": 0.19
+  },
+  {
+   "inicio": 108.8,
+   "fim": 110.0,
+   "palavra": "tchê,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 110.0,
+   "fim": 111.5,
+   "palavra": "tchê",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 114.28,
+   "fim": 115.68,
+   "palavra": "Não",
+   "certeza": 0.16
+  },
+  {
+   "inicio": 117.32,
+   "fim": 118.72,
+   "palavra": "Levar",
+   "certeza": 0.26
+  },
+  {
+   "inicio": 118.72,
+   "fim": 119.02,
+   "palavra": "uma",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 119.02,
+   "fim": 120.0,
+   "palavra": "vida",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 120.0,
+   "fim": 122.5,
+   "palavra": "sossegada",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 125.5,
+   "fim": 126.3,
+   "palavra": "Gostava",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 126.3,
+   "fim": 126.74,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 126.74,
+   "fim": 127.12,
+   "palavra": "som",
+   "certeza": 0.46
+  },
+  {
+   "inicio": 127.12,
+   "fim": 127.7,
+   "palavra": "e",
+   "certeza": 0.41
+  },
+  {
+   "inicio": 127.7,
+   "fim": 128.4,
+   "palavra": "água",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 128.4,
+   "fim": 130.5,
+   "palavra": "fresca",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 131.92,
+   "fim": 133.32,
+   "palavra": "Meu",
+   "certeza": 0.31
+  },
+  {
+   "inicio": 133.32,
+   "fim": 133.62,
+   "palavra": "Deus,",
+   "certeza": 0.14
+  },
+  {
+   "inicio": 134.02,
+   "fim": 134.02,
+   "palavra": "quanto",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 134.02,
+   "fim": 134.92,
+   "palavra": "tempo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 134.92,
+   "fim": 135.64,
+   "palavra": "eu",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 135.64,
+   "fim": 136.8,
+   "palavra": "passei",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 136.8,
+   "fim": 137.54,
+   "palavra": "sem",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 137.54,
+   "fim": 140.14,
+   "palavra": "saber",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 145.0,
+   "fim": 146.4,
+   "palavra": "Foi",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 146.4,
+   "fim": 146.92,
+   "palavra": "quando",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 146.92,
+   "fim": 147.22,
+   "palavra": "meu",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 147.22,
+   "fim": 147.66,
+   "palavra": "pai",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 147.66,
+   "fim": 148.32,
+   "palavra": "me",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 148.32,
+   "fim": 148.98,
+   "palavra": "disse,",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 149.68,
+   "fim": 150.5,
+   "palavra": "filha",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 152.72,
+   "fim": 154.1,
+   "palavra": "Você",
+   "certeza": 0.21
+  },
+  {
+   "inicio": 154.1,
+   "fim": 154.24,
+   "palavra": "é",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 154.24,
+   "fim": 154.36,
+   "palavra": "o",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 154.36,
+   "fim": 154.78,
+   "palavra": "velha",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 154.78,
+   "fim": 155.92,
+   "palavra": "negra",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 155.92,
+   "fim": 156.58,
+   "palavra": "da",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 156.58,
+   "fim": 157.7,
+   "palavra": "família",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 160.42,
+   "fim": 161.82,
+   "palavra": "Agora",
+   "certeza": 0.36
+  },
+  {
+   "inicio": 161.82,
+   "fim": 162.4,
+   "palavra": "é",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 162.4,
+   "fim": 162.42,
+   "palavra": "a",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 162.42,
+   "fim": 162.96,
+   "palavra": "hora",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 162.96,
+   "fim": 163.68,
+   "palavra": "de",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 163.68,
+   "fim": 164.84,
+   "palavra": "você",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 164.84,
+   "fim": 167.7,
+   "palavra": "assumir",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 173.02,
+   "fim": 173.72,
+   "palavra": "Insumir",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 174.42,
+   "fim": 175.08,
+   "palavra": "Baby,",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 175.28,
+   "fim": 176.7,
+   "palavra": "baby",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 177.26,
+   "fim": 177.98,
+   "palavra": "Não",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 177.98,
+   "fim": 178.6,
+   "palavra": "adianta",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 178.6,
+   "fim": 180.0,
+   "palavra": "chamar",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 180.0,
+   "fim": 181.7,
+   "palavra": "Quando",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 181.7,
+   "fim": 182.16,
+   "palavra": "alguém",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 182.16,
+   "fim": 182.52,
+   "palavra": "está",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 182.52,
+   "fim": 183.7,
+   "palavra": "perdido",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 183.7,
+   "fim": 185.74,
+   "palavra": "Procura",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 185.74,
+   "fim": 186.2,
+   "palavra": "você",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 186.2,
+   "fim": 188.22,
+   "palavra": "encontrar",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 188.22,
+   "fim": 189.76,
+   "palavra": "Baby,",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 190.02,
+   "fim": 191.68,
+   "palavra": "baby",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 191.68,
+   "fim": 192.4,
+   "palavra": "Não",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 192.4,
+   "fim": 192.76,
+   "palavra": "vale",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 192.76,
+   "fim": 193.02,
+   "palavra": "a",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 193.02,
+   "fim": 193.26,
+   "palavra": "pena",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 193.26,
+   "fim": 194.12,
+   "palavra": "esperar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 194.12,
+   "fim": 194.64,
+   "palavra": "ou",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 194.64,
+   "fim": 195.8,
+   "palavra": "não",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 195.8,
+   "fim": 196.6,
+   "palavra": "Tire",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 196.6,
+   "fim": 196.94,
+   "palavra": "isso",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 196.94,
+   "fim": 197.18,
+   "palavra": "da",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 197.18,
+   "fim": 198.52,
+   "palavra": "cabeça",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 198.52,
+   "fim": 200.06,
+   "palavra": "Põe",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 200.06,
+   "fim": 200.18,
+   "palavra": "o",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 200.18,
+   "fim": 200.58,
+   "palavra": "resto",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 200.58,
+   "fim": 200.9,
+   "palavra": "no",
+   "certeza": 0.35
+  },
+  {
+   "inicio": 200.9,
+   "fim": 204.46,
+   "palavra": "lugar",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 272.38,
+   "fim": 273.78,
+   "palavra": "Legendas",
+   "certeza": 0.49
+  },
+  {
+   "inicio": 273.78,
+   "fim": 273.78,
+   "palavra": "pela",
+   "certeza": 0.2
+  },
+  {
+   "inicio": 273.78,
+   "fim": 273.78,
+   "palavra": "comunidade",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 273.78,
+   "fim": 273.78,
+   "palavra": "Amara",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 273.78,
+   "fim": 273.78,
+   "palavra": ".org",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 273.8,
+   "fim": 275.2,
+   "palavra": "Aplausos",
+   "certeza": 0.55
+  }
+ ]
+}

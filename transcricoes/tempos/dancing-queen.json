@@ -1,0 +1,857 @@
+{
+ "arquivo": "public/audio/musica-dancing-queen.mp3",
+ "duracao": 224.5,
+ "vozes": [
+  {
+   "inicio": 0.41,
+   "fim": 1.1
+  }
+ ],
+ "lingua": "ru",
+ "canto": [
+  {
+   "inicio": 23.18,
+   "fim": 24.58
+  },
+  {
+   "inicio": 28.5,
+   "fim": 39.24
+  },
+  {
+   "inicio": 44.1,
+   "fim": 52.0
+  },
+  {
+   "inicio": 54.9,
+   "fim": 62.82
+  },
+  {
+   "inicio": 79.64,
+   "fim": 94.34
+  },
+  {
+   "inicio": 96.8,
+   "fim": 124.5
+  },
+  {
+   "inicio": 132.9,
+   "fim": 134.32
+  },
+  {
+   "inicio": 136.78,
+   "fim": 151.44
+  },
+  {
+   "inicio": 176.34,
+   "fim": 197.08
+  },
+  {
+   "inicio": 200.54,
+   "fim": 206.54
+  },
+  {
+   "inicio": 214.14,
+   "fim": 219.16
+  }
+ ],
+ "palavras": [
+  {
+   "inicio": 23.18,
+   "fim": 24.58,
+   "palavra": "Танцуй",
+   "certeza": 0.34
+  },
+  {
+   "inicio": 28.5,
+   "fim": 29.9,
+   "palavra": "Валерий",
+   "certeza": 0.6
+  },
+  {
+   "inicio": 29.9,
+   "fim": 29.98,
+   "palavra": "Сюткин",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 30.0,
+   "fim": 30.08,
+   "palavra": "See",
+   "certeza": 0.0
+  },
+  {
+   "inicio": 30.08,
+   "fim": 31.06,
+   "palavra": "that",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 31.06,
+   "fim": 32.06,
+   "palavra": "girl,",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 32.48,
+   "fim": 32.88,
+   "palavra": "watch",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 32.88,
+   "fim": 33.48,
+   "palavra": "that",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 33.48,
+   "fim": 34.06,
+   "palavra": "scene,",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 34.48,
+   "fim": 34.74,
+   "palavra": "diggin'",
+   "certeza": 0.42
+  },
+  {
+   "inicio": 34.78,
+   "fim": 35.04,
+   "palavra": "the",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 35.04,
+   "fim": 35.62,
+   "palavra": "dancing",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 35.62,
+   "fim": 39.24,
+   "palavra": "queen",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 44.1,
+   "fim": 44.9,
+   "palavra": "Friday",
+   "certeza": 0.0
+  },
+  {
+   "inicio": 44.9,
+   "fim": 45.3,
+   "palavra": "night",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 45.3,
+   "fim": 45.58,
+   "palavra": "and",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 45.58,
+   "fim": 45.72,
+   "palavra": "the",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 45.72,
+   "fim": 45.92,
+   "palavra": "lights",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 45.92,
+   "fim": 46.68,
+   "palavra": "are",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 46.68,
+   "fim": 48.18,
+   "palavra": "low,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 49.34,
+   "fim": 49.62,
+   "palavra": "lookin'",
+   "certeza": 0.39
+  },
+  {
+   "inicio": 49.76,
+   "fim": 50.12,
+   "palavra": "out",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 50.12,
+   "fim": 50.34,
+   "palavra": "for",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 50.34,
+   "fim": 50.52,
+   "palavra": "a",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 50.52,
+   "fim": 50.68,
+   "palavra": "place",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 50.68,
+   "fim": 51.26,
+   "palavra": "to",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 51.26,
+   "fim": 52.0,
+   "palavra": "go",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 54.9,
+   "fim": 56.3,
+   "palavra": "Редактор",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 56.3,
+   "fim": 57.7,
+   "palavra": "субтитров",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 57.7,
+   "fim": 57.7,
+   "palavra": "А",
+   "certeza": 0.39
+  },
+  {
+   "inicio": 57.7,
+   "fim": 62.4,
+   "palavra": ".Синецкая",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 62.4,
+   "fim": 62.58,
+   "palavra": "Корректор",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 62.58,
+   "fim": 62.78,
+   "palavra": "А",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 62.78,
+   "fim": 62.82,
+   "palavra": ".Кулакова",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 79.64,
+   "fim": 81.04,
+   "palavra": "ДИНАМИЧНАЯ",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 81.04,
+   "fim": 81.06,
+   "palavra": "МУЗЫКА",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 81.06,
+   "fim": 81.7,
+   "palavra": "And",
+   "certeza": 0.0
+  },
+  {
+   "inicio": 81.7,
+   "fim": 82.22,
+   "palavra": "when",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 82.22,
+   "fim": 82.82,
+   "palavra": "you",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 82.82,
+   "fim": 83.24,
+   "palavra": "get",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 83.24,
+   "fim": 83.68,
+   "palavra": "the",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 83.68,
+   "fim": 85.06,
+   "palavra": "chance",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 85.78,
+   "fim": 86.52,
+   "palavra": "You",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 86.52,
+   "fim": 87.18,
+   "palavra": "are",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 87.18,
+   "fim": 87.66,
+   "palavra": "the",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 87.66,
+   "fim": 88.14,
+   "palavra": "dancing",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 88.14,
+   "fim": 89.54,
+   "palavra": "queen",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 89.54,
+   "fim": 90.36,
+   "palavra": "Young",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 90.36,
+   "fim": 90.88,
+   "palavra": "and",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 90.88,
+   "fim": 91.4,
+   "palavra": "sweet,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 91.42,
+   "fim": 92.1,
+   "palavra": "only",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 92.1,
+   "fim": 94.34,
+   "palavra": "seventeen",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 96.8,
+   "fim": 97.96,
+   "palavra": "Dancing",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 97.96,
+   "fim": 99.12,
+   "palavra": "queen,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 99.68,
+   "fim": 99.98,
+   "palavra": "feel",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 99.98,
+   "fim": 100.36,
+   "palavra": "the",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 100.36,
+   "fim": 100.74,
+   "palavra": "beat",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 100.74,
+   "fim": 101.54,
+   "palavra": "from",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 101.54,
+   "fim": 102.0,
+   "palavra": "the",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 102.0,
+   "fim": 105.92,
+   "palavra": "tambourine",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 105.92,
+   "fim": 105.92,
+   "palavra": "You",
+   "certeza": 0.0
+  },
+  {
+   "inicio": 105.92,
+   "fim": 107.52,
+   "palavra": "can",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 107.52,
+   "fim": 108.68,
+   "palavra": "dance,",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 109.18,
+   "fim": 109.58,
+   "palavra": "you",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 109.58,
+   "fim": 110.0,
+   "palavra": "can",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 110.0,
+   "fim": 111.24,
+   "palavra": "dance",
+   "certeza": 0.32
+  },
+  {
+   "inicio": 111.24,
+   "fim": 112.06,
+   "palavra": "Having",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 112.06,
+   "fim": 112.6,
+   "palavra": "the",
+   "certeza": 0.62
+  },
+  {
+   "inicio": 112.6,
+   "fim": 112.98,
+   "palavra": "time",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 112.98,
+   "fim": 113.5,
+   "palavra": "of",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 113.5,
+   "fim": 113.98,
+   "palavra": "your",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 113.98,
+   "fim": 114.92,
+   "palavra": "life",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 115.92,
+   "fim": 116.5,
+   "palavra": "See",
+   "certeza": 0.58
+  },
+  {
+   "inicio": 116.5,
+   "fim": 117.12,
+   "palavra": "that",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 117.12,
+   "fim": 118.08,
+   "palavra": "girl,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 118.6,
+   "fim": 118.9,
+   "palavra": "watch",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 118.9,
+   "fim": 119.48,
+   "palavra": "that",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 119.48,
+   "fim": 120.06,
+   "palavra": "scene",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 120.06,
+   "fim": 120.64,
+   "palavra": "Diggin'",
+   "certeza": 0.48
+  },
+  {
+   "inicio": 120.64,
+   "fim": 120.94,
+   "palavra": "with",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 120.94,
+   "fim": 121.6,
+   "palavra": "dancing",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 121.6,
+   "fim": 124.5,
+   "palavra": "queens",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 132.9,
+   "fim": 134.3,
+   "palavra": "СПОКОЙНАЯ",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 134.3,
+   "fim": 134.32,
+   "palavra": "МУЗЫКА",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 136.78,
+   "fim": 138.18,
+   "palavra": "ДИНАМИЧНАЯ",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 138.18,
+   "fim": 138.2,
+   "palavra": "МУЗЫКА",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 139.1,
+   "fim": 140.5,
+   "palavra": "Редактор",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 140.5,
+   "fim": 141.9,
+   "palavra": "субтитров",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 141.9,
+   "fim": 141.9,
+   "palavra": "А",
+   "certeza": 0.36
+  },
+  {
+   "inicio": 141.9,
+   "fim": 143.36,
+   "palavra": ".Синецкая",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 143.36,
+   "fim": 144.78,
+   "palavra": "Корректор",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 144.78,
+   "fim": 146.36,
+   "palavra": "А",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 146.36,
+   "fim": 150.0,
+   "palavra": ".Кулакова",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 150.02,
+   "fim": 151.42,
+   "palavra": "ДИНАМИЧНАЯ",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 151.42,
+   "fim": 151.44,
+   "palavra": "МУЗЫКА",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 176.34,
+   "fim": 177.74,
+   "palavra": "Редактор",
+   "certeza": 0.58
+  },
+  {
+   "inicio": 177.74,
+   "fim": 177.74,
+   "palavra": "субтитров",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 177.74,
+   "fim": 177.74,
+   "palavra": "А",
+   "certeza": 0.39
+  },
+  {
+   "inicio": 177.74,
+   "fim": 177.74,
+   "palavra": ".Олзоева",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 179.52,
+   "fim": 180.92,
+   "palavra": "ДИНАМИЧНАЯ",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 180.92,
+   "fim": 180.94,
+   "palavra": "МУЗЫКА",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 180.94,
+   "fim": 181.9,
+   "palavra": "Дай",
+   "certeza": 0.11
+  },
+  {
+   "inicio": 181.9,
+   "fim": 182.48,
+   "palavra": "мне",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 182.48,
+   "fim": 182.62,
+   "palavra": "время,",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 182.62,
+   "fim": 183.38,
+   "palavra": "дай",
+   "certeza": 0.58
+  },
+  {
+   "inicio": 183.38,
+   "fim": 183.78,
+   "palavra": "мне",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 183.78,
+   "fim": 184.4,
+   "palavra": "время",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 184.4,
+   "fim": 184.82,
+   "palavra": "на",
+   "certeza": 0.44
+  },
+  {
+   "inicio": 184.82,
+   "fim": 185.28,
+   "palavra": "твоей",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 185.28,
+   "fim": 186.3,
+   "palavra": "жизни",
+   "certeza": 0.33
+  },
+  {
+   "inicio": 186.94,
+   "fim": 188.0,
+   "palavra": "Посмотри",
+   "certeza": 0.4
+  },
+  {
+   "inicio": 188.0,
+   "fim": 188.22,
+   "palavra": "на",
+   "certeza": 0.33
+  },
+  {
+   "inicio": 188.22,
+   "fim": 188.58,
+   "palavra": "эту",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 188.58,
+   "fim": 189.76,
+   "palavra": "девочку,",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 189.78,
+   "fim": 190.42,
+   "palavra": "посмотри",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 190.42,
+   "fim": 190.54,
+   "palavra": "на",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 190.54,
+   "fim": 191.28,
+   "palavra": "эту",
+   "certeza": 0.51
+  },
+  {
+   "inicio": 191.28,
+   "fim": 191.64,
+   "palavra": "сцену",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 191.64,
+   "fim": 192.12,
+   "palavra": "Дай",
+   "certeza": 0.24
+  },
+  {
+   "inicio": 192.12,
+   "fim": 192.28,
+   "palavra": "мне",
+   "certeza": 0.21
+  },
+  {
+   "inicio": 192.28,
+   "fim": 192.7,
+   "palavra": "путь,",
+   "certeza": 0.14
+  },
+  {
+   "inicio": 192.7,
+   "fim": 197.08,
+   "palavra": "путь",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 200.54,
+   "fim": 201.6,
+   "palavra": "Дай",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 201.6,
+   "fim": 201.9,
+   "palavra": "мне",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 201.9,
+   "fim": 203.04,
+   "palavra": "путь,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 203.04,
+   "fim": 206.54,
+   "palavra": "путь",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 214.14,
+   "fim": 215.54,
+   "palavra": "Редактор",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 215.54,
+   "fim": 216.94,
+   "palavra": "субтитров",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 216.94,
+   "fim": 216.94,
+   "palavra": "А",
+   "certeza": 0.34
+  },
+  {
+   "inicio": 216.94,
+   "fim": 216.94,
+   "palavra": ".Синецкая",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 216.94,
+   "fim": 216.94,
+   "palavra": "Корректор",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 216.94,
+   "fim": 219.16,
+   "palavra": "А",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 219.16,
+   "fim": 219.16,
+   "palavra": ".Кулакова",
+   "certeza": 0.93
+  }
+ ]
+}

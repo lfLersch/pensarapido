@@ -1,0 +1,1861 @@
+{
+ "arquivo": "public/audio/musica-baile-de-favela.mp3",
+ "duracao": 167.5,
+ "vozes": [
+  {
+   "inicio": 0.98,
+   "fim": 47.05
+  },
+  {
+   "inicio": 47.42,
+   "fim": 48.87
+  },
+  {
+   "inicio": 62.42,
+   "fim": 97.32
+  },
+  {
+   "inicio": 99.54,
+   "fim": 108.46
+  },
+  {
+   "inicio": 121.37,
+   "fim": 152.65
+  }
+ ],
+ "lingua": "pt",
+ "canto": [
+  {
+   "inicio": 0.0,
+   "fim": 45.34
+  },
+  {
+   "inicio": 59.1,
+   "fim": 163.34
+  },
+  {
+   "inicio": 165.54,
+   "fim": 167.36
+  }
+ ],
+ "palavras": [
+  {
+   "inicio": 0.0,
+   "fim": 1.38,
+   "palavra": "Que",
+   "certeza": 0.08
+  },
+  {
+   "inicio": 1.38,
+   "fim": 1.66,
+   "palavra": "ela",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 1.66,
+   "fim": 2.08,
+   "palavra": "veio",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 2.08,
+   "fim": 3.06,
+   "palavra": "quiete,",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 3.12,
+   "fim": 3.32,
+   "palavra": "hoje",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 3.32,
+   "fim": 3.54,
+   "palavra": "eu",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 3.54,
+   "fim": 3.74,
+   "palavra": "tô",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 3.74,
+   "fim": 4.78,
+   "palavra": "fervendo",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 4.78,
+   "fim": 5.12,
+   "palavra": "Que",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 5.12,
+   "fim": 5.38,
+   "palavra": "ela",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 5.38,
+   "fim": 5.76,
+   "palavra": "veio",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 5.76,
+   "fim": 6.72,
+   "palavra": "quiete,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 6.88,
+   "fim": 7.06,
+   "palavra": "hoje",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 7.06,
+   "fim": 7.24,
+   "palavra": "eu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 7.24,
+   "fim": 7.4,
+   "palavra": "tô",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 7.4,
+   "fim": 8.46,
+   "palavra": "fervendo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 8.46,
+   "fim": 8.86,
+   "palavra": "Quer",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 8.86,
+   "fim": 10.24,
+   "palavra": "desafiar,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 10.56,
+   "fim": 10.72,
+   "palavra": "não",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 10.72,
+   "fim": 11.0,
+   "palavra": "tô",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 11.0,
+   "fim": 12.12,
+   "palavra": "entendendo",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 12.12,
+   "fim": 12.7,
+   "palavra": "Mexeu",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 12.7,
+   "fim": 12.9,
+   "palavra": "com",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 12.9,
+   "fim": 13.58,
+   "palavra": "R7,",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 13.78,
+   "fim": 13.84,
+   "palavra": "vai",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 13.84,
+   "fim": 14.28,
+   "palavra": "voltar",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 14.28,
+   "fim": 14.9,
+   "palavra": "caixota",
+   "certeza": 0.47
+  },
+  {
+   "inicio": 14.9,
+   "fim": 15.48,
+   "palavra": "ardendo",
+   "certeza": 0.62
+  },
+  {
+   "inicio": 15.48,
+   "fim": 15.94,
+   "palavra": "Vai",
+   "certeza": 0.35
+  },
+  {
+   "inicio": 15.94,
+   "fim": 16.24,
+   "palavra": "que",
+   "certeza": 0.17
+  },
+  {
+   "inicio": 16.24,
+   "fim": 16.9,
+   "palavra": "o",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 16.9,
+   "fim": 17.42,
+   "palavra": "Elipe",
+   "certeza": 0.61
+  },
+  {
+   "inicio": 17.42,
+   "fim": 17.82,
+   "palavra": "é",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 17.82,
+   "fim": 18.26,
+   "palavra": "baile",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 18.26,
+   "fim": 18.62,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 18.62,
+   "fim": 19.48,
+   "palavra": "favela",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 19.48,
+   "fim": 19.84,
+   "palavra": "Que",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 19.84,
+   "fim": 20.28,
+   "palavra": "a",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 20.28,
+   "fim": 21.06,
+   "palavra": "Marconi",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 21.06,
+   "fim": 21.5,
+   "palavra": "é",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 21.5,
+   "fim": 22.0,
+   "palavra": "baile",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 22.0,
+   "fim": 22.34,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 22.34,
+   "fim": 23.22,
+   "palavra": "favela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 23.22,
+   "fim": 23.52,
+   "palavra": "Que",
+   "certeza": 0.35
+  },
+  {
+   "inicio": 23.52,
+   "fim": 23.68,
+   "palavra": "a",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 23.68,
+   "fim": 23.86,
+   "palavra": "São",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 23.86,
+   "fim": 24.68,
+   "palavra": "Rafael",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 24.68,
+   "fim": 25.18,
+   "palavra": "é",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 25.18,
+   "fim": 25.66,
+   "palavra": "baile",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 25.66,
+   "fim": 25.98,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 25.98,
+   "fim": 26.74,
+   "palavra": "favela",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 26.74,
+   "fim": 26.86,
+   "palavra": "E",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 26.86,
+   "fim": 27.12,
+   "palavra": "os",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 27.12,
+   "fim": 27.48,
+   "palavra": "menor",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 27.48,
+   "fim": 28.38,
+   "palavra": "preparado",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 28.38,
+   "fim": 28.62,
+   "palavra": "pra",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 28.62,
+   "fim": 29.12,
+   "palavra": "fuder,",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 29.26,
+   "fim": 30.24,
+   "palavra": "katchatadela",
+   "certeza": 0.43
+  },
+  {
+   "inicio": 30.24,
+   "fim": 30.62,
+   "palavra": "vai",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 30.62,
+   "fim": 31.5,
+   "palavra": "Elisa",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 31.5,
+   "fim": 32.08,
+   "palavra": "Maria",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 32.08,
+   "fim": 32.58,
+   "palavra": "é",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 32.58,
+   "fim": 33.1,
+   "palavra": "baile",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 33.1,
+   "fim": 33.4,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 33.4,
+   "fim": 34.5,
+   "palavra": "favela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 34.5,
+   "fim": 35.9,
+   "palavra": "Invasão",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 35.9,
+   "fim": 36.22,
+   "palavra": "é",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 36.22,
+   "fim": 36.8,
+   "palavra": "baile",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 36.8,
+   "fim": 37.12,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 37.12,
+   "fim": 38.06,
+   "palavra": "favela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 38.06,
+   "fim": 38.36,
+   "palavra": "E",
+   "certeza": 0.61
+  },
+  {
+   "inicio": 38.36,
+   "fim": 38.78,
+   "palavra": "as",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 38.78,
+   "fim": 39.66,
+   "palavra": "casinhas",
+   "certeza": 0.62
+  },
+  {
+   "inicio": 39.66,
+   "fim": 39.98,
+   "palavra": "é",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 39.98,
+   "fim": 40.48,
+   "palavra": "baile",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 40.48,
+   "fim": 40.78,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 40.78,
+   "fim": 41.56,
+   "palavra": "favela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 41.56,
+   "fim": 41.7,
+   "palavra": "E",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 41.7,
+   "fim": 41.9,
+   "palavra": "os",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 41.9,
+   "fim": 42.32,
+   "palavra": "menor",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 42.32,
+   "fim": 43.16,
+   "palavra": "preparado",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 43.16,
+   "fim": 43.36,
+   "palavra": "pra",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 43.36,
+   "fim": 43.88,
+   "palavra": "fuder,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 43.96,
+   "fim": 45.04,
+   "palavra": "katchatadela",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 45.04,
+   "fim": 45.34,
+   "palavra": "vai",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 59.1,
+   "fim": 59.18,
+   "palavra": "MÚSICA",
+   "certeza": 0.52
+  },
+  {
+   "inicio": 59.18,
+   "fim": 59.2,
+   "palavra": "DE",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 59.2,
+   "fim": 59.24,
+   "palavra": "FUNDO",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 59.52,
+   "fim": 60.4,
+   "palavra": "Que",
+   "certeza": 0.01
+  },
+  {
+   "inicio": 60.4,
+   "fim": 60.96,
+   "palavra": "o",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 60.96,
+   "fim": 61.68,
+   "palavra": "Hebron",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 61.68,
+   "fim": 62.12,
+   "palavra": "é",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 62.12,
+   "fim": 62.6,
+   "palavra": "baile",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 62.6,
+   "fim": 62.96,
+   "palavra": "de",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 62.96,
+   "fim": 63.92,
+   "palavra": "favela",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 63.92,
+   "fim": 64.64,
+   "palavra": "A",
+   "certeza": 0.58
+  },
+  {
+   "inicio": 64.64,
+   "fim": 65.44,
+   "palavra": "Bailão",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 65.44,
+   "fim": 65.8,
+   "palavra": "é",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 65.8,
+   "fim": 66.36,
+   "palavra": "baile",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 66.36,
+   "fim": 66.6,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 66.6,
+   "fim": 67.72,
+   "palavra": "favela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 67.72,
+   "fim": 67.98,
+   "palavra": "E",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 67.98,
+   "fim": 68.18,
+   "palavra": "na",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 68.18,
+   "fim": 68.54,
+   "palavra": "rua",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 68.54,
+   "fim": 69.34,
+   "palavra": "7",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 69.34,
+   "fim": 70.0,
+   "palavra": "baile",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 70.0,
+   "fim": 70.32,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 70.32,
+   "fim": 71.12,
+   "palavra": "favela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 71.12,
+   "fim": 71.24,
+   "palavra": "E",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 71.24,
+   "fim": 71.42,
+   "palavra": "os",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 71.42,
+   "fim": 71.8,
+   "palavra": "menor",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 71.8,
+   "fim": 72.7,
+   "palavra": "preparado",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 72.7,
+   "fim": 72.98,
+   "palavra": "pra",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 72.98,
+   "fim": 73.42,
+   "palavra": "fuder",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 73.42,
+   "fim": 73.8,
+   "palavra": "Caixa",
+   "certeza": 0.17
+  },
+  {
+   "inicio": 73.8,
+   "fim": 74.56,
+   "palavra": "cadela",
+   "certeza": 0.22
+  },
+  {
+   "inicio": 74.56,
+   "fim": 74.96,
+   "palavra": "vai",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 74.96,
+   "fim": 75.48,
+   "palavra": "Ela",
+   "certeza": 0.41
+  },
+  {
+   "inicio": 75.48,
+   "fim": 75.92,
+   "palavra": "veio",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 75.92,
+   "fim": 76.82,
+   "palavra": "quente",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 76.82,
+   "fim": 77.2,
+   "palavra": "hoje",
+   "certeza": 0.25
+  },
+  {
+   "inicio": 77.2,
+   "fim": 77.42,
+   "palavra": "eu",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 77.42,
+   "fim": 77.6,
+   "palavra": "to",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 77.6,
+   "fim": 78.68,
+   "palavra": "fervendo",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 78.68,
+   "fim": 79.2,
+   "palavra": "Ela",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 79.2,
+   "fim": 79.6,
+   "palavra": "veio",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 79.6,
+   "fim": 80.48,
+   "palavra": "quente",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 80.48,
+   "fim": 80.88,
+   "palavra": "hoje",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 80.88,
+   "fim": 81.1,
+   "palavra": "eu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 81.1,
+   "fim": 81.26,
+   "palavra": "to",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 81.26,
+   "fim": 82.32,
+   "palavra": "fervendo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 82.32,
+   "fim": 82.74,
+   "palavra": "Quer",
+   "certeza": 0.36
+  },
+  {
+   "inicio": 82.74,
+   "fim": 84.16,
+   "palavra": "desafiar,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 84.42,
+   "fim": 84.58,
+   "palavra": "não",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 84.58,
+   "fim": 84.82,
+   "palavra": "tô",
+   "certeza": 0.48
+  },
+  {
+   "inicio": 84.82,
+   "fim": 86.04,
+   "palavra": "entendendo",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 86.04,
+   "fim": 86.6,
+   "palavra": "Mexeu",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 86.6,
+   "fim": 86.76,
+   "palavra": "com",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 86.76,
+   "fim": 87.44,
+   "palavra": "R7,",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 87.66,
+   "fim": 87.68,
+   "palavra": "vai",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 87.68,
+   "fim": 88.12,
+   "palavra": "voltar,",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 88.34,
+   "fim": 88.84,
+   "palavra": "caixota",
+   "certeza": 0.46
+  },
+  {
+   "inicio": 88.84,
+   "fim": 89.12,
+   "palavra": "dela",
+   "certeza": 0.5
+  },
+  {
+   "inicio": 89.12,
+   "fim": 89.46,
+   "palavra": "não",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 89.46,
+   "fim": 89.66,
+   "palavra": "vai",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 89.66,
+   "fim": 90.7,
+   "palavra": "Deu",
+   "certeza": 0.43
+  },
+  {
+   "inicio": 90.7,
+   "fim": 91.22,
+   "palavra": "ele",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 91.22,
+   "fim": 91.56,
+   "palavra": "pé,",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 91.88,
+   "fim": 92.16,
+   "palavra": "baile",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 92.16,
+   "fim": 92.52,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 92.52,
+   "fim": 93.46,
+   "palavra": "favela",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 93.46,
+   "fim": 93.72,
+   "palavra": "Que",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 93.72,
+   "fim": 94.16,
+   "palavra": "a",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 94.16,
+   "fim": 95.32,
+   "palavra": "Marconi,",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 95.34,
+   "fim": 95.88,
+   "palavra": "baile",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 95.88,
+   "fim": 96.12,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 96.12,
+   "fim": 97.14,
+   "palavra": "favela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 97.14,
+   "fim": 97.38,
+   "palavra": "Que",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 97.38,
+   "fim": 97.56,
+   "palavra": "a",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 97.56,
+   "fim": 97.78,
+   "palavra": "São",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 97.78,
+   "fim": 98.54,
+   "palavra": "Rafael,",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 98.94,
+   "fim": 99.08,
+   "palavra": "é",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 99.08,
+   "fim": 99.54,
+   "palavra": "baile",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 99.54,
+   "fim": 99.84,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 99.84,
+   "fim": 100.6,
+   "palavra": "favela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 100.6,
+   "fim": 100.76,
+   "palavra": "E",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 100.76,
+   "fim": 100.98,
+   "palavra": "os",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 100.98,
+   "fim": 101.34,
+   "palavra": "menor",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 101.34,
+   "fim": 102.24,
+   "palavra": "preparado",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 102.24,
+   "fim": 102.5,
+   "palavra": "pra",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 102.5,
+   "fim": 102.88,
+   "palavra": "fuder,",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 103.1,
+   "fim": 103.58,
+   "palavra": "caixota",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 103.58,
+   "fim": 104.0,
+   "palavra": "dela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 104.0,
+   "fim": 104.34,
+   "palavra": "vai",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 104.34,
+   "fim": 105.4,
+   "palavra": "Deu",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 105.4,
+   "fim": 105.96,
+   "palavra": "ele",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 105.96,
+   "fim": 106.26,
+   "palavra": "pé,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 106.48,
+   "fim": 106.94,
+   "palavra": "baile",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 106.94,
+   "fim": 107.18,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 107.18,
+   "fim": 108.16,
+   "palavra": "favela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 108.16,
+   "fim": 108.48,
+   "palavra": "Que",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 108.48,
+   "fim": 108.96,
+   "palavra": "a",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 108.96,
+   "fim": 109.98,
+   "palavra": "Marconi,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 110.18,
+   "fim": 110.64,
+   "palavra": "baile",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 110.64,
+   "fim": 110.9,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 110.9,
+   "fim": 111.74,
+   "palavra": "favela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 111.74,
+   "fim": 112.12,
+   "palavra": "Que",
+   "certeza": 0.36
+  },
+  {
+   "inicio": 112.12,
+   "fim": 112.3,
+   "palavra": "a",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 112.3,
+   "fim": 112.5,
+   "palavra": "São",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 112.5,
+   "fim": 113.26,
+   "palavra": "Rafael",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 113.26,
+   "fim": 113.84,
+   "palavra": "é",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 113.84,
+   "fim": 114.28,
+   "palavra": "baile",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 114.28,
+   "fim": 114.62,
+   "palavra": "de",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 114.62,
+   "fim": 115.36,
+   "palavra": "favela",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 115.36,
+   "fim": 115.5,
+   "palavra": "E",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 115.5,
+   "fim": 115.76,
+   "palavra": "os",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 115.76,
+   "fim": 116.1,
+   "palavra": "menor",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 116.1,
+   "fim": 117.06,
+   "palavra": "preparado",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 117.06,
+   "fim": 117.28,
+   "palavra": "pra",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 117.28,
+   "fim": 117.68,
+   "palavra": "fuder",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 117.68,
+   "fim": 117.94,
+   "palavra": "com",
+   "certeza": 0.21
+  },
+  {
+   "inicio": 117.94,
+   "fim": 117.98,
+   "palavra": "a",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 117.98,
+   "fim": 118.38,
+   "palavra": "chota",
+   "certeza": 0.49
+  },
+  {
+   "inicio": 118.38,
+   "fim": 118.86,
+   "palavra": "dela",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 118.86,
+   "fim": 119.3,
+   "palavra": "vai",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 119.3,
+   "fim": 119.58,
+   "palavra": "E",
+   "certeza": 0.21
+  },
+  {
+   "inicio": 119.58,
+   "fim": 120.26,
+   "palavra": "o",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 120.26,
+   "fim": 120.84,
+   "palavra": "Elipe",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 120.84,
+   "fim": 121.2,
+   "palavra": "é",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 121.2,
+   "fim": 121.68,
+   "palavra": "baile",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 121.68,
+   "fim": 121.96,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 121.96,
+   "fim": 122.9,
+   "palavra": "favela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 122.9,
+   "fim": 123.2,
+   "palavra": "Que",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 123.2,
+   "fim": 123.66,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 123.66,
+   "fim": 124.5,
+   "palavra": "Marconi",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 124.5,
+   "fim": 124.84,
+   "palavra": "é",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 124.84,
+   "fim": 125.42,
+   "palavra": "baile",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 125.42,
+   "fim": 125.72,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 125.72,
+   "fim": 126.66,
+   "palavra": "favela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 126.66,
+   "fim": 126.86,
+   "palavra": "Que",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 126.86,
+   "fim": 127.04,
+   "palavra": "a",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 127.04,
+   "fim": 127.28,
+   "palavra": "São",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 127.28,
+   "fim": 128.08,
+   "palavra": "Rafael",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 128.08,
+   "fim": 128.5,
+   "palavra": "é",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 128.5,
+   "fim": 129.04,
+   "palavra": "baile",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 129.04,
+   "fim": 129.32,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 129.32,
+   "fim": 130.14,
+   "palavra": "favela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 130.14,
+   "fim": 130.26,
+   "palavra": "E",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 130.26,
+   "fim": 130.46,
+   "palavra": "os",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 130.46,
+   "fim": 130.88,
+   "palavra": "menor",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 130.88,
+   "fim": 131.76,
+   "palavra": "preparado",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 131.76,
+   "fim": 131.96,
+   "palavra": "pra",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 131.96,
+   "fim": 132.46,
+   "palavra": "fuder",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 132.46,
+   "fim": 132.48,
+   "palavra": "com",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 132.48,
+   "fim": 132.74,
+   "palavra": "a",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 132.74,
+   "fim": 133.14,
+   "palavra": "chota",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 133.14,
+   "fim": 133.6,
+   "palavra": "dela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 133.6,
+   "fim": 134.04,
+   "palavra": "vai",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 134.04,
+   "fim": 134.88,
+   "palavra": "Elisa",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 134.88,
+   "fim": 135.48,
+   "palavra": "Maria",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 135.48,
+   "fim": 135.98,
+   "palavra": "é",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 135.98,
+   "fim": 136.48,
+   "palavra": "baile",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 136.48,
+   "fim": 136.8,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 136.8,
+   "fim": 137.86,
+   "palavra": "favela",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 137.86,
+   "fim": 139.32,
+   "palavra": "Envasal",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 139.32,
+   "fim": 139.62,
+   "palavra": "é",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 139.62,
+   "fim": 140.2,
+   "palavra": "baile",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 140.2,
+   "fim": 140.46,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 140.46,
+   "fim": 141.44,
+   "palavra": "favela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 141.44,
+   "fim": 141.74,
+   "palavra": "E",
+   "certeza": 0.45
+  },
+  {
+   "inicio": 141.74,
+   "fim": 142.18,
+   "palavra": "as",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 142.18,
+   "fim": 143.08,
+   "palavra": "casinhas",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 143.08,
+   "fim": 143.38,
+   "palavra": "é",
+   "certeza": 0.49
+  },
+  {
+   "inicio": 143.38,
+   "fim": 143.86,
+   "palavra": "baile",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 143.86,
+   "fim": 144.2,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 144.2,
+   "fim": 144.96,
+   "palavra": "favela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 144.96,
+   "fim": 145.14,
+   "palavra": "E",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 145.14,
+   "fim": 145.32,
+   "palavra": "os",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 145.32,
+   "fim": 145.64,
+   "palavra": "menor",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 145.64,
+   "fim": 146.58,
+   "palavra": "preparado",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 146.58,
+   "fim": 146.86,
+   "palavra": "pra",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 146.86,
+   "fim": 147.28,
+   "palavra": "fuder",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 147.28,
+   "fim": 147.68,
+   "palavra": "caixa",
+   "certeza": 0.39
+  },
+  {
+   "inicio": 147.68,
+   "fim": 147.9,
+   "palavra": "é",
+   "certeza": 0.37
+  },
+  {
+   "inicio": 147.9,
+   "fim": 147.98,
+   "palavra": "pra",
+   "certeza": 0.45
+  },
+  {
+   "inicio": 147.98,
+   "fim": 148.4,
+   "palavra": "dela",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 148.4,
+   "fim": 148.84,
+   "palavra": "vai",
+   "certeza": 0.37
+  },
+  {
+   "inicio": 148.84,
+   "fim": 149.36,
+   "palavra": "O",
+   "certeza": 0.03
+  },
+  {
+   "inicio": 149.36,
+   "fim": 150.48,
+   "palavra": "Elipe",
+   "certeza": 0.41
+  },
+  {
+   "inicio": 150.48,
+   "fim": 150.68,
+   "palavra": "é",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 150.68,
+   "fim": 151.24,
+   "palavra": "baile",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 151.24,
+   "fim": 151.5,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 151.5,
+   "fim": 152.44,
+   "palavra": "favela",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 152.44,
+   "fim": 152.76,
+   "palavra": "E",
+   "certeza": 0.07
+  },
+  {
+   "inicio": 152.76,
+   "fim": 153.04,
+   "palavra": "a",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 153.04,
+   "fim": 154.26,
+   "palavra": "Marconé",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 154.26,
+   "fim": 154.92,
+   "palavra": "baile",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 154.92,
+   "fim": 155.18,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 155.18,
+   "fim": 156.22,
+   "palavra": "favela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 156.22,
+   "fim": 156.5,
+   "palavra": "E",
+   "certeza": 0.32
+  },
+  {
+   "inicio": 156.5,
+   "fim": 156.62,
+   "palavra": "a",
+   "certeza": 0.45
+  },
+  {
+   "inicio": 156.62,
+   "fim": 156.98,
+   "palavra": "Zona",
+   "certeza": 0.33
+  },
+  {
+   "inicio": 156.98,
+   "fim": 157.66,
+   "palavra": "Fael",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 157.66,
+   "fim": 158.02,
+   "palavra": "é",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 158.02,
+   "fim": 158.58,
+   "palavra": "baile",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 158.58,
+   "fim": 158.84,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 158.84,
+   "fim": 159.68,
+   "palavra": "favela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 159.68,
+   "fim": 159.86,
+   "palavra": "E",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 159.86,
+   "fim": 160.04,
+   "palavra": "os",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 160.04,
+   "fim": 160.36,
+   "palavra": "menor",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 160.36,
+   "fim": 161.3,
+   "palavra": "preparado",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 161.3,
+   "fim": 161.5,
+   "palavra": "pra",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 161.5,
+   "fim": 161.96,
+   "palavra": "fuder",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 161.96,
+   "fim": 162.38,
+   "palavra": "caixa",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 162.38,
+   "fim": 162.58,
+   "palavra": "é",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 162.58,
+   "fim": 162.66,
+   "palavra": "pra",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 162.66,
+   "fim": 163.1,
+   "palavra": "dela",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 163.1,
+   "fim": 163.34,
+   "palavra": "vai",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 165.54,
+   "fim": 165.66,
+   "palavra": "Legendas",
+   "certeza": 0.49
+  },
+  {
+   "inicio": 165.66,
+   "fim": 165.68,
+   "palavra": "pela",
+   "certeza": 0.18
+  },
+  {
+   "inicio": 165.68,
+   "fim": 165.72,
+   "palavra": "comunidade",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 165.72,
+   "fim": 165.78,
+   "palavra": "Amara",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 165.78,
+   "fim": 167.36,
+   "palavra": ".org",
+   "certeza": 1.0
+  }
+ ]
+}
