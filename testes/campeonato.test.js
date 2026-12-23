@@ -165,8 +165,9 @@ const regras = { metaPontos: 90, segundosPorPergunta: 20 };
 conferir('criar: nome curto recusa', Boolean(validarCriacao({ nome: 'a', tipo: 'copa' }).erro), true);
 conferir('criar: tipo invalido recusa', Boolean(validarCriacao({ nome: 'Copa X', tipo: 'liga' }).erro), true);
 conferir('criar: meta fora da lista vira a padrao', validarCriacao({ nome: 'Copa X', tipo: 'copa', metaPontos: 7 }).dados.metaPontos, 90);
-conferir('criar: tema de Natal', validarCriacao({ nome: 'Copa Pensinha de Natal', tipo: 'copa', tema: 'natal' }).dados.tema, 'natal');
-conferir('criar: tema do Solsticio de verao', validarCriacao({ nome: 'Copa de hoje', tipo: 'copa', tema: 'verao' }).dados.tema, 'verao');
+// O Natal e o Solsticio sairam: campeonato novo e sempre classico.
+conferir('criar: tema de Natal saiu, vira o classico', validarCriacao({ nome: 'Copa Pensinha de Natal', tipo: 'copa', tema: 'natal' }).dados.tema, 'classico');
+conferir('criar: tema do Solsticio saiu, vira o classico', validarCriacao({ nome: 'Copa de hoje', tipo: 'copa', tema: 'verao' }).dados.tema, 'classico');
 {
   // Todo tema precisa da taca e das tres medalhas, e de aparecer nas telas.
   const fs = require('fs');
@@ -179,20 +180,20 @@ conferir('criar: tema do Solsticio de verao', validarCriacao({ nome: 'Copa de ho
   const faltando = TEMAS.flatMap((t) => [`taca-${artes[t]}.svg`, ...[1, 2, 3].map((n) => `medalha-${artes[t]}-${n}.svg`)])
     .filter((arq) => !fs.existsSync(publico('img', 'copa', arq)));
   conferir('temas: todos tem taca e medalhas', faltando, []);
-  conferir('temas: todos aparecem no formulario', TEMAS.filter((t) => !tela.includes(`{ id: '${t}', icone:`)), []);
+  conferir('temas: todos (os antigos tambem) sabem se desenhar', TEMAS.filter((t) => !tela.includes(`{ id: '${t}', icone:`)), []);
 }
 conferir('criar: tema desconhecido vira o classico', validarCriacao({ nome: 'Copa X', tipo: 'copa', tema: 'pascoa' }).dados.tema, 'classico');
 
 /* ---------------- O campeonato andando ---------------- */
 
-function campeonatoDeTeste(tipo) {
+function campeonatoDeTeste(tipo, extra = {}) {
   const relogios = [];
   const aoVivo = new Map();
   const abertas = [];
   const fechadas = [];
   const acabados = [];
   let n = 0;
-  const camp = new Campeonato({ codigo: 'TEST', nome: 'Teste', tipo, tema: 'natal', metaPontos: 90, segundosPorPergunta: 20, dono: 'dono' }, {
+  const camp = new Campeonato({ codigo: 'TEST', nome: 'Teste', tipo, tema: 'natal', metaPontos: 90, segundosPorPergunta: 20, dono: 'dono', ...extra }, {
     acabou: (c) => acabados.push(c.medalhas().map((m) => [m.nickname, m.posicao])),
     agendar: (fn) => { relogios.push(fn); return relogios.length; },
     cancelar: () => {},
@@ -267,6 +268,26 @@ function campeonatoDeTeste(tipo) {
   conferir('copa: medalha para o 1o, o 2o e o 3o', acabados[0].map(([, pos]) => pos), [1, 2, 3]);
   const podio = camp.classificacao.slice(0, 3).map((l) => camp.participantes.get(l.id).nickname);
   conferir('copa: as medalhas sao de quem subiu no podio', acabados[0].map(([nome]) => nome), podio);
+}
+
+/* ---------------- Campeonato presencial: uma tela so ---------------- */
+{
+  conferir('criar: presencial', validarCriacao({ nome: 'Copa da sala', tipo: 'copa', presencial: true }).dados.presencial, true);
+  conferir('criar: presencial e so no Tradicional', validarCriacao({ nome: 'Copa da sala', tipo: 'copa', presencial: true }).dados.tipo, 'tradicional');
+  conferir('criar: sem marcar nao e presencial', validarCriacao({ nome: 'Copa X', tipo: 'copa' }).dados.presencial, false);
+
+  const { camp } = campeonatoDeTeste('tradicional', { presencial: true });
+  for (const nome of ['Ana', 'Bia', 'Caio', 'Duda']) camp.inscrever(`cli-${nome}`, nome);
+  conferir('presencial: quem esta inscrito nao vira a tela', Boolean(camp.definirTela('cli-Ana', 'Ana').erro), true);
+  conferir('presencial: a TV vira a tela', camp.definirTela('cli-tv', 'TV da sala').ok, true);
+  conferir('  e aparece para todos', camp.publico().telaNome, 'TV da sala');
+  conferir('  a tela nao se inscreve', Boolean(camp.inscrever('cli-tv', 'TV').erro), true);
+  conferir('presencial: comeca', camp.iniciar().ok, true);
+  conferir('  sem 1 contra 1: a partida geral com os quatro', camp.geral && camp.geral.jogadores.length, 4);
+  conferir('  e nenhuma partida da chave', camp.partidas.length, 0);
+
+  const { camp: normal } = campeonatoDeTeste('copa');
+  conferir('sem presencial nao tem tela', Boolean(normal.definirTela('cli-tv', 'TV').erro), true);
 }
 
 {

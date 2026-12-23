@@ -1,8 +1,8 @@
 'use strict';
 
 /*
- * Jogo presencial: todos no mesmo lugar. O lider e a tela (a TV, o
- * computador) e nao joga — so mostra a pergunta, a imagem e a musica. Quem
+ * Jogo presencial: todos no mesmo lugar. Um aparelho e a tela (a TV, o
+ * computador; comeca no lider, que pode passar para outro) e nao joga — so mostra a pergunta, a imagem e a musica. Quem
  * joga entra pelo celular. A tela nao pontua, nao entra no placar, nao entra
  * em equipe e a rodada nao espera por ela.
  */
@@ -104,6 +104,39 @@ function abrir(sala) {
   conferir('  e nao conta como sem equipe', sala.semEquipe(), []);
   conferir('  nem consegue entrar numa', Boolean(sala.trocarEquipe('a', 'e1').erro), true);
   conferir('a partida comeca com as quatro pessoas', sala.iniciar().ok, true);
+}
+
+/* ---------------- 5b. O lider escolhe qual aparelho e a tela ---------------- */
+{
+  // O lider (Lia) passa a tela para a TV e joga pelo celular.
+  const { sala } = montar({}, ['Lia', 'TV', 'Ana']);
+  conferir('comeca com a tela no lider', [sala.ehTela('a'), sala.ehTela('b')], [true, false]);
+  conferir('so o lider escolhe a tela', Boolean(sala.definirTela('c', 'b').erro), true);
+  conferir('o lider passa a tela para a TV', sala.definirTela('a', 'b').ok, true);
+  conferir('  a TV e a tela, o lider joga', [sala.ehTela('a'), sala.ehTela('b')], [false, true]);
+  conferir('  o lider continua lider', sala.ehLider('a'), true);
+  conferir('  quem joga: o lider e a Ana', [...sala.jogam.values()].map((j) => j.nickname), ['Lia', 'Ana']);
+  conferir('  o saguao marca a TV como tela', sala.estadoPublico().jogadores.filter((j) => j.tela).map((j) => j.nickname), ['TV']);
+  sala.iniciar();
+  conferir('com a partida rolando nao troca', Boolean(sala.definirTela('a', 'c').erro), true);
+
+  // A TV caiu e voltou: continua sendo a tela.
+  const { sala: volta } = montar({}, ['Lia', 'TV', 'Ana']);
+  volta.definirTela('a', 'b');
+  volta.sair('b');
+  conferir('a TV caiu: ninguem e a tela por enquanto', volta.telaId, null);
+  volta.entrar('b2', 'TV');
+  conferir('  voltou: e a tela de novo', volta.ehTela('b2'), true);
+
+  // O lider sai e ele nao era a tela: a tela continua onde estava.
+  const { sala: saiu } = montar({}, ['Lia', 'TV', 'Ana']);
+  saiu.definirTela('a', 'b');
+  saiu.sair('a');
+  conferir('lider sai: a TV continua a tela', saiu.ehTela('b'), true);
+
+  // Sem presencial nao tem tela para escolher.
+  const { sala: fora } = montar({ presencial: false });
+  conferir('sem presencial nao escolhe tela', Boolean(fora.definirTela('a', 'b').erro), true);
 }
 
 /* ---------------- 6. Sem o presencial, tudo como sempre ---------------- */

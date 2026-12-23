@@ -2127,7 +2127,7 @@ function resumoDaProporcao(id) {
 /* Onde vao jogar: cada um no seu aparelho, ou todos juntos olhando uma tela. */
 const DICAS_PRESENCIAL = {
   false: 'Cada um no seu aparelho: todo mundo ve a pergunta e responde na propria tela.',
-  true: 'Todos no mesmo lugar: o seu aparelho (a TV, o computador) vira a tela e mostra a pergunta, a imagem e a musica. Voce nao joga. Os outros entram pelo celular, que fica so com o teclado e as opcoes.'
+  true: 'Todos no mesmo lugar: um aparelho (a TV, o computador) e a tela e mostra a pergunta, a imagem e a musica, e nao joga. Comeca no seu: na sala, toque 📺 ao lado de outro aparelho para ele virar a tela, e voce joga pelo celular. Os outros entram pelo celular, que fica so com o teclado e as opcoes.'
 };
 
 function montarPresencial() {
@@ -2171,7 +2171,7 @@ const linkDaSala = (codigo) => `${location.origin}/?sala=${encodeURIComponent(co
 
 /** Na tela do presencial, o QR code para quem chega entrar pelo celular. */
 function mostrarQrDaSala(sala) {
-  const mostrar = Boolean(sala.config.presencial && estado.eu?.lider);
+  const mostrar = Boolean(sala.config.presencial && souTelaDoPresencial());
   $('codigo-qr').hidden = !mostrar;
   if (!mostrar) return;
   const src = `/api/qr?texto=${encodeURIComponent(linkDaSala(sala.codigo))}`;
@@ -2180,14 +2180,18 @@ function mostrarQrDaSala(sala) {
 }
 
 /** "📺 Presencial" no resumo, ou nada quando cada um joga no seu. */
-const resumoDoPresencial = (sim) => (sim ? '<span>📺 <b>Presencial</b>, lider na tela</span>' : '');
+const resumoDoPresencial = (sim) => (sim ? '<span>📺 <b>Presencial</b>, numa tela</span>' : '');
 
-/** Esta aba e a tela do jogo presencial (o lider, que nao joga)? */
+/** Esta aba nao joga: e a tela do jogo presencial, ou so assiste. */
 const souTela = () => Boolean(estado.assistindo) || souTelaDoPresencial();
-/** So a tela do presencial (a TV): ela muda a cara da pagina, quem assiste nao. */
-const souTelaDoPresencial = () => Boolean(estado.sala?.config?.presencial && estado.eu?.lider);
+/**
+ * So a tela do presencial (a TV): ela muda a cara da pagina. E o aparelho que
+ * o lider escolheu na sala, ou a tela do campeonato presencial assistindo.
+ */
+const souTelaDoPresencial = () => Boolean(estado.sala?.config?.presencial
+  && (estado.eu?.tela || (estado.assistindo && estado.telaDoCampeonato)));
 /** Esta aba e o celular de quem joga no presencial: so teclado e opcoes. */
-const souControle = () => Boolean(estado.sala?.config?.presencial && estado.eu && !estado.eu.lider);
+const souControle = () => Boolean(estado.sala?.config?.presencial && estado.eu && !estado.eu.tela);
 
 /** A cara da pagina acompanha o papel: tela, controle ou o jogo de sempre. */
 function sincronizarPresencial() {
@@ -2491,6 +2495,8 @@ function crachaDeJogador(jogador) {
   const item = criar('li', 'jogador');
   const souEu = jogador.id === estado.eu?.id;
   const souLiderAgora = sala.jogadores.some((j) => j.id === estado.eu?.id && j.lider);
+  // Presencial, com a partida parada: o lider escolhe qual aparelho e a tela.
+  const podeEscolherTela = souLiderAgora && sala.config.presencial && (sala.estado === 'lobby' || sala.estado === 'fim');
 
   item.innerHTML = `
     <button class="jogador__avatar${souEu ? ' jogador__avatar--meu' : ''}"
@@ -2498,11 +2504,24 @@ function crachaDeJogador(jogador) {
       ${jogador.avatar}
     </button>
     <span class="jogador__nome">${escapar(jogador.nickname)}${souEu ? '<span class="jogador__voce">(voce)</span>' : ''}</span>
-    ${jogador.lider ? `<span class="coroa">${jogador.tela ? '📺 Tela' : '👑 Lider'}</span>` : ''}
+    ${jogador.lider ? '<span class="coroa">👑 Lider</span>' : ''}
+    ${jogador.tela ? '<span class="coroa">📺 Tela</span>' : ''}
+    ${podeEscolherTela && !jogador.tela ? '<button class="jogador__tela" type="button" title="Usar este aparelho como a tela (ele nao joga)">📺</button>' : ''}
     ${souLiderAgora && !souEu ? '<button class="jogador__expulsar" type="button" title="Expulsar da sala">✕</button>' : ''}`;
 
   if (souEu) {
     item.querySelector('.jogador__avatar').addEventListener('click', abrirEscolhaAvatar);
+  }
+
+  const botaoTela = item.querySelector('.jogador__tela');
+  if (botaoTela) {
+    botaoTela.addEventListener('click', () => {
+      const quem = souEu ? 'Este aparelho' : jogador.nickname;
+      if (!confirm(`${quem} vira a tela do jogo e nao joga. Continuar?`)) return;
+      socket.emit('sala:tela', { jogadorId: jogador.id }, (r) => {
+        if (r?.erro) avisar('aviso-sala', r.erro);
+      });
+    });
   }
 
   const botaoExpulsar = item.querySelector('.jogador__expulsar');

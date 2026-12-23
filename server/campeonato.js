@@ -14,13 +14,18 @@
  * partes de categorias. A partida e uma Bagunca com os modos que sobraram, e as
  * perguntas saem de todas as categorias menos as banidas.
  *
+ * Presencial: todo mundo no mesmo lugar, e o jogo aparece numa tela so (a
+ * TV). Quem organiza escolhe qual aparelho e a tela; ela assiste a partida
+ * sozinha e os jogadores respondem pelo celular. E so no Tradicional: todo
+ * mundo na mesma sala, sem 1 contra 1.
+ *
  * So o dono do jogo cria campeonato (quem e o dono, o index.js confere pela
  * conta do Google). Esta classe nao fala com socket nem cria sala: ela pede
  * isso aos `ganchos`, o que deixa testar sem servidor.
  */
 
 const { CATEGORIAS } = require('./questions');
-const { TEMAS, TEMA_PADRAO, temaValido } = require('./temas');
+const { TEMAS, TEMA_PADRAO, temaValido, temaParaCriar } = require('./temas');
 const { MODOS, MODOS_SORTEAVEIS, PERGUNTAS_ATE_SORTEIO_PADRAO, AVATARES, QUAL_ESCALA_META } = require('./sala');
 
 // Quem fica do 1o ao 3o leva medalha para o perfil.
@@ -190,6 +195,9 @@ function validarCriacao(bruto) {
   const nome = typeof b.nome === 'string' ? b.nome.replace(/\s+/g, ' ').trim().slice(0, MAX_NOME) : '';
   if (nome.length < 3) return { erro: 'De um nome ao campeonato (3 letras ou mais).' };
   if (!TIPOS.includes(b.tipo)) return { erro: 'Escolha Copa ou Tradicional.' };
+  // O presencial e so no Tradicional: uma partida so, todo mundo na tela.
+  const presencial = b.presencial === true;
+  const tipo = presencial ? 'tradicional' : b.tipo;
   const meta = Number(b.metaPontos);
   const seg = Number(b.segundosPorPergunta);
   const intervalo = Number(b.intervaloMin);
@@ -204,11 +212,12 @@ function validarCriacao(bruto) {
   return {
     dados: {
       nome,
-      tipo: b.tipo,
+      tipo,
       metaPontos: METAS.includes(meta) ? meta : META_PADRAO,
       segundosPorPergunta: SEGUNDOS.includes(seg) ? seg : SEGUNDOS_PADRAO,
-      tema: temaValido(b.tema),
+      tema: temaParaCriar(b.tema),
       soAlternativas: b.soAlternativas === true,
+      presencial,
       // De teste: joga igual, mas sem taca e sem medalha no perfil.
       valendo: b.valendo !== false,
       intervaloMin: INTERVALOS.includes(intervalo) ? intervalo : INTERVALO_PADRAO,
@@ -236,6 +245,7 @@ class Campeonato {
       segundosPorPergunta: dados.segundosPorPergunta,
       tema: temaValido(dados.tema),
       soAlternativas: dados.soAlternativas === true,
+      presencial: dados.presencial === true,
       valendo: dados.valendo !== false,
       intervaloMin: INTERVALOS.includes(dados.intervaloMin) ? dados.intervaloMin : INTERVALO_PADRAO,
       inicioEm: Number.isFinite(dados.inicioEm) ? dados.inicioEm : null,
@@ -267,6 +277,9 @@ class Campeonato {
     this.totalFases = 0;
     // Deu a hora marcada com menos de 2 inscritos: espera quem organiza.
     this.horaPassou = false;
+    // Presencial: a carteirinha do aparelho que e a tela, e o nome dele.
+    this.telaCliente = null;
+    this.telaNome = '';
     this.relogioInicio = this.inicioEm
       ? this.ganchos.agendar(() => this.iniciarNaHora(), Math.max(0, this.inicioEm - Date.now()))
       : null;
@@ -286,6 +299,7 @@ class Campeonato {
       return { participante: ja };
     }
     if (this.estado !== 'inscricao') return { erro: 'As inscricoes deste campeonato ja fecharam.' };
+    if (this.presencial && cliente === this.telaCliente) return { erro: 'Este aparelho e a tela do campeonato: ele nao joga.' };
     if (this.participantes.size >= MAX_PARTICIPANTES) return { erro: 'O campeonato esta lotado.' };
     const usado = (nome) => [...this.participantes.values()].some((p) => p.nickname.toLowerCase() === nome.toLowerCase());
     let nome = nickname;
@@ -321,6 +335,20 @@ class Campeonato {
       p.online = online;
       this.ganchos.publicar(this);
     }
+  }
+
+  /**
+   * Presencial: quem organiza escolhe o aparelho que e a tela (pela
+   * carteirinha dele). Quem esta inscrito joga, entao nao pode ser a tela.
+   */
+  definirTela(cliente, nome) {
+    if (!this.presencial) return { erro: 'Este campeonato nao e presencial.' };
+    if (!cliente) return { erro: 'Aparelho invalido.' };
+    if (this.participanteDe(cliente)) return { erro: 'Esse aparelho esta inscrito: quem joga nao pode ser a tela.' };
+    this.telaCliente = cliente;
+    this.telaNome = String(nome || 'Tela').slice(0, 40);
+    this.ganchos.publicar(this);
+    return { ok: true };
   }
 
   /* ------------------------------- Inicio ------------------------------- */
@@ -392,6 +420,7 @@ class Campeonato {
     this.ganchos.publicar(this);
     return { ok: true };
   }
+
 
   /** As partidas da fase da vez acabaram todas? */
   faseAcabou() {
@@ -638,6 +667,8 @@ class Campeonato {
       tema: this.tema,
       estado: this.estado,
       soAlternativas: this.soAlternativas,
+      presencial: this.presencial,
+      telaNome: this.telaCliente ? this.telaNome : null,
       // Nas alternativas o acerto vale ate 1000, e a meta vai na mesma escala.
       metaPontos: this.metaPontos * (this.soAlternativas ? QUAL_ESCALA_META : 1),
       segundosPorPergunta: this.segundosPorPergunta,
@@ -679,6 +710,7 @@ class Campeonato {
       tema: this.tema,
       valendo: this.valendo,
       soAlternativas: this.soAlternativas,
+      presencial: this.presencial,
       inicioEm: this.inicioEm,
       estado: this.estado,
       inscritos: this.participantes.size,
