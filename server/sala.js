@@ -918,6 +918,9 @@ class Sala {
     // Quem caiu, guardado pelo nickname: quem volta com o mesmo nome volta com
     // o que era dele. Uma queda de conexao nao devia custar a partida.
     this.desligados = new Map(); // nickname normalizado -> { pontos, acertos, ... }
+    // Presencial: o aparelho que e a tela (a TV). Comeca no lider, e ele pode
+    // passar para outro aparelho da sala. A tela nao joga.
+    this.telaId = null;
     // Se um socket ainda esta de pe. Quem sabe disso e o `index.js`, que tem o
     // io; aqui vale tudo online, que e o que os testes querem.
     //
@@ -1097,6 +1100,11 @@ class Sala {
     this.jogadores.set(socketId, jogador);
     this.desligados.delete(chave);
 
+    // Presencial: quem cria a sala comeca como a tela; a tela que caiu volta a ser.
+    if (this.config.presencial && !this.telaId && (jogador.lider || (guardado && guardado.tela))) {
+      this.telaId = socketId;
+    }
+
     // Fora de partida da para arrumar as equipes na hora. Com a rodada no ar
     // nao: mexer em quem esta numa equipe troca os papeis dela no meio do
     // leilao. Entao quem chega agora entra na proxima rodada.
@@ -1176,9 +1184,13 @@ class Sala {
       cliente: jogador.cliente || null,
       pontos: jogador.pontos,
       acertos: jogador.acertos,
-      equipe: (this.equipeDoJogador(socketId) || {}).id || null
+      equipe: (this.equipeDoJogador(socketId) || {}).id || null,
+      // A tela que caiu volta a ser a tela.
+      tela: this.telaId === socketId
     });
 
+    const eraTela = this.telaId === socketId;
+    if (eraTela) this.telaId = null;
     this.jogadores.delete(socketId);
     this.acertos.delete(socketId);
 
@@ -1186,8 +1198,11 @@ class Sala {
     if (jogador.lider) {
       const proximo = this.jogadores.values().next().value;
       if (proximo) proximo.lider = true;
-      // No presencial quem vira lider vira a tela: para de jogar dali em diante.
-      if (proximo && this.config.presencial) this.virarTela(proximo.id);
+      // No presencial, se o lider era a tela, quem vira lider vira a tela.
+      if (proximo && this.config.presencial && eraTela) {
+        this.telaId = proximo.id;
+        this.virarTela(proximo.id);
+      }
     }
 
     // Carrossel: quem fecha a aba no meio da própria vez trava o carrossel,
@@ -1358,12 +1373,32 @@ class Sala {
   }
 
   /**
-   * Jogo presencial: o lider e a tela (a TV, o computador da sala) e nao
+   * Jogo presencial: um aparelho e a tela (a TV, o computador da sala) e nao
    * joga — so mostra a pergunta, a imagem e a musica. Os outros respondem
-   * pelo celular, que fica so com o teclado e as opcoes.
+   * pelo celular, que fica so com o teclado e as opcoes. A tela comeca no
+   * lider, e ele pode passar para outro aparelho (definirTela) e jogar.
    */
   ehTela(socketId) {
-    return Boolean(this.config.presencial) && this.ehLider(socketId);
+    return Boolean(this.config.presencial) && Boolean(socketId) && socketId === this.telaId;
+  }
+
+  /**
+   * O lider escolhe qual aparelho da sala e a tela. So com a partida parada:
+   * trocar no meio mudaria quem esta jogando.
+   */
+  definirTela(socketIdLider, alvoId) {
+    if (!this.ehLider(socketIdLider)) return { erro: 'So o lider escolhe a tela.' };
+    if (!this.config.presencial) return { erro: 'A tela so existe no jogo presencial.' };
+    if (this.estado !== 'lobby' && this.estado !== 'fim') return { erro: 'Troque a tela com a partida parada.' };
+    if (!this.jogadores.has(alvoId)) return { erro: 'Esse aparelho nao esta na sala.' };
+    if (this.telaId === alvoId) return { ok: true };
+    const antiga = this.telaId;
+    this.telaId = alvoId;
+    this.virarTela(alvoId);
+    // A tela antiga volta a jogar: ganha um lugar nas equipes, se houver.
+    if (antiga && this.jogadores.has(antiga)) this.encaixarNaEquipe(antiga);
+    this.renomearEquipes();
+    return { ok: true };
   }
 
   /**
@@ -1372,7 +1407,7 @@ class Sala {
    */
   get jogam() {
     if (!this.config.presencial) return this.jogadores;
-    return new Map([...this.jogadores].filter(([, j]) => !j.lider));
+    return new Map([...this.jogadores].filter(([id]) => id !== this.telaId));
   }
 
   /* ----------------------------- Partida ---------------------------- */
@@ -1388,7 +1423,7 @@ class Sala {
       return { erro: 'E preciso pelo menos um jogador.' };
     }
     if (this.jogam.size < 1) {
-      return { erro: 'No jogo presencial o lider so mostra a tela: falta alguem entrar pelo celular para jogar.' };
+      return { erro: 'No jogo presencial a tela so mostra o jogo: falta alguem entrar pelo celular para jogar.' };
     }
     if (this.temEquipes()) {
       const falta = this.oQueFaltaNasEquipes();
@@ -1756,7 +1791,7 @@ class Sala {
   /** Trocar de equipe só vale antes de a partida começar. */
   trocarEquipe(socketId, idEquipe) {
     if (!this.jogadores.has(socketId)) return { erro: 'Voce nao esta nesta sala.' };
-    if (this.ehTela(socketId)) return { erro: 'No jogo presencial o lider e a tela: ele nao joga.' };
+    if (this.ehTela(socketId)) return { erro: 'Este aparelho e a tela do jogo presencial: ele nao joga.' };
     if (this.estado !== 'lobby' && this.estado !== 'fim') {
       return { erro: 'So da para trocar de equipe antes de a partida comecar.' };
     }
@@ -2462,7 +2497,7 @@ class Sala {
     const jogador = this.jogadores.get(socketId);
     if (!jogador) return { erro: 'Voce nao esta nesta sala.' };
     if (!this.ehEuTeConheco()) return { erro: 'Esta sala nao joga o Eu te conheço.' };
-    if (this.ehTela(socketId)) return { erro: 'No jogo presencial o lider e a tela: ele nao joga.' };
+    if (this.ehTela(socketId)) return { erro: 'Este aparelho e a tela do jogo presencial: ele nao joga.' };
     if (this.pausa) return { erro: 'O jogo esta pausado.' };
     if (this.estado !== 'pergunta' || !this.eu) return { erro: 'Nao ha ranking aberto agora.' };
 
@@ -2674,7 +2709,7 @@ class Sala {
     const jogador = this.jogadores.get(socketId);
     if (!jogador) return { erro: 'Voce nao esta nesta sala.' };
     if (!this.ehMaria()) return { erro: 'Esta sala nao joga o Maria vai com as outras.' };
-    if (this.ehTela(socketId)) return { erro: 'No jogo presencial o lider e a tela: ele nao joga.' };
+    if (this.ehTela(socketId)) return { erro: 'Este aparelho e a tela do jogo presencial: ele nao joga.' };
     if (this.pausa) return { erro: 'O jogo esta pausado.' };
     if (this.estado !== 'pergunta' || !this.maria) return { erro: 'Nao ha top 5 aberto agora.' };
 
@@ -4597,7 +4632,7 @@ class Sala {
     const jogador = this.jogadores.get(socketId);
     if (!jogador) return { erro: 'Voce nao esta nesta sala.' };
     if (!this.ehCante()) return { erro: 'Esta rodada nao e de cantar.' };
-    if (this.ehTela(socketId)) return { erro: 'No jogo presencial o lider e a tela: ele nao canta.' };
+    if (this.ehTela(socketId)) return { erro: 'Este aparelho e a tela do jogo presencial: ele nao canta.' };
     if (this.pausa) return { erro: 'O jogo esta pausado.' };
     if (this.estado !== 'pergunta' || !this.cante) return { erro: 'Nao ha musica tocando agora.' };
     if (!this.jogam.has(socketId)) return { erro: 'Voce entra na proxima musica.' };
@@ -5428,7 +5463,7 @@ class Sala {
     const jogador = this.jogadores.get(socketId);
     if (!jogador) return { erro: 'Voce nao esta nesta sala.' };
     if (!this.ehOpcoes()) return { erro: 'Esta sala nao joga com opcoes.' };
-    if (this.ehTela(socketId)) return { erro: 'No jogo presencial o lider e a tela: ele nao joga.' };
+    if (this.ehTela(socketId)) return { erro: 'Este aparelho e a tela do jogo presencial: ele nao joga.' };
     if (this.pausa) return { erro: 'O jogo esta pausado.' };
     if (this.estado !== 'pergunta' || !this.perguntaAtual || !this.perguntaAtual.opcoes) {
       return { erro: this.ehQualMusica() ? 'Nao ha musica tocando agora.' : 'Nao ha pergunta aberta agora.' };
@@ -6421,10 +6456,13 @@ class Sala {
       : config;
     this.voltarAoLobby();
 
+    // Presencial ligado agora: a tela comeca no lider. Desligado: ninguem e tela.
+    const lider = [...this.jogadores.values()].find((j) => j.lider);
+    if (!this.config.presencial) this.telaId = null;
+    else if (!this.telaId || !this.jogadores.has(this.telaId)) this.telaId = lider ? lider.id : null;
     // As equipes acompanham o modo novo: a tela do presencial nao joga, e
     // quem estava sem time ganha um se o modo agora joga em equipes.
-    const lider = [...this.jogadores.values()].find((j) => j.lider);
-    if (lider && this.ehTela(lider.id)) this.tirarDasEquipes(lider.id);
+    if (this.telaId) this.tirarDasEquipes(this.telaId);
     for (const id of this.jogadores.keys()) this.encaixarNaEquipe(id);
     this.renomearEquipes();
     return { ok: true };

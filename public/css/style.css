@@ -781,6 +781,21 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
   border-color: var(--errado);
 }
 
+/* Presencial: o lider toca no 📺 para aquele aparelho virar a tela. */
+.jogador__tela {
+  flex: none;
+  margin-left: 8px;
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+  background: transparent;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all var(--transicao);
+}
+.jogador__tela:hover { background: var(--primaria); border-color: var(--primaria); }
+
 /* Balao de escolha de icone */
 
 .balao {

@@ -1115,6 +1115,17 @@ io.on('connection', (socket) => {
     publicarEstado(sala);
   });
 
+  // Presencial: o lider escolhe qual aparelho da sala e a tela (a TV). A tela nao joga.
+  socket.on('sala:tela', ({ jogadorId } = {}, callback) => {
+    const sala = salaDoSocket();
+    if (!sala) return responder(callback, { erro: 'Voce nao esta em uma sala.' });
+    if (typeof jogadorId !== 'string') return responder(callback, { erro: 'Aparelho invalido.' });
+    const r = sala.definirTela(socket.id, jogadorId);
+    if (r.erro) return responder(callback, r);
+    publicarEstado(sala);
+    responder(callback, { ok: true });
+  });
+
   socket.on('sala:expulsar', ({ jogadorId } = {}, callback) => {
     const sala = salaDoSocket();
     if (!sala) return responder(callback, { erro: 'Voce nao esta em uma sala.' });
