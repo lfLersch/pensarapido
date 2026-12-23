@@ -188,6 +188,11 @@ function escapar(t) {
 ${linhas}
     </tbody>
   </table>
+  <p>
+    As imagens da categoria RuneScape vem da <a href="https://oldschool.runescape.wiki" target="_blank" rel="noopener">Old School RuneScape Wiki</a>
+    e da <a href="https://runescape.wiki" target="_blank" rel="noopener">RuneScape Wiki</a> (CC BY-NC-SA 3.0), redimensionadas e, nos mapas, com nomes riscados.
+    RuneScape e suas imagens sao propriedade da Jagex Ltd.; o jogo nao tem ligacao com ela.
+  </p>
 </main>
 </body>
 </html>

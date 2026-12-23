@@ -18,6 +18,12 @@ const frase = (texto, sub, resposta, aceita, dif) => ({
   pergunta: `${QD} "${texto}"`, sub, resposta, ...(aceita.length ? { aceita } : {}), dif
 });
 
+// Frase de gente de verdade, com o ano antes do "?" (a citacao continua no fim).
+const fraseAno = (texto, ano, resposta, aceita, dif) => ({
+  pergunta: `Quem disse esta frase, em ${ano}? "${texto}"`, sub: 'pessoas', resposta,
+  ...(aceita.length ? { aceita } : {}), dif
+});
+
 const QUESTOES_TEMAS = {
   /* ------------------------------ Quem disse? ------------------------------ */
   frases: [
@@ -108,7 +114,79 @@ const QUESTOES_TEMAS = {
     frase('Voces querem bacalhau?', 'internet', 'Chacrinha', ['Abelardo Barbosa'], 45),
     frase('Beijo do gordo!', 'internet', 'Jo Soares', [], 40),
     frase('Beijinho, beijinho, tchau, tchau!', 'internet', 'Xuxa', ['Xuxa Meneghel'], 20),
-    frase('Que gracinha!', 'internet', 'Hebe Camargo', ['Hebe'], 30)
+    frase('Que gracinha!', 'internet', 'Hebe Camargo', ['Hebe'], 30),
+    // Bordoes de programa
+    frase('Vamos aplaudir!', 'internet', 'Raul Gil', [], 20),
+    frase('Pra quem voce tira o chapeu?', 'internet', 'Raul Gil', [], 20),
+    frase('O loco, meu!', 'internet', 'Faustao', ['Fausto Silva'], 15),
+    frase('Errou!', 'internet', 'Faustao', ['Fausto Silva'], 25),
+    frase('Quem sabe faz ao vivo!', 'internet', 'Faustao', ['Fausto Silva'], 30),
+    frase('E namoro ou amizade?', 'internet', 'Silvio Santos', [], 25),
+    frase('Esta certo disso?', 'internet', 'Silvio Santos', [], 25),
+    frase('Loucura, loucura, loucura!', 'internet', 'Luciano Huck', ['Huck'], 20),
+    frase('Me da imagem!', 'internet', 'Datena', ['Jose Luiz Datena'], 25),
+    frase('Isso e uma vergonha!', 'internet', 'Boris Casoy', [], 40),
+    frase('Teresinhaaa!', 'internet', 'Chacrinha', ['Abelardo Barbosa'], 35),
+    frase('Quem nao se comunica se trumbica!', 'internet', 'Chacrinha', ['Abelardo Barbosa'], 30),
+    frase('Glu glu, ie ie!', 'internet', 'Sergio Mallandro', ['Mallandro'], 30),
+    frase('O psit!', 'internet', 'Didi', ['Renato Aragao'], 35),
+    frase('Cacildis!', 'internet', 'Mussum', [], 20),
+    frase('E o salario, o!', 'internet', 'Professor Raimundo', ['Chico Anysio'], 40),
+    frase('Pelas barbas do profeta!', 'internet', 'Silvio Luiz', [], 45),
+    frase('Olho no lance!', 'internet', 'Silvio Luiz', [], 50),
+    frase('Pode isso, Arnaldo?', 'internet', 'Galvao Bueno', ['Galvao'], 25),
+    frase('Ripa na chulipa e pimba na gorduchinha!', 'internet', 'Osmar Santos', [], 55),
+    // Famosos e historia: gente de verdade, com o ano em que disse
+    fraseAno('Pele calado e um poeta.', '2005', 'Romario', [], 25),
+    fraseAno('Everybody wanna know what I would do if I didn\'t win. I guess we\'ll never know.', '2005', 'Kanye West', ['Kanye', 'Ye'], 45),
+    fraseAno('Pior que ta nao fica.', '2010', 'Tiririca', [], 15),
+    fraseAno('Ninguem vai ganhar, ninguem vai perder, vai todo mundo perder.', '2010', 'Dilma Rousseff', ['Dilma'], 25),
+    fraseAno('Eu vou saudar a mandioca.', '2015', 'Dilma Rousseff', ['Dilma'], 20),
+    fraseAno('E tetra! E tetra!', '1994', 'Galvao Bueno', ['Galvao'], 15),
+    fraseAno('Um pequeno passo para o homem, um salto gigante para a humanidade.', '1969', 'Neil Armstrong', [], 15),
+    fraseAno('Yes, we can.', '2008', 'Barack Obama', [], 15),
+    fraseAno('Voces vao ter que me engolir!', '1997', 'Zagallo', ['Mario Zagallo', 'Zagalo'], 20),
+    fraseAno('Siiiiim!', '2015', 'Cristiano Ronaldo', ['CR7'], 20),
+    fraseAno('...menos a Luiza, que esta no Canada.', '2012', 'Gerardo Rabello', ['Pai da Luiza'], 50),
+    fraseAno('Stay hungry, stay foolish.', '2005', 'Steve Jobs', [], 30),
+    fraseAno('Nao pergunte o que seu pais pode fazer por voce, pergunte o que voce pode fazer pelo seu pais.', '1961', 'John F. Kennedy', ['JFK', 'John Kennedy'], 30),
+    fraseAno('Nao tenho nada a oferecer alem de sangue, labuta, lagrimas e suor.', '1940', 'Winston Churchill', [], 40),
+    fraseAno('Flutue como uma borboleta, pique como uma abelha.', '1964', 'Muhammad Ali', ['Cassius Clay'], 25),
+    fraseAno('Love, love, love!', '1977', 'Pele', ['Edson Arantes do Nascimento'], 40),
+    fraseAno('Sr. Gorbachev, derrube este muro!', '1987', 'Ronald Reagan', [], 45),
+    fraseAno('Eu nao sou um vigarista.', '1973', 'Richard Nixon', [], 55),
+    fraseAno('Eu nao tive relacoes sexuais com aquela mulher.', '1998', 'Bill Clinton', [], 35),
+    fraseAno('Voce esta demitido!', '2004', 'Donald Trump', [], 40),
+    fraseAno('Taylor, estou muito feliz por voce e vou deixar voce terminar, mas...', '2009', 'Kanye West', ['Kanye', 'Ye'], 35),
+    fraseAno('Tire o nome da minha esposa da sua boca!', '2022', 'Will Smith', [], 20),
+    fraseAno('Senador, nos vendemos anuncios.', '2018', 'Mark Zuckerberg', [], 45),
+    fraseAno('Como voces ousam?', '2019', 'Greta Thunberg', ['Greta'], 25),
+    fraseAno('Nao me deixem so!', '1992', 'Fernando Collor', ['Fernando Collor de Mello'], 50),
+    fraseAno('Temos odio a ditadura. Odio e nojo.', '1988', 'Ulysses Guimaraes', ['Ulisses Guimaraes'], 55),
+    fraseAno('Saio da vida para entrar na historia.', '1954', 'Getulio Vargas', [], 20),
+    fraseAno('Se e para o bem de todos e felicidade geral da nacao, diga ao povo que fico.', '1822', 'Dom Pedro I', ['Pedro I', 'D. Pedro I'], 20),
+    fraseAno('E pur si muove.', '1633', 'Galileu Galilei', ['Galileu', 'Galileo', 'Galileo Galilei'], 40),
+    fraseAno('Vim, vi, venci.', '47 a.C.', 'Julio Cesar', ['Caio Julio Cesar'], 15),
+    fraseAno('Estou de volta.', '1995', 'Michael Jordan', [], 45),
+    fraseAno('Vou levar meu talento para South Beach.', '2010', 'LeBron James', ['LeBron'], 45),
+    fraseAno('Os Beatles sao mais populares que Jesus.', '1966', 'John Lennon', [], 35),
+    fraseAno('Que miras, bobo?', '2022', 'Lionel Messi', [], 15),
+    fraseAno('A dama nao e de voltar atras.', '1980', 'Margaret Thatcher', [], 55),
+    fraseAno('A historia me absolvera.', '1953', 'Fidel Castro', ['Fidel'], 40),
+    fraseAno('Todo mundo tem um plano ate levar o primeiro soco.', '1987', 'Mike Tyson', [], 25),
+    fraseAno('Pensem nas criancinhas!', '1969', 'Pele', ['Edson Arantes do Nascimento'], 35),
+    fraseAno('Eu so queria dar uma alegria pro meu povo.', '2014', 'David Luiz', [], 30),
+    fraseAno('Leiam meus labios: nada de novos impostos.', '1988', 'George H. W. Bush', ['George Bush', 'Bush pai'], 55),
+    fraseAno('A unica coisa que devemos temer e o proprio medo.', '1933', 'Franklin Roosevelt', ['Franklin D. Roosevelt', 'FDR'], 50),
+    fraseAno('Governo do povo, pelo povo e para o povo.', '1863', 'Abraham Lincoln', [], 35),
+    fraseAno('Mamba out.', '2016', 'Kobe Bryant', ['Kobe'], 30),
+    fraseAno('A Terra e azul.', '1961', 'Yuri Gagarin', ['Iuri Gagarin'], 30),
+    fraseAno('Esse e o cara!', '2009', 'Barack Obama', [], 35),
+    fraseAno('Havia tres pessoas neste casamento.', '1995', 'Princesa Diana', ['Diana', 'Lady Di', 'Diana Spencer'], 40),
+    fraseAno('E um ideal pelo qual estou preparado para morrer.', '1964', 'Nelson Mandela', [], 45),
+    fraseAno('Faca ou morra.', '1942', 'Gandhi', ['Mahatma Gandhi', 'Mohandas Gandhi'], 50),
+    fraseAno('And the winner is... Qatar.', '2010', 'Joseph Blatter', ['Sepp Blatter'], 45),
+    fraseAno('Ou voces estao conosco, ou estao com os terroristas.', '2001', 'George W. Bush', ['Bush filho'], 45),
   ],
 
   /* ------------------------------ Super-herois ----------------------------- */

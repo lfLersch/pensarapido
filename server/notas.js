@@ -17,6 +17,16 @@
 
 const NOTAS = [
   {
+    versao: '1.45',
+    data: '2026-12-21',
+    titulo: 'Categoria nova: RuneScape',
+    itens: [
+      'Chegou a categoria RuneScape, toda com imagem e dividida em quatro partes: Habilidades, Armas e armaduras, Bosses e Cidades.',
+      'Todas as habilidades pelo icone, inclusive as que so existem no RuneScape 3, como Summoning e Necromancy.',
+      'Nas Cidades aparece um pedaco do mapa com o nome riscado, e voce diz que cidade eh. Vale responder em ingles, em portugues ou pelo apelido, como KBD e Jad.'
+    ]
+  },
+  {
     versao: '1.44',
     data: '2026-12-20',
     titulo: 'Copa: quem ganha a rodada leva 5',

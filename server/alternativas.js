@@ -83,6 +83,7 @@ const TEMAS_DA_CATEGORIA = {
   ciencia: ['ciencia', 'natureza', 'animais', 'escola'],
   games: ['games'],
   lol: ['games'],
+  runescape: [],
   mainstream: ['mainstream'],
   marcas: ['mainstream', 'objetos', 'economia'],
   animais: ['animais', 'natureza'],
