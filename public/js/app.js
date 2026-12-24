@@ -2003,7 +2003,9 @@ function montarModos() {
 
     if (modo.disponivel) {
       item.addEventListener('click', () => {
+        const antes = estado.escolhas.modo;
         estado.escolhas.modo = modo.id;
+        ajustarMetaAoModo(antes, modo.id);
         document.querySelectorAll('.modo').forEach((m) => m.classList.toggle('escolhido', m.dataset.id === modo.id));
         sincronizarModo();
       });
@@ -2033,12 +2035,47 @@ function textoMeta(valor, modo, escala = escalaMeta(modo)) {
   return `${(valor * escala).toLocaleString('pt-BR')} pts`;
 }
 
+/** As metas sugeridas: o modo de rodada longa e poucos pontos traz as dele. */
+function metasDoModo(id = estado.escolhas.modo) {
+  const modo = estado.config.modos.find((m) => m.id === id);
+  return (modo && modo.metas) || METAS_SUGERIDAS;
+}
+
+/**
+ * Trocou de modo: se as metas sugeridas mudam, a escolhida vai para a do modo
+ * novo (e volta para 120 na saida). Meta que ele tambem sugere fica.
+ */
+function ajustarMetaAoModo(antes, agora) {
+  const metas = metasDoModo(agora);
+  if (metas === metasDoModo(antes)) return;
+  if (!metas.includes(estado.escolhas.metaPontos)) {
+    estado.escolhas.metaPontos = metas === METAS_SUGERIDAS ? 120 : metas[0];
+    $('input-meta').value = estado.escolhas.metaPontos;
+  }
+  desenharPilulasDeMeta();
+}
+
 function montarMetas() {
+  const inputMeta = $('input-meta');
+  desenharPilulasDeMeta();
+
+  inputMeta.addEventListener('input', () => {
+    const valor = parseInt(inputMeta.value, 10);
+    if (Number.isInteger(valor)) {
+      estado.escolhas.metaPontos = valor;
+      sincronizarMetas();
+    }
+  });
+
+  sincronizarMetas();
+}
+
+function desenharPilulasDeMeta() {
   const caixa = $('meta-opcoes');
   const inputMeta = $('input-meta');
   caixa.innerHTML = '';
 
-  for (const valor of METAS_SUGERIDAS) {
+  for (const valor of metasDoModo()) {
     const pilula = criar('button', 'pilula');
     pilula.type = 'button';
     pilula.dataset.valor = String(valor);
@@ -2050,16 +2087,6 @@ function montarMetas() {
     });
     caixa.appendChild(pilula);
   }
-
-  inputMeta.addEventListener('input', () => {
-    const valor = parseInt(inputMeta.value, 10);
-    if (Number.isInteger(valor)) {
-      estado.escolhas.metaPontos = valor;
-      sincronizarMetas();
-    }
-  });
-
-  sincronizarMetas();
 }
 
 function sincronizarMetas() {
@@ -2212,7 +2239,7 @@ function atualizarResumo() {
     ? `
     <span>${modo.icone} ${modo.nome}</span>
     <span>Meta <b>${textoMeta(estado.escolhas.metaPontos)}</b></span>
-    <span>👥 <b>2+</b> jogadores</span>
+    <span>👥 <b>${modo.minJogadores || 2}+</b> jogadores</span>
     ${resumoDoPresencial(estado.escolhas.presencial)}`
     : musical
     ? `
@@ -2303,6 +2330,7 @@ function aplicarConfigNasEscolhas(cfg) {
 
   document.querySelectorAll('.modo').forEach((m) => m.classList.toggle('escolhido', m.dataset.id === e.modo));
   $('input-meta').value = e.metaPontos;
+  desenharPilulasDeMeta();
   marcarPilula('tempo-opcoes', e.segundosPorPergunta);
   marcarPilula('proporcao-opcoes', e.proporcaoImagem);
   $('proporcao-dica').textContent = dicaDaProporcao(e.proporcaoImagem);
@@ -3333,6 +3361,8 @@ socket.on('rodada:pergunta', (dados) => {
   mostrarMaria(dados.maria);
   // Senso Comum: o quadro fechado. A vez de chutar chega logo depois, em senso:vez.
   mostrarSenso(dados.senso);
+  // Carta na manga: a primeira fase. As cartas de cada um chegam em 'carta:mao'.
+  mostrarCarta(dados.carta, dados.duracaoMs);
 
   // Alternativas com atraso: so a pergunta por enquanto. As opcoes chegam em
   // 'rodada:alternativas', e o relogio da resposta comeca com elas.
@@ -3646,6 +3676,7 @@ function limparTabuleiro() {
   montarAudio(null);
   desenharOpcoes(null);
   mostrarEu(null);
+  mostrarCarta(null);
 }
 
 /** Etiqueta de cima: a meta de pontos, ou em que musica a partida esta. */
@@ -4340,6 +4371,246 @@ function revelarMaria(maria, detalhes = []) {
     </ol>
     <p class="maria__legenda"><i class="maria-celula--igual"></i>mais de um escreveu
       <i class="maria-celula--lugar"></i>📍 no mesmo lugar · cinza: so a pessoa escreveu</p>`;
+  destrancarChat('Digite uma mensagem…');
+}
+
+/* ---------------------------- Carta na manga ---------------------------- */
+
+/*
+ * Tres fases na mesma rodada: quem esta na vez escolhe a palavra e a carta,
+ * os outros escolhem a carta deles, e todos menos ele votam. Clicar marca (e
+ * ja avisa o servidor: se o tempo acabar, vale o que estava marcado);
+ * confirmar trava.
+ */
+// A rodada no ar: { fase, narrador, nickname, avatar, palavra, sou, jogo,
+// carta, escolhida, travado, minha }.
+estado.carta = null;
+
+const quemDaCarta = (c) => `${c.avatar} ${escapar(c.nickname)}`;
+
+/** O que a pessoa fez na rodada, para a lista do resultado. */
+function textoDaCarta(d) {
+  if (d.papel === 'fora') return 'entrou depois';
+  const votos = d.votos ? `${plural(d.votos, 'voto', 'votos')} na sua carta` : '';
+  if (d.papel === 'vez') return votos || 'nenhum voto';
+  const achou = d.achou ? 'achou a carta' : d.votou ? 'nao achou' : 'nao votou';
+  return votos ? `${achou} · ${votos}` : achou;
+}
+
+/** Uma carta: a foto e o nome. `extra` e o que vai embaixo dela no resultado. */
+function criarCarta({ imagem, nome }, { clicavel = false, extra = '' } = {}) {
+  const el = criar(clicavel ? 'button' : 'div', 'carta-foto');
+  if (clicavel) {
+    el.type = 'button';
+    el.setAttribute('aria-pressed', 'false');
+  }
+  el.innerHTML = `<img src="${escapar(imagem)}" alt="" draggable="false" />
+    <span class="carta-foto__nome">${escapar(nome)}</span>${extra}`;
+  return el;
+}
+
+function desenharCartas(cartas, opcoes = {}) {
+  const mesa = $('carta-mesa');
+  mesa.innerHTML = '';
+  mesa.style.setProperty('--colunas-carta', Math.min(5, Math.max(3, cartas.length > 8 ? 5 : Math.ceil(cartas.length / (cartas.length > 5 ? 2 : 1)))));
+  cartas.forEach((carta, k) => {
+    const el = criarCarta(carta, opcoes);
+    if (opcoes.clicavel) el.addEventListener('click', () => marcarCarta({ carta: k }));
+    mesa.appendChild(el);
+  });
+}
+
+const mandarCarta = (final, resposta) => {
+  const c = estado.carta;
+  socket.emit('carta:escolher', { fase: c.fase, carta: c.carta, palavra: c.escolhida, final }, resposta);
+};
+
+/** Marcou uma carta ou uma palavra. */
+function marcarCarta(escolha) {
+  const c = estado.carta;
+  if (!c || !c.jogo || c.travado || estado.pausado) return;
+  if (c.fase === 'voto' && escolha.carta === c.minha) return;
+  if (escolha.carta !== undefined) c.carta = escolha.carta;
+  if (escolha.palavra !== undefined) c.escolhida = escolha.palavra;
+  mandarCarta(false);
+  pintarEscolhaDaCarta();
+}
+
+function pintarEscolhaDaCarta() {
+  const c = estado.carta;
+  const marcar = (el, sim) => {
+    el.classList.toggle('escolhida', sim);
+    el.setAttribute('aria-pressed', String(sim));
+  };
+  [...$('carta-mesa').children].forEach((el, k) => {
+    marcar(el, k === c.carta);
+    el.disabled = c.travado || (c.fase === 'voto' && k === c.minha);
+    el.classList.toggle('carta-foto--minha', c.fase === 'voto' && k === c.minha);
+  });
+  [...$('carta-palavras').children].forEach((el, k) => {
+    marcar(el, k === c.escolhida);
+    el.disabled = c.travado;
+  });
+  const botao = $('carta-confirmar');
+  botao.hidden = !c.jogo || c.travado;
+  botao.disabled = c.carta === null || (c.fase === 'vez' && c.escolhida === null);
+  // A palavra some da tela do celular quando a pessoa rola ate as cartas:
+  // o botao diz o que falta, e depois a dupla que vai ser confirmada.
+  const texto = (caixa, k) => (k === null ? null : $(caixa).children[k]?.textContent.trim());
+  const palavra = texto('carta-palavras', c.escolhida);
+  const carta = texto('carta-mesa', c.carta);
+  if (!carta) botao.textContent = 'Escolha uma carta';
+  else if (c.fase === 'vez') botao.textContent = palavra ? `Confirmar: ${palavra} + ${carta}` : 'Escolha uma palavra';
+  else botao.textContent = c.fase === 'voto' ? `Votar em ${carta}` : `Por na mesa: ${carta}`;
+}
+
+$('carta-confirmar').addEventListener('click', () => {
+  const c = estado.carta;
+  if (!c || !c.jogo || c.travado) return;
+  const { fase } = c;
+  c.travado = true;
+  pintarEscolhaDaCarta();
+  mandarCarta(true, (resposta) => {
+    // A fase pode ter virado enquanto a resposta vinha.
+    if (estado.carta !== c || c.fase !== fase) return;
+    if (resposta?.erro) {
+      c.travado = false;
+      pintarEscolhaDaCarta();
+      return avisoParticular(resposta.erro);
+    }
+    $('carta-vez').innerHTML = '<b>Confirmado!</b> Agora e esperar o resto da mesa.';
+  });
+});
+
+/** Zera o painel para a fase que abre. */
+function abrirFaseDaCarta(dados, jogo) {
+  estado.carta = {
+    ...dados, sou: dados.narrador === socket.id && !souTela(), jogo,
+    carta: null, escolhida: null, travado: false, minha: null
+  };
+  $('carta').hidden = false;
+  $('carta').classList.remove('carta--resultado');
+  $('carta-mesa').innerHTML = '';
+  $('carta-palavras').innerHTML = '';
+  $('carta-palavras').hidden = true;
+  $('carta-palavra').hidden = !dados.palavra;
+  $('carta-palavra').textContent = dados.palavra || '';
+  $('carta-confirmar').hidden = true;
+  // No celular a caixa rola: cada fase comeca do alto, na palavra.
+  document.querySelector('#jogo .pergunta').scrollTop = 0;
+}
+
+/** A rodada abriu: alguem esta escolhendo a palavra e a carta. */
+function mostrarCarta(dados) {
+  if (!dados) {
+    $('carta').hidden = true;
+    // Rodada pulada ou cancelada no meio: o chat volta.
+    if (estado.carta) destrancarChat('Digite uma mensagem…');
+    estado.carta = null;
+    return;
+  }
+  const sou = dados.narrador === socket.id && !souTela();
+  abrirFaseDaCarta(dados, sou);
+  $('pergunta-texto').textContent = sou
+    ? 'Sua vez: escolha uma palavra e uma carta'
+    : `${dados.nickname} esta escolhendo uma palavra e uma carta`;
+  $('carta-vez').innerHTML = sou
+    ? 'Escolha a dupla que combina. Cada um que votar na sua carta te da <b>1 ponto</b>.'
+    : `Quando a palavra sair, voce poe na mesa a carta que mais combina com ela. Depois, achar a carta de <b>${
+      quemDaCarta(dados)}</b> vale <b>${dados.pontosAchar} pontos</b>.`;
+  $('status-respostas').textContent = '';
+  trancarChat('O chat volta no resultado…');
+}
+
+/** As cartas que so esta pessoa ve. */
+socket.on('carta:mao', ({ fase, palavras, cartas } = {}) => {
+  const c = estado.carta;
+  if (!c || c.fase !== fase) return;
+  if (palavras) {
+    const caixa = $('carta-palavras');
+    caixa.hidden = false;
+    palavras.forEach((palavra, k) => {
+      const botao = criar('button', 'carta__opcao');
+      botao.type = 'button';
+      botao.textContent = palavra;
+      botao.addEventListener('click', () => marcarCarta({ palavra: k }));
+      caixa.appendChild(botao);
+    });
+  }
+  desenharCartas(cartas, { clicavel: true });
+  pintarEscolhaDaCarta();
+});
+
+/** A palavra saiu (mesa), ou as cartas foram para a mesa (voto). */
+socket.on('carta:fase', (dados) => {
+  if (!estado.carta) return;   // chegou no meio: entra na proxima rodada
+  const jogo = !souTela() && dados.quem.includes(socket.id);
+  abrirFaseDaCarta(dados, jogo);
+  const { sou } = estado.carta;
+  const quem = quemDaCarta(dados);
+
+  if (dados.fase === 'mesa') {
+    $('pergunta-texto').textContent = 'Qual carta combina mais com a palavra?';
+    $('carta-vez').innerHTML = jogo
+      ? `Ponha na mesa a sua carta. Cada voto nela vale <b>${dados.pontosVoto} ponto</b>.`
+      : sou ? 'A sua palavra saiu. Os outros estao escolhendo a carta deles.'
+        : 'Cada um esta escolhendo a carta dele.';
+  } else {
+    $('pergunta-texto').textContent = sou ? 'A mesa esta procurando a sua carta' : `Qual destas e a carta de ${dados.nickname}?`;
+    $('carta-vez').innerHTML = jogo
+      ? `Vote na carta que ${quem} escolheu para esta palavra. Acertou, <b>${dados.pontosAchar} pontos</b>.`
+      : '';
+    desenharCartas(dados.cartas, { clicavel: jogo });
+    if (jogo) pintarEscolhaDaCarta();
+  }
+  $('status-respostas').textContent = `Ninguem confirmou ainda (0 de ${dados.total}).`;
+  pararContagem();
+  contarTempo(barraTempo, dados.duracaoMs, true);
+});
+
+/** Qual das cartas da mesa e a desta pessoa: nela nao da para votar. */
+socket.on('carta:minha', ({ indice } = {}) => {
+  const c = estado.carta;
+  if (!c || c.fase !== 'voto') return;
+  c.minha = indice;
+  if (c.jogo) pintarEscolhaDaCarta();
+  else $('carta-mesa').children[indice]?.classList.add('carta-foto--minha');
+});
+
+socket.on('carta:escolheu', ({ fase, quantos, total } = {}) => {
+  if (!estado.carta || fase === 'vez') return;
+  $('status-respostas').textContent = `${quantos} de ${total} ja confirmaram.`;
+});
+
+/** Resultado: a carta certa em destaque, o dono de cada uma e os icones de quem votou nela. */
+function revelarCarta(dados) {
+  if (!dados) return mostrarCarta(null);
+  abrirFaseDaCarta(dados, false);
+  $('carta').classList.add('carta--resultado');
+  $('pergunta-texto').textContent = `A palavra de ${dados.nickname}`;
+  $('carta-vez').innerHTML = '';
+  desenharCartas(dados.cartas);
+  const cartas = [...$('carta-mesa').children];
+  dados.cartas.forEach((carta, k) => {
+    const el = cartas[k];
+    el.classList.toggle('carta-foto--certa', k === dados.certa);
+    const dono = criar('span', 'carta-foto__dono');
+    dono.textContent = carta.dono ? `${carta.dono.avatar} ${carta.dono.nickname}` : 'saiu da sala';
+    el.appendChild(dono);
+    // Embaixo da carta, o icone de cada um que votou nela.
+    const lugar = criar('div', 'carta-lugar');
+    el.replaceWith(lugar);
+    const votos = criar('div', 'carta-lugar__votos');
+    for (const v of carta.votos) {
+      const icone = criar('span', 'carta-lugar__voto');
+      icone.textContent = v.avatar;
+      icone.title = v.nickname;
+      icone.setAttribute('role', 'img');
+      icone.setAttribute('aria-label', `voto de ${v.nickname}`);
+      votos.appendChild(icone);
+    }
+    lugar.append(el, votos);
+  });
   destrancarChat('Digite uma mensagem…');
 }
 
@@ -6122,6 +6393,7 @@ socket.on('rodada:resultado', (dados) => {
   revelarEu(dados.eu, dados.detalhes);
   revelarMaria(dados.maria, dados.detalhes);
   revelarSenso(dados.senso);
+  revelarCarta(dados.carta);
   $('escalada').hidden = true;
   mostrarCante(null);
   revelarLetraCante(dados.cante && dados.cante.frase);
@@ -6157,7 +6429,8 @@ socket.on('rodada:resultado', (dados) => {
   selo.style.setProperty('--cor-dif', dados.dificuldade.cor);
   selo.textContent = `${dados.dificuldade.nivel} · ${dados.dificuldade.valor}`;
   // Eu te conheço nao tem pergunta para medir.
-  selo.hidden = Boolean(dados.eu) || Boolean(dados.maria) || Boolean(dados.senso);
+  selo.hidden = Boolean(dados.eu) || Boolean(dados.maria) || Boolean(dados.senso)
+    || Boolean(dados.carta);
   selo.title = 'Dificuldade da pergunta: sobe quando pouca gente acerta ou quando demoram muito. '
              + 'Nao altera a pontuacao.';
 
@@ -6200,7 +6473,7 @@ socket.on('rodada:resultado', (dados) => {
     // Senso Comum: quantas respostas do quadro a pessoa acertou.
     const papelSenso = detalhe.senso
       && `${detalhe.senso.acertos} ${detalhe.senso.acertos === 1 ? 'acerto' : 'acertos'}`;
-    const tempo = papelSenso || (dados.presente
+    const tempo = papelSenso || (detalhe.carta && textoDaCarta(detalhe.carta)) || (dados.presente
       ? (PAPEIS[detalhe.papel] || '—')
       : (detalhe.ms === null ? naoAcertou : `${(detalhe.ms / 1000).toFixed(1)}s`));
 

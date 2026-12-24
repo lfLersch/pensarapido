@@ -123,63 +123,14 @@ const ITENS = [
   ['christmas-cracker', 'Christmas cracker', 40, 'Cracker']
 ];
 
+// So estes tres: quem nao joga nao conhece os outros.
 const BOSSES = [
-  ['zulrah-serpentine', 'Zulrah', 20],
-  ['vorkath', 'Vorkath', 25],
   ['king-black-dragon', 'King Black Dragon', 20, 'KBD', 'Rei Dragao Negro'],
-  ['general-graardor', 'General Graardor', 30, 'Graardor', 'Bandos'],
-  ['kreearra', 'Kree\'arra', 40, 'Kree', 'Armadyl'],
-  ['commander-zilyana', 'Commander Zilyana', 40, 'Zilyana', 'Saradomin'],
-  ['kril-tsutsaroth', 'K\'ril Tsutsaroth', 45, 'K\'ril', 'Tsutsaroth', 'Zamorak'],
   ['nex', 'Nex', 40],
-  ['corporeal-beast', 'Corporeal Beast', 35, 'Corp'],
-  ['cerberus', 'Cerberus', 25],
-  ['kraken', 'Kraken', 30],
-  ['alchemical-hydra-serpentine', 'Alchemical Hydra', 40, 'Hydra'],
-  ['tztok-jad', 'TzTok-Jad', 15, 'Jad'],
-  ['tzkal-zuk', 'TzKal-Zuk', 35, 'Zuk'],
-  ['giant-mole', 'Giant Mole', 25, 'Mole', 'Toupeira gigante', 'Toupeira'],
-  ['kalphite-queen', 'Kalphite Queen', 35, 'KQ', 'Rainha Kalphite'],
-  ['dagannoth-rex', 'Dagannoth Rex', 45, 'Rex'],
-  ['dagannoth-prime', 'Dagannoth Prime', 50, 'Prime'],
-  ['dagannoth-supreme', 'Dagannoth Supreme', 50, 'Supreme'],
-  ['chaos-elemental', 'Chaos Elemental', 45, 'Chaos ele', 'Elemental do caos'],
-  ['callisto', 'Callisto', 35],
-  ['venenatis', 'Venenatis', 40],
-  ['vetion', 'Vet\'ion', 45],
-  ['scorpia', 'Scorpia', 35],
-  ['obor', 'Obor', 40],
-  ['bryophyta', 'Bryophyta', 50],
-  ['abyssal-sire', 'Abyssal Sire', 45, 'Sire'],
-  ['skotizo', 'Skotizo', 55],
-  ['sarachnis', 'Sarachnis', 50],
-  ['the-nightmare', 'The Nightmare', 45, 'Nightmare'],
-  ['great-olm', 'Great Olm', 35, 'Olm'],
-  ['verzik-vitur', 'Verzik Vitur', 45, 'Verzik'],
-  ['phantom-muspah-ranged', 'Phantom Muspah', 55, 'Muspah'],
-  ['duke-sucellus', 'Duke Sucellus', 50, 'Duke'],
-  ['the-leviathan', 'The Leviathan', 50, 'Leviathan'],
-  ['the-whisperer', 'The Whisperer', 50, 'Whisperer'],
-  ['vardorvis', 'Vardorvis', 50],
-  ['scurrius', 'Scurrius', 40],
-  ['hespori', 'Hespori', 60],
-  ['tempoross', 'Tempoross', 45],
-  ['zalcano', 'Zalcano', 55],
-  ['dusk', 'Dusk', 55, 'Grotesque Guardians'],
-  ['elvarg', 'Elvarg', 30],
-  ['count-draynor', 'Count Draynor', 35, 'Conde Draynor'],
-  ['thermonuclear-smoke-devil', 'Thermonuclear smoke devil', 55, 'Thermy', 'Smoke devil'],
-  ['crazy-archaeologist', 'Crazy archaeologist', 55, 'Arqueologo louco'],
-  ['barrelchest', 'Barrelchest', 50],
-  ['the-mimic', 'The Mimic', 40, 'Mimic', 'Mimico'],
-  ['sol-heredit', 'Sol Heredit', 55],
-  ['araxxor', 'Araxxor', 50],
-  ['crystalline-hunllef', 'Crystalline Hunllef', 50, 'Hunllef'],
-  ['corrupted-hunllef', 'Corrupted Hunllef', 55, 'Hunllef'],
-  ['jungle-demon', 'Jungle Demon', 50],
-  ['the-hueycoatl', 'The Hueycoatl', 60, 'Hueycoatl'],
-  ['yama', 'Yama', 55]
+  ['the-nightmare', 'The Nightmare', 45, 'Nightmare']
 ];
+
+const ERRADAS_BOSSES = ['Zulrah', 'Vorkath', 'Cerberus', 'Kraken', 'Giant Mole'];
 
 const CIDADES = [
   ['lumbridge', 'Lumbridge', 10],
@@ -240,7 +191,9 @@ const CIDADES = [
 const QUESTOES_RUNESCAPE = [
   ...montar('habilidades', 'skill', 'Que habilidade do RuneScape e essa?', HABILIDADES),
   ...montar('itens', 'item', 'Que item do RuneScape e esse?', ITENS),
-  ...montar('bosses', 'boss', 'Que boss do RuneScape e esse?', BOSSES),
+  ...montar('bosses', 'boss', 'Que boss do RuneScape e esse?', BOSSES)
+    // Sao so tres: sem isto a quarta alternativa seria uma cidade ou um item.
+    .map((q) => ({ ...q, erradas: ERRADAS_BOSSES })),
   ...montar('cidades', 'cidade', 'Que cidade do RuneScape e essa, com o nome riscado no mapa?', CIDADES)
 ];
 

@@ -1062,6 +1062,15 @@ io.on('connection', (socket) => {
     responder(callback, sala.escreverMaria(socket.id, lista, final === true));
   });
 
+  // Carta na manga: a palavra e a carta, a carta da mesa ou o voto, conforme a
+  // fase. `final` confirma; sem ele e so a marcacao.
+  socket.on('carta:escolher', (dados, callback) => {
+    const sala = salaDoSocket();
+    if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
+    const { fase, carta, palavra, final } = dados || {};
+    responder(callback, sala.escolherCarta(socket.id, { fase, carta, palavra, final: final === true }));
+  });
+
   // A imagem (ou a musica) da proxima pergunta terminou de carregar neste navegador. Nao
   // precisa de resposta: o servidor so junta os avisos e abre a pergunta
   // quando todo mundo ja esta com ela.
