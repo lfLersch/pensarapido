@@ -59,11 +59,15 @@ const criar = (tag, classe) => {
 };
 
 function mostrarTela(id) {
+  const mudou = !$(id).classList.contains('ativa');
   document.querySelectorAll('.tela').forEach((t) => t.classList.toggle('ativa', t.id === id));
   // No celular a tela de jogo fica travada no tamanho da tela (ver "Celular").
   document.documentElement.classList.toggle('jogando', id === 'tela-jogo');
   if (id !== 'tela-jogo') document.documentElement.classList.remove('so-alternativas');
   sincronizarPresencial();
+  // A rolagem e da pagina, nao da tela: sem isto a tela nova abria na altura
+  // em que a anterior estava. So quando troca, para nao pular no meio da leitura.
+  if (mudou) window.scrollTo(0, 0);
   // Voltou ao saguao: a lista de salas abertas atualiza na hora.
   if (id === 'tela-lobby') carregarSalasAbertas();
   // Fora da partida o microfone do chat desliga (na carga da pagina ele ainda nem existe).
@@ -2358,7 +2362,6 @@ async function abrirEdicaoDaSala() {
   aplicarConfigNasEscolhas(estado.sala.config);
   modoDaTelaConfig(true);
   mostrarTela('tela-config');
-  window.scrollTo(0, 0);
 }
 
 $('btn-fim-regras').addEventListener('click', abrirEdicaoDaSala);

@@ -273,13 +273,19 @@ function abrir(sala) {
 /* ---------------- 11. Sorteado na Bagunca, a regra de sempre ---------------- */
 {
   // So Qual e a musica na roleta: pula rodadas ate o sorteio cair nele.
-  const { sala } = montar({ modo: 'bagunca', categorias: ['ouvir'], subs: [], fora: [],
-    modosBagunca: ['qual-musica'], perguntasAteSorteio: 0 });
+  const { sala, eventos, ultimo } = montar({ modo: 'bagunca', categorias: ['ouvir'], subs: [], fora: [],
+    modosBagunca: ['qual-musica'], perguntasAteSorteio: 0, pausarModoNovo: true });
   for (let i = 0; i < 30 && !(sala.ehQualMusica() && sala.estado !== 'sorteio'); i++) {
     if (sala.estado !== 'sorteio') { sala.pularRodada(); sala.agendado.fn(); }
     if (sala.estado === 'sorteio') sala.agendado.fn();
+    if (sala.pausa) { sala.continuar('a'); sala.agendado.fn(); } // o Modo Tempo, novo na partida, para
   }
   conferir('Bagunca: o sorteio caiu em Qual e a musica', sala.modo, 'qual-musica');
+  conferir('  sem a tela de ler a regra',
+    eventos.some((e) => e.evento === 'bagunca:sorteio' && e.dados.modo.id === 'qual-musica'), false);
+  conferir('  vai direto para a categoria, sem pausa', [sala.estado, Boolean(sala.pausa)], ['categoria', false]);
+  conferir('  que e o estilo da musica', ultimo('rodada:categoria').dados.categoria.nome,
+    ESTILOS[musicaDe(sala.perguntaAtual.audio).estilo]);
   abrir(sala);
   sala.inicioPergunta = Date.now() - 3000;
   sala.escolherOpcao('a', sala.perguntaAtual.opcaoCerta);

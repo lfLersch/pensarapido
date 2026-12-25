@@ -4127,7 +4127,8 @@ html.jogando.so-alternativas #tela-jogo .chat { display: none !important; }
    ocupa exatamente a altura da janela e a imagem encolhe para caber no que
    sobra depois da pergunta, das opcoes e do resultado. */
 @media (min-width: 861px) {
-  body.presencial--tela { overflow: hidden; }
+  /* So com o jogo na tela: a sala de espera e as regras precisam rolar. */
+  html.jogando body.presencial--tela { overflow: hidden; }
   .presencial--tela #tela-jogo.ativa {
     display: flex;
     height: 100vh;
