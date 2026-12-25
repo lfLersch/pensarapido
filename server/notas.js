@@ -17,6 +17,16 @@
 
 const NOTAS = [
   {
+    versao: '1.52',
+    data: '2026-12-25',
+    titulo: 'Qual e a musica sem espera na Bagunca',
+    itens: [
+      'Na Bagunca, o Qual e a musica entra direto, sem a tela de ler a regra: aparece so o estilo da musica, como a categoria no Modo Tempo.',
+      'No presencial, quem e a tela volta a conseguir rolar a sala de espera e as regras no computador.',
+      'Cada tela abre do comeco, e nao mais na altura em que a anterior estava.'
+    ]
+  },
+  {
     versao: '1.51',
     data: '2026-12-23',
     titulo: 'Modo novo: Carta na manga',

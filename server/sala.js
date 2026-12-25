@@ -3769,9 +3769,17 @@ class Sala {
     this.bagunca.vezes[id] = (this.bagunca.vezes[id] || 0) + 1;
     if (this.ehLeilao()) this.sortearEquipes();
 
-    this.estado = 'sorteio';
     const cara = (m) => ({ id: m.id, nome: m.nome, icone: m.icone });
     const modo = MODOS.find((m) => m.id === id);
+
+    // Qual e a musica nao tem regra para ler: ouviu, clicou. Entra direto na
+    // tela da categoria, como o Modo Tempo, com o estilo da musica.
+    if (this.ehQualMusica()) {
+      this.avisar(`Sorteio da Bagunca: ${modo.icone} ${modo.nome}!`, true);
+      return this.comecarRodada();
+    }
+
+    this.estado = 'sorteio';
     this.emitir('bagunca:sorteio', {
       rodada: this.rodada + 1,
       modo: { ...cara(modo), descricao: modo.descricao },
