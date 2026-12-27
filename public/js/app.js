@@ -3394,6 +3394,10 @@ socket.on('rodada:pergunta', (dados) => {
   // No carrossel o relógio é de cada vez, não da rodada: quem conta é
   // 'carrossel:vez'.
   if (dados.duracaoMs) contarTempo(barraTempo, dados.duracaoMs, true);
+  // Celular: o teclado sobe so se esta pergunta e de digitar e o campo ficou
+  // aberto (no carrossel, por exemplo, ele espera a sua vez).
+  if ('ontouchstart' in window && !soCliques && !dados.cante && !inputChat.disabled) abrirTeclado();
+  else recolherTeclado();
 });
 
 /** Alternativas com atraso: a pergunta ja esta na tela, e agora vem as opcoes. */
@@ -3405,6 +3409,7 @@ socket.on('rodada:alternativas', ({ opcoes, duracaoMs } = {}) => {
   marcas.hidden = false;
   desenharOpcoes(opcoes);
   inputChat.placeholder = 'Clique numa das opcoes. Aqui e so conversa…';
+  recolherTeclado();
   $('status-respostas').textContent = 'Ninguem escolheu ainda.';
   pararContagem();
   if (duracaoMs) contarTempo(barraTempo, duracaoMs, true);
@@ -3420,9 +3425,14 @@ function trancarChat(aviso) {
   inputChat.disabled = true;
   inputChat.value = '';
   inputChat.placeholder = aviso;
+  recolherTeclado();
 }
 
-function destrancarChat(aviso) {
+/**
+ * Libera o campo de resposta. `vez` diz se agora e hora de responder (o
+ * teclado do celular sobe sozinho) ou so de conversar (fica recolhido).
+ */
+function destrancarChat(aviso, vez = true) {
   // Quem assiste uma partida do campeonato so le: o chat e dos jogadores.
   if (estado.assistindo) return trancarChat('Voce esta assistindo: so os jogadores escrevem.');
   if (estado.pausado) {
@@ -3432,6 +3442,7 @@ function destrancarChat(aviso) {
   inputChat.disabled = false;
   inputChat.placeholder = aviso;
   if (!('ontouchstart' in window)) inputChat.focus();
+  else if (vez) abrirTeclado();
 }
 
 /** Desenha a fila do carrossel, marcando de quem é a vez e quem já saiu. */
@@ -4263,7 +4274,7 @@ function mostrarMaria(dados) {
     estado.maria = null;
     $('maria-confirmar').hidden = true;
     // Rodada pulada ou cancelada no meio da escrita: o chat volta.
-    if (vinha) destrancarChat('Digite uma mensagem…');
+    if (vinha) destrancarChat('Digite uma mensagem…', false);
     return;
   }
 
@@ -4374,7 +4385,7 @@ function revelarMaria(maria, detalhes = []) {
     </ol>
     <p class="maria__legenda"><i class="maria-celula--igual"></i>mais de um escreveu
       <i class="maria-celula--lugar"></i>📍 no mesmo lugar · cinza: so a pessoa escreveu</p>`;
-  destrancarChat('Digite uma mensagem…');
+  destrancarChat('Digite uma mensagem…', false);
 }
 
 /* ---------------------------- Carta na manga ---------------------------- */
@@ -4508,7 +4519,7 @@ function mostrarCarta(dados) {
   if (!dados) {
     $('carta').hidden = true;
     // Rodada pulada ou cancelada no meio: o chat volta.
-    if (estado.carta) destrancarChat('Digite uma mensagem…');
+    if (estado.carta) destrancarChat('Digite uma mensagem…', false);
     estado.carta = null;
     return;
   }
@@ -4614,7 +4625,7 @@ function revelarCarta(dados) {
     }
     lugar.append(el, votos);
   });
-  destrancarChat('Digite uma mensagem…');
+  destrancarChat('Digite uma mensagem…', false);
 }
 
 /* ----------------------------- Senso Comum ----------------------------- */
@@ -4669,7 +4680,7 @@ function mostrarSenso(dados) {
   $('senso-chutes').hidden = true;
   if (!dados) {
     estado.senso = null;
-    if (vinha) destrancarChat('Digite uma mensagem…');
+    if (vinha) destrancarChat('Digite uma mensagem…', false);
     return;
   }
   estado.senso = {
@@ -4740,7 +4751,7 @@ function revelarSenso(dados) {
   $('senso').hidden = false;
   $('senso-vez').innerHTML = `O senso comum de <b>${dados.pessoas} pessoas</b>`;
   desenharQuadroSenso({ todas: dados.quadro });
-  destrancarChat('Digite uma mensagem…');
+  destrancarChat('Digite uma mensagem…', false);
 }
 
 /** No Leilao Geral cada um leiloa por si: nao ha parceiro, nem duvido. */
@@ -5630,7 +5641,36 @@ document.addEventListener('gesturestart', (evento) => {
 });
 
 /*
- * O teclado nao fecha.
+ * O teclado do celular so aparece na vez de digitar.
+ *
+ * Abre quando a pergunta chega (ou quando chega a sua vez) e, assim que a
+ * resposta foi computada — acertou, acabaram as chances, a vez passou, a
+ * rodada acabou —, recolhe na hora: a tela volta inteira para a pergunta e o
+ * resultado. Quem quiser conversar toca no campo e ele abre de novo.
+ *
+ * Na Escalada nao: ali a pessoa vai mandando item atras de item, e o teclado
+ * fica aberto a rodada inteira, como sempre foi.
+ */
+let vezDeDigitar = false;
+const tecladoFixo = () => modoDaRodada() === 'escalada';
+
+function abrirTeclado() {
+  vezDeDigitar = true;
+  if (!telaTravada() || souTela() || document.documentElement.classList.contains('so-alternativas')) return;
+  // No Android o teclado sobe sozinho; o Safari do iPhone so abre com um
+  // toque no campo, mas ao menos o cursor ja fica la.
+  if (document.activeElement !== inputChat) inputChat.focus({ preventScroll: true });
+}
+
+function recolherTeclado() {
+  if (tecladoFixo()) return;
+  vezDeDigitar = false;
+  // No computador o campo segue com o foco: la nao ha teclado cobrindo a tela.
+  if (telaTravada() && document.activeElement === inputChat) inputChat.blur();
+}
+
+/*
+ * Enquanto e a vez de digitar, o teclado nao fecha.
  *
  * Tocar num botao (pular, uma opcao, uma carta) tiraria o foco do campo e o
  * teclado fecharia — e reabriria no proximo toque no campo, empurrando a tela.
@@ -5639,14 +5679,18 @@ document.addEventListener('gesturestart', (evento) => {
  */
 document.addEventListener('mousedown', (evento) => {
   if (!telaTravada() || document.activeElement !== inputChat) return;
+  if (!vezDeDigitar && !tecladoFixo()) return;
   if (ehCampo(evento.target) || evento.target.closest('label')) return;
   evento.preventDefault();
 }, true);
 inputChat.addEventListener('blur', (evento) => {
   if (!telaTravada() || ehCampo(evento.relatedTarget)) return;
+  if (!vezDeDigitar && !tecladoFixo()) return; // recolheu de proposito
   if (!inputChat.offsetParent) return; // o campo sumiu da tela (saiu da sala)
   inputChat.focus({ preventScroll: true });
 });
+// Tocou no campo para conversar depois de recolhido: o teclado fica.
+inputChat.addEventListener('focus', () => { vezDeDigitar = true; });
 
 /*
  * Pelo mesmo motivo, no aparelho de toque o campo nunca fica "disabled" de
@@ -5788,6 +5832,7 @@ function enviarDoChat(depois) {
       estado.acertou = true;
       if (resposta.item) registrarItem(resposta.item);
       inputChat.placeholder = 'Acertou! Agora e so papo…';
+      recolherTeclado();
     }
 
     // Modo Tempo e Escalada: o palpite errado (ou o "quase") gastou uma chance.
@@ -5804,6 +5849,7 @@ function mostrarChances(restam) {
   }
   avisoParticular('Acabaram suas chances nesta pergunta.');
   inputChat.placeholder = 'Sem chances nesta pergunta. Agora e so papo…';
+  recolherTeclado();
 }
 
 socket.on('rodada:acertou', (dados) => {
@@ -6404,7 +6450,7 @@ socket.on('rodada:resultado', (dados) => {
   if (estado.carrossel) {
     $('carrossel').hidden = true;
     estado.carrossel = null;
-    destrancarChat('Digite uma mensagem…');
+    destrancarChat('Digite uma mensagem…', false);
   }
   // Fim da Pergunta secreta: a pergunta abre inteira e o chat volta.
   if (estado.secreta) {
@@ -6414,14 +6460,14 @@ socket.on('rodada:resultado', (dados) => {
     $('carrossel').hidden = true;
     $('carrossel').classList.remove('carrossel--secreta');
     estado.secreta = null;
-    destrancarChat('Digite uma mensagem…');
+    destrancarChat('Digite uma mensagem…', false);
   }
   // Fim do Presente Grego: o painel do leilao sai e o chat volta para todos.
   if (estado.presente) {
     $('presente').hidden = true;
     $('segredo').hidden = true;
     estado.presente = null;
-    destrancarChat('Digite uma mensagem…');
+    destrancarChat('Digite uma mensagem…', false);
   }
 
   // O Presente Grego nao tem "resposta certa": tem uma aposta que saiu ou nao.
@@ -6503,6 +6549,7 @@ socket.on('rodada:resultado', (dados) => {
   }
 
   $('resultado').hidden = false;
+  recolherTeclado();
   mostrarResultadoNoCelular();
   $('proxima').hidden = Boolean(dados.acabou);
   if (!dados.acabou) contarSegundos($('resultado-num'), dados.duracaoMs);

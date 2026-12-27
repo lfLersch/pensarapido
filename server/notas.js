@@ -17,6 +17,16 @@
 
 const NOTAS = [
   {
+    versao: '1.53',
+    data: '2026-12-27',
+    titulo: 'Teclado do celular so na hora de responder',
+    itens: [
+      'No celular, o teclado sobe quando chega a pergunta (ou a sua vez) e recolhe assim que a sua resposta conta: acertou, acabaram as chances, a vez passou ou a rodada acabou.',
+      'Assim a tela fica livre para ver a resposta certa e o placar. Para conversar, e so tocar no campo.',
+      'Na Escalada nada muda: o teclado fica aberto a rodada inteira, para ir mandando um item atras do outro.'
+    ]
+  },
+  {
     versao: '1.52',
     data: '2026-12-25',
     titulo: 'Qual e a musica sem espera na Bagunca',
