@@ -98,6 +98,11 @@ const plural = (n, um, muitos) => `${n} ${n === 1 ? um : muitos}`;
    1. SAGUÃO
    ===================================================================== */
 
+// Chegou pelo QR code (ou pelo link) de uma sala: o saguao fica so com o
+// essencial — nome e Entrar —, sem o convite de login no caminho.
+const CODIGO_DO_LINK = (new URLSearchParams(location.search).get('sala') || '')
+  .toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+
 const inputNickname = $('input-nickname');
 const inputCodigo = $('input-codigo');
 
@@ -193,6 +198,7 @@ function entrarNaSala() {
     estado.sala = resposta.sala;
     salaLembrada.guardar(resposta.codigo);
     inputCodigo.value = '';
+    window.tirarDestaqueDoQr?.();
     if (resposta.voltou) brindar('Voce voltou, com os pontos de antes');
     // Pode ser uma sala com a partida ja rolando: a tela certa depende do
     // estado dela, nao e sempre o saguao.
@@ -585,7 +591,7 @@ function lerSemLogin() {
 function mostrarConviteDeLogin() {
   const convite = $('convite-login');
   convite.hidden = true;
-  if (!estado.config?.googleClientId || lerSemLogin()) return;
+  if (!estado.config?.googleClientId || lerSemLogin() || CODIGO_DO_LINK) return;
 
   socket.emit('perfil:ver', { cliente: carteirinha() }, (resposta) => {
     if (resposta?.perfil?.conta) return;
@@ -7052,12 +7058,30 @@ carregarConfig().catch(() => {
 // Veio pelo QR code (ou por um link) da sala: abre o "Entrar" com o codigo ja
 // preenchido. Falta so o nickname — se ja tem um guardado, e so tocar em Entrar.
 (function entrarPeloLink() {
-  const params = new URLSearchParams(location.search);
-  const codigo = (params.get('sala') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+  const codigo = CODIGO_DO_LINK;
   if (!codigo) return;
   history.replaceState(null, '', location.pathname);
   inputCodigo.value = codigo;
   $('painel-entrar').hidden = false;
-  if (inputNickname.value.trim().length < 2) inputNickname.focus();
+  const aviso = $('chegou-qr');
+  const temNome = inputNickname.value.trim().length >= 2;
+  aviso.innerHTML = temNome
+    ? `Sala <b>${codigo}</b>: confira seu nome e toque em <b>Entrar</b>.`
+    : `Sala <b>${codigo}</b>: digite seu nome para entrar.`;
+  aviso.hidden = false;
+  $('campo-nickname').classList.add('campo--destaque');
+  // Sem "Criar sala" entre o nome e o Entrar: no celular, o Entrar fica
+  // logo abaixo do nome, sem rolar a tela.
+  const acoes = document.querySelector('.lobby__acoes');
+  acoes.hidden = true;
+  inputNickname.placeholder = 'Seu nome no jogo';
+  if (!temNome) inputNickname.focus();
   else $('btn-entrar').focus();
+  // Ja entrou na sala: o saguao volta ao normal.
+  const tirar = () => {
+    aviso.hidden = true;
+    $('campo-nickname').classList.remove('campo--destaque');
+    acoes.hidden = false;
+  };
+  window.tirarDestaqueDoQr = tirar;
 })();
