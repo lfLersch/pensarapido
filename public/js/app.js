@@ -18,6 +18,7 @@ const estado = {
     modo: 'tempo',
     metaPontos: 120,
     segundosPorPergunta: 20,
+    proporcaoMusica: 'livre', // musicas:outras perguntas ('livre', 'so-musica', '1-5'...)
     proporcaoImagem: 'livre', // imagem:texto das perguntas ('livre', 'so-imagem', '5-1'...)
     presencial: false,    // todos no mesmo lugar: o lider e a tela, os outros jogam pelo celular
     resposta: 'escrever', // Modo Tempo: 'escrever' no chat ou clicar numa das 'alternativas'
@@ -1539,6 +1540,7 @@ async function carregarConfig() {
   montarMetas();
   montarTempos();
   montarProporcao();
+  montarProporcaoMusica();
   montarPresencial();
   montarFormaResposta();
   montarLimites();
@@ -1564,6 +1566,9 @@ function temFormaResposta(id = estado.escolhas.modo) {
   return id === 'tempo' || id === 'bagunca';
 }
 
+/** Quanto de musica: vale no Modo Tempo e nas rodadas dele na Bagunca. */
+const temProporcaoMusica = temFormaResposta;
+
 /** Modo que nao usa as perguntas do banco (Eu te conheço): sem categoria, tempo ou imagem. */
 function modoSemCategorias(id = estado.escolhas.modo) {
   const modo = estado.config.modos.find((m) => m.id === id);
@@ -1584,6 +1589,8 @@ function sincronizarModo() {
   $('bloco-categorias').hidden = musical || semCategorias;
   $('bloco-tempo').hidden = musical || semCategorias;
   $('bloco-proporcao').hidden = musical || semCategorias;
+  $('bloco-musica').hidden = !temProporcaoMusica();
+  $('musica-dica').textContent = dicaDaMusica(estado.escolhas.proporcaoMusica);
   $('bloco-limite').hidden = semCategorias;
   $('bloco-fim').hidden = !musical;
   $('bloco-bagunca').hidden = !bagunca;
@@ -2152,7 +2159,36 @@ function montarProporcao() {
 function resumoDaProporcao(id) {
   if (!id || id === 'livre') return '';
   const nome = (estado.config.proporcoesImagem || []).find((o) => o.id === id)?.nome || id;
-  return `<span>🖼 <b>${nome}</b>${/^d/.test(nome) ? ' imagem:texto' : ''}</span>`;
+  return `<span>🖼 <b>${nome}</b>${/^\d/.test(nome) ? ' imagem:texto' : ''}</span>`;
+}
+
+/* Musicas: quanto das perguntas e de musica, na proporcao musicas:outras. */
+function dicaDaMusica(id) {
+  const naRoleta = estado.escolhas.modo === 'bagunca'
+    ? ' Vale para as perguntas do Modo Tempo; os modos de musica do sorteio nao mudam.' : '';
+  if (id === 'livre') return `So cai musica com a categoria Ouvir musicas marcada, na vez dela no sorteio.${naRoleta}`;
+  if (id === 'sem-musica') return `Nenhuma pergunta de musica para ouvir, mesmo com a categoria marcada.${naRoleta}`;
+  if (id === 'so-musica') return `So perguntas de musica: o nome dela ou quem canta.${naRoleta}`;
+  const [mus, outras] = id.split('-').map(Number);
+  return `${plural(mus, 'musica', 'musicas')} para cada ${outras === 1 ? 'outra pergunta' : `${outras} outras perguntas`}, mesmo sem a categoria Ouvir musicas marcada.${naRoleta}`;
+}
+
+function montarProporcaoMusica() {
+  const opcoes = estado.config.proporcoesMusica || [];
+  estado.escolhas.proporcaoMusica = estado.config.proporcaoMusicaPadrao || 'livre';
+  montarPilulas($('musica-opcoes'), opcoes.map((o) => o.id),
+    (id) => opcoes.find((o) => o.id === id).nome, estado.escolhas.proporcaoMusica, (id) => {
+      estado.escolhas.proporcaoMusica = id;
+      $('musica-dica').textContent = dicaDaMusica(id);
+      atualizarResumo();
+    });
+}
+
+/** "🎵 1:5 musicas:outras" no resumo, ou nada quando e o sorteio de sempre. */
+function resumoDaMusica(idModo, id) {
+  if (!temProporcaoMusica(idModo) || !id || id === 'livre') return '';
+  const nome = (estado.config.proporcoesMusica || []).find((o) => o.id === id)?.nome || id;
+  return `<span>🎵 <b>${nome}</b>${/^\d/.test(nome) ? ' musicas:outras' : ''}</span>`;
 }
 
 /* Onde vao jogar: cada um no seu aparelho, ou todos juntos olhando uma tela. */
@@ -2260,6 +2296,7 @@ function atualizarResumo() {
     <span>Meta <b>${textoMeta(estado.escolhas.metaPontos)}</b></span>
     <span><b>${estado.escolhas.segundosPorPergunta}s</b> por pergunta</span>
     ${resumoDaProporcao(estado.escolhas.proporcaoImagem)}
+    ${resumoDaMusica(estado.escolhas.modo, estado.escolhas.proporcaoMusica)}
     ${resumoDoPresencial(estado.escolhas.presencial)}
     ${modo && modo.equipes ? '<span>👥 <b>4+</b> jogadores, em equipes</span>' : ''}`;
 
@@ -2310,6 +2347,7 @@ function aplicarConfigNasEscolhas(cfg) {
   e.metaPontos = Math.round(cfg.metaPontos / escalaMeta(cfg.modo, e.resposta));
   e.segundosPorPergunta = cfg.segundosPorPergunta;
   e.proporcaoImagem = cfg.proporcaoImagem || 'livre';
+  e.proporcaoMusica = cfg.proporcaoMusica || 'livre';
   e.presencial = Boolean(cfg.presencial);
   e.limiteMusica = cfg.limiteMusica;
   e.fimPor = cfg.fimPor || 'pontos';
@@ -2338,6 +2376,8 @@ function aplicarConfigNasEscolhas(cfg) {
   marcarPilula('tempo-opcoes', e.segundosPorPergunta);
   marcarPilula('proporcao-opcoes', e.proporcaoImagem);
   $('proporcao-dica').textContent = dicaDaProporcao(e.proporcaoImagem);
+  marcarPilula('musica-opcoes', e.proporcaoMusica);
+  $('musica-dica').textContent = dicaDaMusica(e.proporcaoMusica);
   marcarPilula('presencial-opcoes', e.presencial);
   $('presencial-dica').textContent = DICAS_PRESENCIAL[e.presencial];
   marcarPilula('resposta-opcoes', e.resposta);
@@ -2397,6 +2437,7 @@ $('btn-criar').addEventListener('click', () => {
     metaPontos: estado.escolhas.metaPontos,
     segundosPorPergunta: estado.escolhas.segundosPorPergunta,
     proporcaoImagem: estado.escolhas.proporcaoImagem,
+    proporcaoMusica: estado.escolhas.proporcaoMusica,
     presencial: estado.escolhas.presencial,
     limiteMusica: estado.escolhas.limiteMusica,
     fimPor: estado.escolhas.fimPor,
@@ -2474,6 +2515,7 @@ function renderizarSala() {
     <span>Meta <b>${sala.config.metaPontos} pts</b></span>
     <span><b>${sala.config.segundosPorPergunta}s</b> por pergunta</span>
     ${resumoDaProporcao(sala.config.proporcaoImagem)}
+    ${resumoDaMusica(sala.config.modo, sala.config.proporcaoMusica)}
     ${resumoDoPresencial(sala.config.presencial)}
     <span>${plural(emJogo.length, 'categoria', 'categorias')}</span>`;
   $('resumo-sala').title = emJogo.map(nomeCategoria).join(', ');
