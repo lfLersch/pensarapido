@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Insignias por categoria.

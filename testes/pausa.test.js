@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * O lider pausa e continua o jogo.

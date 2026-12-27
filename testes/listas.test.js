@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Duas respostas da MESMA lista nao podem ser a mesma coisa para o comparador.

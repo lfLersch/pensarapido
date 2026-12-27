@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Filme de saga: "Que filme e este?" com uma cena de Harry Potter e o

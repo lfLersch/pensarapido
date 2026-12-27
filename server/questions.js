@@ -1982,6 +1982,7 @@ const QUESTOES = {
     { pergunta: 'Qual e o nome desta musica?', audio: '/audio/musica-flowers.mp3', resposta: 'Flowers', dif: 25 },
     { pergunta: 'Quem canta esta musica?', audio: '/audio/musica-flowers.mp3', resposta: 'Miley Cyrus', dif: 25 },
     { pergunta: 'De qual serie e esta musica de abertura?', audio: '/audio/musica-leave-it-all-to-me.mp3', resposta: 'iCarly', dif: 25 },
+    { pergunta: 'Qual e o nome desta musica?', audio: '/audio/musica-leave-it-all-to-me.mp3', resposta: 'Leave It All to Me', aceita: ['Leave It All'], dif: 50 },
     { pergunta: 'Quem canta esta musica?', audio: '/audio/musica-leave-it-all-to-me.mp3', resposta: 'Miranda Cosgrove', aceita: ['Drake Bell'], dif: 50 },
     { pergunta: 'Qual e o nome desta musica?', audio: '/audio/musica-steal-my-girl.mp3', resposta: 'Steal My Girl', dif: 40 },
     { pergunta: 'Qual grupo canta esta musica?', audio: '/audio/musica-steal-my-girl.mp3', resposta: 'One Direction', aceita: ['1D'], dif: 25 },

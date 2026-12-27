@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Modo Presente Grego: joga-se em equipes. Um integrante ve a pergunta e leiloa

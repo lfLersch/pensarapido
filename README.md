@@ -747,6 +747,10 @@ clique, e o chat vira só conversa.
   [`server/musicas.js`](server/musicas.js)): "Negro Drama" ao lado de "Shape of
   You" se acertaria sem ouvir nada. Ficam de fora o que também valeria como
   resposta — o parceiro do dueto, o "Perfect" da outra banda.
+- **Uma das erradas sai da própria letra** quando a pergunta é o nome da música:
+  muita música canta o próprio título, e bastava clicar no que se ouviu. As frases,
+  escolhidas à mão, ficam em [`server/trechos.js`](server/trechos.js); música sem
+  transcrição fica com as três erradas do estilo.
 - O chat **segura** a mensagem que parece com qualquer uma das quatro opções:
   quem já clicou não consegue soprar para os outros.
 - Pergunta sem opções possíveis (*"De qual anime é esta música?"*) não entra.
@@ -1655,6 +1659,7 @@ server/
   questoes-milhao.js as perguntas de Conhecimentos gerais, com as erradas
   alternativas.js as 4 opções de quem responde por alternativas
   musicas.js     duração e estilo de cada música de Ouvir músicas
+  trechos.js     a frase da letra que entra como opção errada em cada música
   coisas.js      as coisas que o Eu te conheço sorteia para rankear
   tops.js        as perguntas de top 5 do Maria vai com as outras
   senso.js       o top 3 gravado do Maria e o quadro do Senso Comum
@@ -2240,6 +2245,10 @@ partir de `/api/config`, então nada mais precisa mudar.
 ```bash
 npm test
 ```
+
+**Testes usam sempre dados provisórios.** Cada `testes/*.test.js` começa com
+`require('./provisorio')`, que manda tudo o que iria para `server/dados` a uma
+pasta temporária e desliga o banco.
 
 Cobre a régua de acerto/quase/chat (36 casos), a pontuação por atraso numa
 rodada com relógio controlado, o Modo Escalada da rodada 1 à 6 — incluindo a

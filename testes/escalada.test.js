@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /* Modo Escalada: a rodada N pede N respostas. */
 

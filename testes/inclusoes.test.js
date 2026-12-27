@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Lista generica aceita tudo o que as especificas aceitam.

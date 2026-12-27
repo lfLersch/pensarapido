@@ -11,6 +11,7 @@ const perfis = require('./perfis');
 const insignias = require('./insignias');
 const registro = require('./registro');
 const { musicaDe } = require('./musicas');
+const { trechoDe } = require('./trechos');
 const { COISAS } = require('./coisas');
 const { SECRETAS } = require('./secretas');
 const { TOPS } = require('./tops');
@@ -813,13 +814,19 @@ function tipoMusical(q) {
  * preferencia, do mesmo estilo: "Negro Drama" ao lado de "Shape of You" se
  * acertaria sem ouvir nada. Fica de fora o que tambem valeria como resposta
  * — o parceiro de dueto, o "Perfect" de outra banda.
+ *
+ * Quando pede o nome, uma das tres e uma frase da propria letra (trechos.js):
+ * ouvir o titulo ser cantado deixa de bastar.
  */
 function montarOpcoes(q) {
   const tipo = tipoMusical(q);
   const valem = new Set([q.resposta, ...(q.aceita || [])].map(normalizar));
   const estilo = (musicaDe(q.audio) || {}).estilo;
 
-  const vistas = new Set(valem);
+  const trecho = tipo === 'nome' ? trechoDe(q.audio) : null;
+  const daLetra = trecho && !valem.has(normalizar(trecho)) ? [trecho] : [];
+
+  const vistas = new Set([...valem, ...daLetra.map(normalizar)]);
   const mesmoEstilo = [];
   const outras = [];
   for (const outra of embaralhar(QUESTOES.ouvir || [])) {
@@ -830,7 +837,7 @@ function montarOpcoes(q) {
     ((musicaDe(outra.audio) || {}).estilo === estilo ? mesmoEstilo : outras).push(outra.resposta);
   }
 
-  const erradas = mesmoEstilo.concat(outras).slice(0, OPCOES_QUAL_MUSICA - 1);
+  const erradas = daLetra.concat(mesmoEstilo, outras).slice(0, OPCOES_QUAL_MUSICA - 1);
   const opcoes = embaralhar([q.resposta, ...erradas]);
   return { opcoes, certa: opcoes.indexOf(q.resposta) };
 }

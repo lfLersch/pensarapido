@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Faixa de dificuldade do Modo Tempo: o lider escolhe de que pedaco de cada

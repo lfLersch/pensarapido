@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 const { avaliar, normalizar, distancia, mascaraDeAcerto } = require('../server/comparar.js');
 

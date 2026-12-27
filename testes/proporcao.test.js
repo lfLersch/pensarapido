@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Imagem ou texto: a sala escolhe quanto das perguntas e de imagem. "So

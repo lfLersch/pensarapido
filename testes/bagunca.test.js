@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * A Bagunca: todos os modos numa partida so.

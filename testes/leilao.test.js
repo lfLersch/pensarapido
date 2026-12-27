@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Modo Leilao Geral: cada um por si.

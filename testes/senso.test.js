@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Senso Comum: o quadro sai do top 3 que a mesa deu no Maria vai com as

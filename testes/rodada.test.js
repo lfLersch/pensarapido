@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /* Teste headless: uma rodada completa da Sala, com relógio controlado. */
 

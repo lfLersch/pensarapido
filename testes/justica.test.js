@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * As duas regras de justica das perguntas.

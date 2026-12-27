@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Os contadores sobrevivem a um reinicio quando ha banco.

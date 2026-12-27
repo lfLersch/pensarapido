@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Perfil do jogador e conquistas.

@@ -17,6 +17,15 @@
 
 const NOTAS = [
   {
+    versao: '1.48',
+    data: '2026-12-23',
+    titulo: 'Qual e a musica: cuidado com o que voce ouve',
+    itens: [
+      'Quando a pergunta e o nome da musica, uma das opcoes erradas agora e uma frase da propria letra: em Evidencias aparece "Chega de Mentiras".',
+      'Vale para as 628 musicas ja transcritas, no Qual e a musica e no Modo Tempo por alternativas.'
+    ]
+  },
+  {
     versao: '1.47',
     data: '2026-12-23',
     titulo: 'Mais 16 musicas para ouvir',
