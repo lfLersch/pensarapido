@@ -12,6 +12,7 @@ const {
   categoriasEmJogo, perguntasEscolhidas, LIMITE_MUSICA_PADRAO, TOTAL_MUSICAS_PADRAO,
   MODOS_SORTEAVEIS, PERGUNTAS_ATE_SORTEIO, PERGUNTAS_ATE_SORTEIO_PADRAO, MIN_JOGADORES_EQUIPES,
   SEGUNDOS_SORTEIO, SEGUNDOS_SORTEIO_PADRAO, PROPORCOES_IMAGEM, PROPORCAO_IMAGEM_PADRAO,
+  PROPORCOES_MUSICA, PROPORCAO_MUSICA_PADRAO,
   configDaBagunca, FAIXA_PADRAO, FAIXA_MIN_LARGURA, NIVEIS_FAIXA, TITULOS_FAIXA,
   faixaDe, naFaixa, tituloDaFaixa, QUAL_ESCALA_META
 } = require('./sala');
@@ -93,6 +94,9 @@ app.get('/api/config', (_req, res) => {
     // Quanto das perguntas e de imagem e quanto e de texto.
     proporcoesImagem: PROPORCOES_IMAGEM.map(({ id, nome }) => ({ id, nome })),
     proporcaoImagemPadrao: PROPORCAO_IMAGEM_PADRAO,
+    // E quanto e de musica.
+    proporcoesMusica: PROPORCOES_MUSICA.map(({ id, nome }) => ({ id, nome })),
+    proporcaoMusicaPadrao: PROPORCAO_MUSICA_PADRAO,
     limitesMusica: LIMITES_MUSICA,
     limiteMusicaPadrao: LIMITE_MUSICA_PADRAO,
     totaisMusicas: TOTAIS_MUSICAS,
@@ -676,6 +680,13 @@ function validarConfig(bruta) {
   const proporcaoImagem = PROPORCOES_IMAGEM.some((p) => p.id === bruta.proporcaoImagem)
     ? bruta.proporcaoImagem : PROPORCAO_IMAGEM_PADRAO;
 
+  // Quanto de musica: so no Modo Tempo e na Bagunca (nas rodadas de Modo Tempo).
+  const proporcaoMusica = aceitaForma && PROPORCOES_MUSICA.some((p) => p.id === bruta.proporcaoMusica)
+    ? bruta.proporcaoMusica : PROPORCAO_MUSICA_PADRAO;
+  if (proporcaoMusica === 'sem-musica' && comPerguntas.every((id) => id === 'ouvir')) {
+    return { erro: 'So Ouvir musicas esta marcada: marque outra categoria ou tire o "Sem musica".' };
+  }
+
   // Jogo presencial: o lider vira a tela da sala e os outros jogam pelo celular.
   const presencial = bruta.presencial === true;
 
@@ -696,7 +707,7 @@ function validarConfig(bruta) {
     config: {
       categorias, subs, fora, modo: modo.id,
       metaPontos: (Number.isInteger(metaPontos) ? metaPontos : 120) * escala,
-      segundosPorPergunta, limiteMusica, fimPor, totalMusicas, proporcaoImagem, presencial, resposta, segundosAlternativas,
+      segundosPorPergunta, limiteMusica, fimPor, totalMusicas, proporcaoImagem, proporcaoMusica, presencial, resposta, segundosAlternativas,
       ...(faixa ? { faixa } : {}),
       ...bagunca
     }

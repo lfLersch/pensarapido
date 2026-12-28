@@ -290,6 +290,24 @@ const PROPORCAO_IMAGEM_PADRAO = 'livre';
 const proporcaoDe = (id) => PROPORCOES_IMAGEM.find((p) => p.id === id) || PROPORCOES_IMAGEM[0];
 const temImagem = (q) => Boolean(q && q.imagem);
 
+/* Modo Tempo (e as rodadas dele na Bagunca): quanto das perguntas e de musica.
+   [musicas, outras] por ciclo: 1:5 e uma musica para cada cinco das outras.
+   'livre' e o sorteio de sempre: so cai musica com Ouvir musicas marcada, na
+   vez dela. Com proporcao a musica cai mesmo sem a categoria marcada. A
+   proporcao de imagem vale para o que nao e musica. */
+const PROPORCOES_MUSICA = [
+  { id: 'livre', nome: 'Normal', partes: null },
+  { id: 'so-musica', nome: 'So musicas', partes: [1, 0] },
+  { id: '2-1', nome: '2:1', partes: [2, 1] },
+  { id: '1-1', nome: '1:1', partes: [1, 1] },
+  { id: '1-2', nome: '1:2', partes: [1, 2] },
+  { id: '1-5', nome: '1:5', partes: [1, 5] },
+  { id: '1-10', nome: '1:10', partes: [1, 10] },
+  { id: 'sem-musica', nome: 'Sem musica', partes: [0, 1] }
+];
+const PROPORCAO_MUSICA_PADRAO = 'livre';
+const partesDeMusica = (id) => (PROPORCOES_MUSICA.find((p) => p.id === id) || PROPORCOES_MUSICA[0]).partes;
+
 /* Modo Tempo: de que faixa de dificuldade saem as perguntas. A escala e a da
    dificuldade crescente — 0 a 100 DENTRO da categoria, 0 a mais facil de la e
    100 a mais dificil. Na escala da propria pergunta (o `dif`) quase nada passa
@@ -993,6 +1011,7 @@ class Sala {
     this.filas = new Map();     // categoria -> perguntas embaralhadas ainda não usadas
     this.ultimasCategorias = []; // de onde vieram as últimas perguntas, para variar
     this.tiposSaidos = { imagens: 0, textos: 0 }; // para a proporcao imagem/texto
+    this.musicasSaidas = { musicas: 0, outras: 0 }; // para a proporcao de musica
     // Respostas e listas que já caíram nesta partida. Duas cenas diferentes de
     // Star Wars são duas perguntas no banco, mas para quem joga são a mesma:
     // na segunda todo mundo digita na hora. "Star Wars" é resposta de 5
@@ -1001,6 +1020,7 @@ class Sala {
     this.listasUsadas = new Set();
     // Bagunca: a rodada musical tira daqui, longe das filas das categorias.
     this.filasMusica = new Map();
+    this.filaProporcao = new Map(); // as musicas que a proporcao da sala pede
     // A mesma musica tem duas perguntas (o nome e quem canta), com respostas
     // diferentes: sem isto ela tocava duas vezes na partida.
     this.audiosUsados = new Set();
@@ -1508,10 +1528,12 @@ class Sala {
     this.filas = new Map();
     this.ultimasCategorias = [];
     this.tiposSaidos = { imagens: 0, textos: 0 };
+    this.musicasSaidas = { musicas: 0, outras: 0 };
     this.respostasUsadas.clear();
     this.listasUsadas.clear();
     this.audiosUsados.clear();
     this.filasMusica = new Map();
+    this.filaProporcao = new Map(); // as musicas que a proporcao da sala pede
     this.eu = null;
     this.jaRankearam.clear();
     this.ultimaBaseEu = null;
@@ -2028,7 +2050,10 @@ class Sala {
    */
   montarFila() {
     this.filas = new Map();
+    // Com proporcao de musica escolhida, quem poe musica na partida e ela.
+    const soPelaProporcao = Boolean(partesDeMusica(this.config.proporcaoMusica));
     for (const idCategoria of categoriasEmJogo(this.config)) {
+      if (soPelaProporcao && idCategoria === 'ouvir') continue;
       const fila = this.novaFila(idCategoria);
       if (fila.length) this.filas.set(idCategoria, fila);
     }
@@ -2042,7 +2067,10 @@ class Sala {
     if (this.ehBagunca() && this.ehMusical() && idCategoria === 'ouvir') {
       return (QUESTOES.ouvir || []).map((p) => ({ ...p, categoria: 'ouvir' })).filter(tipoMusical);
     }
-    const escolhidas = perguntasEscolhidas(this.config, idCategoria);
+    // A proporcao de musica traz a categoria mesmo desmarcada.
+    const escolhidas = idCategoria === 'ouvir' && partesDeMusica(this.config.proporcaoMusica)
+      ? perguntasEscolhidas({ categorias: ['ouvir'] }, 'ouvir')
+      : perguntasEscolhidas(this.config, idCategoria);
     // "Qual destes...", "Nova Caledonia faz parte da:" so fazem sentido com as
     // opcoes na tela: ficam para a sala que responde por alternativas.
     const cabem = this.config.resposta === 'alternativas' ? escolhidas : escolhidas.filter((q) => !q.soAlternativas);
@@ -2062,6 +2090,12 @@ class Sala {
    */
   sacarDaFila() {
     if (!this.filas || this.filas.size === 0) this.montarFila();
+    // Sem fila nenhuma so sobrou musica marcada: ai toda pergunta e dela.
+    if (this.vezDaMusica() || this.filas.size === 0) {
+      this.musicasSaidas.musicas += 1;
+      return this.sacarDaCategoria('ouvir', this.filaProporcao);
+    }
+    this.musicasSaidas.outras += 1;
     // Imagem ou texto: a proporcao da sala diz qual tipo esta devendo. So
     // entram no sorteio as categorias que tem desse tipo; se nenhuma tem
     // (so Matematica marcada e "so imagens"), vale qualquer uma.
@@ -2086,6 +2120,17 @@ class Sala {
     if (temImagem(pergunta)) this.tiposSaidos.imagens += 1;
     else this.tiposSaidos.textos += 1;
     return pergunta;
+  }
+
+  /** A proxima pergunta e de musica, pela proporcao da sala? Espalhado, como em tipoDaVez. */
+  vezDaMusica() {
+    const partes = partesDeMusica(this.config.proporcaoMusica);
+    if (!partes) return false;
+    const [mus, resto] = partes;
+    if (!resto) return true;
+    if (!mus) return false;
+    const { musicas, outras } = this.musicasSaidas;
+    return (musicas + 1) / mus <= (outras + 1) / resto;
   }
 
   /**
@@ -7143,6 +7188,7 @@ module.exports = {
   LIMITE_MUSICA_PADRAO, TOTAL_MUSICAS_PADRAO,
   MODOS_SORTEAVEIS, PERGUNTAS_ATE_SORTEIO, PERGUNTAS_ATE_SORTEIO_PADRAO, MIN_JOGADORES_EQUIPES,
   SEGUNDOS_SORTEIO, SEGUNDOS_SORTEIO_PADRAO, PROPORCOES_IMAGEM, PROPORCAO_IMAGEM_PADRAO,
+  PROPORCOES_MUSICA, PROPORCAO_MUSICA_PADRAO,
   FAIXA_PADRAO, FAIXA_MIN_LARGURA, NIVEIS_FAIXA, TITULOS_FAIXA,
   gerarCodigo, calcularPontos, pontosDaSaga, BONUS_FILME_DA_SAGA, pontosQualMusica, QUAL_ESCALA_META, indicePerguntas, categoriasEmJogo, perguntasEscolhidas,
   sortearInicio, montarOpcoes, tipoMusical, idDaPergunta, configDaBagunca,
