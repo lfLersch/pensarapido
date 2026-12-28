@@ -17,6 +17,16 @@
 
 const NOTAS = [
   {
+    versao: '1.57',
+    data: '2026-12-28',
+    titulo: 'Carros, plantas, musculos e formulas com imagem',
+    itens: [
+      'Categoria nova: Carros, com 39 modelos para reconhecer pela foto.',
+      'Ciencia ganhou fotos de plantas e musculos, Matematica ganhou formulas para dar o nome, e Geografia ganhou mais paises destacados no mapa.',
+      'Frases ganhou bordoes de programas de TV e a parte Famosos e historia, com o ano de cada frase.'
+    ]
+  },
+  {
     versao: '1.56',
     data: '2026-12-28',
     titulo: '89 musicas novas para ouvir',

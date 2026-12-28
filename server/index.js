@@ -55,10 +55,11 @@ const MS_ANTES_DA_PARTIDA = 3000;
 // Campeonato que acabou (ou que ninguem comecou) sai da lista depois disto.
 const MS_CAMPEONATO_ACABADO = 3 * 60 * 60 * 1000;
 const MS_CAMPEONATO_PARADO = 24 * 60 * 60 * 1000;
-// Quantas abas uma rede mantem conectadas. Uma casa cheia nao passa disso;
-// um script abrindo conexoes para lotar as salas dos outros (12 vagas cada)
+// Quantas abas uma rede mantem conectadas. Um campeonato presencial (64 pessoas
+// no mesmo wi-fi, mais as telas) nao passa disso;
+// um script abrindo conexoes para lotar as salas dos outros (20 vagas cada)
 // e encher o chat de robos passava.
-const MAX_CONEXOES_POR_ORIGEM = 20;
+const MAX_CONEXOES_POR_ORIGEM = 100;
 
 const app = express();
 const servidor = http.createServer(app);

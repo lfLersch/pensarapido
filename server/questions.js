@@ -148,6 +148,8 @@ const CATEGORIAS = [
       { id: 'comida', nome: 'Comida e bebida', icone: '🍔' },
       { id: 'outras', nome: 'Outras', icone: '🏪' }
     ] },
+  // Sem foto a categoria some (ver CARROS, mais abaixo).
+  { id: 'carros', nome: 'Carros', icone: '🚗', cor: '#0891b2' },
   { id: 'animais', nome: 'Animais', icone: '🐾', cor: '#84cc16' },
   { id: 'comidas', nome: 'Comidas', icone: '🍔', cor: '#fb7185',
     subs: [
@@ -483,10 +485,285 @@ const LETRAS_MUSICA = [
   //     resposta: 'Nome do artista', aceita: ['apelido'], dif: 40 }
 ];
 
+/* ------------------------------------------------------------------ *
+ * Carros: [modelo, outras formas aceitas, dificuldade].
+ *
+ * Cada carro vira uma pergunta com uma foto dele (de lado, de frente ou na
+ * diagonal). A foto vem de FOTOS_CARROS, um arquivo do Wikimedia Commons, ou
+ * de public/img/carro-<modelo>.jpg (ou .png, .webp...), o nome que o
+ * npm run baixar-imagens da para carros-para-baixar.txt.
+ *
+ * Carro sem foto fica de fora, e a categoria so aparece com 15 modelos
+ * fotografados (ver o fim do arquivo).
+ * ------------------------------------------------------------------ */
+const CARROS = [
+  ['Volkswagen Fusca', ['Fusca', 'Beetle', 'VW Fusca'], 10],
+  ['Volkswagen Kombi', ['Kombi', 'VW Kombi'], 10],
+  ['Volkswagen Gol', ['Gol', 'VW Gol'], 15],
+  ['Fiat Uno', ['Uno'], 15],
+  ['Ford Mustang', ['Mustang'], 15],
+  ['Chevrolet Camaro', ['Camaro'], 20],
+  ['Hyundai HB20', ['HB20'], 25],
+  ['Chevrolet Onix', ['Onix'], 25],
+  ['Toyota Corolla', ['Corolla'], 25],
+  ['Honda Civic', ['Civic'], 25],
+  ['Porsche 911', ['911'], 25],
+  ['Mini Cooper', ['Mini', 'Cooper'], 25],
+  ['Fiat 500', ['Cinquecento'], 30],
+  ['Fiat Strada', ['Strada'], 30],
+  ['Fiat Palio', ['Palio'], 30],
+  ['Chevrolet Celta', ['Celta'], 30],
+  ['Toyota Hilux', ['Hilux'], 30],
+  ['Volkswagen Brasilia', ['Brasilia', 'VW Brasilia'], 35],
+  ['Volkswagen Polo', ['Polo', 'VW Polo'], 35],
+  ['Volkswagen Golf', ['Golf', 'VW Golf'], 35],
+  ['Volkswagen Saveiro', ['Saveiro', 'VW Saveiro'], 35],
+  ['Chevrolet Opala', ['Opala'], 35],
+  ['Chevrolet Corsa', ['Corsa'], 35],
+  ['Fiat Toro', ['Toro'], 35],
+  ['Ford Ka', ['Ka'], 35],
+  ['Jeep Renegade', ['Renegade'], 35],
+  ['Jeep Wrangler', ['Wrangler'], 35],
+  ['Lamborghini Aventador', ['Aventador'], 35],
+  ['Fiat Mobi', ['Mobi'], 40],
+  ['Volkswagen T-Cross', ['T-Cross', 'TCross'], 40],
+  ['Jeep Compass', ['Compass'], 40],
+  ['Honda HR-V', ['HR-V', 'HRV'], 40],
+  ['Renault Kwid', ['Kwid'], 40],
+  ['Ford EcoSport', ['EcoSport', 'Eco Sport'], 40],
+  ['Nissan Kicks', ['Kicks'], 40],
+  ['Tesla Model 3', ['Model 3'], 40],
+  ['Land Rover Defender', ['Defender'], 40],
+  ['Chevrolet S10', ['S10'], 40],
+  ['Renault Sandero', ['Sandero'], 45],
+  ['Chevrolet Chevette', ['Chevette'], 45]
+];
+
+/** "Volkswagen T-Cross" -> "volkswagen-t-cross", como o baixar-imagens nomeia. */
+const arquivoDoCarro = (modelo) => modelo
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase().replace(/['’]/g, '')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+// Modelo -> arquivo do Wikimedia Commons escolhido para a pergunta (de lado,
+// de frente ou na diagonal). Modelo fora daqui so entra com foto em public/img.
+const FOTOS_CARROS = {
+  'Volkswagen Fusca': 'Volkswagen Käfer front.jpg',
+  'Volkswagen Kombi': 'VW Kombi Last Edition- Front Edit.jpg',
+  'Volkswagen Gol': 'Volkswagen Gol G8 in Montevideo.jpg',
+  'Fiat Uno': 'Fiat Uno Sting 3door.JPG',
+  'Ford Mustang': '1966 Ford Mustang coupe white 002.jpg',
+  'Chevrolet Camaro': 'Chevrolet Camaro Hirschaid 2022-20220709-RM-111908.jpg',
+  'Hyundai HB20': '2025 Hyundai HB20 1.6 Comfort Plus.jpg',
+  'Chevrolet Onix': 'Chevrolet Onix (second generation, front view).jpg',
+  'Honda Civic': 'Honda Civic, GIMS 2019, Le Grand-Saconnex (GIMS0704).jpg',
+  'Porsche 911': 'Porsche 911 GT3 Touring, IAA 2017, Frankfurt (1Y7A2766).jpg',
+  'Mini Cooper': 'Mini Cooper (1. Generation).JPG',
+  'Fiat 500': 'Fiat 500 Abarth Washington DC Metro Area, USA.jpg',
+  'Fiat Strada': 'Fiat Strada Adventure visto de frente na Madeira em 2025 (54272745507).jpg',
+  'Fiat Palio': '2007 Fiat Palio 1.8R 5-door (front).jpg',
+  'Chevrolet Celta': 'Chevrolet Celta 2013 in Uruguay.jpg',
+  'Toyota Hilux': 'Toyota Hilux 7th generation.jpg',
+  'Volkswagen Brasilia': 'Volkswagen Brasilia 1600 1982 (14168914833).jpg',
+  'Volkswagen Polo': '2006 SAIC-Volkswagen Polo Jinqu (front).jpg',
+  'Volkswagen Golf': 'Volkswagen Golf Alltrack (2020) 1X7A0289.jpg',
+  'Volkswagen Saveiro': 'Volkswagen Saveiro NF 2010 - front.jpg',
+  'Chevrolet Opala': 'Chevrolet Opala SS - 1978.jpg',
+  'Chevrolet Corsa': 'Chevrolet Corsa 1.4 City 2009 (33816165494).jpg',
+  'Fiat Toro': 'Fiat Toro 2022 1.8 Freedom in Punta del Este (front).jpg',
+  'Ford Ka': '2005 Ford KA 1.3 (Front).jpg',
+  'Jeep Renegade': 'Jeep Renegade 1.6 MultiJet 2WD Longitude – Frontansicht, 9. November 2014, Düsseldorf.jpg',
+  'Jeep Wrangler': 'Jeep Wrangler Rubicon 392 IMG 7694.jpg',
+  'Lamborghini Aventador': 'Lamborghini Aventador, Motortreff Bella Italia 2024, Munich (P1190389-RR).jpg',
+  'Fiat Mobi': 'Fiat Mobi 002.jpg',
+  'Volkswagen T-Cross': 'Volkswagen T-Cross (front view, Colombia).png',
+  'Jeep Compass': 'Jeep Compass (MP) PHEV Facelift 1X7A0140.jpg',
+  'Honda HR-V': '2025 Honda HR-V Hybrid DSC 7908.jpg',
+  'Renault Kwid': 'Renault Kwid Outsider 2020.jpg',
+  'Ford EcoSport': '2021 Ford EcoSport ST-Line EcoBoost - 998cc 1.0 (125PS) Petrol - Desert Island Blue - 02-2024, Front.jpg',
+  'Nissan Kicks': 'NISSAN KICKS China (8).jpg',
+  'Tesla Model 3': 'Tesla Model 3 (2023) IMG 9488 (cropped).jpg',
+  'Land Rover Defender': 'Land Rover Defender 110 Station Wagon 2016 - left side.jpg',
+  'Chevrolet S10': '2022 Chevrolet S10 Max Crew Cab 2.4 4x2 (Mexico) front view.png',
+  'Renault Sandero': 'Moscow, Renault Sandero silver, Sept 2025 02.jpg',
+  'Chevrolet Chevette': '1981 Chevrolet Chevette Hatchback Sedan, front right, 06-07-2024.jpg'
+};
+
+/** Miniatura de 500px de um arquivo do Commons, no formato das outras perguntas. */
+function miniaturaCommons(arquivo) {
+  const nome = arquivo.replace(/ /g, '_');
+  const md5 = require('crypto').createHash('md5').update(nome).digest('hex');
+  const caminho = encodeURIComponent(nome).replace(/%2C/g, ',').replace(/%28/g, '(').replace(/%29/g, ')');
+  return `https://upload.wikimedia.org/wikipedia/commons/thumb/${md5[0]}/${md5.slice(0, 2)}/${caminho}/500px-${caminho}`;
+}
+
+/** A foto do carro: a do Commons, se houver, ou a de public/img em qualquer extensao, ou null. */
+function fotoDoCarro(modelo) {
+  if (FOTOS_CARROS[modelo]) return miniaturaCommons(FOTOS_CARROS[modelo]);
+  const base = `carro-${arquivoDoCarro(modelo)}`;
+  const pasta = require('path').join(__dirname, '..', 'public', 'img');
+  const ext = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif']
+    .find((e) => require('fs').existsSync(require('path').join(pasta, base + e)));
+  return ext ? `/img/${base}${ext}` : null;
+}
+
+const perguntasCarros = CARROS.map(([modelo, aceita, dif]) => ({
+  pergunta: 'Que carro e este?',
+  imagem: fotoDoCarro(modelo),
+  resposta: modelo,
+  aceita,
+  dif
+})).filter((q) => q.imagem);
+
+/*
+ * Plantas e musculos: uma foto escolhida do Wikimedia Commons para cada um.
+ * So entra quem tem foto em FOTOS_PLANTAS / FOTOS_MUSCULOS.
+ */
+const PLANTAS = [
+  ['Girassol', [], 10],
+  ['Rosa', [], 10],
+  ['Orquidea', ['Orquidea phalaenopsis'], 25],
+  ['Tulipa', [], 20],
+  ['Margarida', [], 25],
+  ['Lirio', ['Lirio branco', 'Lirios'], 35],
+  ['Ipe-amarelo', ['Ipe', 'Ipe amarelo'], 30],
+  ['Vitoria-regia', ['Vitoria regia'], 30],
+  ['Hibisco', [], 30],
+  ['Lavanda', ['Alfazema'], 30],
+  ['Copo-de-leite', ['Copo de leite'], 40],
+  ['Flor de lotus', ['Lotus'], 35],
+  ['Dente-de-leao', ['Dente de leao'], 30],
+  ['Violeta', ['Violeta africana'], 45],
+  ['Azaleia', [], 45],
+  ['Primavera', ['Buganvilia', 'Bougainvillea', 'Tres-marias'], 45],
+  ['Espada-de-sao-jorge', ['Espada de Sao Jorge'], 35],
+  ['Costela-de-adao', ['Costela de adao', 'Monstera'], 35],
+  ['Babosa', ['Aloe vera', 'Aloe'], 30],
+  ['Samambaia', [], 30],
+  ['Bromelia', [], 45],
+  ['Araucaria', ['Pinheiro-do-parana', 'Pinheiro do parana'], 40],
+  ['Anturio', [], 40],
+  ['Crisantemo', [], 45],
+  ['Jasmim', [], 50],
+  ['Begonia', [], 50],
+  ['Hortensia', [], 40],
+  ['Coqueiro', ['Pe de coco'], 20],
+  ['Papoula', ['Papoila'], 45],
+  ['Narciso', [], 50]
+];
+
+const FOTOS_PLANTAS = {
+  'Girassol': 'Sunflower head 2026 G1.jpg',
+  'Rosa': 'Red rose with black background.jpg',
+  'Orquidea': 'Phalaenopsis Cultivar Mini 01.jpg',
+  'Tulipa': 'Tulipa subpraestans.jpg',
+  'Margarida': 'Leucanthemum vulgare, the ox-eye daisy from Kanthalloor, Idukki district, Kerala 06.jpg',
+  'Lirio': 'Lilium candidum (P1080411).jpg',
+  'Ipe-amarelo': 'Ipe-amarelo curitiba.jpg',
+  'Vitoria-regia': 'Victoria amazonica 001.jpg',
+  'Hibisco': 'Chinese Hibiscus.JPG',
+  'Lavanda': 'LAVANDULA ANGUSTIFOLIA - BÒFIA - IB-409 (Espígol).JPG',
+  'Copo-de-leite': '2004-02-14 Zantedeschia aethiopica.jpg',
+  'Flor de lotus': 'Lotus Nelumbo nucifera Flower 3264px.jpg',
+  'Dente-de-leao': 'A Taraxacum Ruderalia dandelion clock.jpg',
+  'Violeta': 'Streptocarpus parviflorus 1.jpg',
+  'Azaleia': 'RhododendronSimsiiFlowers2.jpg',
+  'Primavera': 'Bougainvillea glabra.JPG',
+  'Espada-de-sao-jorge': 'Sansevieria trifasciata Laurentii pm 4.jpg',
+  'Costela-de-adao': 'Monstera deliciosa A.jpg',
+  'Babosa': 'Aloe Vera plant in Harmattan.jpg',
+  'Samambaia': 'Nephrolepis exaltata indoor0705f.jpg',
+  'Bromelia': '9870Pothos and Bromeliaceae in the Philippines 12.jpg',
+  'Araucaria': 'Araucária brasileira Araucaria angustifolia.jpg',
+  'Anturio': 'AnthuriumAndraenum.jpg',
+  'Crisantemo': 'Chrysanthemum makinoi 1.JPG',
+  'Jasmim': 'Jasminum fruticans FlowersCloseup 2009May10 SierraMadrona.jpg',
+  'Begonia': 'Begonia-3.jpg',
+  'Hortensia': 'Daniel Fuchs.CC-BY-SA.Hydrangea macrophylla.JPG',
+  'Coqueiro': 'Coconut trees along salty inland water.jpg',
+  'Papoula': '20050613-019-poppy.jpg',
+  'Narciso': '03270001 Welsh Daffodils.jpg'
+};
+
+const MUSCULOS = [
+  ['Biceps', ['Biceps braquial'], 15],
+  ['Deltoide', ['Deltoides'], 30],
+  ['Peitoral maior', ['Peitoral', 'Peito'], 20],
+  ['Reto abdominal', ['Abdominal', 'Abdomen', 'Tanquinho'], 20],
+  ['Gluteo maximo', ['Gluteo', 'Gluteos'], 25],
+  ['Gastrocnemio', ['Panturrilha', 'Batata da perna'], 35],
+  ['Trapezio', [], 35],
+  ['Latissimo do dorso', ['Grande dorsal', 'Dorsal'], 40],
+  ['Obliquo externo', ['Obliquo'], 50],
+  ['Tibial anterior', ['Tibial'], 55],
+  ['Esternocleidomastoideo', [], 60],
+  ['Sartorio', [], 60],
+  ['Serratil anterior', ['Serratil'], 60],
+  ['Romboide maior', ['Romboide', 'Romboides'], 60],
+  ['Quadriceps', ['Quadriceps femoral'], 30],
+  ['Masseter', [], 55],
+  ['Biceps femoral', ['Isquiotibiais', 'Posterior da coxa'], 50]
+];
+
+/*
+ * Arquivo do Commons de cada musculo. Os que tinham o nome do musculo escrito
+ * na figura foram editados (rotulo apagado) e ficam em public/img: ai o valor e
+ * [imagem local, arquivo original no Commons], e o original vai para os
+ * creditos pelo campo `credito` da pergunta.
+ */
+const FOTOS_MUSCULOS = {
+  'Biceps': 'Biceps brachii muscle01.png',
+  'Deltoide': 'Deltoid muscle top8.png',
+  'Gluteo maximo': 'Gluteus maximus.png',
+  'Tibial anterior': 'Tibialis anterior muscle - anteriror view.png',
+  'Peitoral maior': ['/img/musculo-peitoral-maior.jpg', 'Pectoralis major.png'],
+  'Reto abdominal': ['/img/musculo-reto-abdominal.jpg', 'Rectus abdominis.png'],
+  'Gastrocnemio': ['/img/musculo-gastrocnemio.jpg', 'Gastrocnemius.png'],
+  'Trapezio': ['/img/musculo-trapezio.jpg', 'Trapezius.png'],
+  'Latissimo do dorso': ['/img/musculo-latissimo-do-dorso.jpg', 'Latissimus dorsi.png'],
+  'Obliquo externo': ['/img/musculo-obliquo-externo.jpg', 'Grays Anatomy Muscle oblique externe.png'],
+  'Esternocleidomastoideo': ['/img/musculo-esternocleidomastoideo.jpg', 'Sternocleidomastoideus.png'],
+  'Sartorio': ['/img/musculo-sartorio.jpg', 'Sartorius.png'],
+  'Serratil anterior': ['/img/musculo-serratil-anterior.jpg', 'Serratus anterior.png'],
+  'Romboide maior': ['/img/musculo-romboide-maior.jpg', 'Rhomboideus major.png'],
+  'Quadriceps': ['/img/musculo-quadriceps.jpg', 'Quadriceps.png'],
+  'Masseter': 'Masseter muscle - lateral view.png',
+  'Biceps femoral': ['/img/musculo-biceps-femoral.jpg', 'Biceps femoris muscle long head.PNG']
+};
+
+/*
+ * Formulas: imagens desenhadas com o KaTeX, em public/img/formula-<slug>.png.
+ */
+const FORMULAS = [
+  ['pitagoras', 'Teorema de Pitagoras', ['Pitagoras'], 15],
+  ['bhaskara', 'Formula de Bhaskara', ['Bhaskara', 'Formula quadratica'], 20],
+  ['delta', 'Delta', ['Discriminante'], 35],
+  ['area-circulo', 'Area do circulo', ['Area da circunferencia'], 25],
+  ['comprimento-circunferencia', 'Comprimento da circunferencia', ['Perimetro do circulo', 'Perimetro da circunferencia'], 35],
+  ['euler', 'Identidade de Euler', ['Euler'], 50],
+  ['trigonometria', 'Relacao fundamental da trigonometria', ['Relacao fundamental'], 40],
+  ['lei-cossenos', 'Lei dos cossenos', [], 45],
+  ['lei-senos', 'Lei dos senos', [], 45],
+  ['funcao-afim', 'Funcao afim', ['Funcao do primeiro grau', 'Equacao da reta', 'Funcao linear'], 30],
+  ['termo-pa', 'Termo geral da PA', ['PA', 'Progressao aritmetica'], 40],
+  ['termo-pg', 'Termo geral da PG', ['PG', 'Progressao geometrica'], 45],
+  ['soma-pa', 'Soma da PA', ['Soma dos termos da PA'], 50],
+  ['volume-esfera', 'Volume da esfera', [], 40],
+  ['area-triangulo', 'Area do triangulo', [], 20],
+  ['juros-compostos', 'Juros compostos', ['Montante'], 30],
+  ['juros-simples', 'Juros simples', [], 30],
+  ['euler-poliedros', 'Relacao de Euler', ['Relacao de Euler dos poliedros', 'Euler'], 45],
+  ['quadrado-soma', 'Quadrado da soma', ['Produto notavel', 'Quadrado da soma de dois termos'], 35],
+  ['diferenca-quadrados', 'Diferenca de quadrados', ['Produto da soma pela diferenca', 'Produto notavel'], 40],
+  ['distancia-pontos', 'Distancia entre dois pontos', ['Distancia entre pontos'], 50],
+  ['heron', 'Formula de Heron', ['Heron'], 60]
+];
+
 /* ------------------------------------------------------------------ */
 
 const QUESTOES = {
   bandeiras: perguntasBandeiras,
+  carros: perguntasCarros,
 
   futebol: [
     { pergunta: 'Quem e este reporter da CazeTV?', imagem: '/img/pessoa-diogo-defante.jpg', resposta: 'Diogo Defante', aceita: ['Defante'], dif: 40, fonte: 'https://commons.wikimedia.org/wiki/File:Diogo_Defante_CCXP_2024_(cropped).jpg' },
@@ -964,6 +1241,26 @@ const QUESTOES = {
     { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Saudi_Arabia_(orthographic_projection).svg/500px-Saudi_Arabia_(orthographic_projection).svg.png', resposta: 'Arabia Saudita', dif: 55 },
     { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Israel_(orthographic_projection).svg/500px-Israel_(orthographic_projection).svg.png', resposta: 'Israel', dif: 55 },
     { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Nepal_(orthographic_projection).svg/500px-Nepal_(orthographic_projection).svg.png', resposta: 'Nepal', dif: 60 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Argentina_(orthographic_projection).svg/500px-Argentina_(orthographic_projection).svg.png', resposta: 'Argentina', dif: 20 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/China_(orthographic_projection).svg/500px-China_(orthographic_projection).svg.png', resposta: 'China', dif: 20 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Russia_(orthographic_projection).svg/500px-Russia_(orthographic_projection).svg.png', resposta: 'Russia', dif: 25 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/EU-Greece_(orthographic_projection).svg/500px-EU-Greece_(orthographic_projection).svg.png', resposta: 'Grecia', dif: 45 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/EU-Ireland_(orthographic_projection).svg/500px-EU-Ireland_(orthographic_projection).svg.png', resposta: 'Irlanda', dif: 50 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Iran_(orthographic_projection).svg/500px-Iran_(orthographic_projection).svg.png', resposta: 'Ira', aceita: ['Iran'], dif: 55 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Iraq_(orthographic_projection).svg/500px-Iraq_(orthographic_projection).svg.png', resposta: 'Iraque', dif: 60 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Pakistan_(orthographic_projection).svg/500px-Pakistan_(orthographic_projection).svg.png', resposta: 'Paquistao', dif: 55 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Afghanistan_(orthographic_projection).svg/500px-Afghanistan_(orthographic_projection).svg.png', resposta: 'Afeganistao', dif: 60 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/North_Korea_(orthographic_projection).svg/500px-North_Korea_(orthographic_projection).svg.png', resposta: 'Coreia do Norte', dif: 50 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Croatia_(orthographic_projection).png/500px-Croatia_(orthographic_projection).png', resposta: 'Croacia', dif: 60 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Ethiopia_(orthographic_projection).svg/500px-Ethiopia_(orthographic_projection).svg.png', resposta: 'Etiopia', dif: 60 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Angola_(orthographic_projection).svg/500px-Angola_(orthographic_projection).svg.png', resposta: 'Angola', dif: 55 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Mozambique_(orthographic_projection).svg/500px-Mozambique_(orthographic_projection).svg.png', resposta: 'Mocambique', dif: 60 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Algeria_(orthographic_projection).svg/500px-Algeria_(orthographic_projection).svg.png', resposta: 'Argelia', dif: 60 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Kazakhstan_(orthographic_projection).svg/500px-Kazakhstan_(orthographic_projection).svg.png', resposta: 'Cazaquistao', dif: 60 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Malaysia_(orthographic_projection).svg/500px-Malaysia_(orthographic_projection).svg.png', resposta: 'Malasia', dif: 60 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Panama_(orthographic_projection).svg/500px-Panama_(orthographic_projection).svg.png', resposta: 'Panama', dif: 60 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Jamaica_(orthographic_projection).svg/500px-Jamaica_(orthographic_projection).svg.png', resposta: 'Jamaica', dif: 60 },
+    { pergunta: 'Que pais e este, destacado no mapa?', sub: 'mapas', imagem: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Ghana_(orthographic_projection).svg/500px-Ghana_(orthographic_projection).svg.png', resposta: 'Gana', dif: 65 },
     { pergunta: 'Qual e o maior rio da Europa?', resposta: 'Volga', dif: 60 },
     { pergunta: 'Qual rio passa por Viena, Budapeste e Belgrado?', resposta: 'Danubio', dif: 50 },
     { pergunta: 'Qual rio corta Paris?', resposta: 'Sena', dif: 35 },
@@ -7466,5 +7763,31 @@ for (const [idCategoria, perguntas] of Object.entries(QUESTOES)) {
   });
 }
 
+
+// Plantas e musculos entram em Ciencia; formulas, em Matematica.
+QUESTOES.ciencia.push(
+  ...PLANTAS.filter(([nome]) => FOTOS_PLANTAS[nome]).map(([nome, aceita, dif]) => ({
+    pergunta: 'Que planta e esta?', sub: 'botanica', imagem: miniaturaCommons(FOTOS_PLANTAS[nome]), resposta: nome, aceita, dif
+  })),
+  ...MUSCULOS.filter(([nome]) => FOTOS_MUSCULOS[nome]).map(([nome, aceita, dif]) => {
+    const foto = FOTOS_MUSCULOS[nome];
+    const [imagem, credito] = Array.isArray(foto) ? foto : [miniaturaCommons(foto)];
+    return { pergunta: 'Que musculo esta destacado?', sub: 'biologia', imagem, ...(credito && { credito }), resposta: nome, aceita, dif };
+  })
+);
+QUESTOES.matematica.push(...FORMULAS.map(([slug, nome, aceita, dif]) => ({
+  pergunta: 'Que formula e esta?', imagem: `/img/formula-${slug}.png`, resposta: nome, aceita, dif
+})));
+
+// Carros so aparece com MINIMO_DE_CARROS modelos fotografados: com poucos, a
+// partida repetiria o mesmo carro.
+{
+  const MINIMO_DE_CARROS = 15;
+  const carros = CATEGORIAS.find((c) => c.id === 'carros');
+  if (perguntasCarros.length < MINIMO_DE_CARROS) {
+    CATEGORIAS.splice(CATEGORIAS.indexOf(carros), 1);
+    delete QUESTOES.carros;
+  }
+}
 
 module.exports = { CATEGORIAS, QUESTOES };

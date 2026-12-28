@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Carta na manga: um escolhe a palavra e a carta, os outros poem a deles na
