@@ -17,6 +17,35 @@
 
 const NOTAS = [
   {
+    versao: '1.61',
+    data: '2026-12-28',
+    titulo: 'Alternativas de Counter-Strike, series e desenhos',
+    itens: [
+      'As 466 perguntas novas de Counter-Strike, series e desenhos ganharam alternativas erradas escritas uma a uma, do mesmo tipo da resposta: jogador com jogador, personagem com personagem da mesma serie.'
+    ]
+  },
+  {
+    versao: '1.60',
+    data: '2026-12-28',
+    titulo: 'Carros, plantas, musculos e formulas com imagem',
+    itens: [
+      'Categoria nova: Carros, com 39 modelos para reconhecer pela foto.',
+      'Ciencia ganhou fotos de plantas e musculos, Matematica ganhou formulas para dar o nome, e Geografia ganhou mais paises destacados no mapa.',
+      'Frases ganhou bordoes de programas de TV e a parte Famosos e historia, com o ano de cada frase.'
+    ]
+  },
+  {
+    versao: '1.59',
+    data: '2026-12-28',
+    titulo: '89 musicas novas para ouvir',
+    itens: [
+      'Agora sao 718 musicas no jogo. Entraram brasileiras de Raul Seixas, Belchior, Elis Regina, Djavan, Ze Ramalho, Cazuza, Cidade Negra, Skank e outros.',
+      'Tem mais sertanejo classico: Trio Parada Dura, Sergio Reis, Joao Mineiro e Marciano, Milionario e Jose Rico, Rick e Renner e outros.',
+      'E classicos de fora: Imagine, I Will Survive, September, Africa, Never Gonna Give You Up, Sweet Home Alabama e The Final Countdown.',
+      'Quando a pergunta e o nome da musica, uma das opcoes erradas agora e uma frase da propria letra: em Evidencias aparece "Chega de Mentiras".'
+    ]
+  },
+  {
     versao: '1.58',
     data: '2026-12-28',
     titulo: 'Rodada pulada nao conta mais ponto',

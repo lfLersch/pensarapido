@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * O formato das equipes: QUANTAS e de que TAMANHO.

@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Jogo presencial: todos no mesmo lugar. Um aparelho e a tela (a TV, o

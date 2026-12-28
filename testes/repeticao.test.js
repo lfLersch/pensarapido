@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Uma partida nao pode repetir pergunta.
@@ -54,7 +55,8 @@ function sala(config) {
   const vistas = [];
   for (let i = 0; i < 60; i++) vistas.push(s.perguntaSimples());
 
-  const enunciados = new Set(vistas.map((q) => q.pergunta));
+  // Perguntas com imagem ("Que formula e esta?") mudam so a imagem.
+  const enunciados = new Set(vistas.map((q) => q.pergunta + '|' + (q.imagem || '')));
   const numericas = vistas.filter((q) => /^[0-9]+$/.test(normalizar(q.resposta)));
 
   conferir('matematica sorteia 60 enunciados diferentes', enunciados.size, 60);

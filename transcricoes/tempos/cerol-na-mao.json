@@ -1,0 +1,1357 @@
+{
+ "arquivo": "public/audio/musica-cerol-na-mao.mp3",
+ "duracao": 160.0,
+ "vozes": [
+  {
+   "inicio": 0.25,
+   "fim": 7.98
+  }
+ ],
+ "lingua": "pt",
+ "canto": [
+  {
+   "inicio": 8.72,
+   "fim": 12.98
+  },
+  {
+   "inicio": 16.28,
+   "fim": 52.52
+  },
+  {
+   "inicio": 56.1,
+   "fim": 60.38
+  },
+  {
+   "inicio": 63.62,
+   "fim": 68.08
+  },
+  {
+   "inicio": 71.74,
+   "fim": 111.3
+  },
+  {
+   "inicio": 114.6,
+   "fim": 119.1
+  },
+  {
+   "inicio": 137.56,
+   "fim": 141.8
+  }
+ ],
+ "palavras": [
+  {
+   "inicio": 8.72,
+   "fim": 9.48,
+   "palavra": "Quer",
+   "certeza": 0.05
+  },
+  {
+   "inicio": 9.48,
+   "fim": 10.12,
+   "palavra": "dançar,",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 10.16,
+   "fim": 10.38,
+   "palavra": "quer",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 10.38,
+   "fim": 11.08,
+   "palavra": "dançar,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 11.14,
+   "fim": 11.46,
+   "palavra": "o",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 11.46,
+   "fim": 11.84,
+   "palavra": "tigrão",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 11.84,
+   "fim": 12.06,
+   "palavra": "vai",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 12.06,
+   "fim": 12.34,
+   "palavra": "te",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 12.34,
+   "fim": 12.98,
+   "palavra": "ensinar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 16.28,
+   "fim": 17.04,
+   "palavra": "Vou",
+   "certeza": 0.02
+  },
+  {
+   "inicio": 17.04,
+   "fim": 17.5,
+   "palavra": "passar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 17.5,
+   "fim": 18.02,
+   "palavra": "cerol",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 18.02,
+   "fim": 18.3,
+   "palavra": "na",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 18.3,
+   "fim": 18.9,
+   "palavra": "mão,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 19.26,
+   "fim": 19.8,
+   "palavra": "assim,",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 19.98,
+   "fim": 20.6,
+   "palavra": "assim",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 20.6,
+   "fim": 20.8,
+   "palavra": "Vou",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 20.8,
+   "fim": 21.26,
+   "palavra": "cortar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 21.26,
+   "fim": 21.8,
+   "palavra": "você",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 21.8,
+   "fim": 22.16,
+   "palavra": "na",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 22.16,
+   "fim": 22.66,
+   "palavra": "mão,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 22.88,
+   "fim": 23.12,
+   "palavra": "vou",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 23.12,
+   "fim": 23.58,
+   "palavra": "sim,",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 23.64,
+   "fim": 24.02,
+   "palavra": "vou",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 24.02,
+   "fim": 24.38,
+   "palavra": "sim",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 24.38,
+   "fim": 24.68,
+   "palavra": "Vou",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 24.68,
+   "fim": 24.96,
+   "palavra": "parar",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 24.96,
+   "fim": 25.36,
+   "palavra": "pela",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 25.36,
+   "fim": 26.46,
+   "palavra": "rabiola",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 26.46,
+   "fim": 27.18,
+   "palavra": "Assim,",
+   "certeza": 0.34
+  },
+  {
+   "inicio": 27.52,
+   "fim": 28.14,
+   "palavra": "assim,",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 28.3,
+   "fim": 28.36,
+   "palavra": "vou",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 28.36,
+   "fim": 28.82,
+   "palavra": "trazer",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 28.82,
+   "fim": 29.28,
+   "palavra": "você",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 29.28,
+   "fim": 29.62,
+   "palavra": "pra",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 29.62,
+   "fim": 30.24,
+   "palavra": "mim",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 30.24,
+   "fim": 30.64,
+   "palavra": "Vou",
+   "certeza": 0.14
+  },
+  {
+   "inicio": 30.64,
+   "fim": 31.06,
+   "palavra": "sim,",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 31.36,
+   "fim": 31.5,
+   "palavra": "vou",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 31.5,
+   "fim": 31.68,
+   "palavra": "sim,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 31.8,
+   "fim": 31.94,
+   "palavra": "eu",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 31.94,
+   "fim": 32.22,
+   "palavra": "vou",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 32.22,
+   "fim": 32.6,
+   "palavra": "cortar",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 32.6,
+   "fim": 33.12,
+   "palavra": "você",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 33.12,
+   "fim": 33.44,
+   "palavra": "na",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 33.44,
+   "fim": 33.66,
+   "palavra": "mão",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 33.66,
+   "fim": 34.02,
+   "palavra": "Vou",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 34.02,
+   "fim": 34.44,
+   "palavra": "mostrar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 34.44,
+   "fim": 34.62,
+   "palavra": "que",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 34.62,
+   "fim": 34.76,
+   "palavra": "eu",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 34.76,
+   "fim": 34.98,
+   "palavra": "sou",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 34.98,
+   "fim": 35.58,
+   "palavra": "tigrão",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 35.58,
+   "fim": 35.92,
+   "palavra": "Vou",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 35.92,
+   "fim": 36.16,
+   "palavra": "te",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 36.16,
+   "fim": 36.42,
+   "palavra": "dar",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 36.42,
+   "fim": 36.82,
+   "palavra": "muita",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 36.82,
+   "fim": 37.42,
+   "palavra": "pressão",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 37.42,
+   "fim": 37.84,
+   "palavra": "Então",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 37.84,
+   "fim": 38.6,
+   "palavra": "martela,",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 38.96,
+   "fim": 39.64,
+   "palavra": "martela,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 39.96,
+   "fim": 40.42,
+   "palavra": "martelo,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 40.62,
+   "fim": 41.18,
+   "palavra": "martelão",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 41.18,
+   "fim": 41.58,
+   "palavra": "Levante",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 41.58,
+   "fim": 41.74,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 41.74,
+   "fim": 42.18,
+   "palavra": "mãozinha",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 42.18,
+   "fim": 42.36,
+   "palavra": "na",
+   "certeza": 0.51
+  },
+  {
+   "inicio": 42.36,
+   "fim": 42.64,
+   "palavra": "palma",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 42.64,
+   "fim": 42.88,
+   "palavra": "da",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 42.88,
+   "fim": 43.18,
+   "palavra": "mão",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 43.18,
+   "fim": 43.56,
+   "palavra": "É",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 43.56,
+   "fim": 43.84,
+   "palavra": "o",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 43.84,
+   "fim": 44.22,
+   "palavra": "bonde",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 44.22,
+   "fim": 44.48,
+   "palavra": "do",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 44.48,
+   "fim": 44.94,
+   "palavra": "tigrão",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 44.94,
+   "fim": 45.42,
+   "palavra": "Então",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 45.42,
+   "fim": 46.16,
+   "palavra": "martela,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 46.46,
+   "fim": 47.1,
+   "palavra": "martela,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 47.42,
+   "fim": 47.98,
+   "palavra": "martelo,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 48.04,
+   "fim": 48.78,
+   "palavra": "martelão",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 48.78,
+   "fim": 49.16,
+   "palavra": "Levante",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 49.16,
+   "fim": 49.32,
+   "palavra": "a",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 49.32,
+   "fim": 49.7,
+   "palavra": "mãozinha",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 49.7,
+   "fim": 49.9,
+   "palavra": "na",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 49.9,
+   "fim": 50.2,
+   "palavra": "palma",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 50.2,
+   "fim": 50.44,
+   "palavra": "da",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 50.44,
+   "fim": 50.66,
+   "palavra": "mão",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 50.66,
+   "fim": 51.14,
+   "palavra": "É",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 51.14,
+   "fim": 51.42,
+   "palavra": "o",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 51.42,
+   "fim": 51.76,
+   "palavra": "bonde",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 51.76,
+   "fim": 52.06,
+   "palavra": "do",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 52.06,
+   "fim": 52.52,
+   "palavra": "tigrão",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 56.1,
+   "fim": 56.78,
+   "palavra": "Quer",
+   "certeza": 0.33
+  },
+  {
+   "inicio": 56.78,
+   "fim": 57.42,
+   "palavra": "dançar,",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 57.5,
+   "fim": 57.68,
+   "palavra": "quer",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 57.68,
+   "fim": 58.38,
+   "palavra": "dançar,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 58.42,
+   "fim": 58.74,
+   "palavra": "o",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 58.74,
+   "fim": 59.16,
+   "palavra": "tigrão",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 59.16,
+   "fim": 59.44,
+   "palavra": "vai",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 59.44,
+   "fim": 59.68,
+   "palavra": "te",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 59.68,
+   "fim": 60.38,
+   "palavra": "ensinar.",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 63.62,
+   "fim": 64.3,
+   "palavra": "Quer",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 64.3,
+   "fim": 64.96,
+   "palavra": "dançar,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 65.04,
+   "fim": 65.24,
+   "palavra": "quer",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 65.24,
+   "fim": 65.9,
+   "palavra": "dançar,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 66.08,
+   "fim": 66.28,
+   "palavra": "o",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 66.28,
+   "fim": 66.7,
+   "palavra": "tigrão",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 66.7,
+   "fim": 66.92,
+   "palavra": "vai",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 66.92,
+   "fim": 67.2,
+   "palavra": "te",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 67.2,
+   "fim": 68.08,
+   "palavra": "ensinar.",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 71.74,
+   "fim": 71.86,
+   "palavra": "Quer",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 71.86,
+   "fim": 72.42,
+   "palavra": "dançar,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 72.56,
+   "fim": 72.8,
+   "palavra": "quer",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 72.8,
+   "fim": 73.4,
+   "palavra": "dançar,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 73.66,
+   "fim": 73.84,
+   "palavra": "o",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 73.84,
+   "fim": 74.26,
+   "palavra": "tigrão",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 74.26,
+   "fim": 74.5,
+   "palavra": "vai",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 74.5,
+   "fim": 74.76,
+   "palavra": "te",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 74.76,
+   "fim": 75.28,
+   "palavra": "ensinar.",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 75.54,
+   "fim": 75.66,
+   "palavra": "Vou",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 75.66,
+   "fim": 76.1,
+   "palavra": "passar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 76.1,
+   "fim": 76.6,
+   "palavra": "cerol",
+   "certeza": 0.52
+  },
+  {
+   "inicio": 76.6,
+   "fim": 76.88,
+   "palavra": "na",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 76.88,
+   "fim": 77.34,
+   "palavra": "mão,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 77.86,
+   "fim": 78.16,
+   "palavra": "assim,",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 78.62,
+   "fim": 79.12,
+   "palavra": "assim,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 79.36,
+   "fim": 79.4,
+   "palavra": "vou",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 79.4,
+   "fim": 79.86,
+   "palavra": "cortar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 79.86,
+   "fim": 80.34,
+   "palavra": "você",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 80.34,
+   "fim": 80.76,
+   "palavra": "na",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 80.76,
+   "fim": 81.1,
+   "palavra": "mão.",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 81.1,
+   "fim": 81.64,
+   "palavra": "Vou",
+   "certeza": 0.29
+  },
+  {
+   "inicio": 81.64,
+   "fim": 82.1,
+   "palavra": "sim,",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 82.38,
+   "fim": 82.58,
+   "palavra": "vou",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 82.58,
+   "fim": 82.92,
+   "palavra": "sim,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 83.16,
+   "fim": 83.28,
+   "palavra": "vou",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 83.28,
+   "fim": 83.58,
+   "palavra": "parar",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 83.58,
+   "fim": 83.96,
+   "palavra": "pela",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 83.96,
+   "fim": 85.08,
+   "palavra": "rabiola",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 85.08,
+   "fim": 85.76,
+   "palavra": "Assim,",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 86.18,
+   "fim": 86.72,
+   "palavra": "assim,",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 86.96,
+   "fim": 86.98,
+   "palavra": "vou",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 86.98,
+   "fim": 87.44,
+   "palavra": "trazer",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 87.44,
+   "fim": 87.9,
+   "palavra": "você",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 87.9,
+   "fim": 88.24,
+   "palavra": "pra",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 88.24,
+   "fim": 88.7,
+   "palavra": "mim",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 88.7,
+   "fim": 89.22,
+   "palavra": "Vou",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 89.22,
+   "fim": 89.68,
+   "palavra": "sim,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 89.9,
+   "fim": 90.16,
+   "palavra": "vou",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 90.16,
+   "fim": 90.3,
+   "palavra": "sim,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 90.46,
+   "fim": 90.6,
+   "palavra": "eu",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 90.6,
+   "fim": 90.8,
+   "palavra": "vou",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 90.8,
+   "fim": 91.24,
+   "palavra": "cortar",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 91.24,
+   "fim": 91.74,
+   "palavra": "você",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 91.74,
+   "fim": 92.08,
+   "palavra": "na",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 92.08,
+   "fim": 92.34,
+   "palavra": "mão",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 92.34,
+   "fim": 92.66,
+   "palavra": "Vou",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 92.66,
+   "fim": 93.06,
+   "palavra": "mostrar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 93.06,
+   "fim": 93.26,
+   "palavra": "que",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 93.26,
+   "fim": 93.38,
+   "palavra": "eu",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 93.38,
+   "fim": 93.6,
+   "palavra": "sou",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 93.6,
+   "fim": 94.16,
+   "palavra": "tigrão",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 94.16,
+   "fim": 94.54,
+   "palavra": "Vou",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 94.54,
+   "fim": 94.78,
+   "palavra": "te",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 94.78,
+   "fim": 95.04,
+   "palavra": "dar",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 95.04,
+   "fim": 95.42,
+   "palavra": "muita",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 95.42,
+   "fim": 96.04,
+   "palavra": "pressão",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 96.04,
+   "fim": 96.44,
+   "palavra": "Então",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 96.44,
+   "fim": 97.32,
+   "palavra": "martela,",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 97.58,
+   "fim": 98.2,
+   "palavra": "martela,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 98.58,
+   "fim": 99.06,
+   "palavra": "martelo,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 99.2,
+   "fim": 99.82,
+   "palavra": "martelão",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 99.82,
+   "fim": 100.22,
+   "palavra": "Levante",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 100.22,
+   "fim": 100.36,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 100.36,
+   "fim": 100.8,
+   "palavra": "mãozinha",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 100.8,
+   "fim": 101.0,
+   "palavra": "na",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 101.0,
+   "fim": 101.28,
+   "palavra": "palma",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 101.28,
+   "fim": 101.5,
+   "palavra": "da",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 101.5,
+   "fim": 101.72,
+   "palavra": "mão",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 101.72,
+   "fim": 102.2,
+   "palavra": "É",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 102.2,
+   "fim": 102.44,
+   "palavra": "o",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 102.44,
+   "fim": 102.86,
+   "palavra": "bonde",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 102.86,
+   "fim": 103.1,
+   "palavra": "do",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 103.1,
+   "fim": 103.56,
+   "palavra": "tigrão",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 103.56,
+   "fim": 104.04,
+   "palavra": "Então",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 104.04,
+   "fim": 104.72,
+   "palavra": "martela,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 105.08,
+   "fim": 105.78,
+   "palavra": "martela,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 106.04,
+   "fim": 106.6,
+   "palavra": "martelo,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 106.66,
+   "fim": 107.4,
+   "palavra": "martelão",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 107.4,
+   "fim": 107.8,
+   "palavra": "Levante",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 107.8,
+   "fim": 107.94,
+   "palavra": "a",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 107.94,
+   "fim": 108.34,
+   "palavra": "mãozinha",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 108.34,
+   "fim": 108.54,
+   "palavra": "na",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 108.54,
+   "fim": 108.82,
+   "palavra": "palma",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 108.82,
+   "fim": 109.08,
+   "palavra": "da",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 109.08,
+   "fim": 109.3,
+   "palavra": "mão",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 109.3,
+   "fim": 109.86,
+   "palavra": "Eu",
+   "certeza": 0.44
+  },
+  {
+   "inicio": 109.86,
+   "fim": 110.24,
+   "palavra": "vou",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 110.24,
+   "fim": 110.44,
+   "palavra": "de",
+   "certeza": 0.31
+  },
+  {
+   "inicio": 110.44,
+   "fim": 110.92,
+   "palavra": "pute",
+   "certeza": 0.43
+  },
+  {
+   "inicio": 110.92,
+   "fim": 111.3,
+   "palavra": "grão",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 114.6,
+   "fim": 115.34,
+   "palavra": "Quer",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 115.34,
+   "fim": 116.0,
+   "palavra": "dançar?",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 116.12,
+   "fim": 116.26,
+   "palavra": "Quer",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 116.26,
+   "fim": 116.94,
+   "palavra": "dançar?",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 117.1,
+   "fim": 117.34,
+   "palavra": "O",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 117.34,
+   "fim": 117.7,
+   "palavra": "Tigrão",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 117.7,
+   "fim": 117.98,
+   "palavra": "vai",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 117.98,
+   "fim": 118.24,
+   "palavra": "te",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 118.24,
+   "fim": 119.1,
+   "palavra": "ensinar",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 137.56,
+   "fim": 138.1,
+   "palavra": "Eu",
+   "certeza": 0.05
+  },
+  {
+   "inicio": 138.1,
+   "fim": 138.64,
+   "palavra": "dançar,",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 138.82,
+   "fim": 138.94,
+   "palavra": "eu",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 138.94,
+   "fim": 139.64,
+   "palavra": "dançar,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 139.84,
+   "fim": 139.98,
+   "palavra": "o",
+   "certeza": 0.08
+  },
+  {
+   "inicio": 139.98,
+   "fim": 140.44,
+   "palavra": "chico",
+   "certeza": 0.45
+  },
+  {
+   "inicio": 140.44,
+   "fim": 140.68,
+   "palavra": "vai",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 140.68,
+   "fim": 140.98,
+   "palavra": "te",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 140.98,
+   "fim": 141.2,
+   "palavra": "cair",
+   "certeza": 0.23
+  },
+  {
+   "inicio": 141.2,
+   "fim": 141.8,
+   "palavra": "na...",
+   "certeza": 0.7
+  }
+ ]
+}

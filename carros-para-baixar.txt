@@ -1,0 +1,54 @@
+# Fotos da categoria Carros (uma por carro: de lado, de frente ou na diagonal).
+# Rode na raiz do projeto:
+#
+#   npm run baixar-imagens -- carros-para-baixar.txt
+#   npm run avaliar-imagens
+#
+# e copie as aprovadas de imagens-para-avaliar/ para public/img/. O nome do
+# arquivo ja sai certo (carro-volkswagen-gol.jpg): cada foto que chega
+# em public/img vira pergunta sozinha (ver CARROS em server/questions.js).
+#
+# Foto errada? Apague o arquivo e ponha #2, #3... no fim da linha.
+# Achou uma boa? Ponha o endereco da imagem no fim da linha.
+
+[carro]
+Volkswagen Fusca
+Volkswagen Kombi
+Volkswagen Gol
+Fiat Uno
+Ford Mustang
+Chevrolet Camaro
+Hyundai HB20
+Chevrolet Onix
+Toyota Corolla
+Honda Civic
+Porsche 911
+Mini Cooper
+Fiat 500
+Fiat Strada
+Fiat Palio
+Chevrolet Celta
+Toyota Hilux
+Volkswagen Brasilia
+Volkswagen Polo
+Volkswagen Golf
+Volkswagen Saveiro
+Chevrolet Opala
+Chevrolet Corsa
+Fiat Toro
+Ford Ka
+Jeep Renegade
+Jeep Wrangler
+Lamborghini Aventador
+Fiat Mobi
+Volkswagen T-Cross
+Jeep Compass
+Honda HR-V
+Renault Kwid
+Ford EcoSport
+Nissan Kicks
+Tesla Model 3
+Land Rover Defender
+Chevrolet S10
+Renault Sandero
+Chevrolet Chevette

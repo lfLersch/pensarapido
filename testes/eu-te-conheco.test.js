@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Eu te conheço: todo mundo rankeia 5 coisas ao mesmo tempo, e o ranking de

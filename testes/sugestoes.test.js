@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Sugestoes de perguntas: cada modo aceita o seu formato, a imagem so entra

@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Pergunta secreta: a pergunta comeca toda escondida e abre uma palavra por

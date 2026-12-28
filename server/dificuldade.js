@@ -23,7 +23,7 @@ const path = require('path');
 const crypto = require('crypto');
 const banco = require('./banco');
 
-const ARQUIVO = path.join(__dirname, 'dados', 'estatisticas.json');
+const ARQUIVO = process.env.DIFICULDADE_ARQUIVO || path.join(__dirname, 'dados', 'estatisticas.json');
 const SALVAR_APOS = 5000; // junta as escritas em disco a cada 5s
 
 // Quanto cada fator pesa na dificuldade observada numa rodada.

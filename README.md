@@ -37,13 +37,18 @@ continua livre — a casa inteira joga junta na mesma sala. O que conta é quem
 é o **líder**, não quem criou: se a coroa passa para alguém de outra rede, a
 sala deixa de contar; se a sala esvazia, também.
 
+**Até 100 abas por rede.** A conexão seguinte da mesma rede é recusada
+na porta, e a aba mostra *"Muitas abas abertas nesta rede"* no saguão, sem
+ficar tentando de novo. Nem um campeonato presencial de 64 pessoas chega nisso; um script abrindo
+conexões para lotar as salas dos outros e encher o chat de robôs chegava.
+
 A rede é o IP de quem abriu a aba, lido no cabeçalho do proxy do Render
 (`cf-connecting-ip`, ou o primeiro do `x-forwarded-for`). No IPv6 vale o bloco
 `/64`, que é o que uma casa recebe. Endereço de rede interna — `localhost`, o
 wi-fi de casa, o próprio proxy — fica fora do limite: jogando no PC ou na rede
 local não muda nada, e se o cabeçalho sumir o limite desliga em vez de deixar o
-site inteiro com uma sala só. Quem está em `server/origem.js`; o número
-(`MAX_SALAS_POR_ORIGEM`), em `server/index.js`.
+site inteiro com uma sala só. Quem está em `server/origem.js`; os números
+(`MAX_SALAS_POR_ORIGEM` e `MAX_CONEXOES_POR_ORIGEM`), em `server/index.js`.
 
 ### Cair e voltar
 
@@ -747,6 +752,10 @@ clique, e o chat vira só conversa.
   [`server/musicas.js`](server/musicas.js)): "Negro Drama" ao lado de "Shape of
   You" se acertaria sem ouvir nada. Ficam de fora o que também valeria como
   resposta — o parceiro do dueto, o "Perfect" da outra banda.
+- **Uma das erradas sai da própria letra** quando a pergunta é o nome da música:
+  muita música canta o próprio título, e bastava clicar no que se ouviu. As frases,
+  escolhidas à mão, ficam em [`server/trechos.js`](server/trechos.js); música sem
+  transcrição fica com as três erradas do estilo.
 - O chat **segura** a mensagem que parece com qualquer uma das quatro opções:
   quem já clicou não consegue soprar para os outros.
 - Pergunta sem opções possíveis (*"De qual anime é esta música?"*) não entra.
@@ -1698,6 +1707,7 @@ server/
   questoes-milhao.js as perguntas de Conhecimentos gerais, com as erradas
   alternativas.js as 4 opções de quem responde por alternativas
   musicas.js     duração e estilo de cada música de Ouvir músicas
+  trechos.js     a frase da letra que entra como opção errada em cada música
   coisas.js      as coisas que o Eu te conheço sorteia para rankear
   cartas.js      o baralho e as palavras do Carta na manga
   tops.js        as perguntas de top 5 do Maria vai com as outras
@@ -2063,7 +2073,7 @@ transparente sumiria na tela escura do jogo.
 ### Categoria Ouvir músicas
 
 A categoria **Ouvir músicas** toca **um pedaço sorteado** de uma música — não
-é sempre o começo. São 510 músicas, do rock ao sertanejo, ao funk e ao rap
+é sempre o começo. São 718 músicas, do rock ao sertanejo, ao funk e ao rap
 nacional (Yellow, Waka Waka, Billie Jean, Racionais, Djonga, Comunidade
 Nin-Jitsu e outras), e cada uma tem **duas perguntas**: *"Qual é o nome desta
 música?"* e *"Quem canta esta música?"* — ou *"Qual banda canta…"*, para banda
@@ -2084,8 +2094,8 @@ O estilo **Gaúcha** (Teixeirinha, Baitaca, César Passarinho, Elton Saldanha,
 Tchê Garotos) tem as suas próprias opções no Qual é a música.
 
 - **O arquivo é a música inteira**, em `public/audio/musica-<nome>.mp3`: MP3 de
-  64 kbps mono, todas no mesmo volume (-14 LUFS), uns 1,7 MB por música e 790
-  MB no total. A **taxa é fixa** de propósito: com taxa variável o navegador
+  64 kbps mono, todas no mesmo volume (-14 LUFS), uns 1,7 MB por música e 1,2
+  GB no total. A **taxa é fixa** de propósito: com taxa variável o navegador
   pula para um ponto aproximado do meio da música, e cada um ouviria um pedaço
   diferente.
 - **O trecho não abre com o nome da música.** Os primeiros 5 s nunca caem
@@ -2328,8 +2338,11 @@ imagem**: ao acrescentar um mapa, confira que ele não sobra em outro canto
 
 A categoria **Quem disse?** mostra uma frase de filme, série, desenho, novela,
 TV ou internet, e a pessoa digita **quem disse**: *"Ao infinito e além!"* →
-**Buzz Lightyear**. São quatro partes: Filmes, Séries e desenhos, Novelas e
-Internet e TV.
+**Buzz Lightyear**. São cinco partes: Filmes, Séries e desenhos, Novelas,
+Internet e TV e **Famosos e história** — frases de gente de verdade com o ano
+em que foram ditas, montadas por `fraseAno` em `server/questoes-temas.js`:
+*Quem disse esta frase, em 2010? "Pior que tá não fica."* → **Tiririca**. O ano
+fica antes do "?", para a citação continuar no fim.
 
 A frase vai **no fim do enunciado, entre aspas duplas, depois do "?"**:
 
@@ -2406,6 +2419,10 @@ partir de `/api/config`, então nada mais precisa mudar.
 ```bash
 npm test
 ```
+
+**Testes usam sempre dados provisórios.** Cada `testes/*.test.js` começa com
+`require('./provisorio')`, que manda tudo o que iria para `server/dados` a uma
+pasta temporária e desliga o banco.
 
 Cobre a régua de acerto/quase/chat (36 casos), a pontuação por atraso numa
 rodada com relógio controlado, o Modo Escalada da rodada 1 à 6 — incluindo a
@@ -2491,6 +2508,6 @@ na hora em `imagens-para-avaliar/avaliacao.json`: as aprovadas vão para
 - Máximo de 20 jogadores por sala; não dá para entrar com a partida em andamento.
 - O chat tem limite de 120 caracteres por mensagem e uma pausa de 350ms entre
   mensagens, para conter spam.
-- Cada rede lidera uma sala por vez (ver [Saguão](#saguão)). Quem troca de IP
-  — VPN, dados móveis — passa pelo limite: ele segura o computador que abria
-  uma sala por aba, não alguém decidido a encher o saguão.
+- Cada rede lidera uma sala por vez e mantém até 100 abas conectadas (ver
+  [Saguão](#saguão)). Quem troca de IP — VPN, dados móveis — passa pelo
+  limite: ele segura um computador sozinho, não alguém com muitas redes.

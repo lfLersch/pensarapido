@@ -86,10 +86,11 @@ function escapar(t) {
     for (const q of QUESTOES[categoria.id] || []) {
       if (!q.imagem) continue;
       if (q.imagem.includes('flagcdn.com')) { deFlagcdn++; continue; }
-      // Foto local copiada do Commons traz o endereco da pagina em "fonte".
+      // Imagem local copiada do Commons traz a pagina em "fonte"; a editada a
+      // partir de um arquivo de la traz o original em "credito".
       const origem = q.imagem.startsWith('http') ? q.imagem : q.fonte;
-      if (!origem) { locais++; continue; }
-      const arquivo = arquivoDe(origem);
+      if (!q.credito && !origem) { locais++; continue; }
+      const arquivo = q.credito || arquivoDe(origem);
       if (!arquivo) continue;
       if (!usados.has(arquivo)) usados.set(arquivo, new Set());
       usados.get(arquivo).add(categoria.nome);

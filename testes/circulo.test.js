@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * O circulo entre a dificuldade das perguntas e a nota dos jogadores.

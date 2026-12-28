@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Registro das partidas: o que o navegador conta entra com a fase, a

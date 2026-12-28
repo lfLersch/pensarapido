@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Modo Dando dicas: leilao AO CONTRARIO, jogado em duplas.

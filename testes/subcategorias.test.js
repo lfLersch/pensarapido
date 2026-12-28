@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Escolha de partes (subcategorias) na criacao da sala.
@@ -91,10 +92,12 @@ const contar = (filtro) => cinema.filter(filtro).length;
   conferir('Ouvir musicas: todas as perguntas tem audio', ouvir.every((p) => p.audio), true);
   // Cada trecho pergunta o nome da musica e, quase sempre, quem canta. Versao
   // de outro interprete (nao de quem lancou a musica) so pergunta o nome.
+  // Tema de serie ou anime pode perguntar tambem de onde ele e.
   const porTrecho = {};
   for (const p of ouvir) (porTrecho[p.audio] = porTrecho[p.audio] || []).push(p.pergunta);
   const trechos = Object.values(porTrecho);
-  conferir('cada trecho tem 1 ou 2 perguntas', trechos.every((ps) => ps.length === 1 || ps.length === 2), true);
+  conferir('cada trecho tem 1 ou 2 perguntas (3 se for tema de serie ou anime)',
+    trechos.every((ps) => ps.length >= 1 && ps.length <= (ps.some((p) => /^De qual (serie|anime)/.test(p)) ? 3 : 2)), true);
   conferir('  e sempre a do nome da musica',
     trechos.every((ps) => ps.some((p) => !/canta/.test(p))), true);
   conferir('Musica nao tem mais audio', QUESTOES.musica.some((p) => p.audio), false);

@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Votacao para pular a rodada: metade mais um pula.

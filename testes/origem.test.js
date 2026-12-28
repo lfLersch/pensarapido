@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * De que rede vem a conexao: e por ela que um computador lidera uma sala so.

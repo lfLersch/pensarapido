@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Modo O mais perto: uma lista em ordem e uma posicao de referencia.
