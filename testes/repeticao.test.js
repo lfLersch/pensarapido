@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Uma partida nao pode repetir pergunta.

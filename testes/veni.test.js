@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Modo Veni, Vidi, Vici: uma palavra e tres dicas.

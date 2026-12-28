@@ -17,6 +17,17 @@
 
 const NOTAS = [
   {
+    versao: '1.56',
+    data: '2026-12-28',
+    titulo: '89 musicas novas para ouvir',
+    itens: [
+      'Agora sao 718 musicas no jogo. Entraram brasileiras de Raul Seixas, Belchior, Elis Regina, Djavan, Ze Ramalho, Cazuza, Cidade Negra, Skank e outros.',
+      'Tem mais sertanejo classico: Trio Parada Dura, Sergio Reis, Joao Mineiro e Marciano, Milionario e Jose Rico, Rick e Renner e outros.',
+      'E classicos de fora: Imagine, I Will Survive, September, Africa, Never Gonna Give You Up, Sweet Home Alabama e The Final Countdown.',
+      'Quando a pergunta e o nome da musica, uma das opcoes erradas agora e uma frase da propria letra: em Evidencias aparece "Chega de Mentiras".'
+    ]
+  },
+  {
     versao: '1.55',
     data: '2026-12-28',
     titulo: 'Escolha quanto de musica cai',

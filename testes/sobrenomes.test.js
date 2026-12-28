@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Sobrenome basta: "Messi" vale por "Lionel Messi".

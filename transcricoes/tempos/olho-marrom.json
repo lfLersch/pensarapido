@@ -1,0 +1,1265 @@
+{
+ "arquivo": "public/audio/musica-olho-marrom.mp3",
+ "duracao": 145.0,
+ "vozes": [
+  {
+   "inicio": 2.14,
+   "fim": 3.85
+  },
+  {
+   "inicio": 5.24,
+   "fim": 6.09
+  },
+  {
+   "inicio": 11.54,
+   "fim": 46.5
+  },
+  {
+   "inicio": 47.0,
+   "fim": 72.65
+  },
+  {
+   "inicio": 81.11,
+   "fim": 81.7
+  },
+  {
+   "inicio": 87.67,
+   "fim": 90.95
+  },
+  {
+   "inicio": 93.4,
+   "fim": 97.9
+  },
+  {
+   "inicio": 104.12,
+   "fim": 106.79
+  }
+ ],
+ "lingua": "pt",
+ "canto": [
+  {
+   "inicio": 11.36,
+   "fim": 83.06
+  },
+  {
+   "inicio": 86.34,
+   "fim": 115.98
+  },
+  {
+   "inicio": 118.4,
+   "fim": 132.7
+  },
+  {
+   "inicio": 135.14,
+   "fim": 137.7
+  }
+ ],
+ "palavras": [
+  {
+   "inicio": 11.36,
+   "fim": 11.88,
+   "palavra": "Cade",
+   "certeza": 0.48
+  },
+  {
+   "inicio": 11.88,
+   "fim": 12.02,
+   "palavra": "a",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 12.02,
+   "fim": 12.34,
+   "palavra": "mãozinha",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 12.34,
+   "fim": 12.48,
+   "palavra": "no",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 12.48,
+   "fim": 12.7,
+   "palavra": "céu",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 12.7,
+   "fim": 13.02,
+   "palavra": "assim,",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 13.1,
+   "fim": 13.46,
+   "palavra": "vem",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 13.46,
+   "fim": 13.86,
+   "palavra": "de",
+   "certeza": 0.09
+  },
+  {
+   "inicio": 13.86,
+   "fim": 13.96,
+   "palavra": "um",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 13.96,
+   "fim": 14.12,
+   "palavra": "lado",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 14.12,
+   "fim": 14.38,
+   "palavra": "pro",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 14.38,
+   "fim": 14.66,
+   "palavra": "outro",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 15.08,
+   "fim": 16.24,
+   "palavra": "O",
+   "certeza": 0.11
+  },
+  {
+   "inicio": 16.24,
+   "fim": 17.08,
+   "palavra": "Que",
+   "certeza": 0.32
+  },
+  {
+   "inicio": 17.08,
+   "fim": 17.34,
+   "palavra": "É",
+   "certeza": 0.16
+  },
+  {
+   "inicio": 17.34,
+   "fim": 17.34,
+   "palavra": "Que",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 17.34,
+   "fim": 17.52,
+   "palavra": "Você",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 17.52,
+   "fim": 29.66,
+   "palavra": "Fez?",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 30.0,
+   "fim": 30.24,
+   "palavra": "A",
+   "certeza": 0.52
+  },
+  {
+   "inicio": 30.24,
+   "fim": 30.6,
+   "palavra": "unha",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 30.6,
+   "fim": 31.02,
+   "palavra": "fez",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 31.02,
+   "fim": 31.94,
+   "palavra": "estrada",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 31.94,
+   "fim": 32.26,
+   "palavra": "nas",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 32.26,
+   "fim": 32.68,
+   "palavra": "minhas",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 32.68,
+   "fim": 33.36,
+   "palavra": "costas",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 33.36,
+   "fim": 33.76,
+   "palavra": "Sua",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 33.76,
+   "fim": 34.1,
+   "palavra": "boca",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 34.1,
+   "fim": 34.48,
+   "palavra": "na",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 34.48,
+   "fim": 34.74,
+   "palavra": "minha",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 34.74,
+   "fim": 35.38,
+   "palavra": "boca",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 35.38,
+   "fim": 35.8,
+   "palavra": "fez",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 35.8,
+   "fim": 36.42,
+   "palavra": "história",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 36.42,
+   "fim": 37.24,
+   "palavra": "Esqueço",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 37.24,
+   "fim": 37.6,
+   "palavra": "meu",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 37.6,
+   "fim": 38.78,
+   "palavra": "aniversário",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 38.78,
+   "fim": 39.34,
+   "palavra": "Andar",
+   "certeza": 0.43
+  },
+  {
+   "inicio": 39.34,
+   "fim": 39.52,
+   "palavra": "do",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 39.52,
+   "fim": 39.88,
+   "palavra": "meu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 39.88,
+   "fim": 41.08,
+   "palavra": "apartamento",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 41.08,
+   "fim": 41.5,
+   "palavra": "Mas",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 41.5,
+   "fim": 41.82,
+   "palavra": "do",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 41.82,
+   "fim": 42.12,
+   "palavra": "seu",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 42.12,
+   "fim": 42.48,
+   "palavra": "não",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 42.48,
+   "fim": 43.06,
+   "palavra": "esqueço",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 43.06,
+   "fim": 43.42,
+   "palavra": "nem",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 43.42,
+   "fim": 44.66,
+   "palavra": "querer",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 44.66,
+   "fim": 47.94,
+   "palavra": "Menina",
+   "certeza": 0.6
+  },
+  {
+   "inicio": 47.94,
+   "fim": 48.28,
+   "palavra": "do",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 48.28,
+   "fim": 48.58,
+   "palavra": "olho",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 48.58,
+   "fim": 49.46,
+   "palavra": "marrom,",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 49.66,
+   "fim": 49.88,
+   "palavra": "bom,",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 49.98,
+   "fim": 50.26,
+   "palavra": "bom,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 50.32,
+   "fim": 50.72,
+   "palavra": "seu",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 50.72,
+   "fim": 51.0,
+   "palavra": "dom",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 51.0,
+   "fim": 51.46,
+   "palavra": "É",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 51.46,
+   "fim": 51.72,
+   "palavra": "me",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 51.72,
+   "fim": 52.16,
+   "palavra": "arrastar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 52.16,
+   "fim": 52.48,
+   "palavra": "pra",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 52.48,
+   "fim": 52.82,
+   "palavra": "baixo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 52.82,
+   "fim": 53.16,
+   "palavra": "do",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 53.16,
+   "fim": 53.44,
+   "palavra": "meu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 53.44,
+   "fim": 54.24,
+   "palavra": "edredom",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 54.24,
+   "fim": 54.66,
+   "palavra": "E",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 54.66,
+   "fim": 55.34,
+   "palavra": "balançar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 55.34,
+   "fim": 55.54,
+   "palavra": "meu",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 55.54,
+   "fim": 56.34,
+   "palavra": "ortobom",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 56.34,
+   "fim": 57.02,
+   "palavra": "Fazendo",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 57.02,
+   "fim": 57.4,
+   "palavra": "bem",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 57.4,
+   "fim": 57.64,
+   "palavra": "bom,",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 57.74,
+   "fim": 58.36,
+   "palavra": "gemendo",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 58.36,
+   "fim": 58.62,
+   "palavra": "no",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 58.62,
+   "fim": 59.08,
+   "palavra": "tom",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 60.42,
+   "fim": 61.14,
+   "palavra": "Aô,",
+   "certeza": 0.37
+  },
+  {
+   "inicio": 61.68,
+   "fim": 62.2,
+   "palavra": "menina",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 62.2,
+   "fim": 62.5,
+   "palavra": "do",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 62.5,
+   "fim": 62.78,
+   "palavra": "olho",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 62.78,
+   "fim": 63.66,
+   "palavra": "marrom",
+   "certeza": 0.58
+  },
+  {
+   "inicio": 63.66,
+   "fim": 64.08,
+   "palavra": "Bom,",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 64.36,
+   "fim": 64.5,
+   "palavra": "bom,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 64.68,
+   "fim": 64.92,
+   "palavra": "seu",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 64.92,
+   "fim": 65.3,
+   "palavra": "bom",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 65.3,
+   "fim": 65.66,
+   "palavra": "É",
+   "certeza": 0.37
+  },
+  {
+   "inicio": 65.66,
+   "fim": 65.9,
+   "palavra": "me",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 65.9,
+   "fim": 66.38,
+   "palavra": "arrastar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 66.38,
+   "fim": 66.68,
+   "palavra": "pra",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 66.68,
+   "fim": 67.04,
+   "palavra": "baixo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 67.04,
+   "fim": 67.32,
+   "palavra": "do",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 67.32,
+   "fim": 67.64,
+   "palavra": "meu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 67.64,
+   "fim": 68.42,
+   "palavra": "entretom",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 68.42,
+   "fim": 68.9,
+   "palavra": "E",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 68.9,
+   "fim": 69.56,
+   "palavra": "balançar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 69.56,
+   "fim": 69.8,
+   "palavra": "meu",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 69.8,
+   "fim": 70.56,
+   "palavra": "autobom",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 70.56,
+   "fim": 71.26,
+   "palavra": "Fazendo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 71.26,
+   "fim": 71.6,
+   "palavra": "bem",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 71.6,
+   "fim": 71.88,
+   "palavra": "bom,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 72.1,
+   "fim": 72.62,
+   "palavra": "gemendo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 72.62,
+   "fim": 72.86,
+   "palavra": "no",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 72.86,
+   "fim": 73.22,
+   "palavra": "tom",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 74.74,
+   "fim": 75.46,
+   "palavra": "Aô,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 75.92,
+   "fim": 76.38,
+   "palavra": "menina",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 76.38,
+   "fim": 76.76,
+   "palavra": "do",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 76.76,
+   "fim": 77.02,
+   "palavra": "olho",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 77.02,
+   "fim": 80.34,
+   "palavra": "marrom",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 80.34,
+   "fim": 80.74,
+   "palavra": "Quem",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 80.74,
+   "fim": 80.92,
+   "palavra": "tá",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 80.92,
+   "fim": 81.28,
+   "palavra": "gostando",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 81.28,
+   "fim": 81.64,
+   "palavra": "joga",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 81.64,
+   "fim": 81.78,
+   "palavra": "bom",
+   "certeza": 0.58
+  },
+  {
+   "inicio": 81.78,
+   "fim": 81.96,
+   "palavra": "e",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 81.96,
+   "fim": 82.04,
+   "palavra": "faz",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 82.04,
+   "fim": 83.06,
+   "palavra": "barulho",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 86.34,
+   "fim": 87.02,
+   "palavra": "Sua",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 87.02,
+   "fim": 87.46,
+   "palavra": "unha",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 87.46,
+   "fim": 87.96,
+   "palavra": "fez",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 87.96,
+   "fim": 88.82,
+   "palavra": "estrada",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 88.82,
+   "fim": 89.16,
+   "palavra": "nas",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 89.16,
+   "fim": 89.62,
+   "palavra": "minhas",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 89.62,
+   "fim": 90.22,
+   "palavra": "costas",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 90.22,
+   "fim": 90.56,
+   "palavra": "Sua",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 90.56,
+   "fim": 91.0,
+   "palavra": "boca",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 91.0,
+   "fim": 91.28,
+   "palavra": "na",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 91.28,
+   "fim": 91.48,
+   "palavra": "minha",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 91.48,
+   "fim": 92.24,
+   "palavra": "boca",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 92.24,
+   "fim": 92.68,
+   "palavra": "fez",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 92.68,
+   "fim": 93.38,
+   "palavra": "história",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 93.38,
+   "fim": 94.14,
+   "palavra": "Esqueço",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 94.14,
+   "fim": 94.48,
+   "palavra": "meu",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 94.48,
+   "fim": 95.74,
+   "palavra": "aniversário",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 95.74,
+   "fim": 96.18,
+   "palavra": "andar",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 96.18,
+   "fim": 96.48,
+   "palavra": "do",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 96.48,
+   "fim": 96.8,
+   "palavra": "meu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 96.8,
+   "fim": 97.98,
+   "palavra": "apartamento",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 97.98,
+   "fim": 98.4,
+   "palavra": "Mas",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 98.4,
+   "fim": 98.7,
+   "palavra": "do",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 98.7,
+   "fim": 99.0,
+   "palavra": "seu",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 99.0,
+   "fim": 99.36,
+   "palavra": "não",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 99.36,
+   "fim": 99.98,
+   "palavra": "esqueço",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 99.98,
+   "fim": 100.46,
+   "palavra": "nem",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 100.46,
+   "fim": 103.56,
+   "palavra": "querendo",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 103.56,
+   "fim": 104.84,
+   "palavra": "Menina",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 104.84,
+   "fim": 105.14,
+   "palavra": "do",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 105.14,
+   "fim": 105.46,
+   "palavra": "olho",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 105.46,
+   "fim": 106.32,
+   "palavra": "marrom,",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 106.5,
+   "fim": 106.72,
+   "palavra": "bom",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 106.72,
+   "fim": 107.14,
+   "palavra": "bom,",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 107.3,
+   "fim": 107.54,
+   "palavra": "seu",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 107.54,
+   "fim": 107.96,
+   "palavra": "bom",
+   "certeza": 0.6
+  },
+  {
+   "inicio": 107.96,
+   "fim": 108.34,
+   "palavra": "É",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 108.34,
+   "fim": 108.58,
+   "palavra": "me",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 108.58,
+   "fim": 109.08,
+   "palavra": "arrastar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 109.08,
+   "fim": 109.4,
+   "palavra": "pra",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 109.4,
+   "fim": 109.7,
+   "palavra": "baixo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 109.7,
+   "fim": 110.0,
+   "palavra": "do",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 110.0,
+   "fim": 110.28,
+   "palavra": "meu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 110.28,
+   "fim": 110.7,
+   "palavra": "embredom",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 110.7,
+   "fim": 111.6,
+   "palavra": "E",
+   "certeza": 0.43
+  },
+  {
+   "inicio": 111.6,
+   "fim": 112.12,
+   "palavra": "balança",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 112.12,
+   "fim": 112.42,
+   "palavra": "meu",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 112.42,
+   "fim": 112.86,
+   "palavra": "oto",
+   "certeza": 0.42
+  },
+  {
+   "inicio": 112.86,
+   "fim": 113.2,
+   "palavra": "bom,",
+   "certeza": 0.5
+  },
+  {
+   "inicio": 113.26,
+   "fim": 113.84,
+   "palavra": "fazendo",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 113.84,
+   "fim": 114.26,
+   "palavra": "bem",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 114.26,
+   "fim": 114.58,
+   "palavra": "bom,",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 114.6,
+   "fim": 115.26,
+   "palavra": "gemendo",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 115.26,
+   "fim": 115.5,
+   "palavra": "no",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 115.5,
+   "fim": 115.98,
+   "palavra": "tom",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 118.4,
+   "fim": 119.1,
+   "palavra": "Menina",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 119.1,
+   "fim": 119.36,
+   "palavra": "do",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 119.36,
+   "fim": 119.68,
+   "palavra": "olho",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 119.68,
+   "fim": 120.56,
+   "palavra": "mau,",
+   "certeza": 0.62
+  },
+  {
+   "inicio": 120.72,
+   "fim": 120.92,
+   "palavra": "bom,",
+   "certeza": 0.45
+  },
+  {
+   "inicio": 121.04,
+   "fim": 121.24,
+   "palavra": "bom,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 121.5,
+   "fim": 121.6,
+   "palavra": "seu",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 121.6,
+   "fim": 121.95,
+   "palavra": "dom",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 122.22,
+   "fim": 122.78,
+   "palavra": "Me",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 122.78,
+   "fim": 123.3,
+   "palavra": "arrasta",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 123.3,
+   "fim": 123.58,
+   "palavra": "pra",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 123.58,
+   "fim": 123.88,
+   "palavra": "baixo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 123.88,
+   "fim": 124.24,
+   "palavra": "do",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 124.24,
+   "fim": 124.54,
+   "palavra": "meu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 124.54,
+   "fim": 124.89,
+   "palavra": "edetom",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 125.3,
+   "fim": 125.84,
+   "palavra": "E",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 125.84,
+   "fim": 126.36,
+   "palavra": "balança",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 126.36,
+   "fim": 126.68,
+   "palavra": "meu",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 126.68,
+   "fim": 127.04,
+   "palavra": "oto",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 127.04,
+   "fim": 127.42,
+   "palavra": "bom,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 127.8,
+   "fim": 128.12,
+   "palavra": "fazendo",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 128.12,
+   "fim": 128.48,
+   "palavra": "bem",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 128.48,
+   "fim": 128.78,
+   "palavra": "bom,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 129.02,
+   "fim": 129.54,
+   "palavra": "gemendo",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 129.54,
+   "fim": 129.8,
+   "palavra": "no",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 129.8,
+   "fim": 132.7,
+   "palavra": "tom",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 135.14,
+   "fim": 135.9,
+   "palavra": "Quem",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 135.9,
+   "fim": 136.28,
+   "palavra": "gostou",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 136.28,
+   "fim": 136.68,
+   "palavra": "joga",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 136.68,
+   "fim": 136.74,
+   "palavra": "a",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 136.74,
+   "fim": 136.82,
+   "palavra": "mão",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 136.82,
+   "fim": 137.0,
+   "palavra": "e",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 137.0,
+   "fim": 137.14,
+   "palavra": "faz",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 137.14,
+   "fim": 137.7,
+   "palavra": "barulho!",
+   "certeza": 1.0
+  }
+ ]
+}

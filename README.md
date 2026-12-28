@@ -752,6 +752,10 @@ clique, e o chat vira só conversa.
   [`server/musicas.js`](server/musicas.js)): "Negro Drama" ao lado de "Shape of
   You" se acertaria sem ouvir nada. Ficam de fora o que também valeria como
   resposta — o parceiro do dueto, o "Perfect" da outra banda.
+- **Uma das erradas sai da própria letra** quando a pergunta é o nome da música:
+  muita música canta o próprio título, e bastava clicar no que se ouviu. As frases,
+  escolhidas à mão, ficam em [`server/trechos.js`](server/trechos.js); música sem
+  transcrição fica com as três erradas do estilo.
 - O chat **segura** a mensagem que parece com qualquer uma das quatro opções:
   quem já clicou não consegue soprar para os outros.
 - Pergunta sem opções possíveis (*"De qual anime é esta música?"*) não entra.
@@ -1690,6 +1694,7 @@ server/
   questoes-milhao.js as perguntas de Conhecimentos gerais, com as erradas
   alternativas.js as 4 opções de quem responde por alternativas
   musicas.js     duração e estilo de cada música de Ouvir músicas
+  trechos.js     a frase da letra que entra como opção errada em cada música
   coisas.js      as coisas que o Eu te conheço sorteia para rankear
   cartas.js      o baralho e as palavras do Carta na manga
   tops.js        as perguntas de top 5 do Maria vai com as outras
@@ -1957,7 +1962,7 @@ transparente sumiria na tela escura do jogo.
 ### Categoria Ouvir músicas
 
 A categoria **Ouvir músicas** toca **um pedaço sorteado** de uma música — não
-é sempre o começo. São 510 músicas, do rock ao sertanejo, ao funk e ao rap
+é sempre o começo. São 718 músicas, do rock ao sertanejo, ao funk e ao rap
 nacional (Yellow, Waka Waka, Billie Jean, Racionais, Djonga, Comunidade
 Nin-Jitsu e outras), e cada uma tem **duas perguntas**: *"Qual é o nome desta
 música?"* e *"Quem canta esta música?"* — ou *"Qual banda canta…"*, para banda
@@ -1978,8 +1983,8 @@ O estilo **Gaúcha** (Teixeirinha, Baitaca, César Passarinho, Elton Saldanha,
 Tchê Garotos) tem as suas próprias opções no Qual é a música.
 
 - **O arquivo é a música inteira**, em `public/audio/musica-<nome>.mp3`: MP3 de
-  64 kbps mono, todas no mesmo volume (-14 LUFS), uns 1,7 MB por música e 790
-  MB no total. A **taxa é fixa** de propósito: com taxa variável o navegador
+  64 kbps mono, todas no mesmo volume (-14 LUFS), uns 1,7 MB por música e 1,2
+  GB no total. A **taxa é fixa** de propósito: com taxa variável o navegador
   pula para um ponto aproximado do meio da música, e cada um ouviria um pedaço
   diferente.
 - **O trecho não abre com o nome da música.** Os primeiros 5 s nunca caem
@@ -2222,8 +2227,11 @@ imagem**: ao acrescentar um mapa, confira que ele não sobra em outro canto
 
 A categoria **Quem disse?** mostra uma frase de filme, série, desenho, novela,
 TV ou internet, e a pessoa digita **quem disse**: *"Ao infinito e além!"* →
-**Buzz Lightyear**. São quatro partes: Filmes, Séries e desenhos, Novelas e
-Internet e TV.
+**Buzz Lightyear**. São cinco partes: Filmes, Séries e desenhos, Novelas,
+Internet e TV e **Famosos e história** — frases de gente de verdade com o ano
+em que foram ditas, montadas por `fraseAno` em `server/questoes-temas.js`:
+*Quem disse esta frase, em 2010? "Pior que tá não fica."* → **Tiririca**. O ano
+fica antes do "?", para a citação continuar no fim.
 
 A frase vai **no fim do enunciado, entre aspas duplas, depois do "?"**:
 
@@ -2300,6 +2308,10 @@ partir de `/api/config`, então nada mais precisa mudar.
 ```bash
 npm test
 ```
+
+**Testes usam sempre dados provisórios.** Cada `testes/*.test.js` começa com
+`require('./provisorio')`, que manda tudo o que iria para `server/dados` a uma
+pasta temporária e desliga o banco.
 
 Cobre a régua de acerto/quase/chat (36 casos), a pontuação por atraso numa
 rodada com relógio controlado, o Modo Escalada da rodada 1 à 6 — incluindo a

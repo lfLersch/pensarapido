@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Notas de versao (a aba Novidades do saguao).

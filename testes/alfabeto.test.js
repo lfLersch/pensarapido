@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Carrossel alfabetizado: a roda do carrossel, mas cada resposta usa uma

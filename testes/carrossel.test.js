@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Modo Carrossel: a vez passa de um em um, 9s para cada, e quem nao souber sai

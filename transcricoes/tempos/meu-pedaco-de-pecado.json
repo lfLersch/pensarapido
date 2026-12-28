@@ -1,0 +1,1823 @@
+{
+ "arquivo": "public/audio/musica-meu-pedaco-de-pecado.mp3",
+ "duracao": 157.0,
+ "vozes": [
+  {
+   "inicio": 0.7,
+   "fim": 1.38
+  },
+  {
+   "inicio": 16.12,
+   "fim": 50.76
+  },
+  {
+   "inicio": 53.62,
+   "fim": 59.72
+  },
+  {
+   "inicio": 69.5,
+   "fim": 89.64
+  },
+  {
+   "inicio": 91.1,
+   "fim": 96.97
+  },
+  {
+   "inicio": 97.37,
+   "fim": 99.11
+  },
+  {
+   "inicio": 100.28,
+   "fim": 107.85
+  },
+  {
+   "inicio": 110.46,
+   "fim": 111.75
+  },
+  {
+   "inicio": 112.57,
+   "fim": 120.42
+  },
+  {
+   "inicio": 123.1,
+   "fim": 124.36
+  },
+  {
+   "inicio": 125.24,
+   "fim": 129.03
+  }
+ ],
+ "lingua": "pt",
+ "canto": [
+  {
+   "inicio": 0.0,
+   "fim": 59.04
+  },
+  {
+   "inicio": 66.68,
+   "fim": 128.76
+  },
+  {
+   "inicio": 136.06,
+   "fim": 142.76
+  },
+  {
+   "inicio": 146.4,
+   "fim": 154.68
+  }
+ ],
+ "palavras": [
+  {
+   "inicio": 0.0,
+   "fim": 1.56,
+   "palavra": "Legendas",
+   "certeza": 0.48
+  },
+  {
+   "inicio": 1.56,
+   "fim": 1.56,
+   "palavra": "pela",
+   "certeza": 0.27
+  },
+  {
+   "inicio": 1.56,
+   "fim": 4.74,
+   "palavra": "comunidade",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 4.74,
+   "fim": 8.28,
+   "palavra": "Amara",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 8.28,
+   "fim": 10.48,
+   "palavra": ".org",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 10.86,
+   "fim": 11.38,
+   "palavra": "Se",
+   "certeza": 0.03
+  },
+  {
+   "inicio": 11.38,
+   "fim": 11.9,
+   "palavra": "é",
+   "certeza": 0.3
+  },
+  {
+   "inicio": 11.9,
+   "fim": 12.52,
+   "palavra": "pegada",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 12.52,
+   "fim": 12.78,
+   "palavra": "de",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 12.78,
+   "fim": 13.46,
+   "palavra": "vaqueiro,",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 13.48,
+   "fim": 13.76,
+   "palavra": "João",
+   "certeza": 0.48
+  },
+  {
+   "inicio": 13.76,
+   "fim": 14.04,
+   "palavra": "Gomes",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 14.04,
+   "fim": 14.34,
+   "palavra": "tá",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 14.34,
+   "fim": 14.92,
+   "palavra": "na",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 14.92,
+   "fim": 15.86,
+   "palavra": "voz",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 15.86,
+   "fim": 16.22,
+   "palavra": "Meu",
+   "certeza": 0.2
+  },
+  {
+   "inicio": 16.22,
+   "fim": 16.62,
+   "palavra": "pedaço",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 16.62,
+   "fim": 16.72,
+   "palavra": "de",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 16.72,
+   "fim": 17.12,
+   "palavra": "pecado",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 17.12,
+   "fim": 17.36,
+   "palavra": "e",
+   "certeza": 0.23
+  },
+  {
+   "inicio": 17.36,
+   "fim": 17.52,
+   "palavra": "corpo",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 17.52,
+   "fim": 17.86,
+   "palavra": "colado",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 17.86,
+   "fim": 18.08,
+   "palavra": "Vem",
+   "certeza": 0.4
+  },
+  {
+   "inicio": 18.08,
+   "fim": 18.32,
+   "palavra": "dançar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 18.32,
+   "fim": 18.94,
+   "palavra": "comigo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 18.94,
+   "fim": 19.48,
+   "palavra": "Quero",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 19.48,
+   "fim": 19.7,
+   "palavra": "sentir",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 19.7,
+   "fim": 19.88,
+   "palavra": "o",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 19.88,
+   "fim": 20.28,
+   "palavra": "namorado",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 20.28,
+   "fim": 20.6,
+   "palavra": "Ficar",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 20.6,
+   "fim": 20.7,
+   "palavra": "do",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 20.7,
+   "fim": 20.86,
+   "palavra": "seu",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 20.86,
+   "fim": 21.0,
+   "palavra": "lado",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 21.0,
+   "fim": 21.18,
+   "palavra": "e",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 21.18,
+   "fim": 21.38,
+   "palavra": "falar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 21.38,
+   "fim": 21.64,
+   "palavra": "no",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 21.64,
+   "fim": 22.0,
+   "palavra": "ouvido",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 22.0,
+   "fim": 22.38,
+   "palavra": "Que",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 22.38,
+   "fim": 22.86,
+   "palavra": "você",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 22.86,
+   "fim": 22.96,
+   "palavra": "é",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 22.96,
+   "fim": 23.04,
+   "palavra": "a",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 23.04,
+   "fim": 23.16,
+   "palavra": "mais",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 23.16,
+   "fim": 23.4,
+   "palavra": "bonita",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 23.4,
+   "fim": 23.52,
+   "palavra": "O",
+   "certeza": 0.18
+  },
+  {
+   "inicio": 23.52,
+   "fim": 23.78,
+   "palavra": "pedaço",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 23.78,
+   "fim": 23.98,
+   "palavra": "da",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 23.98,
+   "fim": 24.18,
+   "palavra": "vida",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 24.18,
+   "fim": 24.44,
+   "palavra": "de",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 24.44,
+   "fim": 25.36,
+   "palavra": "felicidade",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 25.36,
+   "fim": 25.68,
+   "palavra": "Vem",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 25.68,
+   "fim": 25.92,
+   "palavra": "matar",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 25.92,
+   "fim": 26.16,
+   "palavra": "logo",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 26.16,
+   "fim": 26.28,
+   "palavra": "o",
+   "certeza": 0.23
+  },
+  {
+   "inicio": 26.28,
+   "fim": 26.56,
+   "palavra": "desenho",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 26.56,
+   "fim": 26.76,
+   "palavra": "Faz",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 26.76,
+   "fim": 26.98,
+   "palavra": "isso,",
+   "certeza": 0.48
+  },
+  {
+   "inicio": 27.04,
+   "fim": 27.38,
+   "palavra": "vaqueiro,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 27.38,
+   "fim": 28.46,
+   "palavra": "felicidade",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 28.46,
+   "fim": 28.84,
+   "palavra": "Vem",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 28.84,
+   "fim": 29.08,
+   "palavra": "matar",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 29.08,
+   "fim": 29.32,
+   "palavra": "logo",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 29.32,
+   "fim": 29.52,
+   "palavra": "de",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 29.52,
+   "fim": 29.8,
+   "palavra": "beijo",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 29.8,
+   "fim": 30.14,
+   "palavra": "Enquanto",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 30.14,
+   "fim": 30.34,
+   "palavra": "te",
+   "certeza": 0.61
+  },
+  {
+   "inicio": 30.34,
+   "fim": 30.5,
+   "palavra": "vejo",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 30.5,
+   "fim": 30.76,
+   "palavra": "acabou",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 30.76,
+   "fim": 30.94,
+   "palavra": "com",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 30.94,
+   "fim": 31.06,
+   "palavra": "a",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 31.06,
+   "fim": 32.64,
+   "palavra": "saudade",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 32.64,
+   "fim": 33.76,
+   "palavra": "Eu",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 33.76,
+   "fim": 34.12,
+   "palavra": "tô",
+   "certeza": 0.5
+  },
+  {
+   "inicio": 34.12,
+   "fim": 34.6,
+   "palavra": "querendo",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 34.6,
+   "fim": 34.9,
+   "palavra": "te",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 34.9,
+   "fim": 35.76,
+   "palavra": "beijar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 35.76,
+   "fim": 36.14,
+   "palavra": "de",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 36.14,
+   "fim": 37.08,
+   "palavra": "novo",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 37.08,
+   "fim": 37.46,
+   "palavra": "Teu",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 37.46,
+   "fim": 37.76,
+   "palavra": "beijo",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 37.76,
+   "fim": 38.24,
+   "palavra": "me",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 38.24,
+   "fim": 40.08,
+   "palavra": "enlouqueceu",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 40.08,
+   "fim": 40.48,
+   "palavra": "Tudo",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 40.48,
+   "fim": 40.7,
+   "palavra": "que",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 40.7,
+   "fim": 40.8,
+   "palavra": "a",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 40.8,
+   "fim": 41.1,
+   "palavra": "gente",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 41.1,
+   "fim": 41.6,
+   "palavra": "já",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 41.6,
+   "fim": 41.94,
+   "palavra": "fez",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 41.94,
+   "fim": 42.16,
+   "palavra": "foi",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 42.16,
+   "fim": 43.08,
+   "palavra": "pouco",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 43.08,
+   "fim": 43.68,
+   "palavra": "Quero",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 43.68,
+   "fim": 44.04,
+   "palavra": "sentir",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 44.04,
+   "fim": 44.36,
+   "palavra": "seu",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 44.36,
+   "fim": 44.86,
+   "palavra": "corpo",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 44.86,
+   "fim": 45.2,
+   "palavra": "no",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 45.2,
+   "fim": 45.76,
+   "palavra": "meu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 45.76,
+   "fim": 46.62,
+   "palavra": "Tô",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 46.62,
+   "fim": 47.24,
+   "palavra": "querendo",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 47.24,
+   "fim": 47.56,
+   "palavra": "te",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 47.56,
+   "fim": 48.34,
+   "palavra": "beijar",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 48.34,
+   "fim": 48.7,
+   "palavra": "de",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 48.7,
+   "fim": 49.66,
+   "palavra": "novo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 49.66,
+   "fim": 50.08,
+   "palavra": "Teu",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 50.08,
+   "fim": 50.42,
+   "palavra": "beijo",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 50.42,
+   "fim": 50.86,
+   "palavra": "me...",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 52.38,
+   "fim": 53.04,
+   "palavra": "Tudo",
+   "certeza": 0.24
+  },
+  {
+   "inicio": 53.04,
+   "fim": 53.3,
+   "palavra": "que",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 53.3,
+   "fim": 53.44,
+   "palavra": "a",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 53.44,
+   "fim": 53.72,
+   "palavra": "gente",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 53.72,
+   "fim": 54.2,
+   "palavra": "já",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 54.2,
+   "fim": 54.56,
+   "palavra": "fez",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 54.56,
+   "fim": 54.78,
+   "palavra": "foi",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 54.78,
+   "fim": 55.66,
+   "palavra": "pouco",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 55.66,
+   "fim": 56.3,
+   "palavra": "Quero",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 56.3,
+   "fim": 56.66,
+   "palavra": "sentir",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 56.66,
+   "fim": 57.0,
+   "palavra": "seu",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 57.0,
+   "fim": 57.5,
+   "palavra": "corpo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 57.5,
+   "fim": 57.84,
+   "palavra": "no",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 57.84,
+   "fim": 59.04,
+   "palavra": "meu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 66.68,
+   "fim": 68.08,
+   "palavra": "Legendas",
+   "certeza": 0.47
+  },
+  {
+   "inicio": 68.08,
+   "fim": 68.08,
+   "palavra": "pela",
+   "certeza": 0.2
+  },
+  {
+   "inicio": 68.08,
+   "fim": 68.08,
+   "palavra": "comunidade",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 68.08,
+   "fim": 68.08,
+   "palavra": "Amara",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 68.08,
+   "fim": 68.08,
+   "palavra": ".org",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 68.1,
+   "fim": 68.76,
+   "palavra": "Cê",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 68.76,
+   "fim": 68.88,
+   "palavra": "é",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 68.88,
+   "fim": 69.34,
+   "palavra": "pegada",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 69.34,
+   "fim": 69.62,
+   "palavra": "de",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 69.62,
+   "fim": 70.32,
+   "palavra": "vaqueiro",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 70.32,
+   "fim": 70.62,
+   "palavra": "João",
+   "certeza": 0.38
+  },
+  {
+   "inicio": 70.62,
+   "fim": 70.92,
+   "palavra": "Gomes",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 70.92,
+   "fim": 71.2,
+   "palavra": "tá",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 71.2,
+   "fim": 71.84,
+   "palavra": "na",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 71.84,
+   "fim": 72.17,
+   "palavra": "voz",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 72.66,
+   "fim": 73.06,
+   "palavra": "Meu",
+   "certeza": 0.44
+  },
+  {
+   "inicio": 73.06,
+   "fim": 73.48,
+   "palavra": "pedaço",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 73.48,
+   "fim": 73.6,
+   "palavra": "de",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 73.6,
+   "fim": 73.96,
+   "palavra": "pecado",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 73.96,
+   "fim": 74.22,
+   "palavra": "e",
+   "certeza": 0.38
+  },
+  {
+   "inicio": 74.22,
+   "fim": 74.34,
+   "palavra": "corpo",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 74.34,
+   "fim": 74.74,
+   "palavra": "colado",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 74.74,
+   "fim": 74.94,
+   "palavra": "Vem",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 74.94,
+   "fim": 75.14,
+   "palavra": "dançar",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 75.14,
+   "fim": 75.58,
+   "palavra": "comigo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 75.58,
+   "fim": 76.3,
+   "palavra": "Quero",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 76.3,
+   "fim": 76.46,
+   "palavra": "ser",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 76.46,
+   "fim": 76.6,
+   "palavra": "teu",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 76.6,
+   "fim": 77.12,
+   "palavra": "namorado",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 77.12,
+   "fim": 77.44,
+   "palavra": "Ficar",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 77.44,
+   "fim": 77.56,
+   "palavra": "do",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 77.56,
+   "fim": 77.66,
+   "palavra": "seu",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 77.66,
+   "fim": 77.8,
+   "palavra": "lado",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 77.8,
+   "fim": 77.98,
+   "palavra": "e",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 77.98,
+   "fim": 78.18,
+   "palavra": "falar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 78.18,
+   "fim": 78.42,
+   "palavra": "no",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 78.42,
+   "fim": 78.82,
+   "palavra": "ouvido",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 78.82,
+   "fim": 79.56,
+   "palavra": "Você",
+   "certeza": 0.27
+  },
+  {
+   "inicio": 79.56,
+   "fim": 79.78,
+   "palavra": "é",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 79.78,
+   "fim": 79.84,
+   "palavra": "a",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 79.84,
+   "fim": 79.94,
+   "palavra": "mais",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 79.94,
+   "fim": 80.2,
+   "palavra": "bonita",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 80.2,
+   "fim": 80.34,
+   "palavra": "um",
+   "certeza": 0.46
+  },
+  {
+   "inicio": 80.34,
+   "fim": 80.62,
+   "palavra": "pedaço",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 80.62,
+   "fim": 80.82,
+   "palavra": "da",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 80.82,
+   "fim": 81.04,
+   "palavra": "vida",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 81.04,
+   "fim": 81.34,
+   "palavra": "de",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 81.34,
+   "fim": 82.16,
+   "palavra": "felicidade",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 82.16,
+   "fim": 82.58,
+   "palavra": "Vem",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 82.58,
+   "fim": 82.78,
+   "palavra": "mata",
+   "certeza": 0.47
+  },
+  {
+   "inicio": 82.78,
+   "fim": 83.02,
+   "palavra": "logo,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 83.02,
+   "fim": 83.42,
+   "palavra": "desiste,",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 83.52,
+   "fim": 83.62,
+   "palavra": "faz",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 83.62,
+   "fim": 83.84,
+   "palavra": "isso",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 83.84,
+   "fim": 84.02,
+   "palavra": "pra",
+   "certeza": 0.05
+  },
+  {
+   "inicio": 84.02,
+   "fim": 84.18,
+   "palavra": "queira",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 84.18,
+   "fim": 84.34,
+   "palavra": "o",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 84.34,
+   "fim": 84.58,
+   "palavra": "feliz",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 84.58,
+   "fim": 85.3,
+   "palavra": "verdade",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 85.3,
+   "fim": 85.74,
+   "palavra": "Vem",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 85.74,
+   "fim": 85.92,
+   "palavra": "mata",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 85.92,
+   "fim": 86.14,
+   "palavra": "logo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 86.14,
+   "fim": 86.34,
+   "palavra": "de",
+   "certeza": 0.26
+  },
+  {
+   "inicio": 86.34,
+   "fim": 86.72,
+   "palavra": "beijo,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 86.82,
+   "fim": 86.84,
+   "palavra": "o",
+   "certeza": 0.36
+  },
+  {
+   "inicio": 86.84,
+   "fim": 86.98,
+   "palavra": "quanto",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 86.98,
+   "fim": 87.18,
+   "palavra": "te",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 87.18,
+   "fim": 87.34,
+   "palavra": "vejo",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 87.34,
+   "fim": 87.56,
+   "palavra": "acabou",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 87.56,
+   "fim": 87.76,
+   "palavra": "com",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 87.76,
+   "fim": 87.86,
+   "palavra": "a",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 87.86,
+   "fim": 88.82,
+   "palavra": "saudade",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 90.04,
+   "fim": 90.64,
+   "palavra": "Eu",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 90.64,
+   "fim": 90.96,
+   "palavra": "tô",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 90.96,
+   "fim": 91.44,
+   "palavra": "querendo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 91.44,
+   "fim": 91.76,
+   "palavra": "te",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 91.76,
+   "fim": 92.56,
+   "palavra": "beijar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 92.56,
+   "fim": 92.82,
+   "palavra": "de",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 92.82,
+   "fim": 93.96,
+   "palavra": "novo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 93.96,
+   "fim": 94.3,
+   "palavra": "Teu",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 94.3,
+   "fim": 94.62,
+   "palavra": "beijo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 94.62,
+   "fim": 95.3,
+   "palavra": "me",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 95.3,
+   "fim": 96.84,
+   "palavra": "enlouqueceu",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 96.84,
+   "fim": 97.34,
+   "palavra": "Tudo",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 97.34,
+   "fim": 97.56,
+   "palavra": "que",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 97.56,
+   "fim": 97.68,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 97.68,
+   "fim": 97.94,
+   "palavra": "gente",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 97.94,
+   "fim": 98.38,
+   "palavra": "já",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 98.38,
+   "fim": 98.76,
+   "palavra": "fez",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 98.76,
+   "fim": 99.02,
+   "palavra": "foi",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 99.02,
+   "fim": 99.8,
+   "palavra": "pouco",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 99.8,
+   "fim": 100.52,
+   "palavra": "Quero",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 100.52,
+   "fim": 100.9,
+   "palavra": "sentir",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 100.9,
+   "fim": 101.16,
+   "palavra": "seu",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 101.16,
+   "fim": 101.72,
+   "palavra": "corpo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 101.72,
+   "fim": 102.04,
+   "palavra": "no",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 102.04,
+   "fim": 102.6,
+   "palavra": "meu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 102.6,
+   "fim": 103.5,
+   "palavra": "Tô",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 103.5,
+   "fim": 104.08,
+   "palavra": "querendo",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 104.08,
+   "fim": 104.38,
+   "palavra": "te",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 104.38,
+   "fim": 105.16,
+   "palavra": "beijar",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 105.16,
+   "fim": 105.48,
+   "palavra": "de",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 105.48,
+   "fim": 105.82,
+   "palavra": "novo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 106.5,
+   "fim": 106.84,
+   "palavra": "Teu",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 106.84,
+   "fim": 107.22,
+   "palavra": "beijo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 107.22,
+   "fim": 107.58,
+   "palavra": "me...",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 109.2,
+   "fim": 109.92,
+   "palavra": "Tudo",
+   "certeza": 0.62
+  },
+  {
+   "inicio": 109.92,
+   "fim": 110.16,
+   "palavra": "que",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 110.16,
+   "fim": 110.26,
+   "palavra": "a",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 110.26,
+   "fim": 110.56,
+   "palavra": "gente",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 110.56,
+   "fim": 111.04,
+   "palavra": "já",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 111.04,
+   "fim": 111.42,
+   "palavra": "fez",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 111.42,
+   "fim": 111.64,
+   "palavra": "foi",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 111.64,
+   "fim": 112.48,
+   "palavra": "pouco",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 112.48,
+   "fim": 113.12,
+   "palavra": "Quero",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 113.12,
+   "fim": 113.48,
+   "palavra": "sentir",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 113.48,
+   "fim": 113.8,
+   "palavra": "seu",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 113.8,
+   "fim": 114.34,
+   "palavra": "corpo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 114.34,
+   "fim": 114.7,
+   "palavra": "no",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 114.7,
+   "fim": 115.56,
+   "palavra": "meu",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 115.56,
+   "fim": 116.22,
+   "palavra": "Eu",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 116.22,
+   "fim": 116.7,
+   "palavra": "querendo",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 116.7,
+   "fim": 117.04,
+   "palavra": "te",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 117.04,
+   "fim": 117.88,
+   "palavra": "beijar",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 117.88,
+   "fim": 118.14,
+   "palavra": "e",
+   "certeza": 0.39
+  },
+  {
+   "inicio": 118.14,
+   "fim": 118.54,
+   "palavra": "no",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 118.54,
+   "fim": 119.3,
+   "palavra": "rosto",
+   "certeza": 0.45
+  },
+  {
+   "inicio": 119.3,
+   "fim": 119.54,
+   "palavra": "eu",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 119.54,
+   "fim": 119.84,
+   "palavra": "beijo",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 119.84,
+   "fim": 120.0,
+   "palavra": "o",
+   "certeza": 0.33
+  },
+  {
+   "inicio": 120.0,
+   "fim": 120.36,
+   "palavra": "meu",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 121.84,
+   "fim": 122.56,
+   "palavra": "Tudo",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 122.56,
+   "fim": 122.72,
+   "palavra": "que",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 122.72,
+   "fim": 122.94,
+   "palavra": "a",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 122.94,
+   "fim": 123.2,
+   "palavra": "gente",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 123.2,
+   "fim": 123.68,
+   "palavra": "já",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 123.68,
+   "fim": 124.04,
+   "palavra": "fez",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 124.04,
+   "fim": 124.26,
+   "palavra": "foi",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 124.26,
+   "fim": 125.06,
+   "palavra": "pouco",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 125.06,
+   "fim": 125.76,
+   "palavra": "Quero",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 125.76,
+   "fim": 126.16,
+   "palavra": "sentir",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 126.16,
+   "fim": 126.48,
+   "palavra": "seu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 126.48,
+   "fim": 126.96,
+   "palavra": "corpo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 126.96,
+   "fim": 127.3,
+   "palavra": "no",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 127.3,
+   "fim": 128.76,
+   "palavra": "meu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 136.06,
+   "fim": 137.46,
+   "palavra": "Legendas",
+   "certeza": 0.48
+  },
+  {
+   "inicio": 137.46,
+   "fim": 137.46,
+   "palavra": "pela",
+   "certeza": 0.16
+  },
+  {
+   "inicio": 137.46,
+   "fim": 137.46,
+   "palavra": "comunidade",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 137.46,
+   "fim": 137.46,
+   "palavra": "Amara",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 137.46,
+   "fim": 137.46,
+   "palavra": ".org",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 137.48,
+   "fim": 138.08,
+   "palavra": "Se",
+   "certeza": 0.38
+  },
+  {
+   "inicio": 138.08,
+   "fim": 138.34,
+   "palavra": "é",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 138.34,
+   "fim": 138.82,
+   "palavra": "pegada",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 138.82,
+   "fim": 139.12,
+   "palavra": "de",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 139.12,
+   "fim": 139.8,
+   "palavra": "vaqueiro,",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 139.9,
+   "fim": 140.02,
+   "palavra": "o",
+   "certeza": 0.17
+  },
+  {
+   "inicio": 140.02,
+   "fim": 140.14,
+   "palavra": "João",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 140.14,
+   "fim": 140.36,
+   "palavra": "Gonda",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 140.36,
+   "fim": 140.66,
+   "palavra": "está",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 140.66,
+   "fim": 141.32,
+   "palavra": "na",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 141.32,
+   "fim": 142.76,
+   "palavra": "loja",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 146.4,
+   "fim": 147.8,
+   "palavra": "E",
+   "certeza": 0.2
+  },
+  {
+   "inicio": 147.8,
+   "fim": 148.52,
+   "palavra": "aí",
+   "certeza": 0.07
+  },
+  {
+   "inicio": 148.52,
+   "fim": 148.52,
+   "palavra": "E",
+   "certeza": 0.29
+  },
+  {
+   "inicio": 148.52,
+   "fim": 148.96,
+   "palavra": "aí",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 148.96,
+   "fim": 149.1,
+   "palavra": "E",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 149.1,
+   "fim": 150.02,
+   "palavra": "aí",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 150.02,
+   "fim": 150.92,
+   "palavra": "E",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 150.92,
+   "fim": 150.92,
+   "palavra": "aí",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 150.92,
+   "fim": 151.38,
+   "palavra": "E",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 151.38,
+   "fim": 151.38,
+   "palavra": "aí",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 152.42,
+   "fim": 153.02,
+   "palavra": "Pegada",
+   "certeza": 0.61
+  },
+  {
+   "inicio": 153.02,
+   "fim": 153.3,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 153.3,
+   "fim": 154.68,
+   "palavra": "vaqueiro",
+   "certeza": 0.99
+  }
+ ]
+}

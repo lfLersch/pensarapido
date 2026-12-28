@@ -1,0 +1,1229 @@
+{
+ "arquivo": "public/audio/musica-dream-on.mp3",
+ "duracao": 261.0,
+ "vozes": [
+  {
+   "inicio": 0.5,
+   "fim": 1.48
+  },
+  {
+   "inicio": 38.84,
+   "fim": 50.82
+  },
+  {
+   "inicio": 52.06,
+   "fim": 62.54
+  },
+  {
+   "inicio": 63.22,
+   "fim": 70.18
+  }
+ ],
+ "lingua": "ru",
+ "canto": [
+  {
+   "inicio": 26.74,
+   "fim": 29.6
+  },
+  {
+   "inicio": 56.74,
+   "fim": 69.36
+  },
+  {
+   "inicio": 74.92,
+   "fim": 88.76
+  },
+  {
+   "inicio": 95.34,
+   "fim": 98.14
+  },
+  {
+   "inicio": 102.6,
+   "fim": 112.8
+  },
+  {
+   "inicio": 116.9,
+   "fim": 138.2
+  },
+  {
+   "inicio": 148.18,
+   "fim": 157.66
+  },
+  {
+   "inicio": 160.86,
+   "fim": 174.18
+  },
+  {
+   "inicio": 176.9,
+   "fim": 178.3
+  },
+  {
+   "inicio": 184.14,
+   "fim": 201.14
+  },
+  {
+   "inicio": 205.88,
+   "fim": 216.24
+  },
+  {
+   "inicio": 230.66,
+   "fim": 232.06
+  },
+  {
+   "inicio": 238.3,
+   "fim": 246.8
+  },
+  {
+   "inicio": 259.42,
+   "fim": 260.82
+  }
+ ],
+ "palavras": [
+  {
+   "inicio": 26.74,
+   "fim": 28.14,
+   "palavra": "Валерий",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 28.14,
+   "fim": 28.14,
+   "palavra": "Курас",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 28.16,
+   "fim": 29.56,
+   "palavra": "Валерий",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 29.56,
+   "fim": 29.6,
+   "palavra": "Курас",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 56.74,
+   "fim": 58.14,
+   "palavra": "ПОЦЕЛУЮЩИЕ",
+   "certeza": 0.45
+  },
+  {
+   "inicio": 58.14,
+   "fim": 58.98,
+   "palavra": "ВЕСЕЛАЯ",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 58.98,
+   "fim": 58.98,
+   "palavra": "МУЗЫКА",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 59.06,
+   "fim": 59.3,
+   "palavra": "СПОКОЙНАЯ",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 59.3,
+   "fim": 59.32,
+   "palavra": "МУЗЫКА",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 59.32,
+   "fim": 59.5,
+   "palavra": "ПЕСНЯ",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 59.5,
+   "fim": 59.56,
+   "palavra": "ПОЕТ",
+   "certeza": 0.43
+  },
+  {
+   "inicio": 60.9,
+   "fim": 61.82,
+   "palavra": "Достыдов,",
+   "certeza": 0.13
+  },
+  {
+   "inicio": 62.62,
+   "fim": 63.4,
+   "palavra": "Это",
+   "certeza": 0.0
+  },
+  {
+   "inicio": 63.4,
+   "fim": 63.88,
+   "palavra": "не",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 63.88,
+   "fim": 64.34,
+   "palavra": "так.",
+   "certeza": 0.14
+  },
+  {
+   "inicio": 65.64,
+   "fim": 66.36,
+   "palavra": "Все",
+   "certeza": 0.49
+  },
+  {
+   "inicio": 66.36,
+   "fim": 66.74,
+   "palavra": "у",
+   "certeza": 0.04
+  },
+  {
+   "inicio": 66.74,
+   "fim": 66.94,
+   "palavra": "нас",
+   "certeza": 0.05
+  },
+  {
+   "inicio": 66.94,
+   "fim": 67.16,
+   "palavra": "есть",
+   "certeza": 0.08
+  },
+  {
+   "inicio": 67.16,
+   "fim": 67.96,
+   "palavra": "доза,",
+   "certeza": 0.2
+  },
+  {
+   "inicio": 68.16,
+   "fim": 68.16,
+   "palavra": "И",
+   "certeza": 0.07
+  },
+  {
+   "inicio": 68.16,
+   "fim": 68.62,
+   "palavra": "не",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 68.62,
+   "fim": 69.36,
+   "palavra": "так.",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 74.92,
+   "fim": 75.84,
+   "palavra": "Я",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 75.84,
+   "fim": 76.4,
+   "palavra": "знаю,",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 76.52,
+   "fim": 77.24,
+   "palavra": "что",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 77.24,
+   "fim": 77.26,
+   "palavra": "никто",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 77.26,
+   "fim": 77.68,
+   "palavra": "не",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 77.68,
+   "fim": 77.82,
+   "palavra": "знает,",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 78.2,
+   "fim": 78.72,
+   "palavra": "Где",
+   "certeza": 0.3
+  },
+  {
+   "inicio": 78.72,
+   "fim": 79.34,
+   "palavra": "приходит",
+   "certeza": 0.48
+  },
+  {
+   "inicio": 79.34,
+   "fim": 79.68,
+   "palavra": "и",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 79.68,
+   "fim": 80.3,
+   "palavra": "где",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 80.3,
+   "fim": 80.76,
+   "palavra": "идет.",
+   "certeza": 0.22
+  },
+  {
+   "inicio": 81.4,
+   "fim": 81.88,
+   "palavra": "Я",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 81.88,
+   "fim": 82.44,
+   "palavra": "знаю,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 82.62,
+   "fim": 82.8,
+   "palavra": "что",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 82.8,
+   "fim": 83.28,
+   "palavra": "никто",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 83.28,
+   "fim": 83.7,
+   "palavra": "не",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 83.7,
+   "fim": 83.76,
+   "palavra": "знает,",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 84.1,
+   "fim": 84.22,
+   "palavra": "Что",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 84.22,
+   "fim": 84.36,
+   "palavra": "у",
+   "certeza": 0.33
+  },
+  {
+   "inicio": 84.36,
+   "fim": 84.68,
+   "palavra": "вас",
+   "certeza": 0.38
+  },
+  {
+   "inicio": 84.68,
+   "fim": 85.08,
+   "palavra": "есть",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 85.08,
+   "fim": 85.36,
+   "palavra": "доза.",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 85.36,
+   "fim": 86.2,
+   "palavra": "Ну,",
+   "certeza": 0.03
+  },
+  {
+   "inicio": 86.54,
+   "fim": 86.9,
+   "palavra": "о",
+   "certeza": 0.09
+  },
+  {
+   "inicio": 86.9,
+   "fim": 86.9,
+   "palavra": "-о",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 86.9,
+   "fim": 86.9,
+   "palavra": "-о,",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 86.9,
+   "fim": 87.42,
+   "palavra": "о",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 87.42,
+   "fim": 87.72,
+   "palavra": "-о",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 87.72,
+   "fim": 88.76,
+   "palavra": "-о",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 95.34,
+   "fim": 96.74,
+   "palavra": "СПОКОЙНАЯ",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 96.74,
+   "fim": 98.14,
+   "palavra": "МУЗЫКА",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 102.6,
+   "fim": 104.0,
+   "palavra": "Редактор",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 104.0,
+   "fim": 105.4,
+   "palavra": "субтитров",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 105.4,
+   "fim": 105.4,
+   "palavra": "А",
+   "certeza": 0.36
+  },
+  {
+   "inicio": 105.4,
+   "fim": 110.84,
+   "palavra": ".Олзоева",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 110.84,
+   "fim": 112.24,
+   "palavra": "Корректор",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 112.24,
+   "fim": 112.24,
+   "palavra": "А",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 112.24,
+   "fim": 112.8,
+   "palavra": ".Кулакова",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 116.9,
+   "fim": 118.3,
+   "palavra": "СПОКОЙНАЯ",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 118.3,
+   "fim": 118.32,
+   "palavra": "МУЗЫКА",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 118.32,
+   "fim": 119.42,
+   "palavra": "All",
+   "certeza": 0.02
+  },
+  {
+   "inicio": 119.42,
+   "fim": 119.96,
+   "palavra": "the",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 119.96,
+   "fim": 121.0,
+   "palavra": "things",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 121.0,
+   "fim": 122.16,
+   "palavra": "come",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 122.16,
+   "fim": 122.56,
+   "palavra": "back",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 122.56,
+   "fim": 122.94,
+   "palavra": "to",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 122.94,
+   "fim": 124.54,
+   "palavra": "you",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 124.54,
+   "fim": 125.18,
+   "palavra": "Sing",
+   "certeza": 0.25
+  },
+  {
+   "inicio": 125.18,
+   "fim": 125.5,
+   "palavra": "with",
+   "certeza": 0.51
+  },
+  {
+   "inicio": 125.5,
+   "fim": 125.92,
+   "palavra": "me,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 126.08,
+   "fim": 126.26,
+   "palavra": "sing",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 126.26,
+   "fim": 126.64,
+   "palavra": "for",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 126.64,
+   "fim": 126.96,
+   "palavra": "the",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 126.96,
+   "fim": 127.32,
+   "palavra": "year",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 127.32,
+   "fim": 127.84,
+   "palavra": "Sing",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 127.84,
+   "fim": 128.18,
+   "palavra": "for",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 128.18,
+   "fim": 128.44,
+   "palavra": "the",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 128.44,
+   "fim": 128.68,
+   "palavra": "laugh,",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 128.86,
+   "fim": 129.36,
+   "palavra": "sing",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 129.36,
+   "fim": 129.7,
+   "palavra": "for",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 129.7,
+   "fim": 129.96,
+   "palavra": "the",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 129.96,
+   "fim": 130.66,
+   "palavra": "tear",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 130.66,
+   "fim": 131.28,
+   "palavra": "Sing",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 131.28,
+   "fim": 131.54,
+   "palavra": "with",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 131.54,
+   "fim": 131.8,
+   "palavra": "me",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 131.8,
+   "fim": 132.02,
+   "palavra": "after",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 132.02,
+   "fim": 132.4,
+   "palavra": "just",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 132.4,
+   "fim": 132.68,
+   "palavra": "once",
+   "certeza": 0.34
+  },
+  {
+   "inicio": 132.68,
+   "fim": 133.38,
+   "palavra": "again",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 133.38,
+   "fim": 133.88,
+   "palavra": "Maybe",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 133.88,
+   "fim": 134.8,
+   "palavra": "tomorrow",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 134.8,
+   "fim": 135.04,
+   "palavra": "the",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 135.04,
+   "fim": 135.38,
+   "palavra": "good",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 135.38,
+   "fim": 135.64,
+   "palavra": "Lord",
+   "certeza": 0.29
+  },
+  {
+   "inicio": 135.64,
+   "fim": 135.92,
+   "palavra": "will",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 135.92,
+   "fim": 136.1,
+   "palavra": "take",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 136.1,
+   "fim": 137.26,
+   "palavra": "you",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 137.26,
+   "fim": 138.2,
+   "palavra": "away",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 148.18,
+   "fim": 149.58,
+   "palavra": "Так",
+   "certeza": 0.0
+  },
+  {
+   "inicio": 149.58,
+   "fim": 150.74,
+   "palavra": "что,",
+   "certeza": 0.1
+  },
+  {
+   "inicio": 150.74,
+   "fim": 150.74,
+   "palavra": "давайте",
+   "certeza": 0.02
+  },
+  {
+   "inicio": 150.74,
+   "fim": 150.74,
+   "palavra": "мы",
+   "certeza": 0.01
+  },
+  {
+   "inicio": 150.74,
+   "fim": 157.14,
+   "palavra": "завтракаем.",
+   "certeza": 0.52
+  },
+  {
+   "inicio": 157.14,
+   "fim": 157.14,
+   "palavra": "И",
+   "certeza": 0.05
+  },
+  {
+   "inicio": 157.14,
+   "fim": 157.14,
+   "palavra": "тогда",
+   "certeza": 0.02
+  },
+  {
+   "inicio": 157.14,
+   "fim": 157.2,
+   "palavra": "мы",
+   "certeza": 0.25
+  },
+  {
+   "inicio": 157.2,
+   "fim": 157.2,
+   "palavra": "slowing",
+   "certeza": 0.0
+  },
+  {
+   "inicio": 157.2,
+   "fim": 157.6,
+   "palavra": "down.",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 157.66,
+   "fim": 157.66,
+   "palavra": "We",
+   "certeza": 0.01
+  },
+  {
+   "inicio": 157.66,
+   "fim": 157.66,
+   "palavra": "gonna",
+   "certeza": 0.05
+  },
+  {
+   "inicio": 157.66,
+   "fim": 157.66,
+   "palavra": "move",
+   "certeza": 0.0
+  },
+  {
+   "inicio": 157.66,
+   "fim": 157.66,
+   "palavra": "to",
+   "certeza": 0.04
+  },
+  {
+   "inicio": 157.66,
+   "fim": 157.66,
+   "palavra": "the",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 157.66,
+   "fim": 157.66,
+   "palavra": "left,",
+   "certeza": 0.1
+  },
+  {
+   "inicio": 160.86,
+   "fim": 162.46,
+   "palavra": "to",
+   "certeza": 0.2
+  },
+  {
+   "inicio": 162.46,
+   "fim": 162.46,
+   "palavra": "the",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 162.46,
+   "fim": 162.66,
+   "palavra": "right.",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 163.54,
+   "fim": 164.94,
+   "palavra": "Sailing",
+   "certeza": 0.03
+  },
+  {
+   "inicio": 164.94,
+   "fim": 165.02,
+   "palavra": "down,",
+   "certeza": 0.02
+  },
+  {
+   "inicio": 165.3,
+   "fim": 165.98,
+   "palavra": "sailing",
+   "certeza": 0.45
+  },
+  {
+   "inicio": 165.98,
+   "fim": 166.8,
+   "palavra": "down,",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 166.8,
+   "fim": 167.46,
+   "palavra": "sailing",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 167.46,
+   "fim": 168.18,
+   "palavra": "down.",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 168.18,
+   "fim": 168.74,
+   "palavra": "Редактор",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 168.74,
+   "fim": 168.74,
+   "palavra": "субтитров",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 168.74,
+   "fim": 168.74,
+   "palavra": "А",
+   "certeza": 0.34
+  },
+  {
+   "inicio": 168.74,
+   "fim": 170.04,
+   "palavra": ".Синецкая",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 170.74,
+   "fim": 171.44,
+   "palavra": "Корректор",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 171.44,
+   "fim": 173.2,
+   "palavra": "А",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 173.2,
+   "fim": 174.18,
+   "palavra": ".Кулакова",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 176.9,
+   "fim": 178.3,
+   "palavra": "ДИНАМИЧНАЯ",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 178.3,
+   "fim": 178.3,
+   "palavra": "МУЗЫКА",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 184.14,
+   "fim": 185.54,
+   "palavra": "День",
+   "certeza": 0.06
+  },
+  {
+   "inicio": 185.54,
+   "fim": 186.94,
+   "palavra": "не",
+   "certeza": 0.02
+  },
+  {
+   "inicio": 186.94,
+   "fim": 187.32,
+   "palavra": "закончен,",
+   "certeza": 0.32
+  },
+  {
+   "inicio": 187.32,
+   "fim": 187.7,
+   "palavra": "День",
+   "certeza": 0.52
+  },
+  {
+   "inicio": 187.7,
+   "fim": 188.24,
+   "palavra": "нырнет",
+   "certeza": 0.21
+  },
+  {
+   "inicio": 188.24,
+   "fim": 188.24,
+   "palavra": "День",
+   "certeza": 0.49
+  },
+  {
+   "inicio": 188.24,
+   "fim": 188.24,
+   "palavra": "не",
+   "certeza": 0.41
+  },
+  {
+   "inicio": 188.24,
+   "fim": 193.14,
+   "palavra": "кончен",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 194.9,
+   "fim": 196.3,
+   "palavra": "День",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 196.3,
+   "fim": 196.4,
+   "palavra": "не",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 196.4,
+   "fim": 197.14,
+   "palavra": "кончен",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 197.14,
+   "fim": 197.74,
+   "palavra": "Dream",
+   "certeza": 0.0
+  },
+  {
+   "inicio": 197.74,
+   "fim": 198.24,
+   "palavra": "on,",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 198.38,
+   "fim": 198.74,
+   "palavra": "dream",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 198.74,
+   "fim": 199.0,
+   "palavra": "until",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 199.0,
+   "fim": 199.28,
+   "palavra": "your",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 199.28,
+   "fim": 199.52,
+   "palavra": "dream",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 199.52,
+   "fim": 200.28,
+   "palavra": "come",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 200.28,
+   "fim": 201.14,
+   "palavra": "true",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 205.88,
+   "fim": 206.54,
+   "palavra": "Dream",
+   "certeza": 0.39
+  },
+  {
+   "inicio": 206.54,
+   "fim": 207.34,
+   "palavra": "on,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 207.34,
+   "fim": 208.12,
+   "palavra": "dream",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 208.12,
+   "fim": 208.82,
+   "palavra": "on,",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 208.82,
+   "fim": 209.48,
+   "palavra": "dream",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 209.48,
+   "fim": 210.3,
+   "palavra": "on,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 210.3,
+   "fim": 211.0,
+   "palavra": "dream",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 211.0,
+   "fim": 211.66,
+   "palavra": "on",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 211.86,
+   "fim": 212.42,
+   "palavra": "Dream",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 212.42,
+   "fim": 213.04,
+   "palavra": "on,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 213.32,
+   "fim": 213.94,
+   "palavra": "dream",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 213.94,
+   "fim": 214.66,
+   "palavra": "on,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 214.68,
+   "fim": 215.34,
+   "palavra": "dream",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 215.34,
+   "fim": 216.24,
+   "palavra": "on",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 230.66,
+   "fim": 232.06,
+   "palavra": "СПОКОЙНАЯ",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 232.06,
+   "fim": 232.06,
+   "palavra": "МУЗЫКА",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 238.3,
+   "fim": 238.8,
+   "palavra": "Папа",
+   "certeza": 0.34
+  },
+  {
+   "inicio": 238.8,
+   "fim": 239.3,
+   "palavra": "смеется",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 239.3,
+   "fim": 239.48,
+   "palavra": "и",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 239.48,
+   "fim": 239.86,
+   "palavra": "плачет,",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 240.12,
+   "fim": 240.46,
+   "palavra": "Папа,",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 240.96,
+   "fim": 241.46,
+   "palavra": "плачет,",
+   "certeza": 0.48
+  },
+  {
+   "inicio": 241.46,
+   "fim": 241.8,
+   "palavra": "Плачет",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 241.8,
+   "fim": 242.02,
+   "palavra": "с",
+   "certeza": 0.18
+  },
+  {
+   "inicio": 242.02,
+   "fim": 242.3,
+   "palavra": "тобой,",
+   "certeza": 0.14
+  },
+  {
+   "inicio": 242.52,
+   "fim": 242.74,
+   "palavra": "просто",
+   "certeza": 0.06
+  },
+  {
+   "inicio": 242.74,
+   "fim": 243.3,
+   "palavra": "плачет,",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 243.78,
+   "fim": 244.34,
+   "palavra": "Плачет",
+   "certeza": 0.62
+  },
+  {
+   "inicio": 244.34,
+   "fim": 245.22,
+   "palavra": "завтра,",
+   "certeza": 0.62
+  },
+  {
+   "inicio": 245.4,
+   "fim": 245.7,
+   "palavra": "потому",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 245.7,
+   "fim": 245.92,
+   "palavra": "что",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 245.92,
+   "fim": 246.14,
+   "palavra": "я",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 246.14,
+   "fim": 246.8,
+   "palavra": "плачу.",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 259.42,
+   "fim": 260.82,
+   "palavra": "Редактор",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 260.82,
+   "fim": 260.82,
+   "palavra": "субтитров",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 260.82,
+   "fim": 260.82,
+   "palavra": "А",
+   "certeza": 0.34
+  },
+  {
+   "inicio": 260.82,
+   "fim": 260.82,
+   "palavra": ".Синецкая",
+   "certeza": 0.86
+  }
+ ]
+}

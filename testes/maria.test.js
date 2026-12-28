@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Maria vai com as outras: uma pergunta de top 5 e cada um escreve o seu.

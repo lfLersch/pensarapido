@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Cante o refrao: a musica toca ate o refrao e para. Quem aperta primeiro o

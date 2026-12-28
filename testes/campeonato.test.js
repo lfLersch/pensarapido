@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Modo competitivo: a chave dupla da Copa (com vaga vazia e final unica),

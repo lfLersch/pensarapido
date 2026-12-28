@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Dificuldade crescente: a partida começa pelas perguntas mais fáceis e

@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * O contador de usos e o rodizio do sorteio.

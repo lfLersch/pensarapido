@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Cair e voltar para a sala.

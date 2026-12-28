@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * A musica inteira, o ponto sorteado e os dois modos musicais.
@@ -17,6 +18,7 @@ const {
 } = require('../server/sala.js');
 const { QUESTOES } = require('../server/questions.js');
 const { MUSICAS, ESTILOS, musicaDe } = require('../server/musicas.js');
+const { TRECHOS, trechoDe } = require('../server/trechos.js');
 const { normalizar } = require('../server/comparar.js');
 const dificuldade = require('../server/dificuldade.js');
 
@@ -122,6 +124,8 @@ function abrir(sala) {
 {
   let tortas = 0;
   let foraDoEstilo = 0;
+  let trechoEmArtista = 0;
+  const semTrecho = [];
   let total = 0;
   for (const q of QUESTOES.ouvir.filter(tipoMusical)) {
     for (let i = 0; i < 5; i++) {
@@ -137,13 +141,30 @@ function abrir(sala) {
         && o.audio !== q.audio && musicaDe(o.audio).estilo === estilo
         && !valem.has(normalizar(o.resposta)));
       const bastam = new Set(doEstilo.map((o) => normalizar(o.resposta))).size >= 3;
-      const mistura = opcoes.some((o, k) => k !== certa && !doEstilo.some((d) => d.resposta === o));
+      const daLetra = tipoMusical(q) === 'nome' ? trechoDe(q.audio) : null;
+      const mistura = opcoes.some((o, k) => k !== certa && o !== daLetra && !doEstilo.some((d) => d.resposta === o));
+      if (daLetra && opcoes.filter((o, k) => k !== certa && o === daLetra).length !== 1) semTrecho.push(q.audio);
+      if (!daLetra && trechoDe(q.audio) && opcoes.includes(trechoDe(q.audio))) trechoEmArtista++;
       if (bastam && mistura) foraDoEstilo++;
     }
   }
   conferir('quatro opcoes diferentes, a certa entre elas, nenhuma errada que vale', tortas, 0);
   conferir('as erradas sao do mesmo estilo quando ele tem tres', foraDoEstilo, 0);
   conferir('  (opcoes conferidas)', total > 1000, true);
+  conferir('quem pede o nome leva sempre a frase da letra', [...new Set(semTrecho)], []);
+  conferir('  e quem pede o artista, nunca', trechoEmArtista, 0);
+
+  // A frase nao pode ser o titulo (nem parte dele), nem o de outra musica.
+  const pedemNome = QUESTOES.ouvir.filter((q) => tipoMusical(q) === 'nome');
+  const titulos = new Set(pedemNome.flatMap((q) => [q.resposta, ...(q.aceita || [])]).map(normalizar));
+  const solta = (t) => ` ${String(t).toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, ' ').trim()} `;
+  const ruins = Object.entries(TRECHOS).filter(([nome, frase]) => {
+    const q = pedemNome.find((p) => p.audio === `/audio/musica-${nome}.mp3`);
+    return !q || titulos.has(normalizar(frase)) || frase.length > 40
+      || [q.resposta, ...(q.aceita || [])].some((v) => solta(v).includes(solta(frase)) || solta(frase).includes(solta(v)));
+  }).map(([nome]) => nome);
+  conferir('nenhuma frase da letra e titulo, nem de outra musica', ruins, []);
+  conferir('  nem se repete', new Set(Object.values(TRECHOS).map(normalizar)).size, Object.keys(TRECHOS).length);
 
   const anime = QUESTOES.ouvir.find((q) => /anime/.test(q.pergunta));
   conferir('pergunta de anime nao vira opcao', tipoMusical(anime), null);

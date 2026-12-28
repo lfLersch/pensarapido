@@ -1,0 +1,2133 @@
+{
+ "arquivo": "public/audio/musica-diamonds.mp3",
+ "duracao": 259.0,
+ "vozes": [
+  {
+   "inicio": 45.85,
+   "fim": 47.69
+  }
+ ],
+ "lingua": "en",
+ "canto": [
+  {
+   "inicio": 40.32,
+   "fim": 47.28
+  },
+  {
+   "inicio": 50.56,
+   "fim": 115.22
+  },
+  {
+   "inicio": 119.48,
+   "fim": 258.02
+  }
+ ],
+ "palavras": [
+  {
+   "inicio": 40.32,
+   "fim": 40.86,
+   "palavra": "Shining",
+   "certeza": 0.35
+  },
+  {
+   "inicio": 40.86,
+   "fim": 41.08,
+   "palavra": "bright",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 41.08,
+   "fim": 41.32,
+   "palavra": "like",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 41.32,
+   "fim": 41.5,
+   "palavra": "a",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 41.5,
+   "fim": 42.54,
+   "palavra": "diamond",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 42.54,
+   "fim": 46.1,
+   "palavra": "Shining",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 46.1,
+   "fim": 46.34,
+   "palavra": "bright",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 46.34,
+   "fim": 46.64,
+   "palavra": "like",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 46.64,
+   "fim": 46.68,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 46.68,
+   "fim": 47.28,
+   "palavra": "diamond",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 50.56,
+   "fim": 51.32,
+   "palavra": "Fine",
+   "certeza": 0.13
+  },
+  {
+   "inicio": 51.32,
+   "fim": 51.78,
+   "palavra": "light",
+   "certeza": 0.52
+  },
+  {
+   "inicio": 51.78,
+   "fim": 51.94,
+   "palavra": "in",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 51.94,
+   "fim": 52.08,
+   "palavra": "the",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 52.08,
+   "fim": 52.52,
+   "palavra": "beautiful",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 52.52,
+   "fim": 53.14,
+   "palavra": "sea,",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 53.14,
+   "fim": 53.62,
+   "palavra": "I",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 53.62,
+   "fim": 53.88,
+   "palavra": "chose",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 53.88,
+   "fim": 54.26,
+   "palavra": "to",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 54.26,
+   "fim": 54.58,
+   "palavra": "be",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 54.58,
+   "fim": 55.42,
+   "palavra": "happy",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 55.42,
+   "fim": 56.2,
+   "palavra": "You",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 56.2,
+   "fim": 56.54,
+   "palavra": "and",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 56.54,
+   "fim": 57.02,
+   "palavra": "I,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 57.28,
+   "fim": 57.46,
+   "palavra": "you",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 57.46,
+   "fim": 57.9,
+   "palavra": "and",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 57.9,
+   "fim": 58.64,
+   "palavra": "I,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 58.94,
+   "fim": 59.0,
+   "palavra": "we're",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 59.0,
+   "fim": 59.18,
+   "palavra": "like",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 59.18,
+   "fim": 59.74,
+   "palavra": "diamonds",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 59.74,
+   "fim": 60.22,
+   "palavra": "in",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 60.22,
+   "fim": 60.56,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 60.56,
+   "fim": 61.22,
+   "palavra": "sky",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 61.22,
+   "fim": 61.74,
+   "palavra": "You're",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 61.74,
+   "fim": 61.88,
+   "palavra": "a",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 61.88,
+   "fim": 62.2,
+   "palavra": "shooting",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 62.2,
+   "fim": 62.82,
+   "palavra": "star",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 62.82,
+   "fim": 63.2,
+   "palavra": "I",
+   "certeza": 0.48
+  },
+  {
+   "inicio": 63.2,
+   "fim": 63.52,
+   "palavra": "see,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 63.64,
+   "fim": 63.8,
+   "palavra": "a",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 63.8,
+   "fim": 64.18,
+   "palavra": "vision",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 64.18,
+   "fim": 64.64,
+   "palavra": "of",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 64.64,
+   "fim": 65.66,
+   "palavra": "ecstasy",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 65.66,
+   "fim": 66.14,
+   "palavra": "When",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 66.14,
+   "fim": 66.44,
+   "palavra": "you",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 66.44,
+   "fim": 66.58,
+   "palavra": "hold",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 66.58,
+   "fim": 67.48,
+   "palavra": "me,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 67.9,
+   "fim": 68.28,
+   "palavra": "I'm",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 68.28,
+   "fim": 68.9,
+   "palavra": "alive,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 69.24,
+   "fim": 69.44,
+   "palavra": "we're",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 69.44,
+   "fim": 69.8,
+   "palavra": "like",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 69.8,
+   "fim": 70.22,
+   "palavra": "diamonds",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 70.22,
+   "fim": 70.66,
+   "palavra": "in",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 70.66,
+   "fim": 71.0,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 71.0,
+   "fim": 71.38,
+   "palavra": "sky",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 71.38,
+   "fim": 72.1,
+   "palavra": "I",
+   "certeza": 0.42
+  },
+  {
+   "inicio": 72.1,
+   "fim": 72.78,
+   "palavra": "knew",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 72.78,
+   "fim": 73.68,
+   "palavra": "that",
+   "certeza": 0.6
+  },
+  {
+   "inicio": 73.68,
+   "fim": 74.2,
+   "palavra": "way,",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 74.26,
+   "fim": 75.18,
+   "palavra": "they'd",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 75.18,
+   "fim": 75.36,
+   "palavra": "come",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 75.36,
+   "fim": 76.06,
+   "palavra": "one",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 76.06,
+   "fim": 76.54,
+   "palavra": "right",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 76.54,
+   "fim": 77.18,
+   "palavra": "away",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 77.96,
+   "fim": 78.74,
+   "palavra": "All",
+   "certeza": 0.09
+  },
+  {
+   "inicio": 78.74,
+   "fim": 79.12,
+   "palavra": "right",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 79.12,
+   "fim": 80.44,
+   "palavra": "away",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 81.78,
+   "fim": 82.74,
+   "palavra": "At",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 82.74,
+   "fim": 83.38,
+   "palavra": "first",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 83.38,
+   "fim": 84.06,
+   "palavra": "sight,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 84.52,
+   "fim": 84.76,
+   "palavra": "I",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 84.76,
+   "fim": 85.08,
+   "palavra": "felt",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 85.08,
+   "fim": 85.66,
+   "palavra": "the",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 85.66,
+   "fim": 86.12,
+   "palavra": "energy",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 86.12,
+   "fim": 86.56,
+   "palavra": "of",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 86.56,
+   "fim": 87.46,
+   "palavra": "sunrise",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 88.49,
+   "fim": 89.1,
+   "palavra": "I",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 89.1,
+   "fim": 89.46,
+   "palavra": "saw",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 89.46,
+   "fim": 89.8,
+   "palavra": "the",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 89.8,
+   "fim": 90.26,
+   "palavra": "life",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 90.26,
+   "fim": 90.72,
+   "palavra": "inside",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 90.72,
+   "fim": 91.04,
+   "palavra": "So",
+   "certeza": 0.3
+  },
+  {
+   "inicio": 91.04,
+   "fim": 91.9,
+   "palavra": "shine",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 91.9,
+   "fim": 93.3,
+   "palavra": "bright",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 93.3,
+   "fim": 95.58,
+   "palavra": "tonight",
+   "certeza": 0.51
+  },
+  {
+   "inicio": 95.58,
+   "fim": 96.42,
+   "palavra": "You",
+   "certeza": 0.33
+  },
+  {
+   "inicio": 96.42,
+   "fim": 97.1,
+   "palavra": "and",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 97.1,
+   "fim": 98.86,
+   "palavra": "I,",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 99.36,
+   "fim": 99.5,
+   "palavra": "we're",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 99.5,
+   "fim": 100.32,
+   "palavra": "beautiful",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 100.32,
+   "fim": 100.9,
+   "palavra": "like",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 100.9,
+   "fim": 101.5,
+   "palavra": "diamonds",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 101.5,
+   "fim": 102.02,
+   "palavra": "in",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 102.02,
+   "fim": 102.28,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 102.28,
+   "fim": 102.98,
+   "palavra": "sky",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 103.58,
+   "fim": 104.2,
+   "palavra": "I",
+   "certeza": 0.61
+  },
+  {
+   "inicio": 104.2,
+   "fim": 104.96,
+   "palavra": "do,",
+   "certeza": 0.31
+  },
+  {
+   "inicio": 105.88,
+   "fim": 106.5,
+   "palavra": "I'm",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 106.5,
+   "fim": 106.98,
+   "palavra": "so",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 106.98,
+   "fim": 108.5,
+   "palavra": "alive",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 109.58,
+   "fim": 110.26,
+   "palavra": "We're",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 110.26,
+   "fim": 110.88,
+   "palavra": "beautiful",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 110.88,
+   "fim": 111.3,
+   "palavra": "like",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 111.3,
+   "fim": 112.0,
+   "palavra": "diamonds",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 112.0,
+   "fim": 112.34,
+   "palavra": "in",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 112.34,
+   "fim": 112.7,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 112.7,
+   "fim": 113.38,
+   "palavra": "sky",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 113.38,
+   "fim": 113.84,
+   "palavra": "Shine",
+   "certeza": 0.62
+  },
+  {
+   "inicio": 113.84,
+   "fim": 114.2,
+   "palavra": "bright",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 114.2,
+   "fim": 114.44,
+   "palavra": "like",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 114.44,
+   "fim": 114.68,
+   "palavra": "a",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 114.68,
+   "fim": 115.22,
+   "palavra": "diamond",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 119.48,
+   "fim": 120.68,
+   "palavra": "We're",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 120.68,
+   "fim": 121.32,
+   "palavra": "beautiful",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 121.32,
+   "fim": 121.76,
+   "palavra": "like",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 121.76,
+   "fim": 122.42,
+   "palavra": "diamonds",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 122.42,
+   "fim": 122.76,
+   "palavra": "in",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 122.76,
+   "fim": 123.16,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 123.16,
+   "fim": 123.76,
+   "palavra": "sky",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 123.76,
+   "fim": 124.3,
+   "palavra": "Shine",
+   "certeza": 0.16
+  },
+  {
+   "inicio": 124.3,
+   "fim": 124.62,
+   "palavra": "bright",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 124.62,
+   "fim": 124.88,
+   "palavra": "like",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 124.88,
+   "fim": 125.12,
+   "palavra": "a",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 125.12,
+   "fim": 125.54,
+   "palavra": "diamond,",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 125.54,
+   "fim": 126.82,
+   "palavra": "shine",
+   "certeza": 0.11
+  },
+  {
+   "inicio": 126.82,
+   "fim": 127.24,
+   "palavra": "bright",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 127.24,
+   "fim": 127.54,
+   "palavra": "like",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 127.54,
+   "fim": 127.62,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 127.62,
+   "fim": 128.52,
+   "palavra": "diamond",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 129.04,
+   "fim": 129.54,
+   "palavra": "Shining",
+   "certeza": 0.5
+  },
+  {
+   "inicio": 129.54,
+   "fim": 129.84,
+   "palavra": "bright",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 129.84,
+   "fim": 130.12,
+   "palavra": "like",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 130.12,
+   "fim": 130.22,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 130.22,
+   "fim": 130.56,
+   "palavra": "diamond,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 130.56,
+   "fim": 130.86,
+   "palavra": "we're",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 130.86,
+   "fim": 131.72,
+   "palavra": "beautiful",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 131.72,
+   "fim": 132.22,
+   "palavra": "like",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 132.22,
+   "fim": 132.8,
+   "palavra": "diamonds",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 132.8,
+   "fim": 133.3,
+   "palavra": "in",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 133.3,
+   "fim": 133.58,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 133.58,
+   "fim": 134.24,
+   "palavra": "sky",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 134.24,
+   "fim": 134.92,
+   "palavra": "Palms",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 134.92,
+   "fim": 135.1,
+   "palavra": "rise",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 135.1,
+   "fim": 135.32,
+   "palavra": "to",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 135.32,
+   "fim": 135.56,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 135.56,
+   "fim": 136.32,
+   "palavra": "universe",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 136.32,
+   "fim": 136.84,
+   "palavra": "as",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 136.84,
+   "fim": 137.36,
+   "palavra": "we",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 137.36,
+   "fim": 138.16,
+   "palavra": "moonshine",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 138.16,
+   "fim": 138.38,
+   "palavra": "in",
+   "certeza": 0.58
+  },
+  {
+   "inicio": 138.38,
+   "fim": 138.66,
+   "palavra": "my",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 138.66,
+   "fim": 139.18,
+   "palavra": "lane",
+   "certeza": 0.18
+  },
+  {
+   "inicio": 139.18,
+   "fim": 139.66,
+   "palavra": "Feel",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 139.66,
+   "fim": 139.98,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 139.98,
+   "fim": 140.32,
+   "palavra": "warmth,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 140.54,
+   "fim": 140.66,
+   "palavra": "we'll",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 140.66,
+   "fim": 141.16,
+   "palavra": "never",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 141.16,
+   "fim": 142.0,
+   "palavra": "die,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 142.4,
+   "fim": 142.5,
+   "palavra": "we're",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 142.5,
+   "fim": 142.72,
+   "palavra": "like",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 142.72,
+   "fim": 143.24,
+   "palavra": "diamonds",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 143.24,
+   "fim": 143.64,
+   "palavra": "in",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 143.64,
+   "fim": 143.96,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 143.96,
+   "fim": 144.72,
+   "palavra": "sky",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 144.72,
+   "fim": 145.22,
+   "palavra": "You're",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 145.22,
+   "fim": 145.36,
+   "palavra": "a",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 145.36,
+   "fim": 145.66,
+   "palavra": "shooting",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 145.66,
+   "fim": 146.32,
+   "palavra": "star,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 146.32,
+   "fim": 146.64,
+   "palavra": "I",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 146.64,
+   "fim": 147.0,
+   "palavra": "see",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 147.0,
+   "fim": 147.26,
+   "palavra": "a",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 147.26,
+   "fim": 147.66,
+   "palavra": "vision",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 147.66,
+   "fim": 148.08,
+   "palavra": "of",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 148.08,
+   "fim": 149.08,
+   "palavra": "ecstasy",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 149.08,
+   "fim": 149.62,
+   "palavra": "When",
+   "certeza": 0.61
+  },
+  {
+   "inicio": 149.62,
+   "fim": 149.92,
+   "palavra": "you",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 149.92,
+   "fim": 150.08,
+   "palavra": "hold",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 150.08,
+   "fim": 151.18,
+   "palavra": "me",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 151.18,
+   "fim": 151.78,
+   "palavra": "I'm",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 151.78,
+   "fim": 152.44,
+   "palavra": "alive",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 152.44,
+   "fim": 152.92,
+   "palavra": "We're",
+   "certeza": 0.61
+  },
+  {
+   "inicio": 152.92,
+   "fim": 153.14,
+   "palavra": "like",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 153.14,
+   "fim": 153.66,
+   "palavra": "diamonds",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 153.66,
+   "fim": 154.14,
+   "palavra": "in",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 154.14,
+   "fim": 154.42,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 154.42,
+   "fim": 154.88,
+   "palavra": "sky",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 154.88,
+   "fim": 155.76,
+   "palavra": "At",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 155.76,
+   "fim": 156.38,
+   "palavra": "first",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 156.38,
+   "fim": 157.06,
+   "palavra": "sight",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 157.06,
+   "fim": 157.7,
+   "palavra": "I",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 157.7,
+   "fim": 158.16,
+   "palavra": "felt",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 158.16,
+   "fim": 158.72,
+   "palavra": "the",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 158.72,
+   "fim": 159.14,
+   "palavra": "energy",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 159.14,
+   "fim": 159.62,
+   "palavra": "of",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 159.62,
+   "fim": 160.4,
+   "palavra": "sunrise",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 161.08,
+   "fim": 162.16,
+   "palavra": "I",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 162.16,
+   "fim": 162.48,
+   "palavra": "saw",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 162.48,
+   "fim": 162.8,
+   "palavra": "the",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 162.8,
+   "fim": 163.28,
+   "palavra": "life",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 163.28,
+   "fim": 163.8,
+   "palavra": "inside",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 163.8,
+   "fim": 164.08,
+   "palavra": "of",
+   "certeza": 0.52
+  },
+  {
+   "inicio": 164.08,
+   "fim": 164.1,
+   "palavra": "you",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 164.1,
+   "fim": 164.36,
+   "palavra": "So",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 164.36,
+   "fim": 164.96,
+   "palavra": "shine",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 164.96,
+   "fim": 166.3,
+   "palavra": "bright",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 167.48,
+   "fim": 168.58,
+   "palavra": "tonight",
+   "certeza": 0.23
+  },
+  {
+   "inicio": 168.58,
+   "fim": 169.4,
+   "palavra": "you",
+   "certeza": 0.07
+  },
+  {
+   "inicio": 169.4,
+   "fim": 170.22,
+   "palavra": "and",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 170.22,
+   "fim": 171.08,
+   "palavra": "I",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 171.72,
+   "fim": 172.52,
+   "palavra": "were",
+   "certeza": 0.06
+  },
+  {
+   "inicio": 172.52,
+   "fim": 173.42,
+   "palavra": "beautiful",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 173.42,
+   "fim": 173.92,
+   "palavra": "like",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 173.92,
+   "fim": 174.56,
+   "palavra": "diamonds",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 174.56,
+   "fim": 175.2,
+   "palavra": "in",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 175.2,
+   "fim": 175.36,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 175.36,
+   "fim": 176.7,
+   "palavra": "sky",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 176.7,
+   "fim": 177.32,
+   "palavra": "I",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 177.32,
+   "fim": 178.0,
+   "palavra": "too",
+   "certeza": 0.52
+  },
+  {
+   "inicio": 178.0,
+   "fim": 179.02,
+   "palavra": "am",
+   "certeza": 0.61
+  },
+  {
+   "inicio": 179.02,
+   "fim": 179.98,
+   "palavra": "so",
+   "certeza": 0.6
+  },
+  {
+   "inicio": 179.98,
+   "fim": 181.64,
+   "palavra": "alive",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 182.56,
+   "fim": 183.04,
+   "palavra": "We're",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 183.04,
+   "fim": 183.88,
+   "palavra": "beautiful",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 183.88,
+   "fim": 184.38,
+   "palavra": "like",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 184.38,
+   "fim": 184.96,
+   "palavra": "diamonds",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 184.96,
+   "fim": 185.48,
+   "palavra": "in",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 185.48,
+   "fim": 185.76,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 185.76,
+   "fim": 186.42,
+   "palavra": "sky",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 186.42,
+   "fim": 186.92,
+   "palavra": "Shine",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 186.92,
+   "fim": 187.24,
+   "palavra": "bright",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 187.24,
+   "fim": 187.5,
+   "palavra": "like",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 187.5,
+   "fim": 187.74,
+   "palavra": "a",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 187.74,
+   "fim": 188.36,
+   "palavra": "diamond",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 188.36,
+   "fim": 189.36,
+   "palavra": "Shine",
+   "certeza": 0.33
+  },
+  {
+   "inicio": 189.36,
+   "fim": 189.84,
+   "palavra": "bright",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 189.84,
+   "fim": 190.02,
+   "palavra": "like",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 190.02,
+   "fim": 190.22,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 190.22,
+   "fim": 191.46,
+   "palavra": "diamond",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 191.46,
+   "fim": 192.06,
+   "palavra": "Shine",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 192.06,
+   "fim": 192.42,
+   "palavra": "bright",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 192.42,
+   "fim": 192.72,
+   "palavra": "like",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 192.72,
+   "fim": 192.8,
+   "palavra": "a",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 192.8,
+   "fim": 193.16,
+   "palavra": "diamond",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 193.16,
+   "fim": 193.86,
+   "palavra": "We're",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 193.86,
+   "fim": 194.32,
+   "palavra": "beautiful",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 194.32,
+   "fim": 194.8,
+   "palavra": "like",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 194.8,
+   "fim": 195.5,
+   "palavra": "diamonds",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 195.5,
+   "fim": 195.9,
+   "palavra": "in",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 195.9,
+   "fim": 196.28,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 196.28,
+   "fim": 196.8,
+   "palavra": "sky",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 196.8,
+   "fim": 197.38,
+   "palavra": "Shine",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 197.38,
+   "fim": 197.7,
+   "palavra": "bright",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 197.7,
+   "fim": 197.94,
+   "palavra": "like",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 197.94,
+   "fim": 198.18,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 198.18,
+   "fim": 199.22,
+   "palavra": "diamond",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 199.22,
+   "fim": 199.92,
+   "palavra": "Shine",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 199.92,
+   "fim": 200.32,
+   "palavra": "bright",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 200.32,
+   "fim": 200.54,
+   "palavra": "like",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 200.54,
+   "fim": 200.76,
+   "palavra": "a",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 200.76,
+   "fim": 201.8,
+   "palavra": "diamond",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 201.8,
+   "fim": 202.52,
+   "palavra": "Shine",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 202.52,
+   "fim": 202.86,
+   "palavra": "bright",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 202.86,
+   "fim": 203.12,
+   "palavra": "like",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 203.12,
+   "fim": 203.28,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 203.28,
+   "fim": 203.6,
+   "palavra": "diamond",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 203.6,
+   "fim": 203.9,
+   "palavra": "We're",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 203.9,
+   "fim": 204.7,
+   "palavra": "beautiful",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 204.7,
+   "fim": 205.24,
+   "palavra": "like",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 205.24,
+   "fim": 205.82,
+   "palavra": "diamonds",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 205.82,
+   "fim": 206.34,
+   "palavra": "in",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 206.34,
+   "fim": 206.68,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 206.68,
+   "fim": 207.32,
+   "palavra": "sky",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 207.32,
+   "fim": 207.8,
+   "palavra": "Shine",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 207.8,
+   "fim": 208.1,
+   "palavra": "bright",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 208.1,
+   "fim": 208.36,
+   "palavra": "like",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 208.36,
+   "fim": 208.48,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 208.48,
+   "fim": 209.72,
+   "palavra": "diamond",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 209.72,
+   "fim": 210.46,
+   "palavra": "Shine",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 210.46,
+   "fim": 210.7,
+   "palavra": "bright",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 210.7,
+   "fim": 210.96,
+   "palavra": "like",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 210.96,
+   "fim": 211.08,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 211.08,
+   "fim": 212.44,
+   "palavra": "diamond",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 212.44,
+   "fim": 213.08,
+   "palavra": "Shine",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 213.08,
+   "fim": 213.34,
+   "palavra": "bright",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 213.34,
+   "fim": 213.64,
+   "palavra": "like",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 213.64,
+   "fim": 213.68,
+   "palavra": "a",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 213.68,
+   "fim": 215.3,
+   "palavra": "diamond",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 215.66,
+   "fim": 216.28,
+   "palavra": "So",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 216.28,
+   "fim": 217.08,
+   "palavra": "shine",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 217.08,
+   "fim": 218.36,
+   "palavra": "bright",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 218.36,
+   "fim": 220.8,
+   "palavra": "tonight",
+   "certeza": 0.43
+  },
+  {
+   "inicio": 220.8,
+   "fim": 221.62,
+   "palavra": "You",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 221.62,
+   "fim": 222.46,
+   "palavra": "and",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 222.46,
+   "fim": 223.98,
+   "palavra": "I",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 223.98,
+   "fim": 225.02,
+   "palavra": "We're",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 225.02,
+   "fim": 225.72,
+   "palavra": "beautiful",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 225.72,
+   "fim": 226.34,
+   "palavra": "like",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 226.34,
+   "fim": 226.76,
+   "palavra": "diamonds",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 226.76,
+   "fim": 227.18,
+   "palavra": "in",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 227.18,
+   "fim": 227.46,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 227.46,
+   "fim": 228.86,
+   "palavra": "sky",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 228.86,
+   "fim": 229.48,
+   "palavra": "High",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 229.48,
+   "fim": 230.22,
+   "palavra": "to",
+   "certeza": 0.61
+  },
+  {
+   "inicio": 230.22,
+   "fim": 231.28,
+   "palavra": "high",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 231.28,
+   "fim": 232.2,
+   "palavra": "So",
+   "certeza": 0.46
+  },
+  {
+   "inicio": 232.2,
+   "fim": 232.74,
+   "palavra": "our",
+   "certeza": 0.33
+  },
+  {
+   "inicio": 232.74,
+   "fim": 233.88,
+   "palavra": "lives",
+   "certeza": 0.6
+  },
+  {
+   "inicio": 233.88,
+   "fim": 235.14,
+   "palavra": "were",
+   "certeza": 0.51
+  },
+  {
+   "inicio": 235.14,
+   "fim": 236.04,
+   "palavra": "beautiful",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 236.04,
+   "fim": 236.56,
+   "palavra": "like",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 236.56,
+   "fim": 237.14,
+   "palavra": "diamonds",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 237.14,
+   "fim": 237.66,
+   "palavra": "in",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 237.66,
+   "fim": 237.98,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 237.98,
+   "fim": 238.66,
+   "palavra": "sky",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 238.66,
+   "fim": 239.14,
+   "palavra": "Shine",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 239.14,
+   "fim": 239.38,
+   "palavra": "bright",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 239.38,
+   "fim": 239.68,
+   "palavra": "like",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 239.68,
+   "fim": 239.84,
+   "palavra": "a",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 239.84,
+   "fim": 240.44,
+   "palavra": "diamond,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 240.44,
+   "fim": 241.72,
+   "palavra": "shine",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 241.72,
+   "fim": 242.02,
+   "palavra": "bright",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 242.02,
+   "fim": 242.32,
+   "palavra": "like",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 242.32,
+   "fim": 242.46,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 242.46,
+   "fim": 243.68,
+   "palavra": "diamond",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 243.68,
+   "fim": 244.36,
+   "palavra": "Shine",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 244.36,
+   "fim": 244.64,
+   "palavra": "bright",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 244.64,
+   "fim": 244.96,
+   "palavra": "like",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 244.96,
+   "fim": 245.14,
+   "palavra": "a",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 245.14,
+   "fim": 246.08,
+   "palavra": "diamond,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 246.08,
+   "fim": 247.3,
+   "palavra": "oh",
+   "certeza": 0.33
+  },
+  {
+   "inicio": 247.3,
+   "fim": 248.28,
+   "palavra": "yeah",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 248.96,
+   "fim": 249.54,
+   "palavra": "Shine",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 249.54,
+   "fim": 249.9,
+   "palavra": "bright",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 249.9,
+   "fim": 250.2,
+   "palavra": "like",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 250.2,
+   "fim": 250.52,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 250.52,
+   "fim": 251.28,
+   "palavra": "diamond,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 251.96,
+   "fim": 252.24,
+   "palavra": "shine",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 252.24,
+   "fim": 252.5,
+   "palavra": "bright",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 252.5,
+   "fim": 252.84,
+   "palavra": "like",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 252.84,
+   "fim": 252.84,
+   "palavra": "a",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 252.84,
+   "fim": 253.9,
+   "palavra": "diamond",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 253.9,
+   "fim": 254.82,
+   "palavra": "Shine",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 254.82,
+   "fim": 255.06,
+   "palavra": "bright",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 255.06,
+   "fim": 255.36,
+   "palavra": "like",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 255.36,
+   "fim": 255.48,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 255.48,
+   "fim": 256.06,
+   "palavra": "diamond,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 256.44,
+   "fim": 256.74,
+   "palavra": "shine",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 256.74,
+   "fim": 257.04,
+   "palavra": "bright",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 257.04,
+   "fim": 257.36,
+   "palavra": "like",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 257.36,
+   "fim": 257.44,
+   "palavra": "a",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 257.44,
+   "fim": 258.02,
+   "palavra": "diamond",
+   "certeza": 1.0
+  }
+ ]
+}

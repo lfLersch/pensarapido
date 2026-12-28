@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * A aba Estatisticas.

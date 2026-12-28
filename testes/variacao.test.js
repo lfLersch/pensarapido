@@ -1,4 +1,5 @@
 'use strict';
+require('./provisorio');
 
 /*
  * Pergunta simples: as categorias variam.

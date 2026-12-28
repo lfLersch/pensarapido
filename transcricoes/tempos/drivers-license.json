@@ -1,0 +1,2209 @@
+{
+ "arquivo": "public/audio/musica-drivers-license.mp3",
+ "duracao": 239.5,
+ "vozes": [
+  {
+   "inicio": 0.02,
+   "fim": 1.22
+  },
+  {
+   "inicio": 13.08,
+   "fim": 32.23
+  },
+  {
+   "inicio": 35.83,
+   "fim": 50.86
+  },
+  {
+   "inicio": 52.06,
+   "fim": 55.72
+  },
+  {
+   "inicio": 59.99,
+   "fim": 66.79
+  },
+  {
+   "inicio": 68.79,
+   "fim": 75.43
+  },
+  {
+   "inicio": 85.34,
+   "fim": 86.47
+  },
+  {
+   "inicio": 87.22,
+   "fim": 89.64
+  },
+  {
+   "inicio": 235.64,
+   "fim": 238.54
+  }
+ ],
+ "lingua": "en",
+ "canto": [
+  {
+   "inicio": 11.28,
+   "fim": 32.66
+  },
+  {
+   "inicio": 35.31,
+   "fim": 56.31
+  },
+  {
+   "inicio": 58.33,
+   "fim": 169.57
+  },
+  {
+   "inicio": 175.75,
+   "fim": 197.53
+  },
+  {
+   "inicio": 201.63,
+   "fim": 239.45
+  }
+ ],
+ "palavras": [
+  {
+   "inicio": 11.28,
+   "fim": 12.28,
+   "palavra": "I",
+   "certeza": 0.03
+  },
+  {
+   "inicio": 12.28,
+   "fim": 12.84,
+   "palavra": "got",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 12.84,
+   "fim": 13.4,
+   "palavra": "my",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 13.4,
+   "fim": 14.32,
+   "palavra": "driver's",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 14.32,
+   "fim": 14.86,
+   "palavra": "license",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 14.86,
+   "fim": 15.34,
+   "palavra": "last",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 15.34,
+   "fim": 15.76,
+   "palavra": "week",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 15.76,
+   "fim": 16.02,
+   "palavra": "just",
+   "certeza": 0.35
+  },
+  {
+   "inicio": 16.02,
+   "fim": 16.34,
+   "palavra": "like",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 16.34,
+   "fim": 16.78,
+   "palavra": "we",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 16.78,
+   "fim": 17.56,
+   "palavra": "always",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 17.56,
+   "fim": 18.16,
+   "palavra": "talked",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 18.16,
+   "fim": 18.9,
+   "palavra": "about",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 18.9,
+   "fim": 19.34,
+   "palavra": "Cause",
+   "certeza": 0.13
+  },
+  {
+   "inicio": 19.34,
+   "fim": 19.66,
+   "palavra": "you",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 19.66,
+   "fim": 19.94,
+   "palavra": "were",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 19.94,
+   "fim": 20.68,
+   "palavra": "so",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 20.68,
+   "fim": 21.52,
+   "palavra": "excited",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 21.52,
+   "fim": 21.9,
+   "palavra": "for",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 21.9,
+   "fim": 22.32,
+   "palavra": "me",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 22.32,
+   "fim": 22.68,
+   "palavra": "to",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 22.68,
+   "fim": 23.22,
+   "palavra": "finally",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 23.22,
+   "fim": 23.76,
+   "palavra": "drive",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 23.76,
+   "fim": 24.08,
+   "palavra": "up",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 24.08,
+   "fim": 24.58,
+   "palavra": "to",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 24.58,
+   "fim": 25.0,
+   "palavra": "your",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 25.0,
+   "fim": 25.54,
+   "palavra": "house",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 25.54,
+   "fim": 25.82,
+   "palavra": "But",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 25.82,
+   "fim": 26.18,
+   "palavra": "today",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 26.18,
+   "fim": 26.42,
+   "palavra": "I",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 26.42,
+   "fim": 26.72,
+   "palavra": "drove",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 26.72,
+   "fim": 27.26,
+   "palavra": "through",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 27.26,
+   "fim": 27.6,
+   "palavra": "the",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 27.6,
+   "fim": 28.26,
+   "palavra": "suburbs,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 29.36,
+   "fim": 29.52,
+   "palavra": "crying",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 29.52,
+   "fim": 30.22,
+   "palavra": "because",
+   "certeza": 0.25
+  },
+  {
+   "inicio": 30.22,
+   "fim": 31.14,
+   "palavra": "you",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 31.14,
+   "fim": 31.58,
+   "palavra": "weren't",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 31.58,
+   "fim": 32.66,
+   "palavra": "around",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 35.31,
+   "fim": 35.8,
+   "palavra": "And",
+   "certeza": 0.44
+  },
+  {
+   "inicio": 35.8,
+   "fim": 36.06,
+   "palavra": "you're",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 36.06,
+   "fim": 36.52,
+   "palavra": "probably",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 36.52,
+   "fim": 37.14,
+   "palavra": "with",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 37.14,
+   "fim": 37.5,
+   "palavra": "that",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 37.5,
+   "fim": 38.04,
+   "palavra": "blonde",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 38.04,
+   "fim": 38.72,
+   "palavra": "girl,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 39.08,
+   "fim": 39.38,
+   "palavra": "who",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 39.38,
+   "fim": 39.94,
+   "palavra": "always",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 39.94,
+   "fim": 40.38,
+   "palavra": "made",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 40.38,
+   "fim": 41.1,
+   "palavra": "me",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 41.1,
+   "fim": 41.78,
+   "palavra": "doubt",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 42.31,
+   "fim": 42.8,
+   "palavra": "She's",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 42.8,
+   "fim": 42.98,
+   "palavra": "so",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 42.98,
+   "fim": 43.5,
+   "palavra": "much",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 43.5,
+   "fim": 44.12,
+   "palavra": "older",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 44.12,
+   "fim": 44.42,
+   "palavra": "than",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 44.42,
+   "fim": 44.8,
+   "palavra": "me,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 44.96,
+   "fim": 45.34,
+   "palavra": "she's",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 45.34,
+   "fim": 45.8,
+   "palavra": "everything",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 45.8,
+   "fim": 46.46,
+   "palavra": "I'm",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 46.46,
+   "fim": 47.5,
+   "palavra": "insecure",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 47.5,
+   "fim": 47.99,
+   "palavra": "about",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 47.99,
+   "fim": 48.17,
+   "palavra": "Oh",
+   "certeza": 0.31
+  },
+  {
+   "inicio": 48.17,
+   "fim": 48.35,
+   "palavra": "yeah,",
+   "certeza": 0.33
+  },
+  {
+   "inicio": 48.47,
+   "fim": 48.71,
+   "palavra": "today",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 48.71,
+   "fim": 48.97,
+   "palavra": "I",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 48.97,
+   "fim": 49.25,
+   "palavra": "drove",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 49.25,
+   "fim": 49.83,
+   "palavra": "through",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 49.83,
+   "fim": 50.17,
+   "palavra": "the",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 50.17,
+   "fim": 50.91,
+   "palavra": "summers",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 51.69,
+   "fim": 52.17,
+   "palavra": "Cause",
+   "certeza": 0.15
+  },
+  {
+   "inicio": 52.17,
+   "fim": 52.57,
+   "palavra": "how",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 52.57,
+   "fim": 52.93,
+   "palavra": "could",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 52.93,
+   "fim": 53.41,
+   "palavra": "I",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 53.41,
+   "fim": 53.93,
+   "palavra": "ever",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 53.93,
+   "fim": 54.33,
+   "palavra": "love",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 54.33,
+   "fim": 55.45,
+   "palavra": "someone",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 55.45,
+   "fim": 56.31,
+   "palavra": "else?",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 58.33,
+   "fim": 58.65,
+   "palavra": "And",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 58.65,
+   "fim": 58.99,
+   "palavra": "I",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 58.99,
+   "fim": 59.35,
+   "palavra": "know",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 59.35,
+   "fim": 59.79,
+   "palavra": "we",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 59.79,
+   "fim": 60.11,
+   "palavra": "weren't",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 60.11,
+   "fim": 60.95,
+   "palavra": "perfect",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 60.95,
+   "fim": 61.51,
+   "palavra": "But",
+   "certeza": 0.52
+  },
+  {
+   "inicio": 61.51,
+   "fim": 61.89,
+   "palavra": "I've",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 61.89,
+   "fim": 62.65,
+   "palavra": "never",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 62.65,
+   "fim": 63.11,
+   "palavra": "felt",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 63.11,
+   "fim": 63.71,
+   "palavra": "this",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 63.71,
+   "fim": 64.51,
+   "palavra": "way",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 64.51,
+   "fim": 65.01,
+   "palavra": "for",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 65.01,
+   "fim": 65.73,
+   "palavra": "no",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 65.73,
+   "fim": 66.21,
+   "palavra": "one",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 67.59,
+   "fim": 68.55,
+   "palavra": "And",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 68.55,
+   "fim": 69.01,
+   "palavra": "I",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 69.01,
+   "fim": 69.45,
+   "palavra": "just",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 69.45,
+   "fim": 69.95,
+   "palavra": "can't",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 69.95,
+   "fim": 70.91,
+   "palavra": "imagine",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 70.91,
+   "fim": 71.43,
+   "palavra": "how",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 71.43,
+   "fim": 71.81,
+   "palavra": "you",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 71.81,
+   "fim": 72.29,
+   "palavra": "could",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 72.29,
+   "fim": 72.69,
+   "palavra": "be",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 72.69,
+   "fim": 73.31,
+   "palavra": "so",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 73.31,
+   "fim": 73.99,
+   "palavra": "okay",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 73.99,
+   "fim": 73.99,
+   "palavra": "Now",
+   "certeza": 0.03
+  },
+  {
+   "inicio": 73.99,
+   "fim": 75.17,
+   "palavra": "that",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 75.17,
+   "fim": 77.07,
+   "palavra": "I'm",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 77.07,
+   "fim": 77.79,
+   "palavra": "gone",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 77.79,
+   "fim": 78.55,
+   "palavra": "Guess",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 78.55,
+   "fim": 78.91,
+   "palavra": "you",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 78.91,
+   "fim": 79.45,
+   "palavra": "didn't",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 79.45,
+   "fim": 79.71,
+   "palavra": "mean",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 79.71,
+   "fim": 80.03,
+   "palavra": "what",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 80.03,
+   "fim": 80.35,
+   "palavra": "you",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 80.35,
+   "fim": 80.63,
+   "palavra": "wrote",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 80.63,
+   "fim": 80.93,
+   "palavra": "in",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 80.93,
+   "fim": 81.19,
+   "palavra": "that",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 81.19,
+   "fim": 81.61,
+   "palavra": "song",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 81.61,
+   "fim": 82.29,
+   "palavra": "about",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 82.29,
+   "fim": 83.95,
+   "palavra": "me",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 84.81,
+   "fim": 85.25,
+   "palavra": "Cause",
+   "certeza": 0.4
+  },
+  {
+   "inicio": 85.25,
+   "fim": 85.49,
+   "palavra": "you",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 85.49,
+   "fim": 85.77,
+   "palavra": "said",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 85.77,
+   "fim": 86.49,
+   "palavra": "forever,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 86.53,
+   "fim": 86.85,
+   "palavra": "now",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 86.85,
+   "fim": 87.25,
+   "palavra": "I",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 87.25,
+   "fim": 87.59,
+   "palavra": "drive",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 87.59,
+   "fim": 88.01,
+   "palavra": "alone",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 88.01,
+   "fim": 88.49,
+   "palavra": "past",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 88.49,
+   "fim": 89.05,
+   "palavra": "your",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 89.05,
+   "fim": 90.19,
+   "palavra": "street",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 91.99,
+   "fim": 92.87,
+   "palavra": "And",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 92.87,
+   "fim": 93.05,
+   "palavra": "all",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 93.05,
+   "fim": 93.43,
+   "palavra": "my",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 93.43,
+   "fim": 94.05,
+   "palavra": "friends",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 94.05,
+   "fim": 94.49,
+   "palavra": "are",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 94.49,
+   "fim": 95.21,
+   "palavra": "tired",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 95.21,
+   "fim": 95.71,
+   "palavra": "of",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 95.71,
+   "fim": 95.99,
+   "palavra": "hearing",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 95.99,
+   "fim": 96.35,
+   "palavra": "how",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 96.35,
+   "fim": 96.79,
+   "palavra": "much",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 96.79,
+   "fim": 97.21,
+   "palavra": "I",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 97.21,
+   "fim": 97.79,
+   "palavra": "miss",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 97.79,
+   "fim": 98.23,
+   "palavra": "you",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 98.23,
+   "fim": 98.81,
+   "palavra": "But",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 98.81,
+   "fim": 99.35,
+   "palavra": "I",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 99.35,
+   "fim": 99.73,
+   "palavra": "kinda",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 99.73,
+   "fim": 100.17,
+   "palavra": "feel",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 100.17,
+   "fim": 100.81,
+   "palavra": "sorry",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 100.81,
+   "fim": 101.23,
+   "palavra": "for",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 101.23,
+   "fim": 101.55,
+   "palavra": "them",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 101.55,
+   "fim": 101.95,
+   "palavra": "Cause",
+   "certeza": 0.2
+  },
+  {
+   "inicio": 101.95,
+   "fim": 102.25,
+   "palavra": "they'll",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 102.25,
+   "fim": 102.67,
+   "palavra": "never",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 102.67,
+   "fim": 103.09,
+   "palavra": "know",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 103.09,
+   "fim": 103.37,
+   "palavra": "you",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 103.37,
+   "fim": 103.63,
+   "palavra": "the",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 103.63,
+   "fim": 103.91,
+   "palavra": "way",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 103.91,
+   "fim": 104.21,
+   "palavra": "that",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 104.21,
+   "fim": 104.51,
+   "palavra": "I",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 104.51,
+   "fim": 104.81,
+   "palavra": "do",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 104.81,
+   "fim": 105.07,
+   "palavra": "Yet",
+   "certeza": 0.38
+  },
+  {
+   "inicio": 105.07,
+   "fim": 105.45,
+   "palavra": "today",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 105.45,
+   "fim": 105.69,
+   "palavra": "I",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 105.69,
+   "fim": 105.97,
+   "palavra": "drove",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 105.97,
+   "fim": 106.53,
+   "palavra": "through",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 106.53,
+   "fim": 106.85,
+   "palavra": "the",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 106.85,
+   "fim": 107.69,
+   "palavra": "suburbs",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 108.25,
+   "fim": 108.71,
+   "palavra": "And",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 108.71,
+   "fim": 109.19,
+   "palavra": "pictured",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 109.19,
+   "fim": 109.81,
+   "palavra": "I",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 109.81,
+   "fim": 110.17,
+   "palavra": "was",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 110.17,
+   "fim": 110.89,
+   "palavra": "driving",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 110.89,
+   "fim": 112.05,
+   "palavra": "home",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 112.05,
+   "fim": 112.61,
+   "palavra": "to",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 112.61,
+   "fim": 113.55,
+   "palavra": "you",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 114.53,
+   "fim": 115.35,
+   "palavra": "And",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 115.35,
+   "fim": 115.71,
+   "palavra": "I",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 115.71,
+   "fim": 116.07,
+   "palavra": "know",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 116.07,
+   "fim": 116.53,
+   "palavra": "we",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 116.53,
+   "fim": 117.11,
+   "palavra": "weren't",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 117.11,
+   "fim": 117.71,
+   "palavra": "perfect",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 117.71,
+   "fim": 118.29,
+   "palavra": "But",
+   "certeza": 0.46
+  },
+  {
+   "inicio": 118.29,
+   "fim": 118.61,
+   "palavra": "I've",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 118.61,
+   "fim": 119.35,
+   "palavra": "never",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 119.35,
+   "fim": 119.79,
+   "palavra": "felt",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 119.79,
+   "fim": 120.43,
+   "palavra": "this",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 120.43,
+   "fim": 121.39,
+   "palavra": "way",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 121.39,
+   "fim": 121.85,
+   "palavra": "for",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 121.85,
+   "fim": 122.65,
+   "palavra": "no",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 122.65,
+   "fim": 123.53,
+   "palavra": "one",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 123.53,
+   "fim": 124.93,
+   "palavra": "Oh,",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 125.07,
+   "fim": 125.41,
+   "palavra": "and",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 125.41,
+   "fim": 125.71,
+   "palavra": "I",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 125.71,
+   "fim": 126.19,
+   "palavra": "just",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 126.19,
+   "fim": 126.65,
+   "palavra": "can't",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 126.65,
+   "fim": 127.65,
+   "palavra": "imagine",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 127.65,
+   "fim": 128.13,
+   "palavra": "how",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 128.13,
+   "fim": 128.53,
+   "palavra": "you",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 128.53,
+   "fim": 128.97,
+   "palavra": "could",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 128.97,
+   "fim": 129.39,
+   "palavra": "be",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 129.39,
+   "fim": 130.09,
+   "palavra": "so",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 130.09,
+   "fim": 131.19,
+   "palavra": "okay",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 131.19,
+   "fim": 131.19,
+   "palavra": "Now",
+   "certeza": 0.03
+  },
+  {
+   "inicio": 131.19,
+   "fim": 131.93,
+   "palavra": "that",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 131.93,
+   "fim": 133.85,
+   "palavra": "I'm",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 133.85,
+   "fim": 134.07,
+   "palavra": "gone",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 134.07,
+   "fim": 134.79,
+   "palavra": "I",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 134.79,
+   "fim": 135.17,
+   "palavra": "guess",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 135.17,
+   "fim": 135.59,
+   "palavra": "you",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 135.59,
+   "fim": 136.19,
+   "palavra": "didn't",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 136.19,
+   "fim": 136.41,
+   "palavra": "mean",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 136.41,
+   "fim": 136.73,
+   "palavra": "what",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 136.73,
+   "fim": 137.03,
+   "palavra": "you",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 137.03,
+   "fim": 137.31,
+   "palavra": "wrote",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 137.31,
+   "fim": 137.63,
+   "palavra": "in",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 137.63,
+   "fim": 137.93,
+   "palavra": "that",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 137.93,
+   "fim": 138.27,
+   "palavra": "song",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 138.27,
+   "fim": 138.93,
+   "palavra": "about",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 138.93,
+   "fim": 140.69,
+   "palavra": "me",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 140.69,
+   "fim": 142.11,
+   "palavra": "You",
+   "certeza": 0.51
+  },
+  {
+   "inicio": 142.11,
+   "fim": 142.49,
+   "palavra": "said",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 142.49,
+   "fim": 143.23,
+   "palavra": "forever,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 143.25,
+   "fim": 143.59,
+   "palavra": "now",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 143.59,
+   "fim": 144.03,
+   "palavra": "I",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 144.03,
+   "fim": 144.33,
+   "palavra": "drive",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 144.33,
+   "fim": 144.73,
+   "palavra": "alone",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 144.73,
+   "fim": 145.25,
+   "palavra": "past",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 145.25,
+   "fim": 145.85,
+   "palavra": "your",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 145.85,
+   "fim": 146.37,
+   "palavra": "street",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 148.35,
+   "fim": 149.39,
+   "palavra": "Red",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 149.39,
+   "fim": 149.97,
+   "palavra": "lights,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 150.85,
+   "fim": 151.07,
+   "palavra": "stop",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 151.07,
+   "fim": 151.61,
+   "palavra": "signs",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 151.61,
+   "fim": 152.33,
+   "palavra": "I",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 152.33,
+   "fim": 152.71,
+   "palavra": "still",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 152.71,
+   "fim": 153.23,
+   "palavra": "see",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 153.23,
+   "fim": 153.69,
+   "palavra": "your",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 153.69,
+   "fim": 154.47,
+   "palavra": "face",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 154.47,
+   "fim": 154.99,
+   "palavra": "in",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 154.99,
+   "fim": 155.47,
+   "palavra": "the",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 155.47,
+   "fim": 156.17,
+   "palavra": "white",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 156.17,
+   "fim": 156.69,
+   "palavra": "cars",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 156.69,
+   "fim": 157.75,
+   "palavra": "Front",
+   "certeza": 0.01
+  },
+  {
+   "inicio": 157.75,
+   "fim": 158.65,
+   "palavra": "ducts",
+   "certeza": 0.47
+  },
+  {
+   "inicio": 158.65,
+   "fim": 159.19,
+   "palavra": "can't",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 159.19,
+   "fim": 159.45,
+   "palavra": "drive",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 159.45,
+   "fim": 159.83,
+   "palavra": "past",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 159.83,
+   "fim": 160.47,
+   "palavra": "the",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 160.47,
+   "fim": 161.29,
+   "palavra": "places",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 161.29,
+   "fim": 162.13,
+   "palavra": "we",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 162.13,
+   "fim": 162.85,
+   "palavra": "used",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 162.85,
+   "fim": 163.43,
+   "palavra": "to",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 163.43,
+   "fim": 164.49,
+   "palavra": "go",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 164.49,
+   "fim": 164.93,
+   "palavra": "to",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 164.93,
+   "fim": 165.31,
+   "palavra": "Cause",
+   "certeza": 0.17
+  },
+  {
+   "inicio": 165.31,
+   "fim": 165.73,
+   "palavra": "I",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 165.73,
+   "fim": 166.09,
+   "palavra": "still",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 166.09,
+   "fim": 166.73,
+   "palavra": "fucking",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 166.73,
+   "fim": 167.83,
+   "palavra": "love",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 167.83,
+   "fim": 168.51,
+   "palavra": "you",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 168.51,
+   "fim": 169.57,
+   "palavra": "babe",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 175.75,
+   "fim": 177.03,
+   "palavra": "Sidewalks,",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 177.37,
+   "fim": 177.79,
+   "palavra": "we",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 177.79,
+   "fim": 178.31,
+   "palavra": "cross",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 178.31,
+   "fim": 179.05,
+   "palavra": "I",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 179.05,
+   "fim": 179.47,
+   "palavra": "still",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 179.47,
+   "fim": 179.83,
+   "palavra": "hear",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 179.83,
+   "fim": 180.47,
+   "palavra": "your",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 180.47,
+   "fim": 181.15,
+   "palavra": "voice",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 181.15,
+   "fim": 181.65,
+   "palavra": "in",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 181.65,
+   "fim": 181.97,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 181.97,
+   "fim": 183.13,
+   "palavra": "traffic",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 183.13,
+   "fim": 183.63,
+   "palavra": "We're",
+   "certeza": 0.52
+  },
+  {
+   "inicio": 183.63,
+   "fim": 184.79,
+   "palavra": "laughing",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 184.79,
+   "fim": 186.23,
+   "palavra": "over",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 186.23,
+   "fim": 186.61,
+   "palavra": "all",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 186.61,
+   "fim": 187.09,
+   "palavra": "the",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 187.09,
+   "fim": 187.75,
+   "palavra": "noise",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 187.75,
+   "fim": 188.29,
+   "palavra": "God,",
+   "certeza": 0.47
+  },
+  {
+   "inicio": 188.49,
+   "fim": 189.05,
+   "palavra": "I'm",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 189.05,
+   "fim": 189.51,
+   "palavra": "so",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 189.51,
+   "fim": 189.89,
+   "palavra": "blue,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 190.33,
+   "fim": 190.97,
+   "palavra": "nowhere",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 190.97,
+   "fim": 191.41,
+   "palavra": "to",
+   "certeza": 0.4
+  },
+  {
+   "inicio": 191.41,
+   "fim": 191.67,
+   "palavra": "go",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 191.67,
+   "fim": 192.03,
+   "palavra": "But",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 192.03,
+   "fim": 192.43,
+   "palavra": "I",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 192.43,
+   "fim": 192.81,
+   "palavra": "still",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 192.81,
+   "fim": 193.47,
+   "palavra": "fucking",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 193.47,
+   "fim": 194.47,
+   "palavra": "love",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 194.47,
+   "fim": 195.07,
+   "palavra": "you,",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 195.55,
+   "fim": 196.31,
+   "palavra": "babe",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 196.31,
+   "fim": 197.53,
+   "palavra": "Ooh",
+   "certeza": 0.09
+  },
+  {
+   "inicio": 201.63,
+   "fim": 202.21,
+   "palavra": "I",
+   "certeza": 0.23
+  },
+  {
+   "inicio": 202.21,
+   "fim": 202.83,
+   "palavra": "know",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 202.83,
+   "fim": 203.21,
+   "palavra": "you",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 203.21,
+   "fim": 203.65,
+   "palavra": "aren't",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 203.65,
+   "fim": 204.59,
+   "palavra": "perfect",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 204.59,
+   "fim": 205.05,
+   "palavra": "But",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 205.05,
+   "fim": 205.31,
+   "palavra": "I've",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 205.31,
+   "fim": 206.09,
+   "palavra": "never",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 206.09,
+   "fim": 206.55,
+   "palavra": "felt",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 206.55,
+   "fim": 207.13,
+   "palavra": "this",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 207.13,
+   "fim": 207.91,
+   "palavra": "way",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 207.91,
+   "fim": 208.47,
+   "palavra": "for",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 208.47,
+   "fim": 209.13,
+   "palavra": "no",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 209.13,
+   "fim": 210.13,
+   "palavra": "one",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 210.13,
+   "fim": 211.93,
+   "palavra": "And",
+   "certeza": 0.28
+  },
+  {
+   "inicio": 211.93,
+   "fim": 212.41,
+   "palavra": "I",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 212.41,
+   "fim": 212.89,
+   "palavra": "just",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 212.89,
+   "fim": 213.57,
+   "palavra": "can't",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 213.57,
+   "fim": 214.55,
+   "palavra": "imagine",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 214.55,
+   "fim": 215.09,
+   "palavra": "how",
+   "certeza": 0.52
+  },
+  {
+   "inicio": 215.09,
+   "fim": 215.39,
+   "palavra": "you",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 215.39,
+   "fim": 215.75,
+   "palavra": "could",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 215.75,
+   "fim": 216.15,
+   "palavra": "be",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 216.15,
+   "fim": 216.73,
+   "palavra": "so",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 216.73,
+   "fim": 217.81,
+   "palavra": "okay",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 217.81,
+   "fim": 218.37,
+   "palavra": "Now",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 218.37,
+   "fim": 218.73,
+   "palavra": "that",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 218.73,
+   "fim": 219.77,
+   "palavra": "I'm",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 219.77,
+   "fim": 220.89,
+   "palavra": "gone",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 220.89,
+   "fim": 222.05,
+   "palavra": "Cause",
+   "certeza": 0.27
+  },
+  {
+   "inicio": 222.05,
+   "fim": 222.35,
+   "palavra": "you",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 222.35,
+   "fim": 222.89,
+   "palavra": "didn't",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 222.89,
+   "fim": 223.15,
+   "palavra": "mean",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 223.15,
+   "fim": 223.49,
+   "palavra": "what",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 223.49,
+   "fim": 223.85,
+   "palavra": "you",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 223.85,
+   "fim": 224.09,
+   "palavra": "wrote",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 224.09,
+   "fim": 224.41,
+   "palavra": "in",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 224.41,
+   "fim": 224.75,
+   "palavra": "that",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 224.75,
+   "fim": 225.07,
+   "palavra": "song",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 225.07,
+   "fim": 225.75,
+   "palavra": "about",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 225.75,
+   "fim": 227.19,
+   "palavra": "me",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 227.19,
+   "fim": 228.69,
+   "palavra": "Cause",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 228.69,
+   "fim": 229.01,
+   "palavra": "you",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 229.01,
+   "fim": 229.25,
+   "palavra": "said",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 229.25,
+   "fim": 230.01,
+   "palavra": "forever",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 230.01,
+   "fim": 230.39,
+   "palavra": "now",
+   "certeza": 0.46
+  },
+  {
+   "inicio": 230.39,
+   "fim": 230.77,
+   "palavra": "I",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 230.77,
+   "fim": 231.11,
+   "palavra": "drive",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 231.11,
+   "fim": 231.49,
+   "palavra": "alone",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 231.49,
+   "fim": 231.99,
+   "palavra": "past",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 231.99,
+   "fim": 232.51,
+   "palavra": "your",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 232.51,
+   "fim": 233.17,
+   "palavra": "street",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 234.51,
+   "fim": 235.43,
+   "palavra": "Yeah",
+   "certeza": 0.58
+  },
+  {
+   "inicio": 235.43,
+   "fim": 235.65,
+   "palavra": "you",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 235.65,
+   "fim": 235.95,
+   "palavra": "said",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 235.95,
+   "fim": 236.69,
+   "palavra": "forever",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 236.69,
+   "fim": 237.07,
+   "palavra": "now",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 237.07,
+   "fim": 237.39,
+   "palavra": "I",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 237.39,
+   "fim": 237.79,
+   "palavra": "drive",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 237.79,
+   "fim": 238.41,
+   "palavra": "alone",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 238.41,
+   "fim": 238.97,
+   "palavra": "past",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 238.97,
+   "fim": 239.43,
+   "palavra": "your",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 239.43,
+   "fim": 239.45,
+   "palavra": "street",
+   "certeza": 0.87
+  }
+ ]
+}

@@ -1,0 +1,952 @@
+{
+ "arquivo": "public/audio/musica-we-will-rock-you.mp3",
+ "duracao": 121.5,
+ "vozes": [],
+ "lingua": "en",
+ "canto": [
+  {
+   "inicio": 12.6,
+   "fim": 28.58
+  },
+  {
+   "inicio": 30.66,
+   "fim": 57.84
+  },
+  {
+   "inicio": 60.24,
+   "fim": 95.22
+  }
+ ],
+ "palavras": [
+  {
+   "inicio": 12.6,
+   "fim": 13.24,
+   "palavra": "Buddy,",
+   "certeza": 0.5
+  },
+  {
+   "inicio": 13.26,
+   "fim": 13.58,
+   "palavra": "you're",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 13.58,
+   "fim": 13.76,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 13.76,
+   "fim": 13.94,
+   "palavra": "boy,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 14.1,
+   "fim": 14.26,
+   "palavra": "make",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 14.26,
+   "fim": 14.46,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 14.46,
+   "fim": 14.66,
+   "palavra": "big",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 14.66,
+   "fim": 15.12,
+   "palavra": "noise",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 15.12,
+   "fim": 15.5,
+   "palavra": "Playing",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 15.5,
+   "fim": 15.72,
+   "palavra": "in",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 15.72,
+   "fim": 15.94,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 15.94,
+   "fim": 16.2,
+   "palavra": "street,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 16.46,
+   "fim": 16.52,
+   "palavra": "gonna",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 16.52,
+   "fim": 16.86,
+   "palavra": "be",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 16.86,
+   "fim": 17.04,
+   "palavra": "a",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 17.04,
+   "fim": 17.32,
+   "palavra": "big",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 17.32,
+   "fim": 17.68,
+   "palavra": "man",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 17.68,
+   "fim": 18.18,
+   "palavra": "someday",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 18.18,
+   "fim": 18.44,
+   "palavra": "You",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 18.44,
+   "fim": 18.74,
+   "palavra": "got",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 18.74,
+   "fim": 19.04,
+   "palavra": "mud",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 19.04,
+   "fim": 19.3,
+   "palavra": "on",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 19.3,
+   "fim": 19.62,
+   "palavra": "your",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 19.62,
+   "fim": 19.98,
+   "palavra": "face,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 20.16,
+   "fim": 20.32,
+   "palavra": "you",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 20.32,
+   "fim": 20.66,
+   "palavra": "big",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 20.66,
+   "fim": 21.32,
+   "palavra": "disgrace",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 21.32,
+   "fim": 22.08,
+   "palavra": "Kicking",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 22.08,
+   "fim": 22.6,
+   "palavra": "your",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 22.6,
+   "fim": 22.86,
+   "palavra": "can",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 22.86,
+   "fim": 23.3,
+   "palavra": "all",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 23.3,
+   "fim": 23.62,
+   "palavra": "over",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 23.62,
+   "fim": 23.9,
+   "palavra": "the",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 23.9,
+   "fim": 24.22,
+   "palavra": "place",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 24.22,
+   "fim": 24.58,
+   "palavra": "Singing",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 24.58,
+   "fim": 25.36,
+   "palavra": "we",
+   "certeza": 0.23
+  },
+  {
+   "inicio": 25.36,
+   "fim": 26.08,
+   "palavra": "will,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 26.08,
+   "fim": 26.82,
+   "palavra": "we",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 26.82,
+   "fim": 27.56,
+   "palavra": "will",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 27.56,
+   "fim": 28.0,
+   "palavra": "rock",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 28.0,
+   "fim": 28.58,
+   "palavra": "you",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 30.66,
+   "fim": 31.34,
+   "palavra": "We",
+   "certeza": 0.62
+  },
+  {
+   "inicio": 31.34,
+   "fim": 32.02,
+   "palavra": "will,",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 32.02,
+   "fim": 32.78,
+   "palavra": "we",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 32.78,
+   "fim": 33.56,
+   "palavra": "will",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 33.56,
+   "fim": 33.96,
+   "palavra": "rock",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 33.96,
+   "fim": 34.9,
+   "palavra": "you",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 34.9,
+   "fim": 36.86,
+   "palavra": "Buddy,",
+   "certeza": 0.46
+  },
+  {
+   "inicio": 36.96,
+   "fim": 37.24,
+   "palavra": "you're",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 37.24,
+   "fim": 37.34,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 37.34,
+   "fim": 37.66,
+   "palavra": "young",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 37.66,
+   "fim": 38.02,
+   "palavra": "man,",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 38.16,
+   "fim": 38.34,
+   "palavra": "hard",
+   "certeza": 0.38
+  },
+  {
+   "inicio": 38.34,
+   "fim": 38.64,
+   "palavra": "man,",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 38.78,
+   "fim": 39.0,
+   "palavra": "shouting",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 39.0,
+   "fim": 39.28,
+   "palavra": "in",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 39.28,
+   "fim": 39.48,
+   "palavra": "the",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 39.48,
+   "fim": 39.62,
+   "palavra": "street",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 39.62,
+   "fim": 39.96,
+   "palavra": "You're",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 39.96,
+   "fim": 40.06,
+   "palavra": "gonna",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 40.06,
+   "fim": 40.44,
+   "palavra": "take",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 40.44,
+   "fim": 40.74,
+   "palavra": "on",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 40.74,
+   "fim": 41.04,
+   "palavra": "the",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 41.04,
+   "fim": 41.26,
+   "palavra": "world",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 41.26,
+   "fim": 41.8,
+   "palavra": "someday",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 41.8,
+   "fim": 42.0,
+   "palavra": "You",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 42.0,
+   "fim": 42.28,
+   "palavra": "got",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 42.28,
+   "fim": 42.64,
+   "palavra": "blood",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 42.64,
+   "fim": 42.9,
+   "palavra": "on",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 42.9,
+   "fim": 43.18,
+   "palavra": "your",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 43.18,
+   "fim": 43.54,
+   "palavra": "face,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 43.86,
+   "fim": 43.92,
+   "palavra": "a",
+   "certeza": 0.36
+  },
+  {
+   "inicio": 43.92,
+   "fim": 44.22,
+   "palavra": "big",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 44.22,
+   "fim": 44.94,
+   "palavra": "disgrace",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 44.94,
+   "fim": 45.68,
+   "palavra": "Waving",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 45.68,
+   "fim": 46.08,
+   "palavra": "your",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 46.08,
+   "fim": 46.46,
+   "palavra": "banner",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 46.46,
+   "fim": 46.94,
+   "palavra": "all",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 46.94,
+   "fim": 47.2,
+   "palavra": "over",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 47.2,
+   "fim": 47.46,
+   "palavra": "the",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 47.46,
+   "fim": 47.94,
+   "palavra": "place",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 47.94,
+   "fim": 48.72,
+   "palavra": "We",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 48.72,
+   "fim": 49.66,
+   "palavra": "will,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 49.66,
+   "fim": 50.42,
+   "palavra": "we",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 50.42,
+   "fim": 51.12,
+   "palavra": "will",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 51.12,
+   "fim": 51.6,
+   "palavra": "rock",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 51.6,
+   "fim": 52.72,
+   "palavra": "you",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 52.72,
+   "fim": 53.32,
+   "palavra": "Sing",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 53.32,
+   "fim": 53.84,
+   "palavra": "it!",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 53.84,
+   "fim": 54.78,
+   "palavra": "We",
+   "certeza": 0.31
+  },
+  {
+   "inicio": 54.78,
+   "fim": 55.58,
+   "palavra": "will,",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 55.58,
+   "fim": 56.38,
+   "palavra": "we",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 56.38,
+   "fim": 57.12,
+   "palavra": "will",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 57.12,
+   "fim": 57.48,
+   "palavra": "rock",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 57.48,
+   "fim": 57.84,
+   "palavra": "you!",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 60.24,
+   "fim": 60.4,
+   "palavra": "Buddy,",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 60.58,
+   "fim": 60.76,
+   "palavra": "you're",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 60.76,
+   "fim": 60.94,
+   "palavra": "an",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 60.94,
+   "fim": 61.2,
+   "palavra": "old",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 61.2,
+   "fim": 61.48,
+   "palavra": "man,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 61.62,
+   "fim": 61.86,
+   "palavra": "poor",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 61.86,
+   "fim": 62.22,
+   "palavra": "man",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 62.22,
+   "fim": 62.58,
+   "palavra": "Pleading",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 62.58,
+   "fim": 62.86,
+   "palavra": "with",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 62.86,
+   "fim": 63.14,
+   "palavra": "your",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 63.14,
+   "fim": 63.3,
+   "palavra": "eyes,",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 63.5,
+   "fim": 63.66,
+   "palavra": "gonna",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 63.66,
+   "fim": 63.96,
+   "palavra": "make",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 63.96,
+   "fim": 64.26,
+   "palavra": "you",
+   "certeza": 0.43
+  },
+  {
+   "inicio": 64.26,
+   "fim": 64.7,
+   "palavra": "zombie",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 64.7,
+   "fim": 65.34,
+   "palavra": "someday",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 65.34,
+   "fim": 65.56,
+   "palavra": "You",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 65.56,
+   "fim": 65.88,
+   "palavra": "got",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 65.88,
+   "fim": 66.18,
+   "palavra": "mud",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 66.18,
+   "fim": 66.44,
+   "palavra": "on",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 66.44,
+   "fim": 66.7,
+   "palavra": "your",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 66.7,
+   "fim": 67.18,
+   "palavra": "face,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 67.46,
+   "fim": 67.7,
+   "palavra": "big",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 67.7,
+   "fim": 68.06,
+   "palavra": "disgrace",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 68.38,
+   "fim": 69.12,
+   "palavra": "Somebody",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 69.12,
+   "fim": 69.52,
+   "palavra": "better",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 69.52,
+   "fim": 69.74,
+   "palavra": "put",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 69.74,
+   "fim": 70.02,
+   "palavra": "your",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 70.02,
+   "fim": 70.34,
+   "palavra": "bag",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 70.34,
+   "fim": 70.68,
+   "palavra": "into",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 70.68,
+   "fim": 71.08,
+   "palavra": "your",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 71.08,
+   "fim": 71.48,
+   "palavra": "place",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 71.48,
+   "fim": 72.4,
+   "palavra": "We",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 72.4,
+   "fim": 73.18,
+   "palavra": "will,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 73.2,
+   "fim": 73.98,
+   "palavra": "we",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 73.98,
+   "fim": 74.68,
+   "palavra": "will",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 74.68,
+   "fim": 75.18,
+   "palavra": "rock",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 75.18,
+   "fim": 75.68,
+   "palavra": "you!",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 76.12,
+   "fim": 76.28,
+   "palavra": "Sing",
+   "certeza": 0.48
+  },
+  {
+   "inicio": 76.28,
+   "fim": 76.98,
+   "palavra": "it!",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 77.66,
+   "fim": 78.32,
+   "palavra": "We",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 78.32,
+   "fim": 79.12,
+   "palavra": "will,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 79.34,
+   "fim": 79.86,
+   "palavra": "we",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 79.86,
+   "fim": 80.58,
+   "palavra": "will",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 80.58,
+   "fim": 81.06,
+   "palavra": "rock",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 81.06,
+   "fim": 81.7,
+   "palavra": "you!",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 81.7,
+   "fim": 83.46,
+   "palavra": "Everybody,",
+   "certeza": 0.28
+  },
+  {
+   "inicio": 83.54,
+   "fim": 84.44,
+   "palavra": "we",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 84.44,
+   "fim": 85.06,
+   "palavra": "will,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 85.06,
+   "fim": 85.84,
+   "palavra": "we",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 85.84,
+   "fim": 86.52,
+   "palavra": "will",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 86.52,
+   "fim": 87.0,
+   "palavra": "rock",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 87.0,
+   "fim": 87.7,
+   "palavra": "you",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 88.7,
+   "fim": 89.92,
+   "palavra": "We",
+   "certeza": 0.36
+  },
+  {
+   "inicio": 89.92,
+   "fim": 90.92,
+   "palavra": "will,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 90.92,
+   "fim": 91.66,
+   "palavra": "we",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 91.66,
+   "fim": 92.38,
+   "palavra": "will",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 92.38,
+   "fim": 92.84,
+   "palavra": "rock",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 92.84,
+   "fim": 94.42,
+   "palavra": "you",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 94.42,
+   "fim": 95.22,
+   "palavra": "Alright!",
+   "certeza": 0.55
+  }
+ ]
+}
