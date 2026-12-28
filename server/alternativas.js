@@ -77,6 +77,8 @@ const TEMAS_DA_CATEGORIA = {
   ouvir: ['musica'],
   rap: ['musica'],
   cinema: ['cinema', 'filmes'],
+  series: ['cinema'],
+  cs: ['cs'],
   frases: ['cinema', 'filmes'],
   complete: [],
   herois: ['cinema', 'filmes'],

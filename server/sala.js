@@ -816,7 +816,9 @@ function pontosQualMusica(msNaRodada, limiteMs) {
 function idDaPergunta(categoria, q) {
   const midia = q.audio ? q.audio.replace('/audio/musica-', '/audio/trecho-') : q.imagem;
   const resposta = midia ? `${q.resposta}|${midia}` : q.resposta;
-  return dificuldade.idDe(categoria, q.pergunta, resposta);
+  // Pergunta que mudou de categoria (as series sairam de Cinema & TV) segue
+  // com o id de antes: a dificuldade aprendida e o rodizio nao zeram.
+  return dificuldade.idDe(q.idCategoria || categoria, q.pergunta, resposta);
 }
 
 /**

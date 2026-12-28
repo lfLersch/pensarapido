@@ -1069,8 +1069,8 @@ disparar. `testes/pausa.test.js` cobre.
 
 O sorteio escolhe primeiro a **categoria** e só depois a pergunta. Numa janela
 de **80% das categorias** escolhidas nenhuma se repete: com 10 categorias,
-quaisquer 8 perguntas seguidas são de 8 categorias diferentes; com todas as 16,
-quaisquer 13. Dentro da janela o sorteio é livre, então a ordem não vira um
+quaisquer 8 perguntas seguidas são de 8 categorias diferentes; com todas as 32,
+quaisquer 26. Dentro da janela o sorteio é livre, então a ordem não vira um
 rodízio previsível.
 
 Antes o sorteio era por pergunta, num monte só — e a categoria mais recheada
@@ -1682,6 +1682,8 @@ server/
   origem.js      de que rede vem cada conexão (o limite de uma sala por rede)
   dificuldade.js dificuldade adaptativa e persistência das estatísticas
   questions.js   banco de perguntas por categoria
+  questoes-series.js Séries e TV, uma parte por série
+  questoes-cs.js as perguntas de Counter-Strike
   questoes-milhao.js as perguntas de Conhecimentos gerais, com as erradas
   alternativas.js as 4 opções de quem responde por alternativas
   musicas.js     duração e estilo de cada música de Ouvir músicas
@@ -1812,7 +1814,8 @@ dificuldade entre elas.
 ## Subcategorias
 
 Uma categoria pode ser dividida em partes escolhidas separadamente — por
-exemplo **Anime → Naruto**, **Esportes → NBA** e **Marcas → Carros**. A
+exemplo **Anime → Naruto**, **Esportes → NBA**, **Marcas → Carros** e **Séries e TV →
+iCarly**. A
 máquina serve para qualquer uma:
 
 ```js
@@ -1840,7 +1843,7 @@ dentro das partes.
 
 ## Banco de perguntas
 
-**7763 perguntas em 26 categorias**, mais 647 listas para o Modo Escalada. A resposta certa nunca é enviada ao cliente
+**9141 perguntas em 32 categorias**, mais 708 listas para o Modo Escalada. A resposta certa nunca é enviada ao cliente
 antes do fim da rodada — quem confere é o servidor.
 
 ### Formato
@@ -1934,6 +1937,104 @@ do git — o commit que os removeu diz quais foram.
 Fotos com marca d'água foram recortadas acima dela. Na avaliação também saíram
 Lovren, Mertens, Matić e Xhaka. O mexicano tem resposta **Chicharito**:
 "Javier Hernández" ficava a uma letra de "Xavier Hernández", o nome do Xavi.
+
+### Cinema & TV — Desenhos
+
+A parte **Desenhos** tem **267 perguntas**: 84 de imagem (*"Que desenho é
+este?"*) e 183 de texto sobre os desenhos que passavam no **Bom Dia & Cia**, na
+**TV Globinho** e nos canais infantis dos anos 90 e 2000 — Os Padrinhos
+Mágicos, Bob Esponja, As Aventuras de Jackie Chan, Dragão Ocidental, As Meninas
+Superpoderosas, Winx, Três Espiãs Demais, Kim Possible, Danny Phantom, Dexter,
+Os Anjinhos, Doug, Tartarugas Ninja e outros. Alguns falam dos próprios
+programas (o Yudi do *"Playstation"*).
+
+Os nomes seguem a **dublagem brasileira** — *Florzinha*, *Macaco Louco*,
+*Elemento X*, *Siri Cascudo* —, com o original em `aceita` (*Blossom*, *Mojo
+Jojo*, *Chemical X*, *Krusty Krab*).
+
+Na Escalada entram as listas de personagens de Winx, Jackie Chan, Kim Possible
+e Dragão Ocidental, e as de desenhos do Cartoon Network, da Nickelodeon e do
+Disney Channel.
+
+### Categoria Séries e TV
+
+**Séries e TV** saiu de dentro de Cinema & TV quando cresceu, e virou categoria
+própria com **767 perguntas** em **19 partes, uma por série** — dá para criar
+a sala só com iCarly, ou só com Chaves e Friends:
+
+| Parte | Perguntas | Parte | Perguntas |
+| --- | --- | --- | --- |
+| iCarly | 27 | How I Met Your Mother | 28 |
+| Drake e Josh | 14 | Friends | 34 |
+| Disney e Nick | 52 | The Office | 24 |
+| Chaves | 40 | Breaking Bad | 38 |
+| Todo Mundo Odeia o Chris | 20 | Prison Break | 26 |
+| Eu, a Patroa e as Crianças | 16 | Dark | 27 |
+| Um Maluco no Pedaço | 17 | Arrow e The Flash | 33 |
+| Brooklyn Nine-Nine | 19 | Stranger Things | 27 |
+| The Big Bang Theory | 38 | Game of Thrones | 47 |
+| | | La Casa de Papel | 23 |
+
+As outras 217 (Lost, House, Supernatural, os reality shows, os apresentadores,
+o *"que série é esta?"* das fotos) não têm parte: vêm junto quando a categoria
+inteira está marcada. *Disney e Nick* junta os seriados teen que não ganharam
+parte própria — Hannah Montana, Zack e Cody, Brilhante Victória, Os Feiticeiros
+de Waverly Place, Henry Danger e companhia.
+
+Além do *"qual série tem X"*, as perguntas pelos personagens e pelos detalhes — o *Bazinga* do Sheldon, o bar
+MacLaren's, o Los Pollos Hermanos, a ilha Lian Yu, o S.T.A.R. Labs, a
+Triquetra de *Dark*, a Fox River. Cobrem os seriados teen da Nickelodeon e da
+Disney (iCarly, Drake e Josh, Brilhante Victória, Hannah Montana, Zack e
+Cody), as sitcoms (Friends, The Office, How I Met Your Mother, Todo Mundo Odeia
+o Chris, Um Maluco no Pedaço) e as séries de maratona (Breaking Bad, Prison
+Break, Dark, Arrow, The Flash, Supernatural, Stranger Things, Lost).
+
+Cada série é tratada **por dentro**, com uma leva de perguntas só dela: os
+principais, os secundários e as coisas do próprio universo. Em iCarly vão de
+Carly, Sam e Freddie a Gibby, Guppy, Lewbert, Chuck e a Srta. Briggs, e dali ao
+PearPod, ao Bushwell Plaza e ao Groovy Smoothie. O mesmo vale para Big Bang,
+HIMYM, Friends, The Office, Breaking Bad, Prison Break, Dark, Arrow, The Flash,
+Stranger Things, Chaves, Game of Thrones, La Casa de Papel e as outras.
+
+**Bordão de dublagem vale.** Os que todo mundo sabe de cor viram pergunta de
+completar: *"Cale-se, cale-se, cale-se, você me deixa..."* → louco, *"Suspeitei
+desde o..."* → princípio.
+
+As que já moravam em Cinema & TV ficam em `DE_CINEMA`, no
+[`server/questoes-series.js`](server/questoes-series.js), com `idCategoria:
+'cinema'`: o id antigo segue valendo, e a dificuldade aprendida e o rodízio não
+zeraram com a mudança.
+
+Na Escalada entram os personagens de The Big Bang Theory, How I Met Your
+Mother, iCarly, Prison Break e Dark, e as séries da Nickelodeon e do Disney
+Channel.
+
+Lista da Escalada não chega ao Modo Tempo — ele sorteia só do banco de
+perguntas. Por isso o que as listas novas de desenho, série e CS traziam de
+diferente (as armas e mapas que faltavam, os coadjuvantes, os seriados da
+Disney e da Nickelodeon) também virou pergunta de uma resposta só.
+
+### Categoria Counter-Strike
+
+**112 perguntas** em quatro partes, mais as gerais do jogo (rounds, lados,
+economia):
+
+- **Lendas** — do CS 1.6 ao CS2: a line brasileira bicampeã de 2016 (FalleN,
+  coldzera, fer, TACO), os melhores do mundo pela HLTV (s1mple, ZywOo, donk,
+  olofmeister), NiP, Astralis, o Golden Five polonês e o Gaules;
+- **Mapas** — pelo lugar onde se passam e pelas regiões (*Palace*, *Banana*,
+  *Heaven*), mais as jogadas que fizeram história neles;
+- **Armas** — rifles, pistolas, granadas, a C4 e as skins famosas;
+- **Times** — do MIBR campeão da ESWC 2006 aos campeões de Major.
+
+O apelido é a resposta oficial e o nome de registro entra em `aceita`, igual
+aos jogadores de futebol: `coldzera` ou *Marcelo David*. Ficaram de fora as
+perguntas de número (segundos da C4, rounds para vencer): fora da Matemática,
+número é chute.
+
+Na Escalada entram sete listas com o tema `cs`: mapas, armas, times,
+jogadores brasileiros, jogadores lendários e duas fechadas — os dois lados do
+jogo e os cinco da Luminosity campeã de Columbus 2016.
 
 ### Categoria Marcas — logos
 
@@ -2134,7 +2235,7 @@ tinha foto no jogo (Harry, Hermione, Jack Sparrow, Carminha…).
 ### Celebridades e cenas de filmes
 
 **Celebridades** (`public/img/pessoa-*.jpg`), cada uma na categoria que combina
-com ela: apresentadores e gente da TV em Cinema & TV → Séries e TV (Silvio
+com ela: apresentadores e gente da TV em Séries e TV (Silvio
 Santos, Faustão, Ana Maria Braga, Galvão, Bonner, Oprah, Jimmy Fallon…),
 atores em Atores (Marquezine, Marilyn, Chaplin, Mr. Bean), cantores em Música →
 Músicos (Anitta, Caetano, Michael Jackson, Madonna, Freddie Mercury, Bad
