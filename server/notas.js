@@ -17,6 +17,15 @@
 
 const NOTAS = [
   {
+    versao: '1.54',
+    data: '2026-12-27',
+    titulo: 'Entrar pelo QR code ficou mais simples',
+    itens: [
+      'Quem le o QR code da sala ve um recado com o codigo dela e o campo do nome em destaque, com o botao Entrar logo abaixo: e so digitar o nome e tocar em Entrar.',
+      'Quem chega pelo QR code nao ve mais o convite de entrar com o Google, para nao atrapalhar na hora de entrar.'
+    ]
+  },
+  {
     versao: '1.53',
     data: '2026-12-27',
     titulo: 'Teclado do celular so na hora de responder',
