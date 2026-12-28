@@ -31,7 +31,7 @@ const NOTAS = [
     data: '2026-12-28',
     titulo: 'Counter-Strike, series e desenhos',
     itens: [
-      'Counter-Strike virou categoria, com 112 perguntas em quatro partes que da para escolher separadas: Lendas, Mapas, Armas e Times.',
+      'Counter-Strike virou categoria, com 79 perguntas em quatro partes que da para escolher separadas: Lendas, Mapas, Armas e Times.',
       'Series e TV saiu de dentro de Cinema & TV e virou categoria, com 767 perguntas e uma parte para cada serie: da para jogar so iCarly, so Chaves ou so Friends. Sao 19 partes.',
       'Desenhos ganhou 122 perguntas do que passava no Bom Dia & Cia, na TV Globinho e nos canais infantis: Padrinhos Magicos, Jackie Chan, Dragao Ocidental, Meninas Superpoderosas, Winx, Kim Possible e muito mais.',
       'A Escalada ganhou 21 listas: mapas, armas, times e jogadores de CS, personagens de series e de desenhos, e as series e os desenhos de cada canal.'

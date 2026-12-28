@@ -1854,7 +1854,7 @@ dentro das partes.
 
 ## Banco de perguntas
 
-**9141 perguntas em 32 categorias**, mais 708 listas para o Modo Escalada. A resposta certa nunca é enviada ao cliente
+**9108 perguntas em 32 categorias**, mais 708 listas para o Modo Escalada. A resposta certa nunca é enviada ao cliente
 antes do fim da rodada — quem confere é o servidor.
 
 ### Formato
@@ -2027,15 +2027,14 @@ Disney e da Nickelodeon) também virou pergunta de uma resposta só.
 
 ### Categoria Counter-Strike
 
-**112 perguntas** em quatro partes, mais as gerais do jogo (rounds, lados,
+**79 perguntas** em quatro partes, mais as gerais do jogo (rounds, lados,
 economia):
 
 - **Lendas** — do CS 1.6 ao CS2: a line brasileira bicampeã de 2016 (FalleN,
   coldzera, fer, TACO), os melhores do mundo pela HLTV (s1mple, ZywOo, donk,
-  olofmeister), NiP, Astralis, o Golden Five polonês e o Gaules;
-- **Mapas** — pelo lugar onde se passam e pelas regiões (*Palace*, *Banana*,
-  *Heaven*), mais as jogadas que fizeram história neles;
-- **Armas** — rifles, pistolas, granadas, a C4 e as skins famosas;
+  olofmeister), NiP, Astralis e o Gaules;
+- **Mapas** — pelo lugar onde se passam e pelas regiões (*Palace*, *Banana*), mais as jogadas que fizeram história neles;
+- **Armas** — rifles, pistolas, granadas e o kit de desarme;
 - **Times** — do MIBR campeão da ESWC 2006 aos campeões de Major.
 
 O apelido é a resposta oficial e o nome de registro entra em `aceita`, igual
