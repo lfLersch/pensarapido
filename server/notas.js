@@ -17,7 +17,7 @@
 
 const NOTAS = [
   {
-    versao: '1.58',
+    versao: '1.60',
     data: '2026-12-28',
     titulo: 'Carros, plantas, musculos e formulas com imagem',
     itens: [
@@ -27,7 +27,7 @@ const NOTAS = [
     ]
   },
   {
-    versao: '1.57',
+    versao: '1.59',
     data: '2026-12-28',
     titulo: '89 musicas novas para ouvir',
     itens: [
@@ -35,6 +35,27 @@ const NOTAS = [
       'Tem mais sertanejo classico: Trio Parada Dura, Sergio Reis, Joao Mineiro e Marciano, Milionario e Jose Rico, Rick e Renner e outros.',
       'E classicos de fora: Imagine, I Will Survive, September, Africa, Never Gonna Give You Up, Sweet Home Alabama e The Final Countdown.',
       'Quando a pergunta e o nome da musica, uma das opcoes erradas agora e uma frase da propria letra: em Evidencias aparece "Chega de Mentiras".'
+    ]
+  },
+  {
+    versao: '1.58',
+    data: '2026-12-28',
+    titulo: 'Rodada pulada nao conta mais ponto',
+    itens: [
+      'Quem tiver pontuado numa rodada que a mesa pulou perde o que ganhou nela: a rodada nao aconteceu, entao nao deixa rastro no placar.',
+      'O acerto tambem volta atras em todos os modos, porque ele e criterio de desempate.',
+      'Quem perdeu o que aparece no chat e na tela de resultado.'
+    ]
+  },
+  {
+    versao: '1.57',
+    data: '2026-12-28',
+    titulo: 'Counter-Strike, series e desenhos',
+    itens: [
+      'Counter-Strike virou categoria, com 79 perguntas em quatro partes que da para escolher separadas: Lendas, Mapas, Armas e Times.',
+      'Series e TV saiu de dentro de Cinema & TV e virou categoria, com 767 perguntas e uma parte para cada serie: da para jogar so iCarly, so Chaves ou so Friends. Sao 19 partes.',
+      'Desenhos ganhou 122 perguntas do que passava no Bom Dia & Cia, na TV Globinho e nos canais infantis: Padrinhos Magicos, Jackie Chan, Dragao Ocidental, Meninas Superpoderosas, Winx, Kim Possible e muito mais.',
+      'A Escalada ganhou 21 listas: mapas, armas, times e jogadores de CS, personagens de series e de desenhos, e as series e os desenhos de cada canal.'
     ]
   },
   {

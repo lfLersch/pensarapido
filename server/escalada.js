@@ -1872,6 +1872,180 @@ const LISTAS = [
     ]
   },
   {
+    pergunta: 'Quais sao os dois lados de uma partida de Counter-Strike?',
+    fixo: true, tema: 'cs', dif: 20,
+    respostas: [
+      ['Terroristas', 'Terrorista', 'TR'],
+      ['Contraterroristas', 'Contraterrorista', 'Contra-terroristas', 'CT']
+    ]
+  },
+  {
+    pergunta: 'Quem eram os cinco jogadores da Luminosity campea do Major de Columbus em 2016?',
+    fixo: true, tema: 'cs', dif: 65,
+    respostas: [
+      ['FalleN', 'Gabriel Toledo'],
+      ['fer', 'Fernando Alvarenga'],
+      ['coldzera', 'Marcelo David'],
+      ['TACO', 'Epitacio de Melo'],
+      ['fnx', 'Lincoln Lau']
+    ]
+  },
+  {
+    pergunta: 'Cite {n} mapas de Counter-Strike',
+    tema: 'cs', dif: 35,
+    respostas: [
+      ['Dust2', 'Dust 2', 'Dust II'],
+      'Mirage',
+      'Inferno',
+      'Nuke',
+      'Train',
+      'Overpass',
+      'Vertigo',
+      'Ancient',
+      'Anubis',
+      'Cache',
+      ['Cobblestone', 'Cobble'],
+      'Office',
+      'Italy',
+      'Aztec',
+      'Tuscan',
+      'Assault',
+      'Militia',
+      'Season',
+      'Agency',
+      'Canals'
+    ]
+  },
+  {
+    pergunta: 'Cite {n} armas de Counter-Strike',
+    tema: 'cs', dif: 35,
+    respostas: [
+      ['AWP', 'AWM'],
+      ['AK-47', 'AK'],
+      ['M4A4', 'M4'],
+      ['M4A1-S', 'M4A1'],
+      ['Desert Eagle', 'Deagle'],
+      ['Glock', 'Glock-18'],
+      ['USP-S', 'USP'],
+      'P2000',
+      'P250',
+      ['Five-SeveN', 'Five Seven'],
+      ['Tec-9', 'Tec9'],
+      ['CZ75-Auto', 'CZ75', 'CZ'],
+      ['R8 Revolver', 'Revolver', 'R8'],
+      ['Dual Berettas', 'Berettas', 'Duals'],
+      'FAMAS',
+      ['Galil', 'Galil AR'],
+      'AUG',
+      ['SG 553', 'SG'],
+      ['SSG 08', 'Scout'],
+      'G3SG1',
+      'SCAR-20',
+      'P90',
+      ['MAC-10', 'MAC10'],
+      'MP9',
+      'MP7',
+      'MP5-SD',
+      ['UMP-45', 'UMP'],
+      ['PP-Bizon', 'Bizon'],
+      'Nova',
+      'XM1014',
+      ['MAG-7', 'MAG7'],
+      ['Sawed-Off', 'Sawed Off'],
+      'M249',
+      'Negev',
+      ['Zeus', 'Zeus x27', 'Taser']
+    ]
+  },
+  {
+    pergunta: 'Cite {n} times de Counter-Strike',
+    tema: 'cs', dif: 35,
+    respostas: [
+      ['Natus Vincere', 'NaVi', 'Na Vi'],
+      'Astralis',
+      ['FaZe', 'FaZe Clan'],
+      ['Vitality', 'Team Vitality'],
+      ['FURIA', 'FURIA Esports'],
+      ['MIBR', 'Made in Brazil'],
+      ['Ninjas in Pyjamas', 'NiP'],
+      'Fnatic',
+      ['Virtus.pro', 'Virtus pro', 'VP'],
+      ['Team Spirit', 'Spirit'],
+      ['Cloud9', 'Cloud 9', 'C9'],
+      ['Team Liquid', 'Liquid'],
+      ['G2', 'G2 Esports'],
+      ['MOUZ', 'mousesports'],
+      ['Luminosity', 'Luminosity Gaming'],
+      ['SK Gaming', 'SK'],
+      'Heroic',
+      'ENCE',
+      ['paiN', 'paiN Gaming'],
+      ['Imperial', 'Imperial Esports'],
+      'Complexity',
+      'Eternal Fire',
+      'Falcons'
+    ]
+  },
+  {
+    pergunta: 'Cite {n} jogadores brasileiros de Counter-Strike',
+    tema: 'cs', dif: 45,
+    respostas: [
+      ['FalleN', 'Gabriel Toledo'],
+      ['coldzera', 'Marcelo David'],
+      ['fer', 'Fernando Alvarenga'],
+      ['TACO', 'Epitacio de Melo'],
+      ['fnx', 'Lincoln Lau'],
+      'boltz',
+      'felps',
+      'HEN1',
+      'LUCAS1',
+      'KSCERATO',
+      'yuurih',
+      'arT',
+      'VINI',
+      'chelo',
+      'drop',
+      'saffee',
+      'Gaules'
+    ]
+  },
+  {
+    pergunta: 'Cite {n} jogadores lendarios de Counter-Strike',
+    tema: 'cs', dif: 45,
+    respostas: [
+      ['s1mple', 'simple'],
+      'ZywOo',
+      ['device', 'dev1ce'],
+      'NiKo',
+      'coldzera',
+      'FalleN',
+      ['GeT_RiGhT', 'Get Right'],
+      ['f0rest', 'forest'],
+      'olofmeister',
+      'kennyS',
+      'ScreaM',
+      'donk',
+      'karrigan',
+      'dupreeh',
+      'Xyp9x',
+      ['gla1ve', 'glaive'],
+      'NEO',
+      'TaZ',
+      ['pashaBiceps', 'pasha'],
+      'electronic',
+      ['m0NESY', 'monesy'],
+      'shox',
+      'HeatoN',
+      'markeloff',
+      'Snax',
+      'Stewie2K',
+      'ropz',
+      'Twistzz',
+      'EliGE',
+      'sh1ro'
+    ]
+  },
+  {
     pergunta: 'Cite {n} planetas rochosos ou gasosos do Sistema Solar',
     tema: 'ciencia', dif: 25,
     respostas: [
@@ -5419,6 +5593,169 @@ const LISTAS = [
       'Donny'
     ]
 },
+  {
+    pergunta: 'Cite {n} personagens do Winx Club',
+    tema: 'cinema', dif: 45,
+    respostas: [
+      'Bloom',
+      'Stella',
+      'Flora',
+      'Musa',
+      'Tecna',
+      ['Layla', 'Aisha'],
+      'Roxy',
+      'Sky',
+      'Brandon',
+      'Riven',
+      'Timmy',
+      'Helia',
+      'Nabu',
+      'Icy',
+      'Darcy',
+      'Stormy',
+      ['Faragonda', 'Diretora Faragonda'],
+      'Griselda',
+      'Kiko',
+      'Valtor',
+      ['Darkar', 'Lord Darkar'],
+      'Daphne'
+    ]
+  },
+  {
+    pergunta: 'Cite {n} personagens de As Aventuras de Jackie Chan',
+    tema: 'cinema', dif: 50,
+    respostas: [
+      ['Jackie', 'Jackie Chan'],
+      'Jade',
+      ['Tio', 'Titio', 'Uncle'],
+      'Tohru',
+      'Valmont',
+      ['Capitao Black', 'Black'],
+      'Shendu',
+      'Finn',
+      'Ratso',
+      'Chow',
+      'Hak Foo',
+      'Daolon Wong',
+      'Drago',
+      ['El Toro Fuerte', 'El Toro'],
+      'Viper',
+      'Tarakudo'
+    ]
+  },
+  {
+    pergunta: 'Cite {n} personagens de Kim Possible',
+    tema: 'cinema', dif: 50,
+    respostas: [
+      'Kim',
+      ['Ron Stoppable', 'Ron'],
+      'Rufus',
+      'Wade',
+      'Shego',
+      ['Dr. Drakken', 'Drakken'],
+      'Monique',
+      'Bonnie',
+      ['Jim e Tim', 'Tweebs'],
+      'Monkey Fist',
+      ['Duff Killigan', 'Killigan'],
+      ['Professor Dementor', 'Dementor']
+    ]
+  },
+  {
+    pergunta: 'Cite {n} personagens de Dragao Ocidental',
+    tema: 'cinema', dif: 55,
+    respostas: [
+      ['Jake Long', 'Jake'],
+      ['Vovo', 'Lao Shi'],
+      ['Fu Dog', 'Fu'],
+      'Trixie',
+      'Spud',
+      'Rose',
+      'Haley',
+      ['Cacador', 'Huntsman'],
+      ['Professor Rotwood', 'Rotwood']
+    ]
+  },
+  {
+    pergunta: 'Cite {n} desenhos do Cartoon Network',
+    tema: 'cinema', dif: 35,
+    respostas: [
+      ['O Laboratorio de Dexter', 'Laboratorio de Dexter', 'Dexter'],
+      ['As Meninas Superpoderosas', 'Meninas Superpoderosas', 'Powerpuff Girls'],
+      'Johnny Bravo',
+      ['Du, Dudu e Edu', 'Ed, Edd n Eddy'],
+      ['Coragem, o Cao Covarde', 'Coragem'],
+      ['As Terriveis Aventuras de Billy e Mandy', 'Billy e Mandy'],
+      ['A Vaca e o Frango', 'Vaca e Frango'],
+      ['Eu Sou o Doninha', 'Doninha'],
+      'Samurai Jack',
+      ['A Mansao Foster para Amigos Imaginarios', 'Mansao Foster'],
+      ['Acampamento de Lazlo', 'Lazlo'],
+      ['Hora de Aventura', 'Adventure Time'],
+      ['Apenas um Show', 'Regular Show'],
+      'Irmao do Jorel',
+      'Ben 10',
+      ['Clarencio, o Otimista', 'Clarencio'],
+      ['Steven Universo', 'Steven Universe'],
+      ['O Incrivel Mundo de Gumball', 'Gumball'],
+      ['Ursos sem Curso', 'We Bare Bears'],
+      ['Jovens Titas', 'Teen Titans'],
+      'Chowder',
+      ['A Turma do Bairro', 'Kids Next Door'],
+      ['As Trapalhadas de Flapjack', 'Flapjack'],
+      ['Tio Vovo', 'Uncle Grandpa'],
+      ['Craig do Riacho', 'Craig of the Creek']
+    ]
+  },
+  {
+    pergunta: 'Cite {n} desenhos da Nickelodeon',
+    tema: 'cinema', dif: 35,
+    respostas: [
+      ['Bob Esponja', 'SpongeBob'],
+      ['Os Padrinhos Magicos', 'Padrinhos Magicos'],
+      ['Jimmy Neutron', 'As Aventuras de Jimmy Neutron'],
+      'Danny Phantom',
+      ['Os Anjinhos', 'Rugrats'],
+      'Hey Arnold',
+      'Doug',
+      'Rocket Power',
+      ['Os Castores Pirados', 'Castores Pirados'],
+      ['Os Thornberrys', 'Thornberrys'],
+      'CatDog',
+      ['A Vida Moderna de Rocko', 'Rocko'],
+      ['Invasor Zim', 'Invader Zim'],
+      ['Avatar: A Lenda de Aang', 'Avatar'],
+      ['A Lenda de Korra', 'Korra'],
+      ['A Casa Barulhenta', 'The Loud House'],
+      ['Os Pinguins de Madagascar', 'Pinguins de Madagascar'],
+      'El Tigre',
+      ['T.U.F.F. Puppy', 'TUFF Puppy']
+    ]
+  },
+  {
+    pergunta: 'Cite {n} desenhos do Disney Channel',
+    tema: 'cinema', dif: 40,
+    respostas: [
+      'Kim Possible',
+      ['Dragao Ocidental', 'American Dragon'],
+      ['Phineas e Ferb', 'Phineas and Ferb'],
+      'Gravity Falls',
+      'Recreio',
+      ['Lloyd no Espaco', 'Lloyd'],
+      ['A Casa Coruja', 'The Owl House'],
+      'Amphibia',
+      ['Star vs. as Forcas do Mal', 'Star vs'],
+      ['Os Green na Cidade Grande', 'Big City Greens'],
+      ['Timao e Pumba', 'Timon e Pumbaa'],
+      ['A Casa do Mickey Mouse', 'Mickey Mouse Clubhouse'],
+      'Pepper Ann',
+      ['Os Substitutos', 'The Replacements'],
+      'Kick Buttowski',
+      ['Doutora Brinquedos', 'Doc McStuffins'],
+      ['Brandy e o Sr. Bigodes', 'Brandy'],
+      ['Dave, o Barbaro', 'Dave the Barbarian']
+    ]
+  },
     {
     pergunta: 'Cite {n} personagens do Ursinho Pooh',
     tema: 'cinema', dif: 45,
@@ -7645,6 +7982,159 @@ const LISTAS = [
       ['Benjamín', 'Benjamin'],
       'Pamplona',
       'Sierra'
+    ]
+  },
+  {
+    pergunta: 'Cite {n} personagens de The Big Bang Theory',
+    tema: 'cinema', dif: 40,
+    respostas: [
+      ['Sheldon', 'Sheldon Cooper'],
+      ['Leonard', 'Leonard Hofstadter'],
+      'Penny',
+      ['Howard', 'Howard Wolowitz', 'Wolowitz'],
+      ['Raj', 'Rajesh', 'Koothrappali'],
+      ['Amy', 'Amy Farrah Fowler'],
+      'Bernadette',
+      'Stuart',
+      ['Kripke', 'Barry Kripke'],
+      ['Leslie Winkle', 'Leslie'],
+      ['Mary Cooper', 'Mae do Sheldon'],
+      ['Wil Wheaton', 'Wheaton'],
+      'Priya',
+      'Zack',
+      'Emily'
+    ]
+  },
+  {
+    pergunta: 'Cite {n} personagens de How I Met Your Mother',
+    tema: 'cinema', dif: 40,
+    respostas: [
+      ['Ted', 'Ted Mosby'],
+      ['Barney', 'Barney Stinson'],
+      ['Marshall', 'Marshall Eriksen'],
+      ['Lily', 'Lily Aldrin'],
+      ['Robin', 'Robin Scherbatsky'],
+      ['Tracy', 'Tracy McConnell', 'A Mae'],
+      'Ranjit',
+      'Carl',
+      'Victoria',
+      'Stella',
+      'Zoey',
+      'Nora',
+      'Quinn',
+      'Patrice',
+      'Marvin'
+    ]
+  },
+  {
+    pergunta: 'Cite {n} personagens de iCarly',
+    tema: 'cinema', dif: 40,
+    respostas: [
+      ['Carly', 'Carly Shay'],
+      ['Sam', 'Sam Puckett'],
+      ['Freddie', 'Freddie Benson'],
+      'Spencer',
+      'Gibby',
+      'Lewbert',
+      ['Nevel', 'Nevel Papperman'],
+      ['Sra. Benson', 'Marissa Benson'],
+      'T-Bo',
+      'Chuck',
+      'Guppy',
+      ['Sra. Briggs', 'Briggs'],
+      ['Sr. Howard', 'Howard']
+    ]
+  },
+  {
+    pergunta: 'Cite {n} personagens de Prison Break',
+    tema: 'cinema', dif: 45,
+    respostas: [
+      ['Michael Scofield', 'Michael', 'Scofield'],
+      ['Lincoln Burrows', 'Lincoln', 'Burrows'],
+      ['Sara Tancredi', 'Sara', 'Tancredi'],
+      ['T-Bag', 'Theodore Bagwell'],
+      ['Sucre', 'Fernando Sucre'],
+      ['Abruzzi', 'John Abruzzi'],
+      'C-Note',
+      ['Mahone', 'Alexander Mahone'],
+      ['Bellick', 'Brad Bellick'],
+      'Kellerman',
+      'LJ',
+      ['Veronica', 'Veronica Donovan'],
+      ['Pope', 'Diretor Pope'],
+      'Tweener',
+      'Haywire',
+      'Gretchen',
+      'Westmoreland'
+    ]
+  },
+  {
+    pergunta: 'Cite {n} personagens de Dark',
+    tema: 'cinema', dif: 55,
+    respostas: [
+      ['Jonas', 'Jonas Kahnwald'],
+      ['Martha', 'Martha Nielsen'],
+      ['Mikkel', 'Mikkel Nielsen'],
+      ['Ulrich', 'Ulrich Nielsen'],
+      'Hannah',
+      ['Claudia', 'Claudia Tiedemann'],
+      'Noah',
+      'Adam',
+      'Eva',
+      'Charlotte',
+      'Elisabeth',
+      'Franziska',
+      'Magnus',
+      'Bartosz',
+      'Regina',
+      'Aleksander',
+      'Egon',
+      'Helge',
+      'Katharina',
+      'Tronte',
+      'Ines',
+      'Peter'
+    ]
+  },
+  {
+    pergunta: 'Cite {n} series da Nickelodeon',
+    tema: 'cinema', dif: 35,
+    respostas: [
+      'iCarly',
+      ['Drake e Josh', 'Drake & Josh'],
+      ['Brilhante Victoria', 'Victorious'],
+      'Zoey 101',
+      ['Manual de Sobrevivencia Escolar do Ned', 'Ned'],
+      ['Sam & Cat', 'Sam e Cat'],
+      'Henry Danger',
+      ['Os Thundermans', 'Thundermans'],
+      ['Kenan e Kel', 'Kenan & Kel'],
+      'Big Time Rush',
+      'Game Shakers',
+      ['Nicky, Ricky, Dicky & Dawn', 'Nicky Ricky Dicky e Dawn'],
+      'All That'
+    ]
+  },
+  {
+    pergunta: 'Cite {n} series do Disney Channel',
+    tema: 'cinema', dif: 35,
+    respostas: [
+      'Hannah Montana',
+      ['Zack e Cody: Gemeos em Acao', 'Zack e Cody', 'Gemeos em Acao'],
+      ['Zack e Cody: Gemeos a Bordo', 'Gemeos a Bordo'],
+      ['Os Feiticeiros de Waverly Place', 'Feiticeiros de Waverly Place', 'Waverly Place'],
+      ['Sunny entre Estrelas', 'Sonny with a Chance'],
+      'JONAS',
+      ['Boa Sorte, Charlie!', 'Boa Sorte Charlie'],
+      'Lizzie McGuire',
+      ['As Visoes da Raven', 'Visoes da Raven', 'Raven'],
+      ['Austin & Ally', 'Austin e Ally'],
+      'Jessie',
+      ['Garota Conhece o Mundo', 'Girl Meets World'],
+      ['Liv e Maddie', 'Liv and Maddie'],
+      ['No Ritmo', 'Shake It Up'],
+      ['Phil do Futuro', 'Phil of the Future'],
+      ['Cory na Casa Branca', 'Cory in the House']
     ]
   },
   {
@@ -13229,7 +13719,7 @@ const NAO_E_ALFABETO = /comecam com a letra|cujo nome comeca|exatamente \d+ letr
 // verdade que nao esta nela sai da rodada sem ter como saber o que a lista
 // tem. Nos outros modos elas continuam, porque la errar nao elimina sozinho.
 // Capitais ficam: sao um conjunto fechado, que da para saber inteiro.
-const AMPLA_DEMAIS = /cidades|personagens da Disney|personagens de desenhos|objetos de uma casa|aplicativos|programas/i;
+const AMPLA_DEMAIS = /cidades|personagens da Disney|desenhos|objetos de uma casa|aplicativos|programas/i;
 
 const LISTAS_ALFABETO = LISTAS.filter((lista) => !lista.fixo && !NAO_E_ALFABETO.test(lista.pergunta)
   && !AMPLA_DEMAIS.test(lista.pergunta)
