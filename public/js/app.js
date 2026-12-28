@@ -3505,7 +3505,7 @@ function montarFilaCarrossel(ordem, jogadorDaVez) {
     if (id === jogadorDaVez) item.classList.add('agora');
     if (estado.vivos && !estado.vivos.has(id)) item.classList.add('fora');
     item.innerHTML = `<span>${jogador ? jogador.avatar : '👤'}</span><span>${
-      jogador ? jogador.nickname : '—'}</span>`;
+      jogador ? escapar(jogador.nickname) : '—'}</span>`;
     fila.appendChild(item);
   }
 }
@@ -7046,6 +7046,15 @@ socket.on('sala:saiu', ({ nickname, expulso }) =>
 socket.on('disconnect', () => {
   pararAnimacao();
   brindar('Conexao perdida. Recarregue a pagina.');
+});
+
+// O servidor recusou a conexao (abas demais nesta rede). Queda comum o
+// socket.io tenta de novo sozinho; recusa nao, entao a aba diz o motivo.
+socket.on('connect_error', (erro) => {
+  if (socket.active) return;
+  pararAnimacao();
+  mostrarTela('tela-lobby');
+  avisar('aviso-lobby', erro.message);
 });
 
 socket.on('connect', () => {
