@@ -17,13 +17,22 @@
 
 const NOTAS = [
   {
-    versao: '1.54',
-    data: '2026-12-27',
+    versao: '1.55',
+    data: '2026-12-28',
     titulo: 'Escolha quanto de musica cai',
     itens: [
       'No Modo Tempo e na Bagunca, ao configurar a sala da para escolher quanto das perguntas e de musica: so musicas, 2:1, 1:1, 1:2, 1:5, 1:10 ou sem musica.',
       'Com uma proporcao escolhida, a musica cai mesmo sem a categoria Ouvir musicas marcada.',
       'A escolha de imagem ou texto continua valendo para as outras perguntas.'
+    ]
+  },
+  {
+    versao: '1.54',
+    data: '2026-12-27',
+    titulo: 'Entrar pelo QR code ficou mais simples',
+    itens: [
+      'Quem le o QR code da sala ve um recado com o codigo dela e o campo do nome em destaque, com o botao Entrar logo abaixo: e so digitar o nome e tocar em Entrar.',
+      'Quem chega pelo QR code nao ve mais o convite de entrar com o Google, para nao atrapalhar na hora de entrar.'
     ]
   },
   {
