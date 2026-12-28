@@ -13719,7 +13719,7 @@ const NAO_E_ALFABETO = /comecam com a letra|cujo nome comeca|exatamente \d+ letr
 // verdade que nao esta nela sai da rodada sem ter como saber o que a lista
 // tem. Nos outros modos elas continuam, porque la errar nao elimina sozinho.
 // Capitais ficam: sao um conjunto fechado, que da para saber inteiro.
-const AMPLA_DEMAIS = /cidades|personagens da Disney|personagens de desenhos|objetos de uma casa|aplicativos|programas/i;
+const AMPLA_DEMAIS = /cidades|personagens da Disney|desenhos|objetos de uma casa|aplicativos|programas/i;
 
 const LISTAS_ALFABETO = LISTAS.filter((lista) => !lista.fixo && !NAO_E_ALFABETO.test(lista.pergunta)
   && !AMPLA_DEMAIS.test(lista.pergunta)

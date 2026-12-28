@@ -6534,6 +6534,12 @@ socket.on('rodada:resultado', (dados) => {
   // O que ainda cabe contar da rodada: as dicas que foram gastas, uma amostra
   // do repertório aberto ou as outras grafias que valiam.
   const rodape = [];
+  // Rodada pulada nao aconteceu: quem tinha pontuado nela perde o que ganhou,
+  // e isso precisa aparecer — ninguem devia ver ponto sumir sem explicacao.
+  if (dados.devolvidos && dados.devolvidos.length) {
+    rodape.push('A rodada nao contou: ' + dados.devolvidos
+      .map((d) => `${d.nickname} perdeu ${d.pontos}`).join(', '));
+  }
   if (dados.dicasDadas && dados.dicasDadas.length) {
     rodape.push('As dicas foram: ' + dados.dicasDadas.join(' · '));
   }

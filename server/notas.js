@@ -17,6 +17,16 @@
 
 const NOTAS = [
   {
+    versao: '1.58',
+    data: '2026-12-28',
+    titulo: 'Rodada pulada nao conta mais ponto',
+    itens: [
+      'Quem tiver pontuado numa rodada que a mesa pulou perde o que ganhou nela: a rodada nao aconteceu, entao nao deixa rastro no placar.',
+      'O acerto tambem volta atras em todos os modos, porque ele e criterio de desempate.',
+      'Quem perdeu o que aparece no chat e na tela de resultado.'
+    ]
+  },
+  {
     versao: '1.57',
     data: '2026-12-28',
     titulo: 'Counter-Strike, series e desenhos',

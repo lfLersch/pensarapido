@@ -6,6 +6,10 @@
  * Serve para destravar a mesa quando a categoria nao agrada ou ninguem sabe a
  * pergunta. O voto alterna, vale nas tres fases em que a rodada esta no ar
  * (categoria, leilao e pergunta), e quem sai da sala leva o voto junto.
+ *
+ * A rodada pulada NAO ACONTECEU: o que alguem tiver ganho nela volta atras,
+ * pontos e acertos. Senao a rodada valeria pelo tanto que deu tempo de
+ * responder antes de a votacao fechar.
  */
 
 const { Sala } = require('../server/sala.js');
@@ -75,6 +79,88 @@ const ids = (sala) => [...sala.jogadores.keys()];
   conferir('  e a resposta e revelada mesmo assim', resultado.resposta.length > 0, true);
   conferir('  sem ninguem pontuar',
     [...sala.jogadores.values()].map((j) => j.pontos), [0, 0, 0, 0]);
+  sala.destruir();
+}
+
+/* ---------------- O que foi ganho na rodada pulada volta atras ---------------- */
+{
+  const { sala, eventos } = novaSala(3);
+  sala.mostrarPergunta();
+  sala.limparTemporizador();
+
+  const [ana, bia, caio] = ids(sala);
+  sala.jogadores.get(ana).ultimaMensagem = 0;
+  sala.palpitar(ana, sala.perguntaAtual.itens[0].oficial);
+  sala.limparTemporizador();
+  conferir('Ana pontuou na rodada', sala.jogadores.get(ana).pontos > 0, true);
+  conferir('  e ganhou um acerto', sala.jogadores.get(ana).acertos, 1);
+
+  const antes = sala.jogadores.get(ana).pontos;
+  sala.votarPular(bia);
+  sala.votarPular(caio);
+  sala.limparTemporizador();
+
+  conferir('a rodada foi pulada', sala.estado, 'resultado');
+  conferir('  e os pontos dela voltaram atras', sala.jogadores.get(ana).pontos, 0);
+  conferir('  o acerto tambem', sala.jogadores.get(ana).acertos, 0);
+
+  const resultado = eventos.filter((e) => e.evento === 'rodada:resultado').pop().dados;
+  conferir('  a tela diz quem perdeu o que',
+    resultado.devolvidos.map((d) => [d.nickname, d.pontos]), [['Ana', antes]]);
+  conferir('  e o placar publicado ja vem corrigido',
+    resultado.placar.map((j) => j.pontos), [0, 0, 0]);
+  sala.destruir();
+}
+
+/* ---------------- Escalada: acerto sem ponto tambem volta ---------------- */
+{
+  // A Escalada so paga no fim da rodada: quem fechou a lista tem acerto e
+  // nenhum ponto. Se a mesa pula, o acerto nao pode sobrar no placar.
+  const { sala } = novaSala(3, 'escalada');
+  sala.rodada = 2;                 // rodada 2 pede duas respostas
+  sala.perguntaAtual = sala.perguntaEscalada(2);
+  sala.estado = 'pergunta';
+  sala.inicioPergunta = Date.now();
+
+  const [ana, bia, caio] = ids(sala);
+  for (const item of sala.perguntaAtual.itens) {
+    if (sala.acertos.has(ana)) break;
+    sala.jogadores.get(ana).ultimaMensagem = 0;
+    sala.palpitar(ana, item.oficial);
+  }
+  sala.limparTemporizador();
+  conferir('Escalada: Ana fechou a lista', sala.jogadores.get(ana).acertos, 1);
+  conferir('  e ainda nao recebeu ponto', sala.jogadores.get(ana).pontos, 0);
+
+  sala.votarPular(bia);
+  sala.votarPular(caio);
+  sala.limparTemporizador();
+  conferir('pulou: o acerto volta atras', sala.jogadores.get(ana).acertos, 0);
+  sala.destruir();
+}
+
+/* ---------------- Senso Comum: ponto e acerto de uma vez ja aberta ---------------- */
+{
+  const senso = require('../server/senso.js');
+  const { sala } = novaSala(3);
+  sala.config.modo = 'senso-comum';
+  sala.estado = 'pergunta';
+  const [ana, bia, caio] = ids(sala);
+  const top = ['azul', 'preto', 'branco'];
+  sala.senso = {
+    quadro: senso.quadroDe([top, top]), aberta: true, vez: new Set([ana, bia, caio]),
+    chutes: new Map([[ana, 'azul']]), reveladas: new Map(), acertosPor: new Map()
+  };
+  sala.fecharVezSenso();
+  sala.limparTemporizador();
+  conferir('Senso Comum: Ana pontuou e a rodada segue',
+    [sala.jogadores.get(ana).pontos > 0, sala.jogadores.get(ana).acertos, sala.estado], [true, 1, 'pergunta']);
+
+  sala.votarPular(bia);
+  sala.votarPular(caio);
+  sala.limparTemporizador();
+  conferir('pulou: pontos e acerto voltam atras',
+    [sala.jogadores.get(ana).pontos, sala.jogadores.get(ana).acertos], [0, 0]);
   sala.destruir();
 }
 
