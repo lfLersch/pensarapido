@@ -17,7 +17,7 @@
 
 const NOTAS = [
   {
-    versao: '1.57',
+    versao: '1.58',
     data: '2026-12-28',
     titulo: 'Carros, plantas, musculos e formulas com imagem',
     itens: [
@@ -27,7 +27,7 @@ const NOTAS = [
     ]
   },
   {
-    versao: '1.56',
+    versao: '1.57',
     data: '2026-12-28',
     titulo: '89 musicas novas para ouvir',
     itens: [
@@ -35,6 +35,16 @@ const NOTAS = [
       'Tem mais sertanejo classico: Trio Parada Dura, Sergio Reis, Joao Mineiro e Marciano, Milionario e Jose Rico, Rick e Renner e outros.',
       'E classicos de fora: Imagine, I Will Survive, September, Africa, Never Gonna Give You Up, Sweet Home Alabama e The Final Countdown.',
       'Quando a pergunta e o nome da musica, uma das opcoes erradas agora e uma frase da propria letra: em Evidencias aparece "Chega de Mentiras".'
+    ]
+  },
+  {
+    versao: '1.56',
+    data: '2026-12-28',
+    titulo: 'Alternativas que fazem sentido',
+    itens: [
+      'Respondendo por alternativas, as opcoes erradas de Complete a frase, Televisao brasileira e do resto de Cinema agora sao escritas para cada pergunta.',
+      'Nas fotos, as opcoes sao da mesma obra ou do mesmo tipo: personagem de Enrolados com gente de Enrolados, logo de carro com outros carros.',
+      'Uma pergunta de Cinema sobre Bicho de Sete Cabecas descrevia outro filme e foi corrigida.'
     ]
   },
   {

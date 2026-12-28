@@ -13,6 +13,8 @@ require('./provisorio');
 const { Sala, pontosQualMusica, QUAL_ESCALA_META, MODOS, FORMAS_RESPOSTA, FORMA_RESPOSTA_PADRAO } = require('../server/sala.js');
 const { CATEGORIAS, QUESTOES } = require('../server/questions.js');
 const { erradasDe, montarAlternativas, numerosVizinhos } = require('../server/alternativas.js');
+const { EXTRAS, MULHERES } = require('../server/erradas/familias.js');
+const { tipoMusical } = require('../server/sala.js');
 const { QUESTOES_MILHAO } = require('../server/questoes-milhao.js');
 const { normalizar, distancia } = require('../server/comparar.js');
 
@@ -40,6 +42,21 @@ const parecidas = (a, b) => {
   const repetidas = [];
   const certaNaErrada = [];
   let total = 0;
+  // Imagem so oferece gente da mesma familia: as respostas do mesmo enunciado
+  // (ou do irmao, "e este"/"e esta") e os nomes de erradas/familias.js.
+  const deFora = [];
+  const neutro = (p) => p.toLowerCase().replace(/\besta\b/g, 'este');
+  const familias = new Map();
+  const temImagem = new Set();
+  for (const c of CATEGORIAS) {
+    for (const q of QUESTOES[c.id] || []) {
+      if (!q.imagem) continue;
+      temImagem.add(q.pergunta);
+      const k = c.id + '|' + neutro(q.pergunta);
+      if (!familias.has(k)) familias.set(k, new Set());
+      for (const n of [q.resposta, ...(EXTRAS[q.pergunta] || [])]) familias.get(k).add(normalizar(n));
+    }
+  }
   for (const c of CATEGORIAS) {
     for (const q of QUESTOES[c.id] || []) {
       total++;
@@ -51,15 +68,29 @@ const parecidas = (a, b) => {
       if (erradas.some((e) => valem.some((v) => parecidas(e, v)))) {
         certaNaErrada.push(`${c.id}: ${q.pergunta} -> ${todas.join(' | ')}`);
       }
+      if (q.imagem && !q.erradas && !tipoMusical({ ...q, categoria: c.id })) {
+        const casa = familias.get(c.id + '|' + neutro(q.pergunta));
+        if (erradas.some((e) => !casa.has(normalizar(e)))) deFora.push(`${c.id}: ${q.pergunta} -> ${todas.join(' | ')}`);
+      }
     }
   }
   conferir(`todas as ${total} perguntas montam tres erradas`, semOpcoes, []);
   conferir('  quatro opcoes diferentes', repetidas, []);
   conferir('  e nenhuma errada vale como certa', certaNaErrada, []);
+  conferir('imagem: as erradas sao da mesma familia', deFora, []);
+  conferir('  enunciado de familias.js existe no banco', Object.keys(EXTRAS).filter((p) => !temImagem.has(p)), []);
 }
 
 /* ---------------- 2. As erradas parecem com a certa ---------------- */
 {
+  const deMulher = new Set(MULHERES);
+  const cantora = QUESTOES.musica.find((q) => q.imagem && q.pergunta === 'Quem e este musico?' && q.resposta === 'Shakira');
+  conferir('"Quem e este musico?" com foto de mulher: so mulheres',
+    erradasDe('musica', cantora).every((e) => deMulher.has(e)), true);
+  const carro = QUESTOES.marcas.find((q) => q.sub === 'carros' && q.resposta === 'Honda');
+  const carros = new Set(QUESTOES.marcas.filter((q) => q.sub === 'carros').map((q) => q.resposta));
+  conferir('logo de carro: as erradas sao carros', erradasDe('marcas', carro).every((e) => carros.has(e)), true);
+
   const bandeira = QUESTOES.bandeiras.find((q) => q.resposta === 'Japao');
   const paises = new Set(QUESTOES.bandeiras.map((q) => q.resposta));
   conferir('bandeira: as erradas sao outros paises',

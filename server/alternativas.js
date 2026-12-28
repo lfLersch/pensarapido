@@ -12,7 +12,7 @@
  *
  * As tres de cada pergunta, por ordem de preferencia:
  *
- *   1. as `erradas` escritas na pergunta;
+ *   1. as `erradas` escritas na pergunta (erradas/<categoria>.txt);
  *   2. numero vira numero vizinho: 1500 da 1498, 1503, 1510; 11 da 9, 12, 13;
  *   3. as outras: respostas do banco que parecem com a certa, pontuadas por
  *      quanto a pergunta delas parece com esta — o mesmo tipo de coisa ("que
@@ -20,6 +20,10 @@
  *      categoria, pessoa com pessoa, imagem com imagem e tamanho parecido.
  *      Entre as melhores entra um pouco de sorte, para a mesma pergunta nao
  *      voltar sempre com as mesmas tres.
+ *
+ * Na pergunta de imagem a lista de onde sai o sorteio e a da familia dela:
+ * "Qual personagem de Naruto e este?" so oferece gente de Naruto (ver
+ * familiaDe e erradas/familias.js).
  *
  * Nunca entra como errada o que tambem valeria como certa: a resposta, as
  * formas aceitas, o nome da saga, nem nada que o corretor do chat daria como
@@ -32,6 +36,7 @@
 const { CATEGORIAS, QUESTOES } = require('./questions');
 const { normalizar, distancia, LIMITE_QUASE } = require('./comparar');
 const { LISTAS } = require('./escalada');
+const { EXTRAS, MULHERES } = require('./erradas/familias');
 
 const OPCOES = 4;
 const ANO_ATUAL = new Date().getFullYear();
@@ -144,6 +149,7 @@ const chaveDe = (categoria, q) => [categoria, q.pergunta, q.resposta, q.imagem |
 let porChave = null;   // chave -> traços da pergunta
 let porTipo = null;    // tipo -> traços de todas as categorias
 let porCategoria = null;
+let porFamilia = null;  // enunciado de imagem -> as formas das respostas dele
 let listasDe = null;   // forma normalizada -> as listas da Escalada que a tem
 
 function tracosDe(categoria, q) {
@@ -166,17 +172,52 @@ function tracosDe(categoria, q) {
   };
 }
 
+/** O enunciado sem dizer se e homem ou mulher: "e esta" e "e este" sao irmas. */
+const neutro = (pergunta) => palavras(pergunta).map((p) => (/^es[ts][ae]s?$/.test(p) ? 'este' : p)).join(' ');
+const exato = (pergunta) => palavras(pergunta).join(' ');
+
+const mulheres = new Set(MULHERES.map(normalizar));
+
+/**
+ * Quanto cada forma ganha por ser da familia da imagem. Vem antes de tudo o
+ * mesmo enunciado ("Qual personagem de Friends e esta?"), depois os nomes
+ * escritos a mao para ele (erradas/familias.js) e depois o enunciado irmao
+ * ("...e este?"). So quando os tres acabam entra o resto do banco. Pergunta
+ * sem imagem nem audio nao tem familia: null.
+ */
+function familiaDe(alvo) {
+  if (alvo.midia === 'texto') return null;
+  const ganho = new Map();
+  const irmas = porFamilia.get(`${alvo.categoria}|~${neutro(alvo.q.pergunta)}`) || [];
+  const mesmas = porFamilia.get(`${alvo.categoria}|${exato(alvo.q.pergunta)}`) || [];
+  for (const n of irmas) ganho.set(n, 30);
+  for (const e of EXTRAS[alvo.q.pergunta] || []) ganho.set(normalizar(e), 45);
+  for (const n of mesmas) ganho.set(n, 60);
+  // "Quem e este musico?" com a foto da Shakira: outras cantoras primeiro.
+  const mulher = mulheres.has(alvo.norm);
+  for (const [n, g] of ganho) if (mulheres.has(n) !== mulher) ganho.set(n, g - 25);
+  return ganho;
+}
+
 function indexar() {
   if (porChave) return;
   porChave = new Map();
   porTipo = new Map();
   porCategoria = new Map();
+  porFamilia = new Map();
   for (const c of CATEGORIAS) {
     const lista = [];
     for (const q of QUESTOES[c.id] || []) {
       const t = tracosDe(c.id, q);
       porChave.set(chaveDe(c.id, q), t);
       lista.push(t);
+      if (t.midia !== 'texto') {
+        for (const k of [exato(q.pergunta), '~' + neutro(q.pergunta)]) {
+          const chave = `${c.id}|${k}`;
+          if (!porFamilia.has(chave)) porFamilia.set(chave, new Set());
+          porFamilia.get(chave).add(t.norm);
+        }
+      }
       if (t.tipo) {
         if (!porTipo.has(t.tipo)) porTipo.set(t.tipo, []);
         porTipo.get(t.tipo).push(t);
@@ -295,7 +336,9 @@ function nota(alvo, c) {
   if (c.comeco === alvo.comeco) n += 4;
   if (c.comecoLongo === alvo.comecoLongo) n += 2;
   if (c.categoria === alvo.categoria) n += 3;
-  if (alvo.sub && c.sub === alvo.sub) n += 2;
+  // "De quem e este logo?" e um enunciado so para carro, roupa e comida: na
+  // imagem e o sub que diz o que ela mostra.
+  if (alvo.sub && c.sub === alvo.sub) n += alvo.midia === 'imagem' && c.midia === 'imagem' ? 8 : 2;
   if (c.midia === alvo.midia) n += 1;
   if (c.pessoa === alvo.pessoa) n += alvo.pessoa ? 3 : 1;
   else n -= 4;
@@ -377,6 +420,7 @@ function erradasDe(categoria, q) {
     }
   }
 
+  const familia = familiaDe(alvo);
   const melhor = new Map();   // forma normalizada -> { resposta, norm, n }
   const pesar = (resposta, norm, formas, n) => {
     if (!norm) return;
@@ -384,11 +428,13 @@ function erradasDe(categoria, q) {
       || (v.length >= 4 && norm.includes(v)) || (norm.length >= 4 && v.includes(norm)))) return;
     // O enunciado que ja fala da opcao: "Qual pais vizinho do Brasil..." sem o Brasil.
     if (enunciado.includes(' ' + palavras(resposta).join(' ') + ' ')) return;
+    if (familia) n += familia.get(norm) || 0;
     const ja = melhor.get(norm);
     if (!ja || ja.n < n) melhor.set(norm, { resposta, norm, n });
   };
   for (const c of candidatas) pesar(c.resposta, c.norm, [c.norm, ...(c.q.aceita || []).map(normalizar)], nota(alvo, c));
   for (const c of daLista) pesar(c.resposta, c.norm, c.formas, c.base);
+  if (familia) for (const e of EXTRAS[q.pergunta] || []) pesar(e, normalizar(e), [normalizar(e)], 13);
 
   const notas = [...melhor.values()].map((c) => ({ c, n: c.n + Math.random() * 2.5 }));
   notas.sort((a, b) => b.n - a.n);
