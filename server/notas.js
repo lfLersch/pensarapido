@@ -17,6 +17,16 @@
 
 const NOTAS = [
   {
+    versao: '1.56',
+    data: '2026-12-28',
+    titulo: 'Alternativas que fazem sentido',
+    itens: [
+      'Respondendo por alternativas, as opcoes erradas de Complete a frase, Televisao brasileira e do resto de Cinema agora sao escritas para cada pergunta.',
+      'Nas fotos, as opcoes sao da mesma obra ou do mesmo tipo: personagem de Enrolados com gente de Enrolados, logo de carro com outros carros.',
+      'Uma pergunta de Cinema sobre Bicho de Sete Cabecas descrevia outro filme e foi corrigida.'
+    ]
+  },
+  {
     versao: '1.55',
     data: '2026-12-28',
     titulo: 'Escolha quanto de musica cai',

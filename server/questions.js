@@ -4016,7 +4016,7 @@ const QUESTOES = {
     { pergunta: 'Qual filme brasileiro acompanha o BOPE e o Capitao Nascimento?', resposta: 'Tropa de Elite', dif: 25 },
     { pergunta: 'Qual filme brasileiro tem um menino e uma mulher indo ao Nordeste?', resposta: 'Central do Brasil', dif: 45 },
     { pergunta: 'Qual filme brasileiro de comedia tem Selton Mello e uma cidade do interior?', resposta: 'O Auto da Compadecida', aceita: ['Auto da Compadecida'], dif: 30 },
-    { pergunta: 'Qual filme brasileiro tem dois irmaos e um circo no sertao?', resposta: 'Bicho de Sete Cabecas', dif: 65 },
+    { pergunta: 'Qual filme brasileiro tem Rodrigo Santoro internado pelo pai num hospital psiquiatrico?', resposta: 'Bicho de Sete Cabecas', dif: 65 },
     { pergunta: 'Qual filme de guerra de Spielberg comeca no desembarque na Normandia?', resposta: 'O Resgate do Soldado Ryan', aceita: ['Soldado Ryan'], dif: 40 },
     { pergunta: 'Qual filme tem um sonho compartilhado e um totem que gira?', resposta: 'A Origem', aceita: ['Inception'], dif: 30 },
     { pergunta: 'Qual filme tem viagem por um buraco de minhoca para salvar a humanidade?', resposta: 'Interestelar', aceita: ['Interstellar'], dif: 30 },
