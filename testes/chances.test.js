@@ -98,8 +98,8 @@ const ditoNoChat = (eventos) => eventos
     const { sala } = salaNoAr('tempo', ['Ana', 'Bia'], ['Pernambuco']);
     for (const t of ['Bahia', 'Ceara', 'Piaui', 'Sergipe', 'Alagoas']) palpite(sala, 'ana', t);
     sala.sair('ana');
-    sala.entrar('ana-de-novo', 'Ana');
-    const volta = palpite(sala, 'ana-de-novo', 'Pernambuco');
+    const { jogador } = sala.entrar('ana-de-novo', 'Ana');
+    const volta = palpite(sala, jogador.id, 'Pernambuco');
     conferir('recarregar a pagina nao devolve as chances', [volta.veredito, volta.motivo], ['bloqueado', 'chances']);
     sala.destruir();
   }

@@ -17,6 +17,17 @@
 
 const NOTAS = [
   {
+    versao: '1.64',
+    data: '2026-12-29',
+    titulo: 'Caiu, voltou, continua jogando',
+    itens: [
+      'Perder a conexao, bloquear o celular ou fechar a aba nao tira mais ninguem da sala: o lugar, os pontos e a equipe ficam guardados, e o nome aparece apagado no placar ate a pessoa voltar.',
+      'Quem volta cai direto na pergunta que esta no ar, com o relogio certo e o que ja tinha respondido, sem esperar a proxima rodada.',
+      'Recarregar a pagina no meio da partida volta sozinho para a sala.',
+      'O placar final mostra tambem quem saiu no meio da partida, e nao muda quando as pessoas vao saindo da sala.'
+    ]
+  },
+  {
     versao: '1.63',
     data: '2026-12-29',
     titulo: 'Super-herois com foto',

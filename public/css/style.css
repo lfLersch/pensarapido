@@ -2648,6 +2648,12 @@ button.carta-foto--minha { opacity: 0.55; }
 /* margin: 0 — senao herda a margem do .eu do modo Eu te conheco. */
 .placar__item.eu { margin: 0; border-color: var(--primaria); background: rgba(124, 92, 255, 0.14); }
 .placar__item.lider-placar { background: rgba(251, 191, 36, 0.12); }
+/* Perdeu a conexao: continua na lista, apagado, ate voltar. */
+.fora-do-ar { opacity: 0.5; }
+.fora-do-ar .placar__nome::after,
+.fora-do-ar .jogador__nome::after { content: ' 📡'; }
+/* No fim da partida: quem saiu no meio continua no placar. */
+.saiu-da-sala { font-size: 11px; font-weight: 400; opacity: 0.7; }
 
 .placar__pos {
   width: 20px;

@@ -116,10 +116,23 @@ inputNickname.value = localStorage.getItem('pensarapido:nickname') || '';
  * codigo aqui e entra de novo com o mesmo nickname — que e o que o servidor
  * usa para devolver os pontos.
  */
+// Quem eu sou na sala. Nao e o id do socket: ele muda a cada reconexao, e o do
+// jogador continua o mesmo.
+const meuId = () => estado.eu?.id ?? socket.id;
+
 const salaLembrada = {
-  guardar: (codigo) => localStorage.setItem('pensarapido:sala', codigo),
+  guardar: (codigo) => {
+    localStorage.setItem('pensarapido:sala', codigo);
+    // So desta aba: e o que faz a pagina recarregada voltar sozinha, sem que
+    // uma aba nova tome o lugar da que esta jogando.
+    try { sessionStorage.setItem('pensarapido:sala', codigo); } catch { /* sem armazenamento */ }
+  },
+  destaAba: () => { try { return sessionStorage.getItem('pensarapido:sala') || ''; } catch { return ''; } },
   ler: () => localStorage.getItem('pensarapido:sala') || '',
-  esquecer: () => localStorage.removeItem('pensarapido:sala')
+  esquecer: () => {
+    localStorage.removeItem('pensarapido:sala');
+    try { sessionStorage.removeItem('pensarapido:sala'); } catch { /* sem armazenamento */ }
+  }
 };
 
 /**
@@ -203,7 +216,7 @@ function entrarNaSala() {
     if (resposta.voltou) brindar('Voce voltou, com os pontos de antes');
     // Pode ser uma sala com a partida ja rolando: a tela certa depende do
     // estado dela, nao e sempre o saguao.
-    abrirTelaDaSala(resposta.sala);
+    abrirTelaDaSala(resposta.sala, resposta.reprise);
   });
 }
 
@@ -2572,6 +2585,7 @@ function equipesForaDaBagunca(sala) {
 function crachaDeJogador(jogador) {
   const sala = estado.sala;
   const item = criar('li', 'jogador');
+  marcarForaDoAr(item, jogador);
   const souEu = jogador.id === estado.eu?.id;
   const souLiderAgora = sala.jogadores.some((j) => j.id === estado.eu?.id && j.lider);
   // Presencial, com a partida parada: o lider escolhe qual aparelho e a tela.
@@ -2870,10 +2884,18 @@ function escreverModo() {
  */
 const relogio = { barra: null, numero: null, urgencia: null };
 
-function animarBarra(barra, duracaoMs) {
+/*
+ * Na reprise (voltar no meio da rodada) cada evento chega com ha quanto tempo
+ * ele aconteceu: os relogios e a musica nascem ja andados desse tanto.
+ */
+let haQuantoMs = 0;
+
+function animarBarra(barra, totalMs) {
+  const duracaoMs = Math.max(0, totalMs - haQuantoMs);
+  const cheia = totalMs > 0 ? duracaoMs / totalMs : 0;
   relogio.barra = { el: barra, fim: Date.now() + duracaoMs, restante: duracaoMs, parada: estado.pausado };
   barra.style.transition = 'none';
-  barra.style.transform = 'scaleX(1)';
+  barra.style.transform = `scaleX(${cheia})`;
   void barra.offsetWidth; // força o navegador a aplicar o estado inicial
   if (estado.pausado) return;
   barra.style.transition = `transform ${duracaoMs}ms linear`;
@@ -2887,8 +2909,9 @@ function animarBarra(barra, duracaoMs) {
  * do rAF, mas continua chamando o intervalo (no pior caso, uma vez por
  * segundo — que é exatamente a precisão de que um contador precisa).
  */
-function contarSegundos(elemento, duracaoMs, aoZerar) {
+function contarSegundos(elemento, totalMs, aoZerar) {
   pararContagem();
+  const duracaoMs = Math.max(0, totalMs - haQuantoMs);
   const fim = Date.now() + duracaoMs;
   relogio.numero = { el: elemento, fim, aoZerar, restante: duracaoMs, parado: estado.pausado };
   if (estado.pausado) {
@@ -2931,7 +2954,8 @@ function contarTempo(barra, duracaoMs, mostrarSegundos) {
 }
 
 /** O "urgente" acompanha o mesmo intervalo do número. */
-function vigiarUrgencia(duracaoMs) {
+function vigiarUrgencia(totalMs) {
+  const duracaoMs = Math.max(0, totalMs - haQuantoMs);
   const fim = Date.now() + duracaoMs;
   pararUrgencia();
   relogio.urgencia = { fim, restante: duracaoMs, parada: estado.pausado };
@@ -3083,7 +3107,7 @@ function girarRoleta(dados) {
   $('sorteio-equipes').hidden = true;
 
   const opcoes = dados.roleta && dados.roleta.length > 1 ? dados.roleta : null;
-  if (!opcoes) return pararRoleta(dados);
+  if (!opcoes || haQuantoMs > 2000) return pararRoleta(dados);
 
   // Cada passo demora um pouco mais que o anterior: uns dois segundos ao todo.
   const PASSOS = 16;
@@ -3590,7 +3614,7 @@ socket.on('carrossel:vez', (dados) => {
   mostrarDitos(dados.ditos);
   montarFilaCarrossel(dados.ordem, dados.jogadorId);
 
-  const minha = dados.jogadorId === socket.id;
+  const minha = dados.jogadorId === meuId();
   const porId = new Map((estado.placar || []).map((j) => [j.id, j]));
   const jogador = porId.get(dados.jogadorId);
 
@@ -3644,7 +3668,7 @@ socket.on('secreta:vez', (dados) => {
 
   estado.vivos = new Set(dados.ordem);
   montarFilaCarrossel(dados.ordem, dados.jogadorId);
-  const minha = dados.jogadorId === socket.id;
+  const minha = dados.jogadorId === meuId();
   const jogador = (estado.placar || []).find((j) => j.id === dados.jogadorId);
   const nome = jogador ? jogador.nickname : 'outro jogador';
   const vale = plural(dados.valendo, 'ponto', 'pontos');
@@ -3662,7 +3686,7 @@ socket.on('secreta:vez', (dados) => {
 });
 
 socket.on('secreta:passou', (dados) => {
-  if (dados.jogadorId === socket.id) trancarChat('A vez passou…');
+  if (dados.jogadorId === meuId()) trancarChat('A vez passou…');
   pararContagem();
   barraTempo.style.transform = 'scaleX(0)';
 });
@@ -3671,7 +3695,7 @@ socket.on('carrossel:eliminado', (dados) => {
   estado.vivos = new Set(dados.vivos);
   if (estado.carrossel) montarFilaCarrossel(estado.carrossel.ordem, null);
 
-  if (dados.jogadorId === socket.id) {
+  if (dados.jogadorId === meuId()) {
     trancarChat('Voce saiu desta rodada.');
     // Sem isto o rótulo continuava em "Sua vez!" depois de a pessoa cair.
     const rotulo = $('carrossel-vez');
@@ -3710,7 +3734,7 @@ $('btn-pular-rev').addEventListener('click', votarPular);
 socket.on('rodada:pular', (dados) => {
   // O servidor manda quem votou, então o botão continua certo mesmo se o
   // callback do próprio clique chegar fora de ordem.
-  estado.votei = dados.quem.includes(socket.id);
+  estado.votei = dados.quem.includes(meuId());
   mostrarVotacao(dados.votos, dados.necessarios);
 });
 
@@ -4178,7 +4202,7 @@ function mostrarEu(dados) {
     return;
   }
 
-  const souBase = dados.escolhe === socket.id;
+  const souBase = dados.escolhe === meuId();
   const mexe = !souTela();
   const ordem = dados.itens.map((_, i) => i);
   for (let i = ordem.length - 1; i > 0; i--) {
@@ -4207,7 +4231,7 @@ function mostrarEu(dados) {
 }
 
 socket.on('eu:travou', ({ jogadorId, quantos, total } = {}) => {
-  const base = estado.conheco && jogadorId === estado.conheco.escolhe && jogadorId !== socket.id
+  const base = estado.conheco && jogadorId === estado.conheco.escolhe && jogadorId !== meuId()
     ? ` · ${estado.conheco.nickname} (a base) ja confirmou` : '';
   $('status-respostas').textContent = `${quantos} de ${total} ja confirmaram${base}.`;
 });
@@ -4248,7 +4272,7 @@ function revelarEu(eu, detalhes = []) {
   lista.innerHTML = '';
   for (const d of detalhes) {
     if (!d.eu || d.eu.papel === 'fora') continue;
-    const minha = d.jogadorId === socket.id;
+    const minha = d.jogadorId === meuId();
     const ehBase = d.eu.papel === 'rankeou';
     const item = criar('li', `eu-linha${minha ? ' eu-linha--minha' : ''}${ehBase ? ' eu-linha--base' : ''}`);
     // A base mostra o ranking dela sem marca; quem nem mexeu fica sem cartas.
@@ -4326,7 +4350,7 @@ function mostrarMaria(dados) {
     return;
   }
 
-  const escrevo = !souTela() && (!dados.quem || dados.quem.includes(socket.id));
+  const escrevo = !souTela() && (!dados.quem || dados.quem.includes(meuId()));
   estado.maria = { escrevo, travado: false, envio: null };
 
   const lista = $('maria-lista');
@@ -4409,7 +4433,7 @@ function revelarMaria(maria, detalhes = []) {
 
   const linhas = detalhes.filter((d) => d.maria && d.maria.papel !== 'fora').map((d) => {
     const m = d.maria;
-    const minha = d.jogadorId === socket.id;
+    const minha = d.jogadorId === meuId();
     const meio = m.lista
       ? `<ol class="maria-celulas">${m.lista.map((t, k) => celulaMaria(t, m.grupo ? m.grupo[k] : null, m.noLugar[k])).join('')}</ol>`
       : '<span class="eu-linha__vazio">nao escreveu</span>';
@@ -4547,7 +4571,7 @@ $('carta-confirmar').addEventListener('click', () => {
 /** Zera o painel para a fase que abre. */
 function abrirFaseDaCarta(dados, jogo) {
   estado.carta = {
-    ...dados, sou: dados.narrador === socket.id && !souTela(), jogo,
+    ...dados, sou: dados.narrador === meuId() && !souTela(), jogo,
     carta: null, escolhida: null, travado: false, minha: null
   };
   $('carta').hidden = false;
@@ -4571,7 +4595,7 @@ function mostrarCarta(dados) {
     estado.carta = null;
     return;
   }
-  const sou = dados.narrador === socket.id && !souTela();
+  const sou = dados.narrador === meuId() && !souTela();
   abrirFaseDaCarta(dados, sou);
   $('pergunta-texto').textContent = sou
     ? 'Sua vez: escolha uma palavra e uma carta'
@@ -4606,7 +4630,7 @@ socket.on('carta:mao', ({ fase, palavras, cartas } = {}) => {
 /** A palavra saiu (mesa), ou as cartas foram para a mesa (voto). */
 socket.on('carta:fase', (dados) => {
   if (!estado.carta) return;   // chegou no meio: entra na proxima rodada
-  const jogo = !souTela() && dados.quem.includes(socket.id);
+  const jogo = !souTela() && dados.quem.includes(meuId());
   abrirFaseDaCarta(dados, jogo);
   const { sou } = estado.carta;
   const quem = quemDaCarta(dados);
@@ -4746,7 +4770,7 @@ socket.on('senso:vez', (dados) => {
   if (!s) return;
   s.vez = dados.vez;
   $('senso-chutes').hidden = true;
-  const minha = dados.vez.includes(socket.id) && !souTela();
+  const minha = dados.vez.includes(meuId()) && !souTela();
   if (minha) destrancarChat('Seu chute — fica escondido ate o tempo acabar…');
   else trancarChat(dados.numero > 1 ? 'Voce saiu desta rodada. O chat volta no resultado…' : 'Voce entra na proxima rodada…');
   $('senso-vez').innerHTML = dados.numero === 1
@@ -4836,7 +4860,7 @@ socket.on('leilao:comeco', (dados) => {
 
   // Quem vai responder não pode ler o enunciado: para essa pessoa a pergunta
   // chega só no fim do leilão, pelo `rodada:pergunta`.
-  const souLeiloeiro = dados.equipes.some((d) => d.leiloeiro && d.leiloeiro.id === socket.id);
+  const souLeiloeiro = dados.equipes.some((d) => d.leiloeiro && d.leiloeiro.id === meuId());
   $('pergunta-texto').textContent = souLeiloeiro
     ? (dandoDicas() ? 'Vendo a palavra…' : 'Lendo a pergunta…')
     : souTela()
@@ -4938,7 +4962,7 @@ socket.on('leilao:vez', (dados) => {
   estado.presente.vez = dados.jogadorId;
 
   const equipe = estado.presente.equipes.find((d) => d.id === dados.equipeId);
-  const minha = dados.jogadorId === socket.id;
+  const minha = dados.jogadorId === meuId();
 
   desenharEquipes(dados.equipeId, estado.presente.equipeAposta);
 
@@ -5026,14 +5050,14 @@ socket.on('leilao:fim', (dados) => {
 
   const vez = $('presente-vez');
   const quemResponde = dados.respondedores || [dados.respondedor];
-  const souEu = quemResponde.includes(socket.id);
+  const souEu = quemResponde.includes(meuId());
   const juntos = quemResponde.length > 1;
   // Quem responde junto comigo: "Bia" no celular da Ana.
   const parceiros = juntos
-    ? quemResponde.filter((id) => id !== socket.id)
+    ? quemResponde.filter((id) => id !== meuId())
       .map((id) => (estado.placar || []).find((j) => j.id === id)?.nickname).filter(Boolean).join(' e ')
     : '';
-  const souODicador = dados.dicador === socket.id;
+  const souODicador = dados.dicador === meuId();
   vez.classList.toggle('minha', souEu || souODicador);
   vez.textContent = dandoDicas()
     ? (souODicador
@@ -5068,7 +5092,7 @@ function abrirEntregaDoPresente(presente) {
 
   const quemResponde = presente.respondedores?.length ? presente.respondedores : [presente.respondedor];
   estado.presente.respondedores = quemResponde;
-  const souEu = quemResponde.includes(socket.id);
+  const souEu = quemResponde.includes(meuId());
   const nomeDe = (id) => (estado.placar || []).find((j) => j.id === id)?.nickname;
   const nomesJuntos = (ids) => {
     const n = ids.map(nomeDe).filter(Boolean);
@@ -5076,7 +5100,7 @@ function abrirEntregaDoPresente(presente) {
   };
   const juntos = quemResponde.length > 1;
   const quem = { nickname: nomesJuntos(quemResponde) };
-  const parceiros = nomesJuntos(quemResponde.filter((id) => id !== socket.id));
+  const parceiros = nomesJuntos(quemResponde.filter((id) => id !== meuId()));
 
   $('presente').hidden = false;
   $('presente-forma').hidden = true;
@@ -5115,8 +5139,8 @@ function abrirEntregaDasDicas(presente) {
   const cracha = (id) => (estado.placar || []).find((j) => j.id === id);
   const adivinha = cracha(presente.respondedor);
   const dicador = cracha(presente.dicador);
-  const souODicador = presente.dicador === socket.id;
-  const souEu = presente.respondedor === socket.id;
+  const souODicador = presente.dicador === meuId();
+  const souEu = presente.respondedor === meuId();
 
   $('presente').hidden = false;
   $('presente-forma').hidden = true;
@@ -5158,7 +5182,7 @@ socket.on('dicas:nova', (dados) => {
 
   // Gastou a ultima: quem deu as dicas nao tem mais o que fazer a nao ser
   // torcer, e o campo diz isso em vez de ficar convidando a escrever.
-  if (dados.indice >= dados.total && dados.jogadorId === socket.id) {
+  if (dados.indice >= dados.total && dados.jogadorId === meuId()) {
     trancarChat('Suas dicas acabaram. Agora e torcer!');
   }
 });
@@ -5261,7 +5285,7 @@ function montarAudio(url, inicio = 0, limiteMs = null) {
   estado.musica = {
     inicio: inicio || 0,
     limite: limiteMs ? limiteMs / 1000 : Infinity,
-    abriuEm: Date.now(),
+    abriuEm: Date.now() - haQuantoMs,
     paradoMs: 0,       // quanto a rodada ficou pausada
     pausouEm: null
   };
@@ -6422,7 +6446,7 @@ socket.on('cante:vez', (dados) => {
   pararContagem();
   contarTempo(barraTempo, dados.duracaoMs, true);
   $('cante-botao').disabled = true;
-  if (dados.jogadorId === socket.id) {
+  if (dados.jogadorId === meuId()) {
     $('cante-pronto').hidden = !estado.gravacao;
     $('cante-status').textContent = estado.gravacao
       ? 'Sua vez! Cante a primeira frase do refrao e aperte Pronto.'
@@ -6439,7 +6463,7 @@ socket.on('cante:vez', (dados) => {
 
 socket.on('cante:cantou', (dados) => {
   if (!estado.cante) return;
-  const minha = dados.jogadorId === socket.id;
+  const minha = dados.jogadorId === meuId();
   $('cante-ouvido').textContent = dados.texto ? `"${dados.texto}"` : '(nada foi ouvido)';
   $('cante-status').textContent = dados.certo
     ? `✓ ${minha ? 'Voce acertou' : dados.nickname + ' acertou'}!`
@@ -6451,7 +6475,7 @@ socket.on('cante:passou', (dados) => {
   const c = estado.cante;
   if (!c) return;
   c.vez = null;
-  if (dados.jogadorId === socket.id) {
+  if (dados.jogadorId === meuId()) {
     c.tentei = true;
     pararGravacao();
     $('cante-pronto').hidden = true;
@@ -6463,7 +6487,7 @@ socket.on('cante:janela', (dados) => {
   if (!c) return;
   c.vez = null;
   congelarMusicaCante();
-  const jaTentei = c.tentei || (dados.tentaram || []).includes(socket.id);
+  const jaTentei = c.tentei || (dados.tentaram || []).includes(meuId());
   c.tentei = jaTentei;
   $('cante-botao').disabled = jaTentei;
   $('cante-status').textContent = jaTentei
@@ -6693,6 +6717,13 @@ document.addEventListener('keydown', (e) => {
 
 /* ---------------------------- Placar lateral ---------------------------- */
 
+/** Quem perdeu a conexao continua na lista, apagado, ate voltar. */
+function marcarForaDoAr(item, jogador) {
+  if (jogador.online !== false) return;
+  item.classList.add('fora-do-ar');
+  item.title = 'Sem conexao: o lugar e os pontos continuam guardados';
+}
+
 function renderizarPlacar(placar) {
   // A tela do presencial nao joga, entao nao entra no placar.
   placar = placar.filter((j) => !j.tela);
@@ -6714,6 +6745,7 @@ function renderizarPlacar(placar) {
     item.dataset.id = jogador.id;
     item.dataset.pontos = jogador.pontos;
     if (jogador.id === estado.eu?.id) item.classList.add('eu');
+    marcarForaDoAr(item, jogador);
     if (posicao === 0 && jogador.pontos > 0) item.classList.add('lider-placar');
 
     item.innerHTML = `
@@ -6800,6 +6832,7 @@ function animarClassificacao(lista, antes) {
 socket.on('jogo:fim', (dados) => {
   pararAnimacao();
   estado.emRodada = false;
+  if (estado.sala) estado.sala.placarFinal = dados.placar;
   renderizarFim(dados.placar, dados.metaPontos, dados.rodadas);
   $('fim-aviso').hidden = !dados.aviso;
   mostrarTela('tela-fim');
@@ -6832,6 +6865,7 @@ function renderizarFim(placar, meta, rodadas) {
       <span class="podio__medalha">${medalhas[posicao]}</span>
       <span class="podio__avatar">${jogador.avatar}</span>
       <span class="podio__nome">${escapar(jogador.nickname)}</span>
+      ${jogador.saiu ? '<span class="saiu-da-sala">saiu da sala</span>' : ''}
       <span class="podio__pontos">${jogador.pontos}</span>`;
     podio.appendChild(lugar);
   }
@@ -6845,7 +6879,7 @@ function renderizarFim(placar, meta, rodadas) {
     item.innerHTML = `
       <span class="placar__pos">${i + 4}º</span>
       <span class="placar__avatar">${jogador.avatar}</span>
-      <span class="placar__nome">${escapar(jogador.nickname)}</span>
+      <span class="placar__nome">${escapar(jogador.nickname)}${jogador.saiu ? ' <small class="saiu-da-sala">saiu da sala</small>' : ''}</span>
       <span class="placar__pontos">${jogador.pontos}</span>`;
     lista.appendChild(item);
   });
@@ -6972,17 +7006,19 @@ socket.on('sala:pausa', ({ pausado, por, modo } = {}) => aplicarPausa(Boolean(pa
  * Poe a pessoa na tela do momento da sala.
  *
  * Entrando no saguao da sala e simples; entrando com a partida no ar, a tela
- * do jogo abre com um aviso no lugar da pergunta — o proximo
+ * do jogo abre e a `reprise` refaz a rodada: a pergunta, o relogio e o que ja
+ * foi respondido. Sem rodada para mostrar fica um aviso, e o proximo
  * `rodada:categoria` preenche o resto sozinho.
  */
-function abrirTelaDaSala(sala) {
+function abrirTelaDaSala(sala, reprise = null) {
+  sincronizarPresencial();
   // A sala da partida do campeonato nao tem saguao: comeca sozinha.
   if (sala.estado === 'lobby' && !sala.config.competitivo) {
     renderizarSala();
     return mostrarTela('tela-sala');
   }
   if (sala.estado === 'fim') {
-    renderizarFim(sala.jogadores, sala.config.metaPontos, sala.rodada);
+    renderizarFim(sala.placarFinal || sala.jogadores, sala.config.metaPontos, sala.rodada);
     return mostrarTela('tela-fim');
   }
 
@@ -7004,6 +7040,83 @@ function abrirTelaDaSala(sala) {
   renderizarPlacar(sala.jogadores);
   trancarChat(estado.assistindo ? 'Voce esta assistindo: so os jogadores escrevem.' : 'Esperando a proxima rodada…');
   mostrarTela('tela-jogo');
+  if (reprise) refazerRodada(reprise);
+}
+
+/**
+ * Passa de novo, de uma vez, os eventos da rodada pelos mesmos tratadores que
+ * os receberam ao vivo. Depois devolve o que so esta pessoa sabia: a opcao que
+ * clicou, os itens que ja disse, o rascunho que deixou.
+ */
+function refazerRodada({ eventos, minha }) {
+  // Se esta pausado, o 'sala:estado' que vem logo atras congela tudo de novo.
+  aplicarPausa(false);
+  caixaChat.innerHTML = '';
+  for (const { evento, dados, haMs } of eventos) {
+    haQuantoMs = haMs;
+    try {
+      for (const tratar of socket.listeners(evento)) tratar(dados);
+    } catch (erro) {
+      console.error('Reprise:', evento, erro);
+    } finally {
+      haQuantoMs = 0;
+    }
+  }
+  if (minha) devolverOQueFiz(minha);
+}
+
+function devolverOQueFiz(minha) {
+  for (const item of minha.itens || []) registrarItem(item);
+  if (minha.saga) inputChat.placeholder = 'Qual filme da saga?';
+  if (minha.palpite) avisoParticular(`Seu palpite: "${minha.palpite}". Da para trocar enquanto a janela estiver aberta.`);
+  if (minha.chances !== undefined) {
+    inputChat.placeholder = minha.chances > 0
+      ? `Restam ${plural(minha.chances, 'chance', 'chances')}…`
+      : 'Sem chances nesta pergunta. Agora e so papo…';
+  }
+  if (minha.acertou) {
+    estado.acertou = true;
+    if (!inputChat.disabled) inputChat.placeholder = 'Acertou! Agora e so papo…';
+    recolherTeclado();
+  }
+  if (minha.opcao !== undefined) {
+    estado.minhaOpcao = minha.opcao;
+    marcarMinhaOpcao(minha.opcao);
+  }
+
+  if (minha.eu && estado.conheco) {
+    const c = estado.conheco;
+    if (minha.eu.ordem) c.ordem = minha.eu.ordem;
+    if (minha.eu.fora) c.mexe = false;
+    c.travado = minha.eu.travado;
+    desenharFilaEu($('eu-fila'), c.itens, c.ordem, { mexe: c.mexe && !c.travado });
+    $('eu-fila').classList.toggle('eu__fila--travada', c.travado);
+    $('eu-fila').classList.toggle('eu__fila--espera', !c.mexe);
+    $('eu-confirmar').hidden = c.travado || !c.mexe;
+    if (c.travado) $('eu-vez').innerHTML = '<b>Confirmado!</b> Esperando o resto da mesa.';
+    else if (minha.eu.fora && !souTela()) $('eu-vez').innerHTML = 'A mesa ja esta rankeando. Voce joga a proxima.';
+  }
+
+  if (minha.maria && estado.maria && estado.maria.escrevo) {
+    camposMaria().forEach((campo, k) => {
+      campo.value = (minha.maria.lista && minha.maria.lista[k]) || '';
+      campo.disabled = minha.maria.travado;
+    });
+    if (minha.maria.travado) {
+      estado.maria.travado = true;
+      $('maria-lista').classList.add('maria__lista--travada');
+      $('maria-confirmar').hidden = true;
+      $('maria-vez').innerHTML = '<b>Confirmado!</b> Agora e esperar o resto da mesa.';
+    }
+  }
+
+  if (minha.carta && estado.carta && estado.carta.jogo) {
+    Object.assign(estado.carta, {
+      carta: minha.carta.carta, escolhida: minha.carta.palavra, travado: minha.carta.travado
+    });
+    pintarEscolhaDaCarta();
+    if (minha.carta.travado) $('carta-vez').innerHTML = '<b>Confirmado!</b> Agora e esperar o resto da mesa.';
+  }
 }
 
 socket.on('sala:estado', (sala) => {
@@ -7037,7 +7150,7 @@ socket.on('sala:estado', (sala) => {
       mostrarTela('tela-sala');
     }
   } else if (sala.estado === 'fim') {
-    renderizarFim(sala.jogadores, sala.config.metaPontos, sala.rodada);
+    renderizarFim(sala.placarFinal || sala.jogadores, sala.config.metaPontos, sala.rodada);
     if (!editando) mostrarTela('tela-fim');
   } else {
     renderizarPlacar(sala.jogadores);
@@ -7049,10 +7162,25 @@ socket.on('sala:entrou', ({ nickname, avatar, voltou }) =>
 socket.on('sala:saiu', ({ nickname, expulso }) =>
   brindar(expulso ? `${nickname} foi expulso da sala` : `${nickname} saiu da sala`));
 
+socket.on('sala:caiu', ({ nickname }) => brindar(`${nickname} perdeu a conexao`));
+
 socket.on('disconnect', () => {
   pararAnimacao();
-  brindar('Conexao perdida. Recarregue a pagina.');
+  brindar('A conexao caiu. Voltando sozinho…');
 });
+
+// O celular acordou ou a internet voltou: tenta na hora, sem esperar a
+// proxima tentativa do socket.io.
+const religarJa = () => {
+  if (document.hidden || !socket.active) return;
+  const denovo = () => socket.disconnect().connect();
+  if (!socket.connected) return denovo();
+  // Depois de o celular dormir a conexao pode estar morta sem a aba saber: o
+  // socket.io so notaria dezenas de segundos depois.
+  socket.timeout(3000).emit('vivo', (erro) => { if (erro && socket.connected) denovo(); });
+};
+document.addEventListener('visibilitychange', religarJa);
+window.addEventListener('online', religarJa);
 
 // O servidor recusou a conexao (abas demais nesta rede). Queda comum o
 // socket.io tenta de novo sozinho; recusa nao, entao a aba diz o motivo.
@@ -7076,7 +7204,7 @@ socket.on('connect', () => {
     return mostrarTela(estado.campeonato ? 'tela-campeonato' : 'tela-lobby');
   }
   const estavaJogando = estado.sala && !$('tela-lobby').classList.contains('ativa');
-  if (!estavaJogando) return;
+  if (!estavaJogando) return voltarDepoisDeRecarregar();
 
   const codigo = salaLembrada.ler() || estado.sala.codigo;
   const nickname = estado.eu?.nickname || localStorage.getItem('pensarapido:nickname') || '';
@@ -7093,10 +7221,36 @@ socket.on('connect', () => {
     estado.eu = resposta.eu;
     estado.sala = resposta.sala;
     salaLembrada.guardar(resposta.codigo);
-    abrirTelaDaSala(resposta.sala);
+    abrirTelaDaSala(resposta.sala, resposta.reprise);
     brindar(resposta.voltou ? 'Voce voltou, com os pontos de antes' : 'Voce voltou para a sala');
   });
 });
+
+/**
+ * A pagina recarregou (ou o celular descartou a aba) no meio da partida: volta
+ * para a sala sem passar pelo saguao. Partida de campeonato quem retoma e o
+ * campeonato.js.
+ */
+async function voltarDepoisDeRecarregar() {
+  const codigo = salaLembrada.destaAba();
+  const nickname = localStorage.getItem('pensarapido:nickname') || '';
+  if (!codigo || nickname.length < 2 || estado.sala || estado.campeonato || campLembrado.ler()) return;
+  // Abriu o link de outra sala: e para la que a pessoa quer ir.
+  if (CODIGO_DO_LINK && CODIGO_DO_LINK !== codigo) return;
+
+  // A tela do jogo precisa da configuracao (os modos, as categorias).
+  await configPronta;
+  if (estado.sala || !socket.connected) return;
+  socket.emit('sala:entrar', { nickname, codigo, cliente: carteirinha() }, (resposta) => {
+    if (resposta?.erro) return salaLembrada.esquecer();
+    estado.eu = resposta.eu;
+    estado.sala = resposta.sala;
+    salaLembrada.guardar(resposta.codigo);
+    window.tirarDestaqueDoQr?.();
+    abrirTelaDaSala(resposta.sala, resposta.reprise);
+    brindar('Voce voltou para a sala');
+  });
+}
 
 /** Nao deu para voltar: a aba esquece a sala e volta ao saguao. */
 function caiuFora(aviso) {
@@ -7108,7 +7262,7 @@ function caiuFora(aviso) {
 
 /* --------------------------------- Início --------------------------------- */
 
-carregarConfig().catch(() => {
+const configPronta = carregarConfig().catch(() => {
   avisar('aviso-lobby', 'Nao consegui carregar as configuracoes. Recarregue a pagina.');
 });
 
