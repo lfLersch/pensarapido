@@ -1,82 +1,29 @@
-# Fotos dos super-herois. Rode na raiz do projeto:
+# Super-herois que ainda nao tem foto (nem na main nem na branch fotos-herois).
+# Uma foto por heroi: quadrinho, filme ou serie, tanto faz. Rode na raiz do projeto:
 #
 #   npm run baixar-imagens -- herois-para-baixar.txt
 #   npm run avaliar-imagens
 #
-# e copie as aprovadas de imagens-para-avaliar/ para public/img/. O nome do
-# arquivo sai em portugues (heroi-homem-aranha.jpg).
+# e copie as aprovadas de imagens-para-avaliar/ para public/img/.
 #
 # Foto errada? Apague o arquivo e ponha #2, #3... no fim da linha.
 # Achou uma boa? Ponha o endereco da imagem no fim da linha.
 
-# Desenho de quadrinho (capa ou quadro), um por heroi.
 [heroi]
-Homem-Aranha
-Homem de Ferro
-Capitao America
-Hulk
-Thor
-Wolverine
-Viuva Negra
-Pantera Negra
-Deadpool
-Doutor Estranho
-Capita Marvel
-Gaviao Arqueiro
-Feiticeira Escarlate
-Visao
-Groot
-Rocket
-Senhor das Estrelas
-Gamora
-Homem-Formiga
-Vespa
-Tempestade
-Ciclope
-Jean Grey
 Gambit
-Vampira
-Noturno
-Fera
 Colossus
 Psylocke
 X-23
-Cable
 Domino
-Motoqueiro Fantasma
-Demolidor
-Justiceiro
-Miles Morales
 Gwen Aranha
 Mulher-Aranha
-Venom
 Gata Negra
-Falcao
-Soldado Invernal
-Cavaleiro da Lua
 Ms. Marvel
-Mulher-Hulk
-Blade
 Surfista Prateado
-Tocha Humana
-Coisa
 Punho de Ferro
 Luke Cage
 Garota Esquilo
 America Chavez
-Batman
-Superman
-Mulher-Maravilha
-Flash
-Aquaman
-Lanterna Verde
-Ciborgue
-Arlequina
-Robin
-Supergirl
-Batgirl
-Mulher-Gato
-Shazam
 Arqueiro Verde
 Asa Noturna
 Capuz Vermelho
@@ -99,60 +46,10 @@ Gladiador Dourado
 Questao
 Hellboy
 Spawn
-Invencivel
 Kick-Ass
 Hit-Girl
 Rorschach
-O Maskara
-Chapolin Colorado
-Senhor Incrivel
-All Might
-Saitama
 Capitao Planeta
 Ranger Vermelho
 Jaspion
 Ultraman
-
-# Cena de filme ou serie, so para quem tem versao com atores.
-[heroi-filme]
-Homem-Aranha
-Homem de Ferro
-Capitao America
-Hulk
-Thor
-Wolverine
-Viuva Negra
-Deadpool
-Doutor Estranho
-Gaviao Arqueiro
-Feiticeira Escarlate
-Visao
-Groot
-Rocket
-Senhor das Estrelas
-Gamora
-Homem-Formiga
-Vespa
-Tempestade
-Jean Grey
-Noturno
-Fera
-Motoqueiro Fantasma
-Demolidor
-Venom
-Gata Negra
-Falcao
-Cavaleiro da Lua
-Mulher-Hulk
-Blade
-Punho de Ferro
-Luke Cage
-Batman
-Superman
-Mulher-Maravilha
-Flash
-Aquaman
-Arlequina
-Batgirl
-Mulher-Gato
-Shazam
