@@ -21,8 +21,8 @@ const NOTAS = [
     data: '2026-12-29',
     titulo: 'Cante o refrao com muito mais musicas',
     itens: [
-      'O modo Cante o refrao foi de 476 para 617 musicas. Entraram Romaria, Tocando em Frente, Como Nossos Pais, Oceano, Imagine, Africa, I Will Survive e outras.',
-      'Mais 85 musicas ganharam uma frase da propria letra entre as opcoes erradas de "Qual e o nome desta musica?".'
+      'O modo Cante o refrao foi de 476 para 618 musicas. Entraram Romaria, Tocando em Frente, Como Nossos Pais, Oceano, Imagine, Africa, I Will Survive e outras.',
+      'Mais 86 musicas ganharam uma frase da propria letra entre as opcoes erradas de "Qual e o nome desta musica?".'
     ]
   },
   {

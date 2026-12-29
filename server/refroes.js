@@ -587,6 +587,7 @@ const REFROES = {
   'shape-of-you': { inicio: 50.4, frase: "I'm in love with the shape of you", lingua: 'en', conferido: true },
   'show-das-poderosas': { inicio: 58.5, frase: "Solta o som que e pra me ver dancando", lingua: 'pt', conferido: true },
   'sicko-mode': { inicio: 202.2, frase: "like a light", lingua: 'en', conferido: true, fora: true },
+  'sina': { inicio: 98.5, frase: "O luar, estrela do mar, o sol e o dom", lingua: 'pt', conferido: true },
   'single-ladies': { inicio: 31.2, frase: "If you like it, then you shoulda put a ring on it", lingua: 'en', conferido: true },
   'sinonimos': { inicio: 73.8, frase: "O amor e feito de paixoes", lingua: 'pt', conferido: true },
   'sk8er-boi': { inicio: 47.32, frase: "He was a skater boy, she said see you later, boy", lingua: 'en', conferido: true },

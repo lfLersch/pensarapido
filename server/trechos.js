@@ -588,6 +588,7 @@ const TRECHOS = {
   'shape-of-you': 'In Love With Your Body',
   'show-das-poderosas': 'Meu Exercito E Pesado',
   'sicko-mode': 'Out Like a Light',
+  'sina': 'Ouro de Mina',
   'single-ladies': 'Don\'t Be Mad',
   'sinonimos': 'Quem Ama Nunca Sente Medo',
   'sk8er-boi': 'See You Later Boy',
