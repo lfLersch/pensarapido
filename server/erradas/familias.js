@@ -124,6 +124,8 @@ const EXTRAS = {
   // Enunciado que mistura homem e mulher (ver MULHERES)
   'Quem e este tenista?': ['Steffi Graf', 'Martina Navratilova', 'Maria Esther Bueno', 'Bia Haddad'],
   'Quem e este atleta?': ['Daiane dos Santos', 'Fofao', 'Rayssa Leal', 'Serena Williams', 'Simone Biles'],
+  'Qual personagem da DC e esta?': ['Hera Venenosa', 'Talia al Ghul', 'Cacadora', 'Magia'],
+  'Qual personagem da Marvel e este?': ['Carnificina', 'Rhino', 'Lagarto', 'Homem-Areia'],
   'Quem e este piloto de MotoGP?': ['Marc Marquez', 'Jorge Lorenzo', 'Casey Stoner', 'Dani Pedrosa'],
   'Quem e esta surfista?': ['Stephanie Gilmore', 'Carissa Moore', 'Silvana Lima', 'Maya Gabeira'],
   'Quem e este skatista?': ['Sandro Dias', 'Kelvin Hoefler', 'Nyjah Huston', 'Pedro Barros'],

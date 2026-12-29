@@ -17,6 +17,14 @@
 
 const NOTAS = [
   {
+    versao: '1.63',
+    data: '2026-12-29',
+    titulo: 'Super-herois com foto',
+    itens: [
+      'A categoria Super-herois ganhou 38 perguntas com foto dos filmes e series, de Homem de Ferro a Mulher-Hulk.'
+    ]
+  },
+  {
     versao: '1.62',
     data: '2026-12-29',
     titulo: 'Fotos novas de atletas, musicos e personagens',
