@@ -32,7 +32,7 @@ const GRUPOS = [
   { id: 'atleta', nome: 'Atletas', peso: 2 }
 ];
 
-const ATLETA = /^Quem e est[ae] (jogador|jogadora|atleta|tenista|ex-jogador|jogador de basquete)\?/;
+const ATLETA = /^Quem e est[ae] (jogador|jogadora|atleta|tenista|ex-jogador|jogador de basquete|piloto|piloto de MotoGP|surfista|skatista|lutadora|golfista)\?/;
 
 function grupoDa(pergunta) {
   if (PEDE_PERSONAGEM.test(pergunta) || PEDE_BOSS.test(pergunta)) return 'personagem';
