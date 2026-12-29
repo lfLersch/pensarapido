@@ -17,6 +17,15 @@
 
 const NOTAS = [
   {
+    versao: '1.62',
+    data: '2026-12-29',
+    titulo: 'Cante o refrao com muito mais musicas',
+    itens: [
+      'O modo Cante o refrao foi de 476 para 617 musicas. Entraram Romaria, Tocando em Frente, Como Nossos Pais, Oceano, Imagine, Africa, I Will Survive e outras.',
+      'Mais 85 musicas ganharam uma frase da propria letra entre as opcoes erradas de "Qual e o nome desta musica?".'
+    ]
+  },
+  {
     versao: '1.61',
     data: '2026-12-28',
     titulo: 'Alternativas de Counter-Strike, series e desenhos',

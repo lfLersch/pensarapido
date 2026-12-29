@@ -1,0 +1,783 @@
+{
+ "arquivo": "public/audio/musica-azul-da-cor-do-mar.mp3",
+ "duracao": 197.27,
+ "vozes": [
+  {
+   "inicio": 0.0,
+   "fim": 0.81
+  },
+  {
+   "inicio": 2.1,
+   "fim": 5.77
+  },
+  {
+   "inicio": 6.84,
+   "fim": 9.74
+  },
+  {
+   "inicio": 10.2,
+   "fim": 14.31
+  },
+  {
+   "inicio": 17.4,
+   "fim": 21.19
+  },
+  {
+   "inicio": 21.91,
+   "fim": 25.13
+  },
+  {
+   "inicio": 25.46,
+   "fim": 29.77
+  },
+  {
+   "inicio": 48.09,
+   "fim": 51.75
+  },
+  {
+   "inicio": 52.73,
+   "fim": 55.5
+  },
+  {
+   "inicio": 56.09,
+   "fim": 59.88
+  },
+  {
+   "inicio": 63.42,
+   "fim": 67.05
+  },
+  {
+   "inicio": 68.31,
+   "fim": 70.44
+  },
+  {
+   "inicio": 71.45,
+   "fim": 74.82
+  },
+  {
+   "inicio": 124.18,
+   "fim": 127.85
+  },
+  {
+   "inicio": 129.08,
+   "fim": 131.3
+  },
+  {
+   "inicio": 132.31,
+   "fim": 136.01
+  },
+  {
+   "inicio": 139.7,
+   "fim": 142.98
+  },
+  {
+   "inicio": 145.11,
+   "fim": 146.28
+  },
+  {
+   "inicio": 147.51,
+   "fim": 151.11
+  },
+  {
+   "inicio": 171.35,
+   "fim": 172.71
+  },
+  {
+   "inicio": 188.06,
+   "fim": 189.48
+  }
+ ],
+ "lingua": "pt",
+ "canto": [
+  {
+   "inicio": 1.22,
+   "fim": 14.0
+  },
+  {
+   "inicio": 17.22,
+   "fim": 28.48
+  },
+  {
+   "inicio": 47.18,
+   "fim": 58.9
+  },
+  {
+   "inicio": 62.64,
+   "fim": 74.78
+  },
+  {
+   "inicio": 86.28,
+   "fim": 88.06
+  },
+  {
+   "inicio": 92.28,
+   "fim": 93.68
+  },
+  {
+   "inicio": 113.36,
+   "fim": 119.98
+  },
+  {
+   "inicio": 123.18,
+   "fim": 136.4
+  },
+  {
+   "inicio": 138.62,
+   "fim": 150.4
+  },
+  {
+   "inicio": 182.96,
+   "fim": 189.04
+  }
+ ],
+ "palavras": [
+  {
+   "inicio": 1.22,
+   "fim": 2.22,
+   "palavra": "Ah,",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 2.22,
+   "fim": 2.46,
+   "palavra": "se",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 2.46,
+   "fim": 2.56,
+   "palavra": "o",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 2.56,
+   "fim": 2.92,
+   "palavra": "mundo",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 2.92,
+   "fim": 3.44,
+   "palavra": "inteiro",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 3.44,
+   "fim": 3.86,
+   "palavra": "me",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 3.86,
+   "fim": 4.56,
+   "palavra": "pudesse",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 4.56,
+   "fim": 6.0,
+   "palavra": "ouvir",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 6.6,
+   "fim": 7.3,
+   "palavra": "Tenho",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 7.3,
+   "fim": 7.78,
+   "palavra": "muito",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 7.78,
+   "fim": 8.2,
+   "palavra": "pra",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 8.2,
+   "fim": 10.06,
+   "palavra": "contar,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 10.72,
+   "fim": 10.96,
+   "palavra": "dizer",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 10.96,
+   "fim": 11.48,
+   "palavra": "que",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 11.48,
+   "fim": 14.0,
+   "palavra": "aprendi",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 17.22,
+   "fim": 17.72,
+   "palavra": "Na",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 17.72,
+   "fim": 18.12,
+   "palavra": "vida",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 18.12,
+   "fim": 18.26,
+   "palavra": "a",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 18.26,
+   "fim": 18.7,
+   "palavra": "gente",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 18.7,
+   "fim": 19.08,
+   "palavra": "tem",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 19.08,
+   "fim": 19.66,
+   "palavra": "que",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 19.66,
+   "fim": 21.02,
+   "palavra": "entender",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 21.92,
+   "fim": 22.42,
+   "palavra": "Que",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 22.42,
+   "fim": 22.68,
+   "palavra": "o",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 22.68,
+   "fim": 23.06,
+   "palavra": "nasce",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 23.06,
+   "fim": 23.48,
+   "palavra": "pra",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 23.48,
+   "fim": 25.0,
+   "palavra": "sofrer",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 25.7,
+   "fim": 26.34,
+   "palavra": "Enquanto",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 26.34,
+   "fim": 26.64,
+   "palavra": "o",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 26.64,
+   "fim": 26.92,
+   "palavra": "outro",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 26.92,
+   "fim": 28.48,
+   "palavra": "ri",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 47.18,
+   "fim": 48.16,
+   "palavra": "Mas",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 48.16,
+   "fim": 48.56,
+   "palavra": "quem",
+   "certeza": 0.61
+  },
+  {
+   "inicio": 48.56,
+   "fim": 48.94,
+   "palavra": "sofre",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 48.94,
+   "fim": 49.46,
+   "palavra": "sempre",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 49.46,
+   "fim": 49.72,
+   "palavra": "tem",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 49.72,
+   "fim": 50.12,
+   "palavra": "que",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 50.12,
+   "fim": 52.08,
+   "palavra": "procurar",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 52.08,
+   "fim": 53.24,
+   "palavra": "Pelo",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 53.24,
+   "fim": 53.66,
+   "palavra": "menos",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 53.66,
+   "fim": 54.06,
+   "palavra": "vir",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 54.06,
+   "fim": 56.1,
+   "palavra": "achar",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 56.1,
+   "fim": 56.86,
+   "palavra": "Razão",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 56.86,
+   "fim": 57.32,
+   "palavra": "para",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 57.32,
+   "fim": 58.9,
+   "palavra": "viver",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 62.64,
+   "fim": 63.48,
+   "palavra": "Vim",
+   "certeza": 0.32
+  },
+  {
+   "inicio": 63.48,
+   "fim": 63.8,
+   "palavra": "na",
+   "certeza": 0.14
+  },
+  {
+   "inicio": 63.8,
+   "fim": 64.08,
+   "palavra": "vida",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 64.08,
+   "fim": 64.5,
+   "palavra": "algum",
+   "certeza": 0.58
+  },
+  {
+   "inicio": 64.5,
+   "fim": 65.04,
+   "palavra": "motivo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 65.04,
+   "fim": 65.66,
+   "palavra": "pra",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 65.66,
+   "fim": 67.48,
+   "palavra": "sonhar",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 67.48,
+   "fim": 68.32,
+   "palavra": "Ter",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 68.32,
+   "fim": 68.62,
+   "palavra": "um",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 68.62,
+   "fim": 69.0,
+   "palavra": "sonho",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 69.0,
+   "fim": 69.4,
+   "palavra": "todo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 69.4,
+   "fim": 70.0,
+   "palavra": "azul",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 71.38,
+   "fim": 72.22,
+   "palavra": "Azul",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 72.22,
+   "fim": 72.5,
+   "palavra": "da",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 72.5,
+   "fim": 72.74,
+   "palavra": "cor",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 72.74,
+   "fim": 73.08,
+   "palavra": "do",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 73.08,
+   "fim": 74.78,
+   "palavra": "mar",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 86.28,
+   "fim": 87.68,
+   "palavra": "Música",
+   "certeza": 0.39
+  },
+  {
+   "inicio": 87.68,
+   "fim": 88.06,
+   "palavra": "Música",
+   "certeza": 0.51
+  },
+  {
+   "inicio": 92.28,
+   "fim": 93.68,
+   "palavra": "Música",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 113.36,
+   "fim": 114.76,
+   "palavra": "Música",
+   "certeza": 0.45
+  },
+  {
+   "inicio": 114.76,
+   "fim": 117.34,
+   "palavra": "Música",
+   "certeza": 0.51
+  },
+  {
+   "inicio": 117.34,
+   "fim": 119.98,
+   "palavra": "Música",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 123.18,
+   "fim": 124.28,
+   "palavra": "Mas",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 124.28,
+   "fim": 124.68,
+   "palavra": "quem",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 124.68,
+   "fim": 125.1,
+   "palavra": "sofre",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 125.1,
+   "fim": 125.58,
+   "palavra": "sempre",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 125.58,
+   "fim": 125.92,
+   "palavra": "tem",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 125.92,
+   "fim": 126.34,
+   "palavra": "que",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 126.34,
+   "fim": 128.24,
+   "palavra": "procurar",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 128.24,
+   "fim": 129.32,
+   "palavra": "Pelo",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 129.32,
+   "fim": 129.72,
+   "palavra": "menos",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 129.72,
+   "fim": 130.34,
+   "palavra": "vir",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 130.34,
+   "fim": 132.24,
+   "palavra": "achar",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 132.24,
+   "fim": 132.98,
+   "palavra": "razão",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 132.98,
+   "fim": 133.42,
+   "palavra": "para",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 133.42,
+   "fim": 136.4,
+   "palavra": "viver",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 138.62,
+   "fim": 139.54,
+   "palavra": "Viver",
+   "certeza": 0.36
+  },
+  {
+   "inicio": 139.54,
+   "fim": 139.88,
+   "palavra": "na",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 139.88,
+   "fim": 140.14,
+   "palavra": "vida",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 140.14,
+   "fim": 140.58,
+   "palavra": "algum",
+   "certeza": 0.42
+  },
+  {
+   "inicio": 140.58,
+   "fim": 141.16,
+   "palavra": "motivo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 141.16,
+   "fim": 141.72,
+   "palavra": "pra",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 141.72,
+   "fim": 142.4,
+   "palavra": "sonhar",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 143.56,
+   "fim": 144.3,
+   "palavra": "Ter",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 144.3,
+   "fim": 144.6,
+   "palavra": "um",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 144.6,
+   "fim": 144.96,
+   "palavra": "sonho",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 144.96,
+   "fim": 145.42,
+   "palavra": "todo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 145.42,
+   "fim": 146.82,
+   "palavra": "azul",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 147.4,
+   "fim": 148.2,
+   "palavra": "Azul",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 148.2,
+   "fim": 148.48,
+   "palavra": "da",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 148.48,
+   "fim": 148.74,
+   "palavra": "cor",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 148.74,
+   "fim": 149.04,
+   "palavra": "do",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 149.04,
+   "fim": 150.4,
+   "palavra": "mar",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 182.96,
+   "fim": 183.92,
+   "palavra": "O",
+   "certeza": 0.18
+  },
+  {
+   "inicio": 183.92,
+   "fim": 184.4,
+   "palavra": "meu",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 184.4,
+   "fim": 185.32,
+   "palavra": "nome,",
+   "certeza": 0.15
+  },
+  {
+   "inicio": 186.08,
+   "fim": 186.3,
+   "palavra": "o",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 186.3,
+   "fim": 186.78,
+   "palavra": "meu",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 186.78,
+   "fim": 187.5,
+   "palavra": "nome,",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 188.06,
+   "fim": 188.26,
+   "palavra": "o",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 188.26,
+   "fim": 188.58,
+   "palavra": "meu",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 188.58,
+   "fim": 189.04,
+   "palavra": "nome",
+   "certeza": 0.99
+  }
+ ]
+}

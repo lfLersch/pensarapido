@@ -1708,6 +1708,7 @@ server/
   alternativas.js as 4 opções de quem responde por alternativas
   musicas.js     duração e estilo de cada música de Ouvir músicas
   trechos.js     a frase da letra que entra como opção errada em cada música
+  refroes.js     o segundo e a primeira frase do refrão, para o Cante o refrão
   coisas.js      as coisas que o Eu te conheço sorteia para rankear
   cartas.js      o baralho e as palavras do Carta na manga
   tops.js        as perguntas de top 5 do Maria vai com as outras

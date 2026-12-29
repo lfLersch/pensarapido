@@ -1,0 +1,1634 @@
+{
+ "arquivo": "public/audio/musica-vento-ventania.mp3",
+ "duracao": 255.75,
+ "vozes": [],
+ "lingua": "pt",
+ "canto": [
+  {
+   "inicio": 5.0,
+   "fim": 6.4
+  },
+  {
+   "inicio": 22.12,
+   "fim": 29.72
+  },
+  {
+   "inicio": 32.64,
+   "fim": 79.66
+  },
+  {
+   "inicio": 85.1,
+   "fim": 87.1
+  },
+  {
+   "inicio": 108.2,
+   "fim": 115.72
+  },
+  {
+   "inicio": 119.86,
+   "fim": 127.14
+  },
+  {
+   "inicio": 129.94,
+   "fim": 163.04
+  },
+  {
+   "inicio": 165.7,
+   "fim": 167.1
+  },
+  {
+   "inicio": 183.5,
+   "fim": 218.03
+  },
+  {
+   "inicio": 220.63,
+   "fim": 229.2
+  }
+ ],
+ "palavras": [
+  {
+   "inicio": 5.0,
+   "fim": 6.4,
+   "palavra": "Música",
+   "certeza": 0.46
+  },
+  {
+   "inicio": 22.12,
+   "fim": 22.72,
+   "palavra": "Vento",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 22.72,
+   "fim": 22.88,
+   "palavra": "a",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 22.88,
+   "fim": 23.58,
+   "palavra": "rentaninha,",
+   "certeza": 0.48
+  },
+  {
+   "inicio": 23.62,
+   "fim": 23.94,
+   "palavra": "me",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 23.94,
+   "fim": 24.22,
+   "palavra": "leve",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 24.22,
+   "fim": 24.96,
+   "palavra": "para",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 24.96,
+   "fim": 25.18,
+   "palavra": "as",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 25.18,
+   "fim": 25.48,
+   "palavra": "portas",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 25.48,
+   "fim": 25.7,
+   "palavra": "do",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 25.7,
+   "fim": 26.46,
+   "palavra": "céu",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 26.46,
+   "fim": 26.9,
+   "palavra": "Podiam",
+   "certeza": 0.26
+  },
+  {
+   "inicio": 26.9,
+   "fim": 27.4,
+   "palavra": "puxar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 27.4,
+   "fim": 27.7,
+   "palavra": "as",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 27.7,
+   "fim": 28.06,
+   "palavra": "barbas",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 28.06,
+   "fim": 28.38,
+   "palavra": "de",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 28.38,
+   "fim": 29.72,
+   "palavra": "Deus",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 32.64,
+   "fim": 33.42,
+   "palavra": "Vento,",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 33.42,
+   "fim": 34.14,
+   "palavra": "ventania,",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 34.3,
+   "fim": 34.54,
+   "palavra": "me",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 34.54,
+   "fim": 34.82,
+   "palavra": "leve",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 34.82,
+   "fim": 35.14,
+   "palavra": "pra",
+   "certeza": 0.44
+  },
+  {
+   "inicio": 35.14,
+   "fim": 35.6,
+   "palavra": "onde",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 35.6,
+   "fim": 36.2,
+   "palavra": "nasce",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 36.2,
+   "fim": 36.54,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 36.54,
+   "fim": 37.46,
+   "palavra": "chuva",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 38.14,
+   "fim": 38.46,
+   "palavra": "Pra",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 38.46,
+   "fim": 38.68,
+   "palavra": "lá",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 38.68,
+   "fim": 38.84,
+   "palavra": "de",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 38.84,
+   "fim": 39.0,
+   "palavra": "onde",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 39.0,
+   "fim": 39.16,
+   "palavra": "o",
+   "certeza": 0.51
+  },
+  {
+   "inicio": 39.16,
+   "fim": 39.78,
+   "palavra": "vento",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 39.78,
+   "fim": 40.18,
+   "palavra": "faz",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 40.18,
+   "fim": 40.58,
+   "palavra": "a",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 40.58,
+   "fim": 41.46,
+   "palavra": "curva",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 43.06,
+   "fim": 43.84,
+   "palavra": "Me",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 43.84,
+   "fim": 44.1,
+   "palavra": "deixe",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 44.1,
+   "fim": 44.46,
+   "palavra": "cavar",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 44.46,
+   "fim": 44.46,
+   "palavra": "o",
+   "certeza": 0.47
+  },
+  {
+   "inicio": 44.46,
+   "fim": 44.76,
+   "palavra": "carro",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 44.76,
+   "fim": 44.94,
+   "palavra": "nos",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 44.94,
+   "fim": 45.14,
+   "palavra": "seus",
+   "certeza": 0.34
+  },
+  {
+   "inicio": 45.14,
+   "fim": 46.38,
+   "palavra": "desatinos",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 46.38,
+   "fim": 46.72,
+   "palavra": "Nas",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 46.72,
+   "fim": 47.84,
+   "palavra": "revoadas,",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 47.94,
+   "fim": 48.32,
+   "palavra": "reter",
+   "certeza": 0.3
+  },
+  {
+   "inicio": 48.32,
+   "fim": 49.8,
+   "palavra": "moinhos",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 50.46,
+   "fim": 51.08,
+   "palavra": "Vento,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 51.08,
+   "fim": 52.4,
+   "palavra": "ventania,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 52.9,
+   "fim": 53.1,
+   "palavra": "me",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 53.1,
+   "fim": 53.62,
+   "palavra": "leve",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 53.62,
+   "fim": 54.06,
+   "palavra": "sem",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 54.06,
+   "fim": 55.1,
+   "palavra": "destino",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 55.1,
+   "fim": 56.16,
+   "palavra": "Quero",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 56.16,
+   "fim": 56.76,
+   "palavra": "juntar",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 56.76,
+   "fim": 56.86,
+   "palavra": "-me",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 56.86,
+   "fim": 56.9,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 56.9,
+   "fim": 58.02,
+   "palavra": "você",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 58.02,
+   "fim": 58.82,
+   "palavra": "E",
+   "certeza": 0.42
+  },
+  {
+   "inicio": 58.82,
+   "fim": 59.48,
+   "palavra": "carregar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 59.48,
+   "fim": 60.06,
+   "palavra": "balões",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 60.06,
+   "fim": 60.26,
+   "palavra": "pro",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 60.26,
+   "fim": 60.86,
+   "palavra": "mar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 60.86,
+   "fim": 61.5,
+   "palavra": "Quero",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 61.5,
+   "fim": 62.0,
+   "palavra": "enrolar",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 62.0,
+   "fim": 62.34,
+   "palavra": "as",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 62.34,
+   "fim": 62.9,
+   "palavra": "pipas",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 62.9,
+   "fim": 63.2,
+   "palavra": "nos",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 63.2,
+   "fim": 63.86,
+   "palavra": "fios",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 63.86,
+   "fim": 64.82,
+   "palavra": "Mandar",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 64.82,
+   "fim": 65.06,
+   "palavra": "meus",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 65.06,
+   "fim": 65.78,
+   "palavra": "beijos",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 65.78,
+   "fim": 66.24,
+   "palavra": "pelo",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 66.24,
+   "fim": 66.66,
+   "palavra": "ar",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 66.66,
+   "fim": 66.84,
+   "palavra": "O",
+   "certeza": 0.14
+  },
+  {
+   "inicio": 66.84,
+   "fim": 67.08,
+   "palavra": "vento",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 67.08,
+   "fim": 67.4,
+   "palavra": "de",
+   "certeza": 0.22
+  },
+  {
+   "inicio": 67.4,
+   "fim": 68.46,
+   "palavra": "Antônia",
+   "certeza": 0.62
+  },
+  {
+   "inicio": 68.46,
+   "fim": 69.12,
+   "palavra": "Me",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 69.12,
+   "fim": 69.38,
+   "palavra": "leve",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 69.38,
+   "fim": 69.64,
+   "palavra": "pra",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 69.64,
+   "fim": 70.0,
+   "palavra": "qualquer",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 70.0,
+   "fim": 70.8,
+   "palavra": "lugar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 70.8,
+   "fim": 71.78,
+   "palavra": "Me",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 71.78,
+   "fim": 72.1,
+   "palavra": "leve",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 72.1,
+   "fim": 72.48,
+   "palavra": "para",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 72.48,
+   "fim": 73.06,
+   "palavra": "qualquer",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 73.06,
+   "fim": 73.54,
+   "palavra": "canto",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 73.54,
+   "fim": 73.78,
+   "palavra": "do",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 73.78,
+   "fim": 74.46,
+   "palavra": "mundo",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 74.46,
+   "fim": 75.08,
+   "palavra": "Ásia,",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 75.08,
+   "fim": 75.52,
+   "palavra": "Europa,",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 76.58,
+   "fim": 76.58,
+   "palavra": "América",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 76.58,
+   "fim": 77.8,
+   "palavra": "Legendas",
+   "certeza": 0.48
+  },
+  {
+   "inicio": 77.8,
+   "fim": 77.8,
+   "palavra": "pela",
+   "certeza": 0.12
+  },
+  {
+   "inicio": 77.8,
+   "fim": 78.48,
+   "palavra": "comunidade",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 78.48,
+   "fim": 78.96,
+   "palavra": "Amara",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 78.96,
+   "fim": 79.66,
+   "palavra": ".org",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 85.1,
+   "fim": 85.64,
+   "palavra": "Slepem,",
+   "certeza": 0.18
+  },
+  {
+   "inicio": 85.64,
+   "fim": 86.32,
+   "palavra": "slepem,",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 86.32,
+   "fim": 87.1,
+   "palavra": "slepem",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 108.2,
+   "fim": 109.06,
+   "palavra": "A",
+   "certeza": 0.06
+  },
+  {
+   "inicio": 109.06,
+   "fim": 109.42,
+   "palavra": "vento",
+   "certeza": 0.47
+  },
+  {
+   "inicio": 109.42,
+   "fim": 110.14,
+   "palavra": "ventania",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 110.14,
+   "fim": 110.42,
+   "palavra": "me",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 110.42,
+   "fim": 110.74,
+   "palavra": "leva",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 110.74,
+   "fim": 111.48,
+   "palavra": "para",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 111.48,
+   "fim": 111.78,
+   "palavra": "as",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 111.78,
+   "fim": 112.08,
+   "palavra": "portas",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 112.08,
+   "fim": 112.2,
+   "palavra": "do",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 112.2,
+   "fim": 112.72,
+   "palavra": "céu",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 112.72,
+   "fim": 113.48,
+   "palavra": "Vou",
+   "certeza": 0.41
+  },
+  {
+   "inicio": 113.48,
+   "fim": 113.98,
+   "palavra": "puxar",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 113.98,
+   "fim": 114.32,
+   "palavra": "as",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 114.32,
+   "fim": 114.68,
+   "palavra": "barbas",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 114.68,
+   "fim": 115.06,
+   "palavra": "de",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 115.06,
+   "fim": 115.72,
+   "palavra": "Deus.",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 119.86,
+   "fim": 120.0,
+   "palavra": "Vento,",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 120.0,
+   "fim": 120.72,
+   "palavra": "ventania",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 120.72,
+   "fim": 121.06,
+   "palavra": "me",
+   "certeza": 0.28
+  },
+  {
+   "inicio": 121.06,
+   "fim": 121.48,
+   "palavra": "leve",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 121.48,
+   "fim": 122.12,
+   "palavra": "Para",
+   "certeza": 0.31
+  },
+  {
+   "inicio": 122.12,
+   "fim": 122.44,
+   "palavra": "os",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 122.44,
+   "fim": 122.88,
+   "palavra": "quatro",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 122.88,
+   "fim": 123.48,
+   "palavra": "cantos",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 123.48,
+   "fim": 123.76,
+   "palavra": "do",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 123.76,
+   "fim": 124.64,
+   "palavra": "mundo",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 124.64,
+   "fim": 125.12,
+   "palavra": "Me",
+   "certeza": 0.43
+  },
+  {
+   "inicio": 125.12,
+   "fim": 125.3,
+   "palavra": "leve",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 125.3,
+   "fim": 125.56,
+   "palavra": "pra",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 125.56,
+   "fim": 125.82,
+   "palavra": "qualquer",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 125.82,
+   "fim": 127.14,
+   "palavra": "lugar.",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 129.94,
+   "fim": 130.24,
+   "palavra": "Oh,",
+   "certeza": 0.12
+  },
+  {
+   "inicio": 130.28,
+   "fim": 130.42,
+   "palavra": "me",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 130.42,
+   "fim": 130.78,
+   "palavra": "deixe",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 130.78,
+   "fim": 131.06,
+   "palavra": "cavar",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 131.06,
+   "fim": 131.08,
+   "palavra": "o",
+   "certeza": 0.4
+  },
+  {
+   "inicio": 131.08,
+   "fim": 131.38,
+   "palavra": "gás",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 131.38,
+   "fim": 131.52,
+   "palavra": "nos",
+   "certeza": 0.29
+  },
+  {
+   "inicio": 131.52,
+   "fim": 131.68,
+   "palavra": "seus",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 131.68,
+   "fim": 132.82,
+   "palavra": "desatinos",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 132.82,
+   "fim": 133.38,
+   "palavra": "Nas",
+   "certeza": 0.42
+  },
+  {
+   "inicio": 133.38,
+   "fim": 134.42,
+   "palavra": "revuadas,",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 134.5,
+   "fim": 135.04,
+   "palavra": "revendo",
+   "certeza": 0.31
+  },
+  {
+   "inicio": 135.04,
+   "fim": 135.72,
+   "palavra": "inos",
+   "certeza": 0.48
+  },
+  {
+   "inicio": 137.24,
+   "fim": 138.12,
+   "palavra": "Vento,",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 138.12,
+   "fim": 139.0,
+   "palavra": "ventania",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 139.0,
+   "fim": 139.68,
+   "palavra": "Me",
+   "certeza": 0.17
+  },
+  {
+   "inicio": 139.68,
+   "fim": 140.2,
+   "palavra": "leve",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 140.2,
+   "fim": 140.66,
+   "palavra": "sem",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 140.66,
+   "fim": 142.18,
+   "palavra": "destino",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 142.18,
+   "fim": 142.34,
+   "palavra": "Eu",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 142.34,
+   "fim": 142.8,
+   "palavra": "quero",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 142.8,
+   "fim": 143.2,
+   "palavra": "mover",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 143.2,
+   "fim": 143.58,
+   "palavra": "as",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 143.58,
+   "fim": 144.18,
+   "palavra": "pastas",
+   "certeza": 0.6
+  },
+  {
+   "inicio": 144.18,
+   "fim": 144.28,
+   "palavra": "dos",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 144.28,
+   "fim": 144.92,
+   "palavra": "moinhos",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 144.92,
+   "fim": 145.44,
+   "palavra": "E",
+   "certeza": 0.62
+  },
+  {
+   "inicio": 145.44,
+   "fim": 146.06,
+   "palavra": "abrandar",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 146.06,
+   "fim": 146.18,
+   "palavra": "o",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 146.18,
+   "fim": 146.62,
+   "palavra": "calor",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 146.62,
+   "fim": 146.92,
+   "palavra": "do",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 146.92,
+   "fim": 147.4,
+   "palavra": "sol",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 147.4,
+   "fim": 147.96,
+   "palavra": "Quero",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 147.96,
+   "fim": 148.7,
+   "palavra": "emaranhar",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 148.7,
+   "fim": 148.94,
+   "palavra": "o",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 148.94,
+   "fim": 149.3,
+   "palavra": "cabelo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 149.3,
+   "fim": 149.62,
+   "palavra": "da",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 149.62,
+   "fim": 150.5,
+   "palavra": "menina",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 150.5,
+   "fim": 151.36,
+   "palavra": "Mandar",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 151.36,
+   "fim": 151.64,
+   "palavra": "meus",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 151.64,
+   "fim": 152.4,
+   "palavra": "beijos",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 152.4,
+   "fim": 152.88,
+   "palavra": "pelo",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 152.88,
+   "fim": 153.3,
+   "palavra": "ar,",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.74,
+   "palavra": "vento,",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 153.74,
+   "fim": 154.9,
+   "palavra": "ventania",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 154.9,
+   "fim": 155.72,
+   "palavra": "Me",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 155.72,
+   "fim": 155.9,
+   "palavra": "leve",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 155.9,
+   "fim": 156.18,
+   "palavra": "pra",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 156.18,
+   "fim": 156.66,
+   "palavra": "qualquer",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 156.66,
+   "fim": 157.5,
+   "palavra": "lugar",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 157.5,
+   "fim": 158.32,
+   "palavra": "Me",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 158.32,
+   "fim": 158.64,
+   "palavra": "leve",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 158.64,
+   "fim": 158.92,
+   "palavra": "pra",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 158.92,
+   "fim": 159.6,
+   "palavra": "qualquer",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 159.6,
+   "fim": 160.16,
+   "palavra": "canto",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 160.16,
+   "fim": 160.42,
+   "palavra": "do",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 160.42,
+   "fim": 160.96,
+   "palavra": "mundo",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 160.96,
+   "fim": 161.6,
+   "palavra": "Ásia,",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 161.6,
+   "fim": 162.14,
+   "palavra": "Europa,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 162.84,
+   "fim": 163.04,
+   "palavra": "América",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 165.7,
+   "fim": 167.1,
+   "palavra": "Música",
+   "certeza": 0.47
+  },
+  {
+   "inicio": 183.5,
+   "fim": 184.9,
+   "palavra": "Me",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 184.9,
+   "fim": 185.32,
+   "palavra": "deixe",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 185.32,
+   "fim": 186.02,
+   "palavra": "cavalgar",
+   "certeza": 0.58
+  },
+  {
+   "inicio": 186.02,
+   "fim": 186.26,
+   "palavra": "nesses",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 186.26,
+   "fim": 187.58,
+   "palavra": "desatinos,",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 187.94,
+   "fim": 188.0,
+   "palavra": "Nas",
+   "certeza": 0.24
+  },
+  {
+   "inicio": 188.0,
+   "fim": 189.1,
+   "palavra": "revuladas,",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 189.1,
+   "fim": 190.98,
+   "palavra": "redemoínos,",
+   "certeza": 0.58
+  },
+  {
+   "inicio": 191.68,
+   "fim": 192.3,
+   "palavra": "Vento,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 192.3,
+   "fim": 193.56,
+   "palavra": "ventania",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 193.56,
+   "fim": 194.32,
+   "palavra": "e",
+   "certeza": 0.09
+  },
+  {
+   "inicio": 194.32,
+   "fim": 194.9,
+   "palavra": "naves",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 194.9,
+   "fim": 195.28,
+   "palavra": "sem",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 195.28,
+   "fim": 196.72,
+   "palavra": "destino.",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 196.72,
+   "fim": 197.34,
+   "palavra": "Quero",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 197.34,
+   "fim": 197.96,
+   "palavra": "juntar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 197.96,
+   "fim": 198.06,
+   "palavra": "-me",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 198.06,
+   "fim": 198.14,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 198.14,
+   "fim": 199.1,
+   "palavra": "você",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 199.55,
+   "fim": 200.0,
+   "palavra": "E",
+   "certeza": 0.33
+  },
+  {
+   "inicio": 200.0,
+   "fim": 200.72,
+   "palavra": "carregar",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 200.72,
+   "fim": 201.0,
+   "palavra": "-me",
+   "certeza": 0.45
+  },
+  {
+   "inicio": 201.0,
+   "fim": 201.02,
+   "palavra": "da",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 201.02,
+   "fim": 201.32,
+   "palavra": "longe",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 201.32,
+   "fim": 201.54,
+   "palavra": "pro",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 201.54,
+   "fim": 202.08,
+   "palavra": "mar",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 202.08,
+   "fim": 202.66,
+   "palavra": "Quero",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 202.66,
+   "fim": 203.18,
+   "palavra": "enrolar",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 203.18,
+   "fim": 203.5,
+   "palavra": "as",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 203.5,
+   "fim": 204.1,
+   "palavra": "pipas",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 204.1,
+   "fim": 204.26,
+   "palavra": "nos",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 204.26,
+   "fim": 205.04,
+   "palavra": "fios",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 205.04,
+   "fim": 205.98,
+   "palavra": "Mandar",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 205.98,
+   "fim": 206.28,
+   "palavra": "meus",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 206.28,
+   "fim": 206.92,
+   "palavra": "beijos",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 206.92,
+   "fim": 207.4,
+   "palavra": "pelo",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 207.4,
+   "fim": 207.86,
+   "palavra": "ar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 207.86,
+   "fim": 208.3,
+   "palavra": "Vento,",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 208.3,
+   "fim": 209.48,
+   "palavra": "ventania",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 209.48,
+   "fim": 210.52,
+   "palavra": "Agora",
+   "certeza": 0.35
+  },
+  {
+   "inicio": 210.52,
+   "fim": 210.72,
+   "palavra": "que",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 210.72,
+   "fim": 210.94,
+   "palavra": "estou",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 210.94,
+   "fim": 211.4,
+   "palavra": "solto",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 211.4,
+   "fim": 211.68,
+   "palavra": "na",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 211.68,
+   "fim": 212.58,
+   "palavra": "vida",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 212.58,
+   "fim": 213.06,
+   "palavra": "Me",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 213.06,
+   "fim": 213.2,
+   "palavra": "leve",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 213.2,
+   "fim": 213.46,
+   "palavra": "pra",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 213.46,
+   "fim": 213.84,
+   "palavra": "qualquer",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 213.84,
+   "fim": 214.8,
+   "palavra": "lugar",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 214.8,
+   "fim": 215.7,
+   "palavra": "Me",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 215.7,
+   "fim": 215.88,
+   "palavra": "leve,",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 216.14,
+   "fim": 216.28,
+   "palavra": "mas",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 216.28,
+   "fim": 216.6,
+   "palavra": "não",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 216.6,
+   "fim": 217.02,
+   "palavra": "me",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 217.02,
+   "fim": 217.58,
+   "palavra": "faça",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 217.58,
+   "fim": 218.03,
+   "palavra": "voltar",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 220.63,
+   "fim": 221.08,
+   "palavra": "Me",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 221.08,
+   "fim": 221.2,
+   "palavra": "leve,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 221.48,
+   "fim": 221.6,
+   "palavra": "mas",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 221.6,
+   "fim": 221.92,
+   "palavra": "não",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 221.92,
+   "fim": 222.12,
+   "palavra": "me",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 222.12,
+   "fim": 222.92,
+   "palavra": "faça",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 222.92,
+   "fim": 223.76,
+   "palavra": "voltar",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 225.58,
+   "fim": 226.3,
+   "palavra": "Que",
+   "certeza": 0.23
+  },
+  {
+   "inicio": 226.3,
+   "fim": 226.66,
+   "palavra": "lábua",
+   "certeza": 0.42
+  },
+  {
+   "inicio": 226.66,
+   "fim": 227.02,
+   "palavra": "mais",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 227.02,
+   "fim": 227.38,
+   "palavra": "não",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 227.38,
+   "fim": 227.58,
+   "palavra": "me",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 227.58,
+   "fim": 228.22,
+   "palavra": "faça",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 228.22,
+   "fim": 229.2,
+   "palavra": "voltar",
+   "certeza": 0.48
+  }
+ ]
+}

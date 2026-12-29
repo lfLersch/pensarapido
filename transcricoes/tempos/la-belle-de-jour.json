@@ -1,0 +1,2273 @@
+{
+ "arquivo": "public/audio/musica-la-belle-de-jour.mp3",
+ "duracao": 265.9,
+ "vozes": [
+  {
+   "inicio": 0.0,
+   "fim": 0.65
+  },
+  {
+   "inicio": 64.44,
+   "fim": 69.32
+  },
+  {
+   "inicio": 80.02,
+   "fim": 85.96
+  },
+  {
+   "inicio": 87.26,
+   "fim": 90.38
+  },
+  {
+   "inicio": 91.0,
+   "fim": 96.36
+  },
+  {
+   "inicio": 103.9,
+   "fim": 106.86
+  },
+  {
+   "inicio": 107.74,
+   "fim": 111.69
+  },
+  {
+   "inicio": 113.21,
+   "fim": 114.09
+  },
+  {
+   "inicio": 117.27,
+   "fim": 122.6
+  },
+  {
+   "inicio": 163.7,
+   "fim": 171.3
+  },
+  {
+   "inicio": 172.76,
+   "fim": 176.2
+  },
+  {
+   "inicio": 176.66,
+   "fim": 181.32
+  },
+  {
+   "inicio": 190.39,
+   "fim": 190.92
+  },
+  {
+   "inicio": 192.18,
+   "fim": 198.63
+  },
+  {
+   "inicio": 199.74,
+   "fim": 209.77
+  },
+  {
+   "inicio": 217.02,
+   "fim": 224.81
+  },
+  {
+   "inicio": 230.52,
+   "fim": 235.43
+  }
+ ],
+ "lingua": "en",
+ "canto": [
+  {
+   "inicio": 17.6,
+   "fim": 26.48
+  },
+  {
+   "inicio": 43.5,
+   "fim": 69.18
+  },
+  {
+   "inicio": 77.1,
+   "fim": 123.42
+  },
+  {
+   "inicio": 151.96,
+   "fim": 155.18
+  },
+  {
+   "inicio": 161.72,
+   "fim": 183.18
+  },
+  {
+   "inicio": 190.28,
+   "fim": 236.96
+  },
+  {
+   "inicio": 249.7,
+   "fim": 265.68
+  }
+ ],
+ "palavras": [
+  {
+   "inicio": 17.6,
+   "fim": 19.0,
+   "palavra": "Now,",
+   "certeza": 0.07
+  },
+  {
+   "inicio": 20.08,
+   "fim": 20.52,
+   "palavra": "get",
+   "certeza": 0.34
+  },
+  {
+   "inicio": 20.52,
+   "fim": 20.86,
+   "palavra": "it",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 20.86,
+   "fim": 22.26,
+   "palavra": "now,",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 23.24,
+   "fim": 23.98,
+   "palavra": "now,",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 24.72,
+   "fim": 25.16,
+   "palavra": "get",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 25.16,
+   "fim": 25.62,
+   "palavra": "it",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 25.62,
+   "fim": 26.48,
+   "palavra": "now",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 43.5,
+   "fim": 43.74,
+   "palavra": "ha",
+   "certeza": 0.03
+  },
+  {
+   "inicio": 43.74,
+   "fim": 44.5,
+   "palavra": "hi!",
+   "certeza": 0.0
+  },
+  {
+   "inicio": 45.62,
+   "fim": 46.28,
+   "palavra": "Ah,",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 47.7,
+   "fim": 48.34,
+   "palavra": "ha",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 48.34,
+   "fim": 48.7,
+   "palavra": "hi!",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 48.76,
+   "fim": 49.76,
+   "palavra": "I",
+   "certeza": 0.04
+  },
+  {
+   "inicio": 49.76,
+   "fim": 50.76,
+   "palavra": "remember",
+   "certeza": 0.59
+  },
+  {
+   "inicio": 50.76,
+   "fim": 51.32,
+   "palavra": "the",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 51.32,
+   "fim": 51.76,
+   "palavra": "beautiful",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 51.76,
+   "fim": 51.76,
+   "palavra": "girl",
+   "certeza": 0.61
+  },
+  {
+   "inicio": 51.76,
+   "fim": 52.1,
+   "palavra": "from",
+   "certeza": 0.41
+  },
+  {
+   "inicio": 52.1,
+   "fim": 52.28,
+   "palavra": "the",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 52.28,
+   "fim": 52.48,
+   "palavra": "beach",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 52.48,
+   "fim": 52.66,
+   "palavra": "of",
+   "certeza": 0.31
+  },
+  {
+   "inicio": 52.66,
+   "fim": 53.34,
+   "palavra": "Boa",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 53.34,
+   "fim": 54.18,
+   "palavra": "Viagem",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 54.18,
+   "fim": 54.68,
+   "palavra": "E",
+   "certeza": 0.0
+  },
+  {
+   "inicio": 54.68,
+   "fim": 55.06,
+   "palavra": "a",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 55.06,
+   "fim": 55.34,
+   "palavra": "moça",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 55.34,
+   "fim": 55.56,
+   "palavra": "no",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 55.56,
+   "fim": 55.9,
+   "palavra": "meio",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 55.9,
+   "fim": 56.24,
+   "palavra": "da",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 56.24,
+   "fim": 56.5,
+   "palavra": "tarde",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 56.5,
+   "fim": 56.66,
+   "palavra": "De",
+   "certeza": 0.5
+  },
+  {
+   "inicio": 56.66,
+   "fim": 56.86,
+   "palavra": "um",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 56.86,
+   "fim": 57.32,
+   "palavra": "domingo",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 57.32,
+   "fim": 58.12,
+   "palavra": "azul",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 59.08,
+   "fim": 59.8,
+   "palavra": "Azul",
+   "certeza": 0.62
+  },
+  {
+   "inicio": 59.8,
+   "fim": 60.1,
+   "palavra": "era",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 60.1,
+   "fim": 60.36,
+   "palavra": "a",
+   "certeza": 0.38
+  },
+  {
+   "inicio": 60.36,
+   "fim": 60.5,
+   "palavra": "Bela",
+   "certeza": 0.29
+  },
+  {
+   "inicio": 60.5,
+   "fim": 60.6,
+   "palavra": "e",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 60.6,
+   "fim": 60.84,
+   "palavra": "Tiju",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 60.84,
+   "fim": 61.2,
+   "palavra": "Era",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 61.2,
+   "fim": 61.32,
+   "palavra": "a",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 61.32,
+   "fim": 61.52,
+   "palavra": "Bela",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 61.52,
+   "fim": 61.9,
+   "palavra": "da",
+   "certeza": 0.75
+  },
+  {
+   "inicio": 61.9,
+   "fim": 62.26,
+   "palavra": "tarde",
+   "certeza": 0.7
+  },
+  {
+   "inicio": 63.42,
+   "fim": 64.14,
+   "palavra": "Seus",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 64.14,
+   "fim": 64.54,
+   "palavra": "olhos",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 64.54,
+   "fim": 64.98,
+   "palavra": "azuis",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 64.98,
+   "fim": 65.22,
+   "palavra": "como",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 65.22,
+   "fim": 65.48,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 65.48,
+   "fim": 65.96,
+   "palavra": "tarde",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 65.96,
+   "fim": 66.44,
+   "palavra": "Na",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 66.44,
+   "fim": 66.82,
+   "palavra": "tarde",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 66.82,
+   "fim": 66.98,
+   "palavra": "de",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 66.98,
+   "fim": 67.14,
+   "palavra": "um",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 67.14,
+   "fim": 67.52,
+   "palavra": "domingo",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 67.52,
+   "fim": 67.94,
+   "palavra": "azul",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 67.94,
+   "fim": 68.28,
+   "palavra": "La",
+   "certeza": 0.29
+  },
+  {
+   "inicio": 68.28,
+   "fim": 68.52,
+   "palavra": "Bela",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 68.52,
+   "fim": 68.58,
+   "palavra": "e",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 68.58,
+   "fim": 69.18,
+   "palavra": "Tiju",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 77.1,
+   "fim": 77.82,
+   "palavra": "Eu",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 77.82,
+   "fim": 78.18,
+   "palavra": "lembro",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 78.18,
+   "fim": 78.36,
+   "palavra": "da",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 78.36,
+   "fim": 78.8,
+   "palavra": "moça",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 78.8,
+   "fim": 79.32,
+   "palavra": "bonita",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 79.32,
+   "fim": 79.52,
+   "palavra": "Da",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 79.52,
+   "fim": 79.92,
+   "palavra": "praia",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 79.92,
+   "fim": 80.3,
+   "palavra": "de",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 80.3,
+   "fim": 80.72,
+   "palavra": "boa",
+   "certeza": 0.62
+  },
+  {
+   "inicio": 80.72,
+   "fim": 81.18,
+   "palavra": "viagem",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 81.18,
+   "fim": 82.12,
+   "palavra": "And",
+   "certeza": 0.01
+  },
+  {
+   "inicio": 82.12,
+   "fim": 82.58,
+   "palavra": "the",
+   "certeza": 0.4
+  },
+  {
+   "inicio": 82.58,
+   "fim": 82.74,
+   "palavra": "girl",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 82.74,
+   "fim": 82.94,
+   "palavra": "in",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 82.94,
+   "fim": 83.04,
+   "palavra": "the",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 83.04,
+   "fim": 83.3,
+   "palavra": "middle",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 83.3,
+   "fim": 83.44,
+   "palavra": "of",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 83.44,
+   "fim": 83.66,
+   "palavra": "the",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 83.66,
+   "fim": 83.94,
+   "palavra": "afternoon",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 83.94,
+   "fim": 84.12,
+   "palavra": "of",
+   "certeza": 0.16
+  },
+  {
+   "inicio": 84.12,
+   "fim": 84.46,
+   "palavra": "a",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 84.46,
+   "fim": 85.28,
+   "palavra": "blue",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 85.28,
+   "fim": 86.36,
+   "palavra": "sunday",
+   "certeza": 0.66
+  },
+  {
+   "inicio": 86.36,
+   "fim": 87.22,
+   "palavra": "Blue",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 87.22,
+   "fim": 87.5,
+   "palavra": "was",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 87.5,
+   "fim": 87.9,
+   "palavra": "Bella",
+   "certeza": 0.21
+  },
+  {
+   "inicio": 87.9,
+   "fim": 88.16,
+   "palavra": "and",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 88.16,
+   "fim": 88.3,
+   "palavra": "Diju,",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 88.58,
+   "fim": 88.72,
+   "palavra": "it",
+   "certeza": 0.4
+  },
+  {
+   "inicio": 88.72,
+   "fim": 88.72,
+   "palavra": "was",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 88.72,
+   "fim": 89.1,
+   "palavra": "Bella",
+   "certeza": 0.46
+  },
+  {
+   "inicio": 89.1,
+   "fim": 89.52,
+   "palavra": "in",
+   "certeza": 0.33
+  },
+  {
+   "inicio": 89.52,
+   "fim": 89.52,
+   "palavra": "the",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 89.52,
+   "fim": 90.18,
+   "palavra": "afternoon",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 91.12,
+   "fim": 91.68,
+   "palavra": "Her",
+   "certeza": 0.43
+  },
+  {
+   "inicio": 91.68,
+   "fim": 92.24,
+   "palavra": "blue",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 92.24,
+   "fim": 92.24,
+   "palavra": "eyes",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 92.24,
+   "fim": 92.7,
+   "palavra": "like",
+   "certeza": 0.36
+  },
+  {
+   "inicio": 92.7,
+   "fim": 92.96,
+   "palavra": "the",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 92.96,
+   "fim": 93.4,
+   "palavra": "afternoon,",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 93.62,
+   "fim": 93.86,
+   "palavra": "in",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 93.86,
+   "fim": 94.02,
+   "palavra": "the",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 94.02,
+   "fim": 94.3,
+   "palavra": "afternoon",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 94.3,
+   "fim": 94.44,
+   "palavra": "of",
+   "certeza": 0.49
+  },
+  {
+   "inicio": 94.44,
+   "fim": 94.68,
+   "palavra": "a",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 94.68,
+   "fim": 95.22,
+   "palavra": "blue",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 95.22,
+   "fim": 95.3,
+   "palavra": "sunday",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 95.3,
+   "fim": 95.64,
+   "palavra": "There",
+   "certeza": 0.23
+  },
+  {
+   "inicio": 95.64,
+   "fim": 95.86,
+   "palavra": "Bella",
+   "certeza": 0.58
+  },
+  {
+   "inicio": 95.86,
+   "fim": 95.96,
+   "palavra": "and",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 95.96,
+   "fim": 97.54,
+   "palavra": "Diju,",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 97.54,
+   "fim": 98.18,
+   "palavra": "Bella",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 98.18,
+   "fim": 98.34,
+   "palavra": "and",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 98.34,
+   "fim": 99.12,
+   "palavra": "Diju,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 99.12,
+   "fim": 100.62,
+   "palavra": "Bella",
+   "certeza": 0.35
+  },
+  {
+   "inicio": 100.62,
+   "fim": 100.82,
+   "palavra": "and",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 100.82,
+   "fim": 102.42,
+   "palavra": "Diju",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 102.42,
+   "fim": 102.9,
+   "palavra": "There",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 102.9,
+   "fim": 103.18,
+   "palavra": "Bella",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 103.18,
+   "fim": 103.36,
+   "palavra": "and",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 103.36,
+   "fim": 103.7,
+   "palavra": "Diju",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 103.7,
+   "fim": 104.0,
+   "palavra": "was",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 104.0,
+   "fim": 104.38,
+   "palavra": "the",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 104.38,
+   "fim": 104.6,
+   "palavra": "most",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 104.6,
+   "fim": 104.98,
+   "palavra": "beautiful",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 104.98,
+   "fim": 104.98,
+   "palavra": "girl",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 104.98,
+   "fim": 105.22,
+   "palavra": "in",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 105.22,
+   "fim": 105.6,
+   "palavra": "the",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 105.6,
+   "fim": 105.64,
+   "palavra": "whole",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 105.64,
+   "fim": 106.18,
+   "palavra": "city",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 106.18,
+   "fim": 107.38,
+   "palavra": "And",
+   "certeza": 0.03
+  },
+  {
+   "inicio": 107.38,
+   "fim": 107.68,
+   "palavra": "it",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 107.68,
+   "fim": 107.84,
+   "palavra": "was",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 107.84,
+   "fim": 108.4,
+   "palavra": "precisely",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 108.4,
+   "fim": 108.68,
+   "palavra": "for",
+   "certeza": 0.52
+  },
+  {
+   "inicio": 108.68,
+   "fim": 109.02,
+   "palavra": "her",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 109.02,
+   "fim": 109.28,
+   "palavra": "that",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 109.28,
+   "fim": 109.62,
+   "palavra": "I",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 109.62,
+   "fim": 110.06,
+   "palavra": "wrote",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 110.06,
+   "fim": 110.42,
+   "palavra": "my",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 110.42,
+   "fim": 111.16,
+   "palavra": "first",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 111.16,
+   "fim": 111.5,
+   "palavra": "book",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 112.74,
+   "fim": 113.34,
+   "palavra": "As",
+   "certeza": 0.02
+  },
+  {
+   "inicio": 113.34,
+   "fim": 113.68,
+   "palavra": "Belle",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 113.68,
+   "fim": 113.96,
+   "palavra": "de",
+   "certeza": 0.2
+  },
+  {
+   "inicio": 113.96,
+   "fim": 114.54,
+   "palavra": "Jume,",
+   "certeza": 0.43
+  },
+  {
+   "inicio": 114.58,
+   "fim": 115.0,
+   "palavra": "in",
+   "certeza": 0.61
+  },
+  {
+   "inicio": 115.0,
+   "fim": 115.06,
+   "palavra": "the",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 115.06,
+   "fim": 115.32,
+   "palavra": "blue",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 115.32,
+   "fim": 115.44,
+   "palavra": "of",
+   "certeza": 0.16
+  },
+  {
+   "inicio": 115.44,
+   "fim": 115.92,
+   "palavra": "the",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 115.92,
+   "fim": 116.26,
+   "palavra": "window",
+   "certeza": 0.15
+  },
+  {
+   "inicio": 117.14,
+   "fim": 117.82,
+   "palavra": "Her",
+   "certeza": 0.33
+  },
+  {
+   "inicio": 117.82,
+   "fim": 118.48,
+   "palavra": "blue",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 118.48,
+   "fim": 118.54,
+   "palavra": "eyes",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 118.54,
+   "fim": 118.96,
+   "palavra": "like",
+   "certeza": 0.3
+  },
+  {
+   "inicio": 118.96,
+   "fim": 119.22,
+   "palavra": "the",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 119.22,
+   "fim": 119.64,
+   "palavra": "afternoon,",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 119.86,
+   "fim": 120.08,
+   "palavra": "in",
+   "certeza": 0.5
+  },
+  {
+   "inicio": 120.08,
+   "fim": 120.22,
+   "palavra": "the",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 120.22,
+   "fim": 120.5,
+   "palavra": "afternoon",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 120.5,
+   "fim": 120.7,
+   "palavra": "of",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 120.7,
+   "fim": 120.92,
+   "palavra": "a",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 120.92,
+   "fim": 121.48,
+   "palavra": "blue",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 121.48,
+   "fim": 121.48,
+   "palavra": "Sunday",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 121.48,
+   "fim": 121.84,
+   "palavra": "La",
+   "certeza": 0.04
+  },
+  {
+   "inicio": 121.84,
+   "fim": 122.36,
+   "palavra": "Belle",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 122.36,
+   "fim": 122.58,
+   "palavra": "de",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 122.58,
+   "fim": 123.42,
+   "palavra": "Jume",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 151.96,
+   "fim": 153.36,
+   "palavra": "I",
+   "certeza": 0.01
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "don't",
+   "certeza": 0.52
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "know",
+   "certeza": 0.5
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "if",
+   "certeza": 0.12
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "I",
+   "certeza": 0.28
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "can",
+   "certeza": 0.15
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "do",
+   "certeza": 0.12
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "it,",
+   "certeza": 0.42
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "I",
+   "certeza": 0.1
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "don't",
+   "certeza": 0.6
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "know",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "if",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "I",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "can",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "do",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "it,",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "I",
+   "certeza": 0.43
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "don't",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "know",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "if",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "I",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "can",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "do",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 153.36,
+   "fim": 153.36,
+   "palavra": "it.",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 153.42,
+   "fim": 153.9,
+   "palavra": "La",
+   "certeza": 0.34
+  },
+  {
+   "inicio": 153.9,
+   "fim": 154.2,
+   "palavra": "Belle",
+   "certeza": 0.49
+  },
+  {
+   "inicio": 154.2,
+   "fim": 155.18,
+   "palavra": "Dijon",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 161.72,
+   "fim": 162.8,
+   "palavra": "I",
+   "certeza": 0.06
+  },
+  {
+   "inicio": 162.8,
+   "fim": 163.88,
+   "palavra": "remember",
+   "certeza": 0.43
+  },
+  {
+   "inicio": 163.88,
+   "fim": 164.42,
+   "palavra": "the",
+   "certeza": 0.53
+  },
+  {
+   "inicio": 164.42,
+   "fim": 164.86,
+   "palavra": "beautiful",
+   "certeza": 0.63
+  },
+  {
+   "inicio": 164.86,
+   "fim": 164.86,
+   "palavra": "girl",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 164.86,
+   "fim": 165.2,
+   "palavra": "from",
+   "certeza": 0.34
+  },
+  {
+   "inicio": 165.2,
+   "fim": 165.76,
+   "palavra": "the",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 165.76,
+   "fim": 165.76,
+   "palavra": "beach",
+   "certeza": 0.18
+  },
+  {
+   "inicio": 165.76,
+   "fim": 165.76,
+   "palavra": "of",
+   "certeza": 0.5
+  },
+  {
+   "inicio": 165.76,
+   "fim": 166.16,
+   "palavra": "Polo",
+   "certeza": 0.4
+  },
+  {
+   "inicio": 166.88,
+   "fim": 167.46,
+   "palavra": "And",
+   "certeza": 0.01
+  },
+  {
+   "inicio": 167.46,
+   "fim": 168.04,
+   "palavra": "the",
+   "certeza": 0.48
+  },
+  {
+   "inicio": 168.04,
+   "fim": 168.42,
+   "palavra": "girl",
+   "certeza": 0.46
+  },
+  {
+   "inicio": 168.42,
+   "fim": 168.88,
+   "palavra": "in",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 168.88,
+   "fim": 168.88,
+   "palavra": "the",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 168.88,
+   "fim": 168.98,
+   "palavra": "middle",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 168.98,
+   "fim": 169.06,
+   "palavra": "of",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 169.06,
+   "fim": 169.34,
+   "palavra": "the",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 169.34,
+   "fim": 169.6,
+   "palavra": "afternoon",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 169.6,
+   "fim": 169.78,
+   "palavra": "saw",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 169.78,
+   "fim": 170.46,
+   "palavra": "a",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 170.46,
+   "fim": 170.88,
+   "palavra": "blue",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 170.88,
+   "fim": 171.17,
+   "palavra": "sunday",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 172.24,
+   "fim": 172.82,
+   "palavra": "Blue",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 172.82,
+   "fim": 173.14,
+   "palavra": "was",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 173.14,
+   "fim": 173.58,
+   "palavra": "the",
+   "certeza": 0.26
+  },
+  {
+   "inicio": 173.58,
+   "fim": 173.6,
+   "palavra": "beauty",
+   "certeza": 0.11
+  },
+  {
+   "inicio": 173.6,
+   "fim": 173.8,
+   "palavra": "of",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 173.8,
+   "fim": 174.02,
+   "palavra": "June,",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 174.12,
+   "fim": 174.36,
+   "palavra": "was",
+   "certeza": 0.18
+  },
+  {
+   "inicio": 174.36,
+   "fim": 174.6,
+   "palavra": "the",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 174.6,
+   "fim": 174.7,
+   "palavra": "beauty",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 174.7,
+   "fim": 174.9,
+   "palavra": "of",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 174.9,
+   "fim": 175.18,
+   "palavra": "the",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 175.18,
+   "fim": 176.12,
+   "palavra": "afternoon",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 176.12,
+   "fim": 177.24,
+   "palavra": "Her",
+   "certeza": 0.37
+  },
+  {
+   "inicio": 177.24,
+   "fim": 177.94,
+   "palavra": "blue",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 177.94,
+   "fim": 177.94,
+   "palavra": "eyes",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 177.94,
+   "fim": 178.44,
+   "palavra": "like",
+   "certeza": 0.51
+  },
+  {
+   "inicio": 178.44,
+   "fim": 178.6,
+   "palavra": "the",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 178.6,
+   "fim": 179.12,
+   "palavra": "afternoon,",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 179.38,
+   "fim": 179.52,
+   "palavra": "in",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 179.52,
+   "fim": 179.68,
+   "palavra": "the",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 179.68,
+   "fim": 179.92,
+   "palavra": "afternoon",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 179.92,
+   "fim": 180.12,
+   "palavra": "saw",
+   "certeza": 0.43
+  },
+  {
+   "inicio": 180.12,
+   "fim": 180.44,
+   "palavra": "a",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 180.44,
+   "fim": 180.96,
+   "palavra": "blue",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 180.96,
+   "fim": 181.02,
+   "palavra": "sunday",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 181.02,
+   "fim": 181.22,
+   "palavra": "The",
+   "certeza": 0.33
+  },
+  {
+   "inicio": 181.22,
+   "fim": 181.6,
+   "palavra": "beauty",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 181.6,
+   "fim": 181.74,
+   "palavra": "of",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 181.74,
+   "fim": 182.16,
+   "palavra": "June",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 182.16,
+   "fim": 183.18,
+   "palavra": "Thank",
+   "certeza": 0.03
+  },
+  {
+   "inicio": 183.18,
+   "fim": 183.18,
+   "palavra": "you.",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 190.28,
+   "fim": 190.86,
+   "palavra": "I",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 190.86,
+   "fim": 191.28,
+   "palavra": "remember",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 191.28,
+   "fim": 191.6,
+   "palavra": "the",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 191.6,
+   "fim": 192.28,
+   "palavra": "beautiful",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 192.28,
+   "fim": 192.28,
+   "palavra": "girl",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 192.28,
+   "fim": 192.56,
+   "palavra": "from",
+   "certeza": 0.35
+  },
+  {
+   "inicio": 192.56,
+   "fim": 192.86,
+   "palavra": "the",
+   "certeza": 0.74
+  },
+  {
+   "inicio": 192.86,
+   "fim": 192.94,
+   "palavra": "beach",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 192.94,
+   "fim": 193.14,
+   "palavra": "of",
+   "certeza": 0.47
+  },
+  {
+   "inicio": 193.14,
+   "fim": 193.82,
+   "palavra": "Boa",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 193.82,
+   "fim": 194.6,
+   "palavra": "Viagem",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 194.6,
+   "fim": 195.2,
+   "palavra": "De",
+   "certeza": 0.01
+  },
+  {
+   "inicio": 195.2,
+   "fim": 195.52,
+   "palavra": "a",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 195.52,
+   "fim": 195.8,
+   "palavra": "moça",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 195.8,
+   "fim": 196.02,
+   "palavra": "no",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 196.02,
+   "fim": 196.36,
+   "palavra": "meio",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 196.36,
+   "fim": 196.68,
+   "palavra": "da",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 196.68,
+   "fim": 196.96,
+   "palavra": "tarde",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 196.96,
+   "fim": 197.14,
+   "palavra": "De",
+   "certeza": 0.76
+  },
+  {
+   "inicio": 197.14,
+   "fim": 197.36,
+   "palavra": "um",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 197.36,
+   "fim": 197.9,
+   "palavra": "domingo",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 197.9,
+   "fim": 198.62,
+   "palavra": "azul",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 199.7,
+   "fim": 200.38,
+   "palavra": "Azul",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 200.38,
+   "fim": 200.66,
+   "palavra": "era",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 200.66,
+   "fim": 201.02,
+   "palavra": "bela",
+   "certeza": 0.49
+  },
+  {
+   "inicio": 201.02,
+   "fim": 201.18,
+   "palavra": "e",
+   "certeza": 0.81
+  },
+  {
+   "inicio": 201.18,
+   "fim": 201.4,
+   "palavra": "biju",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 201.4,
+   "fim": 201.76,
+   "palavra": "Era",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 201.76,
+   "fim": 202.18,
+   "palavra": "bela",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 202.18,
+   "fim": 202.52,
+   "palavra": "da",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 202.52,
+   "fim": 203.78,
+   "palavra": "tarde",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 203.78,
+   "fim": 204.62,
+   "palavra": "Seus",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 204.62,
+   "fim": 205.04,
+   "palavra": "olhos",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 205.04,
+   "fim": 205.5,
+   "palavra": "azuis",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 205.5,
+   "fim": 205.76,
+   "palavra": "como",
+   "certeza": 0.71
+  },
+  {
+   "inicio": 205.76,
+   "fim": 206.04,
+   "palavra": "a",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 206.04,
+   "fim": 206.52,
+   "palavra": "tarde",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 206.52,
+   "fim": 206.92,
+   "palavra": "Na",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 206.92,
+   "fim": 207.32,
+   "palavra": "tarde",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 207.32,
+   "fim": 207.46,
+   "palavra": "de",
+   "certeza": 0.64
+  },
+  {
+   "inicio": 207.46,
+   "fim": 207.6,
+   "palavra": "um",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 207.6,
+   "fim": 208.0,
+   "palavra": "domingo",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 208.0,
+   "fim": 208.4,
+   "palavra": "azul",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 208.4,
+   "fim": 208.76,
+   "palavra": "La",
+   "certeza": 0.44
+  },
+  {
+   "inicio": 208.76,
+   "fim": 209.0,
+   "palavra": "bela",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 209.0,
+   "fim": 209.02,
+   "palavra": "e",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 209.02,
+   "fim": 210.7,
+   "palavra": "biju,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 210.7,
+   "fim": 211.44,
+   "palavra": "bela",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 211.44,
+   "fim": 211.48,
+   "palavra": "e",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 211.48,
+   "fim": 212.1,
+   "palavra": "biju",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 212.1,
+   "fim": 212.7,
+   "palavra": "Oh,",
+   "certeza": 0.08
+  },
+  {
+   "inicio": 213.04,
+   "fim": 213.84,
+   "palavra": "bela",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 213.84,
+   "fim": 213.94,
+   "palavra": "e",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 213.94,
+   "fim": 214.6,
+   "palavra": "biju",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 215.34,
+   "fim": 216.02,
+   "palavra": "La",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 216.02,
+   "fim": 216.44,
+   "palavra": "bela",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 216.44,
+   "fim": 216.5,
+   "palavra": "e",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 216.5,
+   "fim": 216.8,
+   "palavra": "biju",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 216.8,
+   "fim": 217.1,
+   "palavra": "era",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 217.1,
+   "fim": 217.28,
+   "palavra": "a",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 217.28,
+   "fim": 217.52,
+   "palavra": "moça",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 217.52,
+   "fim": 217.78,
+   "palavra": "Mais",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 217.78,
+   "fim": 218.12,
+   "palavra": "linda",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 218.12,
+   "fim": 218.44,
+   "palavra": "de",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 218.44,
+   "fim": 218.68,
+   "palavra": "toda",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 218.68,
+   "fim": 218.98,
+   "palavra": "a",
+   "certeza": 0.8
+  },
+  {
+   "inicio": 218.98,
+   "fim": 219.7,
+   "palavra": "cidade",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 219.7,
+   "fim": 220.48,
+   "palavra": "E",
+   "certeza": 0.03
+  },
+  {
+   "inicio": 220.48,
+   "fim": 220.86,
+   "palavra": "foi",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 220.86,
+   "fim": 221.38,
+   "palavra": "justamente",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 221.38,
+   "fim": 221.88,
+   "palavra": "pra",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 221.88,
+   "fim": 222.1,
+   "palavra": "ela",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 222.1,
+   "fim": 222.36,
+   "palavra": "que",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 222.36,
+   "fim": 222.78,
+   "palavra": "eu",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 222.78,
+   "fim": 223.22,
+   "palavra": "escrevi",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 223.22,
+   "fim": 223.38,
+   "palavra": "o",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 223.38,
+   "fim": 223.64,
+   "palavra": "meu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 223.64,
+   "fim": 224.2,
+   "palavra": "primeiro",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 224.2,
+   "fim": 224.92,
+   "palavra": "cu",
+   "certeza": 0.07
+  },
+  {
+   "inicio": 225.7,
+   "fim": 226.44,
+   "palavra": "Mas",
+   "certeza": 0.3
+  },
+  {
+   "inicio": 226.44,
+   "fim": 226.8,
+   "palavra": "Bé",
+   "certeza": 0.21
+  },
+  {
+   "inicio": 226.8,
+   "fim": 227.6,
+   "palavra": "Lijú",
+   "certeza": 0.45
+  },
+  {
+   "inicio": 227.6,
+   "fim": 227.94,
+   "palavra": "no",
+   "certeza": 0.54
+  },
+  {
+   "inicio": 227.94,
+   "fim": 228.28,
+   "palavra": "azul",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 228.28,
+   "fim": 230.12,
+   "palavra": "viajava",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 230.12,
+   "fim": 230.9,
+   "palavra": "Seus",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 230.9,
+   "fim": 231.32,
+   "palavra": "olhos",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 231.32,
+   "fim": 231.68,
+   "palavra": "azuis",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 231.68,
+   "fim": 231.9,
+   "palavra": "como",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 231.9,
+   "fim": 232.24,
+   "palavra": "a",
+   "certeza": 0.88
+  },
+  {
+   "inicio": 232.24,
+   "fim": 232.74,
+   "palavra": "tarde",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 232.74,
+   "fim": 233.16,
+   "palavra": "Na",
+   "certeza": 0.62
+  },
+  {
+   "inicio": 233.16,
+   "fim": 233.62,
+   "palavra": "tarde",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 233.62,
+   "fim": 233.82,
+   "palavra": "um",
+   "certeza": 0.35
+  },
+  {
+   "inicio": 233.82,
+   "fim": 234.26,
+   "palavra": "domingo",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 234.26,
+   "fim": 234.64,
+   "palavra": "azul",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 234.64,
+   "fim": 234.88,
+   "palavra": "lá",
+   "certeza": 0.15
+  },
+  {
+   "inicio": 234.88,
+   "fim": 235.3,
+   "palavra": "Bé",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 235.3,
+   "fim": 236.96,
+   "palavra": "Lijú",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 249.7,
+   "fim": 251.06,
+   "palavra": "Ah",
+   "certeza": 0.04
+  },
+  {
+   "inicio": 251.06,
+   "fim": 252.42,
+   "palavra": "-hey,",
+   "certeza": 0.28
+  },
+  {
+   "inicio": 253.88,
+   "fim": 254.28,
+   "palavra": "ah",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 254.28,
+   "fim": 257.2,
+   "palavra": "-hey,",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 257.2,
+   "fim": 259.12,
+   "palavra": "ah",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 259.12,
+   "fim": 261.34,
+   "palavra": "-hey,",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 261.34,
+   "fim": 261.34,
+   "palavra": "ah",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 261.34,
+   "fim": 262.66,
+   "palavra": "-hey,",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 262.74,
+   "fim": 264.0,
+   "palavra": "ah",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 264.0,
+   "fim": 265.68,
+   "palavra": "-hey...",
+   "certeza": 0.69
+  }
+ ]
+}

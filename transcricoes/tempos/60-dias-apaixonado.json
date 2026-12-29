@@ -1,0 +1,863 @@
+{
+ "arquivo": "public/audio/musica-60-dias-apaixonado.mp3",
+ "duracao": 135.55,
+ "vozes": [
+  {
+   "inicio": 0.0,
+   "fim": 0.26
+  },
+  {
+   "inicio": 21.66,
+   "fim": 34.34
+  },
+  {
+   "inicio": 55.77,
+   "fim": 78.18
+  },
+  {
+   "inicio": 92.5,
+   "fim": 96.23
+  },
+  {
+   "inicio": 100.18,
+   "fim": 102.22
+  },
+  {
+   "inicio": 108.5,
+   "fim": 109.8
+  },
+  {
+   "inicio": 111.38,
+   "fim": 112.84
+  },
+  {
+   "inicio": 117.56,
+   "fim": 118.82
+  }
+ ],
+ "lingua": "pt",
+ "canto": [
+  {
+   "inicio": 6.36,
+   "fim": 7.64
+  },
+  {
+   "inicio": 11.54,
+   "fim": 39.44
+  },
+  {
+   "inicio": 50.82,
+   "fim": 78.16
+  },
+  {
+   "inicio": 89.46,
+   "fim": 135.12
+  }
+ ],
+ "palavras": [
+  {
+   "inicio": 6.36,
+   "fim": 7.64,
+   "palavra": "Música",
+   "certeza": 0.44
+  },
+  {
+   "inicio": 11.54,
+   "fim": 12.82,
+   "palavra": "Viajando",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 12.82,
+   "fim": 13.08,
+   "palavra": "pra",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 13.08,
+   "fim": 13.72,
+   "palavra": "mato",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 13.72,
+   "fim": 14.06,
+   "palavra": "pro",
+   "certeza": 0.29
+  },
+  {
+   "inicio": 14.06,
+   "fim": 14.42,
+   "palavra": "sul",
+   "certeza": 0.22
+  },
+  {
+   "inicio": 14.42,
+   "fim": 15.74,
+   "palavra": "Aparecida",
+   "certeza": 0.6
+  },
+  {
+   "inicio": 15.74,
+   "fim": 16.12,
+   "palavra": "do",
+   "certeza": 0.5
+  },
+  {
+   "inicio": 16.12,
+   "fim": 17.8,
+   "palavra": "tabuado",
+   "certeza": 0.62
+  },
+  {
+   "inicio": 17.8,
+   "fim": 18.42,
+   "palavra": "Já",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 18.42,
+   "fim": 19.22,
+   "palavra": "conheci",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 19.22,
+   "fim": 19.62,
+   "palavra": "uma",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 19.62,
+   "fim": 20.8,
+   "palavra": "morena",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 20.8,
+   "fim": 21.32,
+   "palavra": "Que",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 21.32,
+   "fim": 21.62,
+   "palavra": "me",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 21.62,
+   "fim": 22.36,
+   "palavra": "deixou",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 22.36,
+   "fim": 23.98,
+   "palavra": "amarrado",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 23.98,
+   "fim": 24.76,
+   "palavra": "Enchei",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 24.76,
+   "fim": 25.02,
+   "palavra": "a",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 25.02,
+   "fim": 25.54,
+   "palavra": "linda",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 25.54,
+   "fim": 26.3,
+   "palavra": "pequena",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 26.3,
+   "fim": 27.06,
+   "palavra": "Deus",
+   "certeza": 0.19
+  },
+  {
+   "inicio": 27.06,
+   "fim": 27.72,
+   "palavra": "confessa",
+   "certeza": 0.6
+  },
+  {
+   "inicio": 27.72,
+   "fim": 27.96,
+   "palavra": "o",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 27.96,
+   "fim": 30.0,
+   "palavra": "desconsolado",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 30.0,
+   "fim": 30.8,
+   "palavra": "Mudei",
+   "certeza": 0.83
+  },
+  {
+   "inicio": 30.8,
+   "fim": 30.98,
+   "palavra": "o",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 30.98,
+   "fim": 31.56,
+   "palavra": "jeito",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 31.56,
+   "fim": 32.18,
+   "palavra": "de",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 32.18,
+   "fim": 33.06,
+   "palavra": "ser",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 33.06,
+   "fim": 33.82,
+   "palavra": "Dependo",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 33.82,
+   "fim": 34.44,
+   "palavra": "pra",
+   "certeza": 0.91
+  },
+  {
+   "inicio": 34.44,
+   "fim": 35.42,
+   "palavra": "esquecer",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 35.42,
+   "fim": 36.38,
+   "palavra": "Sessenta",
+   "certeza": 0.73
+  },
+  {
+   "inicio": 36.38,
+   "fim": 36.98,
+   "palavra": "dias",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 36.98,
+   "fim": 39.44,
+   "palavra": "apaixonado",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 50.82,
+   "fim": 51.52,
+   "palavra": "Dois",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 51.52,
+   "fim": 51.94,
+   "palavra": "meses",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 51.94,
+   "fim": 52.88,
+   "palavra": "juntinho",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 52.88,
+   "fim": 53.4,
+   "palavra": "dela",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 53.4,
+   "fim": 53.76,
+   "palavra": "E",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 53.76,
+   "fim": 54.84,
+   "palavra": "eternamente",
+   "certeza": 0.82
+  },
+  {
+   "inicio": 54.84,
+   "fim": 55.68,
+   "palavra": "serão",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 55.68,
+   "fim": 57.12,
+   "palavra": "lembrados",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 57.12,
+   "fim": 58.0,
+   "palavra": "Petaço",
+   "certeza": 0.55
+  },
+  {
+   "inicio": 58.0,
+   "fim": 58.34,
+   "palavra": "da",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 58.34,
+   "fim": 59.0,
+   "palavra": "minha",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 59.0,
+   "fim": 59.98,
+   "palavra": "vida",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 59.98,
+   "fim": 60.96,
+   "palavra": "Lembranças",
+   "certeza": 0.9
+  },
+  {
+   "inicio": 60.96,
+   "fim": 61.28,
+   "palavra": "do",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 61.28,
+   "fim": 61.76,
+   "palavra": "meu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 61.76,
+   "fim": 62.92,
+   "palavra": "passado",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 62.92,
+   "fim": 63.7,
+   "palavra": "Jamais",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 63.7,
+   "fim": 64.26,
+   "palavra": "será",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 64.26,
+   "fim": 65.38,
+   "palavra": "esquecida",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 65.38,
+   "fim": 65.76,
+   "palavra": "a",
+   "certeza": 0.46
+  },
+  {
+   "inicio": 65.76,
+   "fim": 66.36,
+   "palavra": "imagem",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 66.36,
+   "fim": 66.86,
+   "palavra": "Bela",
+   "certeza": 0.56
+  },
+  {
+   "inicio": 66.86,
+   "fim": 67.14,
+   "palavra": "de",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 67.14,
+   "fim": 67.54,
+   "palavra": "um",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 67.54,
+   "fim": 67.84,
+   "palavra": "anjo",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 67.84,
+   "fim": 69.04,
+   "palavra": "amado",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 69.04,
+   "fim": 69.5,
+   "palavra": "Dois",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 69.5,
+   "fim": 69.96,
+   "palavra": "meses",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 69.96,
+   "fim": 70.86,
+   "palavra": "passaram",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 70.86,
+   "fim": 71.92,
+   "palavra": "logo",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 71.92,
+   "fim": 72.5,
+   "palavra": "É",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 72.5,
+   "fim": 72.72,
+   "palavra": "no",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 72.72,
+   "fim": 73.2,
+   "palavra": "copo",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 73.2,
+   "fim": 73.5,
+   "palavra": "que",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 73.5,
+   "fim": 73.88,
+   "palavra": "eu",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 73.88,
+   "fim": 74.42,
+   "palavra": "afogo",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 74.42,
+   "fim": 75.5,
+   "palavra": "Sessenta",
+   "certeza": 0.68
+  },
+  {
+   "inicio": 75.5,
+   "fim": 76.04,
+   "palavra": "dias",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 76.04,
+   "fim": 78.16,
+   "palavra": "apaixonado",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 89.46,
+   "fim": 90.42,
+   "palavra": "Se",
+   "certeza": 0.57
+  },
+  {
+   "inicio": 90.42,
+   "fim": 90.84,
+   "palavra": "alguém",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 90.84,
+   "fim": 91.16,
+   "palavra": "fala",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 91.16,
+   "fim": 91.5,
+   "palavra": "em",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 91.5,
+   "fim": 92.06,
+   "palavra": "mato",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 92.06,
+   "fim": 92.56,
+   "palavra": "grosso",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 92.56,
+   "fim": 92.82,
+   "palavra": "Eu",
+   "certeza": 0.49
+  },
+  {
+   "inicio": 92.82,
+   "fim": 93.52,
+   "palavra": "sinto",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 93.52,
+   "fim": 93.6,
+   "palavra": "o",
+   "certeza": 0.32
+  },
+  {
+   "inicio": 93.6,
+   "fim": 94.08,
+   "palavra": "peito",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 94.08,
+   "fim": 96.12,
+   "palavra": "desvedazado",
+   "certeza": 0.72
+  },
+  {
+   "inicio": 96.12,
+   "fim": 96.6,
+   "palavra": "O",
+   "certeza": 0.28
+  },
+  {
+   "inicio": 96.6,
+   "fim": 97.18,
+   "palavra": "pranto",
+   "certeza": 0.78
+  },
+  {
+   "inicio": 97.18,
+   "fim": 97.92,
+   "palavra": "rola",
+   "certeza": 0.69
+  },
+  {
+   "inicio": 97.92,
+   "fim": 99.34,
+   "palavra": "depressa",
+   "certeza": 0.95
+  },
+  {
+   "inicio": 99.34,
+   "fim": 99.68,
+   "palavra": "No",
+   "certeza": 0.35
+  },
+  {
+   "inicio": 99.68,
+   "fim": 99.92,
+   "palavra": "meu",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 99.92,
+   "fim": 100.32,
+   "palavra": "rosto",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 100.32,
+   "fim": 100.9,
+   "palavra": "já",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 100.9,
+   "fim": 102.3,
+   "palavra": "cansado",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 102.3,
+   "fim": 102.68,
+   "palavra": "Na",
+   "certeza": 0.16
+  },
+  {
+   "inicio": 102.68,
+   "fim": 102.9,
+   "palavra": "mais",
+   "certeza": 0.89
+  },
+  {
+   "inicio": 102.9,
+   "fim": 103.34,
+   "palavra": "eu",
+   "certeza": 0.93
+  },
+  {
+   "inicio": 103.34,
+   "fim": 104.84,
+   "palavra": "esquecerei",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 104.84,
+   "fim": 106.08,
+   "palavra": "Aparecida",
+   "certeza": 0.77
+  },
+  {
+   "inicio": 106.08,
+   "fim": 106.54,
+   "palavra": "do",
+   "certeza": 0.94
+  },
+  {
+   "inicio": 106.54,
+   "fim": 108.24,
+   "palavra": "tabuado",
+   "certeza": 0.96
+  },
+  {
+   "inicio": 108.24,
+   "fim": 109.1,
+   "palavra": "Deixei",
+   "certeza": 0.97
+  },
+  {
+   "inicio": 109.1,
+   "fim": 109.38,
+   "palavra": "a",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 109.38,
+   "fim": 109.94,
+   "palavra": "minha",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 109.94,
+   "fim": 111.3,
+   "palavra": "querida",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 111.3,
+   "fim": 112.02,
+   "palavra": "Deixei",
+   "certeza": 0.79
+  },
+  {
+   "inicio": 112.02,
+   "fim": 112.44,
+   "palavra": "minha",
+   "certeza": 0.92
+  },
+  {
+   "inicio": 112.44,
+   "fim": 113.14,
+   "palavra": "própria",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 113.14,
+   "fim": 113.62,
+   "palavra": "vida",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 113.62,
+   "fim": 114.52,
+   "palavra": "60",
+   "certeza": 0.65
+  },
+  {
+   "inicio": 114.52,
+   "fim": 115.32,
+   "palavra": "dias",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 115.32,
+   "fim": 117.22,
+   "palavra": "apaixonado",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 117.22,
+   "fim": 118.18,
+   "palavra": "Deixei",
+   "certeza": 0.87
+  },
+  {
+   "inicio": 118.18,
+   "fim": 118.28,
+   "palavra": "a",
+   "certeza": 0.98
+  },
+  {
+   "inicio": 118.28,
+   "fim": 119.0,
+   "palavra": "minha",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 119.0,
+   "fim": 120.28,
+   "palavra": "querida",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 120.28,
+   "fim": 121.04,
+   "palavra": "Deixei",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 121.04,
+   "fim": 121.54,
+   "palavra": "minha",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 121.54,
+   "fim": 122.2,
+   "palavra": "própria",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 122.2,
+   "fim": 122.66,
+   "palavra": "vida",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 122.66,
+   "fim": 123.6,
+   "palavra": "60",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 123.6,
+   "fim": 124.32,
+   "palavra": "dias",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 124.32,
+   "fim": 126.52,
+   "palavra": "apaixonado",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 127.66,
+   "fim": 128.7,
+   "palavra": "E",
+   "certeza": 0.02
+  },
+  {
+   "inicio": 128.7,
+   "fim": 129.74,
+   "palavra": "aí",
+   "certeza": 0.52
+  },
+  {
+   "inicio": 129.74,
+   "fim": 131.0,
+   "palavra": "E",
+   "certeza": 0.67
+  },
+  {
+   "inicio": 131.0,
+   "fim": 131.52,
+   "palavra": "aí",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 131.52,
+   "fim": 132.52,
+   "palavra": "E",
+   "certeza": 0.84
+  },
+  {
+   "inicio": 132.52,
+   "fim": 132.52,
+   "palavra": "aí",
+   "certeza": 1.0
+  },
+  {
+   "inicio": 132.52,
+   "fim": 132.94,
+   "palavra": "E",
+   "certeza": 0.85
+  },
+  {
+   "inicio": 132.94,
+   "fim": 133.46,
+   "palavra": "aí",
+   "certeza": 0.99
+  },
+  {
+   "inicio": 133.46,
+   "fim": 133.64,
+   "palavra": "E",
+   "certeza": 0.86
+  },
+  {
+   "inicio": 133.64,
+   "fim": 135.12,
+   "palavra": "aí",
+   "certeza": 0.99
+  }
+ ]
+}
