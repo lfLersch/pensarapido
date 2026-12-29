@@ -21,7 +21,7 @@ const NOTAS = [
     data: '2026-12-29',
     titulo: 'Super-herois com foto',
     itens: [
-      'A categoria Super-herois ganhou 38 perguntas com foto dos filmes e series, de Homem de Ferro a Mulher-Hulk.'
+      'A categoria Super-herois ganhou 77 perguntas com imagem: 53 herois de filmes e series, de Homem de Ferro a Jaspion, e 24 de desenhos e quadrinhos, de Super Choque a Ravena.'
     ]
   },
   {
