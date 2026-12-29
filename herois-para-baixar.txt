@@ -4,156 +4,155 @@
 #   npm run avaliar-imagens
 #
 # e copie as aprovadas de imagens-para-avaliar/ para public/img/. O nome do
-# arquivo sai em portugues (heroi-homem-aranha.jpg); o que vem depois do |
-# e o nome em ingles, que so entra na busca.
+# arquivo sai em portugues (heroi-homem-aranha.jpg).
 #
 # Foto errada? Apague o arquivo e ponha #2, #3... no fim da linha.
 # Achou uma boa? Ponha o endereco da imagem no fim da linha.
 
 # Desenho de quadrinho (capa ou quadro), um por heroi.
 [heroi]
-Homem-Aranha | Spider-Man Marvel comic art
-Homem de Ferro | Iron Man Marvel comic art
-Capitao America | Captain America Marvel comic art
-Hulk | Marvel comic art
-Thor | Marvel comic art
-Wolverine | Marvel comic art
-Viuva Negra | Black Widow Marvel comic art
-Pantera Negra | Black Panther Marvel comic art
-Deadpool | Marvel comic art
-Doutor Estranho | Doctor Strange Marvel comic art
-Capita Marvel | Captain Marvel Carol Danvers Marvel comic art
-Gaviao Arqueiro | Hawkeye Marvel comic art
-Feiticeira Escarlate | Scarlet Witch Marvel comic art
-Visao | Vision Marvel comic art
-Groot | Marvel comic art
-Rocket | Rocket Raccoon Marvel comic art
-Senhor das Estrelas | Star-Lord Marvel comic art
-Gamora | Marvel comic art
-Homem-Formiga | Ant-Man Marvel comic art
-Vespa | Wasp Marvel comic art
-Tempestade | Storm Marvel comic art
-Ciclope | Cyclops Marvel comic art
-Jean Grey | Jean Grey Phoenix Marvel comic art
-Gambit | Marvel comic art
-Vampira | Rogue Marvel comic art
-Noturno | Nightcrawler Marvel comic art
-Fera | Beast Marvel comic art
-Colossus | Marvel comic art
-Psylocke | Marvel comic art
-X-23 | Marvel comic art
-Cable | Marvel comic art
-Domino | Marvel comic art
-Motoqueiro Fantasma | Ghost Rider Marvel comic art
-Demolidor | Daredevil Marvel comic art
-Justiceiro | Punisher Marvel comic art
-Miles Morales | Marvel comic art
-Gwen Aranha | Spider-Gwen Marvel comic art
-Mulher-Aranha | Spider-Woman Marvel comic art
-Venom | Marvel comic art
-Gata Negra | Black Cat Marvel comic art
-Falcao | Falcon Marvel comic art
-Soldado Invernal | Winter Soldier Marvel comic art
-Cavaleiro da Lua | Moon Knight Marvel comic art
-Ms. Marvel | Ms. Marvel Kamala Khan Marvel comic art
-Mulher-Hulk | She-Hulk Marvel comic art
-Blade | Marvel comic art
-Surfista Prateado | Silver Surfer Marvel comic art
-Tocha Humana | Human Torch Marvel comic art
-Coisa | The Thing Marvel comic art
-Punho de Ferro | Iron Fist Marvel comic art
-Luke Cage | Marvel comic art
-Garota Esquilo | Squirrel Girl Marvel comic art
-America Chavez | Marvel comic art
-Batman | DC comic art
-Superman | DC comic art
-Mulher-Maravilha | Wonder Woman DC comic art
-Flash | The Flash DC comic art
-Aquaman | DC comic art
-Lanterna Verde | Green Lantern DC comic art
-Ciborgue | Cyborg DC comic art
-Arlequina | Harley Quinn DC comic art
-Robin | DC comic art
-Supergirl | DC comic art
-Batgirl | DC comic art
-Mulher-Gato | Catwoman DC comic art
-Shazam | DC comic art
-Arqueiro Verde | Green Arrow DC comic art
-Asa Noturna | Nightwing DC comic art
-Capuz Vermelho | Red Hood DC comic art
-Cacador de Marte | Martian Manhunter DC comic art
-Estelar | Starfire DC comic art
-Ravena | Raven DC comic art
-Mutano | Beast Boy DC comic art
-Canario Negro | Black Canary DC comic art
-Zatanna | DC comic art
-Constantine | John Constantine DC comic art
-Besouro Azul | Blue Beetle DC comic art
-Gaviao Negro | Hawkman DC comic art
-Mulher-Gaviao | Hawkgirl DC comic art
-Senhor Destino | Doctor Fate DC comic art
-Monstro do Pantano | Swamp Thing DC comic art
-Homem-Borracha | Plastic Man DC comic art
-Super Choque | Static Shock DC comic art
-Kid Flash | DC comic art
-Gladiador Dourado | Booster Gold DC comic art
-Questao | The Question DC comic art
-Hellboy | comic art
-Spawn | comic art
-Invencivel | Invincible comic art
-Kick-Ass | comic art
-Hit-Girl | comic art
-Rorschach | Watchmen comic art
-O Maskara | The Mask Jim Carrey
-Chapolin Colorado | Chespirito
-Senhor Incrivel | Mr. Incredible Pixar
-All Might | My Hero Academia anime
-Saitama | One Punch Man anime
-Capitao Planeta | Captain Planet cartoon
-Ranger Vermelho | Red Power Ranger
-Jaspion | tokusatsu
-Ultraman | tokusatsu
+Homem-Aranha
+Homem de Ferro
+Capitao America
+Hulk
+Thor
+Wolverine
+Viuva Negra
+Pantera Negra
+Deadpool
+Doutor Estranho
+Capita Marvel
+Gaviao Arqueiro
+Feiticeira Escarlate
+Visao
+Groot
+Rocket
+Senhor das Estrelas
+Gamora
+Homem-Formiga
+Vespa
+Tempestade
+Ciclope
+Jean Grey
+Gambit
+Vampira
+Noturno
+Fera
+Colossus
+Psylocke
+X-23
+Cable
+Domino
+Motoqueiro Fantasma
+Demolidor
+Justiceiro
+Miles Morales
+Gwen Aranha
+Mulher-Aranha
+Venom
+Gata Negra
+Falcao
+Soldado Invernal
+Cavaleiro da Lua
+Ms. Marvel
+Mulher-Hulk
+Blade
+Surfista Prateado
+Tocha Humana
+Coisa
+Punho de Ferro
+Luke Cage
+Garota Esquilo
+America Chavez
+Batman
+Superman
+Mulher-Maravilha
+Flash
+Aquaman
+Lanterna Verde
+Ciborgue
+Arlequina
+Robin
+Supergirl
+Batgirl
+Mulher-Gato
+Shazam
+Arqueiro Verde
+Asa Noturna
+Capuz Vermelho
+Cacador de Marte
+Estelar
+Ravena
+Mutano
+Canario Negro
+Zatanna
+Constantine
+Besouro Azul
+Gaviao Negro
+Mulher-Gaviao
+Senhor Destino
+Monstro do Pantano
+Homem-Borracha
+Super Choque
+Kid Flash
+Gladiador Dourado
+Questao
+Hellboy
+Spawn
+Invencivel
+Kick-Ass
+Hit-Girl
+Rorschach
+O Maskara
+Chapolin Colorado
+Senhor Incrivel
+All Might
+Saitama
+Capitao Planeta
+Ranger Vermelho
+Jaspion
+Ultraman
 
 # Cena de filme ou serie, so para quem tem versao com atores.
 [heroi-filme]
-Homem-Aranha | Spider-Man movie scene
-Homem de Ferro | Iron Man movie scene
-Capitao America | Captain America movie scene
-Hulk | Hulk movie scene
-Thor | Thor movie scene
-Wolverine | Wolverine movie scene
-Viuva Negra | Black Widow movie scene
-Deadpool | Deadpool movie scene
-Doutor Estranho | Doctor Strange movie scene
-Gaviao Arqueiro | Hawkeye movie scene
-Feiticeira Escarlate | Scarlet Witch movie scene
-Visao | Vision movie scene
-Groot | Groot movie scene
-Rocket | Rocket Raccoon movie scene
-Senhor das Estrelas | Star-Lord movie scene
-Gamora | Gamora movie scene
-Homem-Formiga | Ant-Man movie scene
-Vespa | Wasp movie scene
-Tempestade | Storm movie scene
-Jean Grey | Jean Grey Phoenix movie scene
-Noturno | Nightcrawler movie scene
-Fera | Beast movie scene
-Motoqueiro Fantasma | Ghost Rider movie scene
-Demolidor | Daredevil movie scene
-Venom | Venom movie scene
-Gata Negra | Black Cat movie scene
-Falcao | Falcon movie scene
-Cavaleiro da Lua | Moon Knight movie scene
-Mulher-Hulk | She-Hulk movie scene
-Blade | Blade movie scene
-Punho de Ferro | Iron Fist movie scene
-Luke Cage | Luke Cage movie scene
-Batman | Batman movie scene
-Superman | Superman movie scene
-Mulher-Maravilha | Wonder Woman movie scene
-Flash | The Flash movie scene
-Aquaman | Aquaman movie scene
-Arlequina | Harley Quinn movie scene
-Batgirl | Batgirl movie scene
-Mulher-Gato | Catwoman movie scene
-Shazam | Shazam movie scene
+Homem-Aranha
+Homem de Ferro
+Capitao America
+Hulk
+Thor
+Wolverine
+Viuva Negra
+Deadpool
+Doutor Estranho
+Gaviao Arqueiro
+Feiticeira Escarlate
+Visao
+Groot
+Rocket
+Senhor das Estrelas
+Gamora
+Homem-Formiga
+Vespa
+Tempestade
+Jean Grey
+Noturno
+Fera
+Motoqueiro Fantasma
+Demolidor
+Venom
+Gata Negra
+Falcao
+Cavaleiro da Lua
+Mulher-Hulk
+Blade
+Punho de Ferro
+Luke Cage
+Batman
+Superman
+Mulher-Maravilha
+Flash
+Aquaman
+Arlequina
+Batgirl
+Mulher-Gato
+Shazam
