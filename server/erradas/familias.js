@@ -123,7 +123,13 @@ const EXTRAS = {
 
   // Enunciado que mistura homem e mulher (ver MULHERES)
   'Quem e este tenista?': ['Steffi Graf', 'Martina Navratilova', 'Maria Esther Bueno', 'Bia Haddad'],
-  'Quem e este atleta?': ['Daiane dos Santos', 'Fofao', 'Rayssa Leal', 'Serena Williams', 'Simone Biles']
+  'Quem e este atleta?': ['Daiane dos Santos', 'Fofao', 'Rayssa Leal', 'Serena Williams', 'Simone Biles'],
+  'Quem e este piloto de MotoGP?': ['Marc Marquez', 'Jorge Lorenzo', 'Casey Stoner', 'Dani Pedrosa'],
+  'Quem e esta surfista?': ['Stephanie Gilmore', 'Carissa Moore', 'Silvana Lima', 'Maya Gabeira'],
+  'Quem e este skatista?': ['Sandro Dias', 'Kelvin Hoefler', 'Nyjah Huston', 'Pedro Barros'],
+  'Quem e esta skatista?': ['Pamela Rosa', 'Sky Brown', 'Dora Varella', 'Momiji Nishiya'],
+  'Quem e esta lutadora?': ['Amanda Nunes', 'Cris Cyborg', 'Holly Holm', 'Valentina Shevchenko'],
+  'Quem e este golfista?': ['Phil Mickelson', 'Rory McIlroy', 'Jack Nicklaus', 'Jordan Spieth']
 };
 
 /**
@@ -135,10 +141,10 @@ const MULHERES = [
   // tenistas e atletas
   'Serena Williams', 'Venus Williams', 'Maria Sharapova', 'Naomi Osaka', 'Iga Swiatek', 'Steffi Graf',
   'Martina Navratilova', 'Maria Esther Bueno', 'Bia Haddad', 'Rebeca Andrade', 'Hortencia', 'Marta',
-  'Daiane dos Santos', 'Fofao', 'Rayssa Leal', 'Simone Biles',
+  'Daiane dos Santos', 'Fofao', 'Rayssa Leal', 'Simone Biles', 'Fabiana Murer', 'Maurren Maggi',
   // musica
   'Beyonce', 'Taylor Swift', 'Rihanna', 'Adele', 'Lady Gaga', 'Dua Lipa', 'Shakira', 'Ivete Sangalo',
-  'Ludmilla', 'Marilia Mendonca', 'Pabllo Vittar',
+  'Ludmilla', 'Marilia Mendonca', 'Pabllo Vittar', 'Amy Winehouse',
   // cinema
   'Scarlett Johansson', 'Emma Watson', 'Meryl Streep', 'Anne Hathaway', 'Jennifer Lawrence', 'Zendaya',
   'Fernanda Montenegro',

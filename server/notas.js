@@ -17,6 +17,15 @@
 
 const NOTAS = [
   {
+    versao: '1.62',
+    data: '2026-12-29',
+    titulo: 'Fotos novas de atletas, musicos e personagens',
+    itens: [
+      'Fotos novas para 95 atletas, musicos e personagens que ja estavam no jogo.',
+      'Mais 44 famosos para reconhecer pela foto: pilotos de Formula 1, surfistas, skatistas, atletas olimpicos e musicos. Eles tambem entram no Carta na manga.'
+    ]
+  },
+  {
     versao: '1.61',
     data: '2026-12-28',
     titulo: 'Alternativas de Counter-Strike, series e desenhos',
