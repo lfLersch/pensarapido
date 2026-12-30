@@ -30,6 +30,7 @@ const { origemDe } = require('./origem');
 const { Campeonato, validarCriacao } = require('./campeonato');
 const { NOTAS, VERSAO } = require('./notas');
 const { CATEGORIAS_ESTILO } = require('./musicas');
+const { GRUPOS } = require('./questions');
 
 const PORTA = process.env.PORT || 3000;
 const SEGUNDOS_PERMITIDOS = [15, 20, 30, 45];
@@ -84,6 +85,8 @@ app.get('/api/qr', async (req, res) => {
 app.get('/api/config', (_req, res) => {
   res.json({
     categorias: CATEGORIAS,
+    // Os titulos que separam as categorias na tela (cada uma diz o `grupo` dela).
+    grupos: GRUPOS.map(({ id, nome, icone }) => ({ id, nome, icone })),
     // Os estilos de musica: a categoria que a pergunta de musica mostra, com nota e insignia proprias.
     estilos: CATEGORIAS_ESTILO,
     // Todas as insignias (as categorias, os estilos e a do Veni), para o placar desenhar o icone.

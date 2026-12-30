@@ -1096,6 +1096,12 @@ Tudo o que seria agendado durante a pausa (alguém sai e a rodada fecharia, por
 exemplo) espera a volta: `agendar` e `agendarVez` guardam o que chega em vez de
 disparar. `testes/pausa.test.js` cobre.
 
+### Ordem das categorias na tela
+
+`GRUPOS`, no fim de `server/questions.js`, separa as categorias por assunto e
+da a ordem delas em todas as telas. Categoria nova tem que entrar num grupo: sem
+isso o servidor nem sobe.
+
 ### Categorias variadas (Modo Tempo)
 
 O sorteio escolhe primeiro a **categoria** e só depois a pergunta. Numa janela

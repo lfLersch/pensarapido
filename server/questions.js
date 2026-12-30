@@ -7414,4 +7414,27 @@ QUESTOES.matematica.push(...FORMULAS.map(([slug, nome, aceita, dif]) => ({
   }
 }
 
-module.exports = { CATEGORIAS, QUESTOES };
+// A ordem das telas: um assunto por grupo, e dentro dele primeiro as
+// categorias sem partes (cabem lado a lado), depois as divididas em partes.
+const GRUPOS = [
+  { id: 'saber', nome: 'Conhecimento', icone: '🧠',
+    categorias: ['gerais', 'bandeiras', 'matematica', 'animais', 'biblia', 'geografia', 'historia', 'ciencia', 'arte'] },
+  { id: 'esporte', nome: 'Esportes', icone: '🏆', categorias: ['futebol', 'esportes', 'kings'] },
+  { id: 'telas', nome: 'Filmes, series e TV', icone: '🎬',
+    categorias: ['cinema', 'series', 'tvbr', 'reality', 'anime', 'herois', 'harrypotter'] },
+  { id: 'som', nome: 'Musica', icone: '🎵', categorias: ['ouvir', 'rap', 'musica'] },
+  { id: 'jogos', nome: 'Games', icone: '🎮', categorias: ['games', 'cs', 'lol', 'runescape'] },
+  { id: 'pop', nome: 'Cultura pop e dia a dia', icone: '🍿',
+    categorias: ['mainstream', 'internet', 'carros', 'marcas', 'comidas', 'brasil', 'frases', 'complete'] }
+];
+{
+  const ordem = GRUPOS.flatMap((g) => g.categorias);
+  for (const c of CATEGORIAS) {
+    const grupo = GRUPOS.find((g) => g.categorias.includes(c.id));
+    if (!grupo) throw new Error(`categoria "${c.id}" sem grupo: ponha em GRUPOS`);
+    c.grupo = grupo.id;
+  }
+  CATEGORIAS.sort((a, b) => ordem.indexOf(a.id) - ordem.indexOf(b.id));
+}
+
+module.exports = { CATEGORIAS, GRUPOS, QUESTOES };

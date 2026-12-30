@@ -1906,11 +1906,32 @@ function montarFim() {
   });
 }
 
-function montarCategorias() {
-  const grade = $('grade-categorias');
+/**
+ * Desenha as categorias separadas por assunto. `pecas(categoria)` devolve o
+ * botao dela e a caixa das partes (ou null); a dividida em partes ocupa uma
+ * linha so dela, para nao parecer que as partes sao da vizinha.
+ */
+function desenharGrupos(grade, pecas) {
   grade.innerHTML = '';
+  for (const grupo of estado.config.grupos) {
+    const doGrupo = estado.config.categorias.filter((c) => c.grupo === grupo.id);
+    if (!doGrupo.length) continue;
+    const titulo = criar('h4', 'grupo-categorias');
+    titulo.textContent = `${grupo.icone} ${grupo.nome}`;
+    grade.appendChild(titulo);
 
-  for (const categoria of estado.config.categorias) {
+    for (const categoria of doGrupo) {
+      const [botao, partes] = pecas(categoria);
+      if (!partes) { grade.appendChild(botao); continue; }
+      const linha = criar('div', 'categoria-linha');
+      linha.append(botao, partes);
+      grade.appendChild(linha);
+    }
+  }
+}
+
+function montarCategorias() {
+  desenharGrupos($('grade-categorias'), (categoria) => {
     const item = criar('button', 'categoria');
     item.type = 'button';
     item.style.setProperty('--cor', categoria.cor);
@@ -1933,11 +1954,10 @@ function montarCategorias() {
       sincronizarCategorias();
     });
 
-    grade.appendChild(item);
-
-    // Categoria dividida em partes: cada uma vira um chip abaixo dela.
+    // Categoria dividida em partes: cada uma vira um chip ao lado dela.
+    let caixa = null;
     if (categoria.subs && categoria.subs.length) {
-      const caixa = criar('div', 'subcategorias');
+      caixa = criar('div', 'subcategorias');
       caixa.dataset.de = categoria.id;
 
       for (const sub of categoria.subs) {
@@ -1957,9 +1977,9 @@ function montarCategorias() {
 
         caixa.appendChild(chip);
       }
-      grade.appendChild(caixa);
     }
-  }
+    return [item, caixa];
+  });
 
   marcarTodasCategorias();
 }

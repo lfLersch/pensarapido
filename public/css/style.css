@@ -379,6 +379,27 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
   transition: opacity var(--transicao);
 }
 .categoria.marcada .categoria__check { opacity: 1; }
+/* O titulo de cada assunto (Conhecimento, Esportes, Games...) */
+.grupo-categorias {
+  grid-column: 1 / -1;
+  margin: 12px 0 0;
+  padding-bottom: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--texto-suave);
+  border-bottom: 1px solid var(--borda);
+}
+.grupo-categorias:first-child { margin-top: 0; }
+
+/* Categoria dividida em partes: ela de um lado, as partes do outro. */
+.categoria-linha {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 175px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.categoria-linha .subcategorias { align-self: center; }
 /* Duas colunas no celular: "Conhecimentos" tem que caber inteiro na caixa. */
 @media (max-width: 480px) {
   .grade-categorias { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
@@ -386,15 +407,16 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
   .categoria__icone { font-size: 18px; }
   .categoria__nome { font-size: 13px; }
 }
+@media (max-width: 600px) {
+  .categoria-linha { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
 
 /* Partes de uma categoria (ex.: Naruto dentro de Anime) */
 
 .subcategorias {
-  grid-column: 1 / -1;
   display: flex;
   gap: 7px;
   flex-wrap: wrap;
-  margin: -4px 0 2px 14px;
   padding-left: 12px;
   border-left: 2px solid var(--borda);
 }

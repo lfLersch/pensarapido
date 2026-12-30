@@ -17,6 +17,15 @@
 
 const NOTAS = [
   {
+    versao: '1.68',
+    data: '2026-12-30',
+    titulo: 'Categorias arrumadas por assunto',
+    itens: [
+      'As categorias agora vem separadas em Conhecimento, Esportes, Filmes, series e TV, Musica, Games e Cultura pop e dia a dia.',
+      'As partes de cada categoria ficam junto dela, sem parecer que sao da categoria vizinha.'
+    ]
+  },
+  {
     versao: '1.67',
     data: '2026-12-30',
     titulo: 'Personagens do Brasil e das series',
