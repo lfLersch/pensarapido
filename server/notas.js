@@ -17,6 +17,16 @@
 
 const NOTAS = [
   {
+    versao: '1.69',
+    data: '2026-12-30',
+    titulo: 'Futebol com os campeoes de cada ano',
+    itens: [
+      'Futebol ganhou tres partes: Futebol brasileiro, Futebol europeu e Futebol de selecoes.',
+      'Quem foi o campeao de cada ano desde 1970 na Libertadores, no Brasileirao, na Champions, na Eurocopa e na Copa America, desde 1989 na Copa do Brasil, e em todas as Copas do Mundo.',
+      'Entraram tambem apelidos, classicos, estadios, artilheiros e finais, e seis listas de campeoes na Escalada.'
+    ]
+  },
+  {
     versao: '1.68',
     data: '2026-12-30',
     titulo: 'Categorias arrumadas por assunto',

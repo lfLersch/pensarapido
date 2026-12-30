@@ -42,7 +42,8 @@ const FILTROS_PRONTOS = [
     nome: 'Brasileirinho',
     icone: '☕',
     categorias: ['tvbr', 'brasil', 'complete', 'futebol', 'biblia', 'comidas', 'gerais'],
-    fora: [],
+    // Campeao da Champions de 1973 nao e coisa que todo mundo sabe.
+    fora: ['futebol:europeu'],
     subs: ['cinema:novelas', 'series:chaves', 'frases:novelas', 'frases:internet', 'reality:bbb']
   }
 ];

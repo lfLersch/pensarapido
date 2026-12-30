@@ -19,7 +19,8 @@ const erro = (msg) => { falhas++; console.log('FALHA ' + msg); };
 
 /* ---------- 1 e 2: toda forma de nome vale como acerto ---------- */
 
-const pessoas = QUESTOES.futebol;
+// Futebol tambem tem pergunta de clube, selecao e ano: essas nao sao de pessoa.
+const pessoas = QUESTOES.futebol.filter((q) => /^(Quem|Qual (jogador|goleiro|tecnico|atacante|frances))\b/.test(q.pergunta));
 let formasTestadas = 0;
 let semVariante = 0;
 
