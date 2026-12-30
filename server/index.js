@@ -42,9 +42,9 @@ const META_MAX = 500;
 // dos modos musicais que acaba pelo numero delas.
 const LIMITES_MUSICA = [15, 20, 30, 45, 60];
 const TOTAIS_MUSICAS = [10, 15, 20, 30];
-// Sala que esvaziou no meio da partida nao morre na hora: quem caiu tem esse
+// Sala sem ninguem conectado nao morre na hora: quem caiu tem esse
 // tempo para voltar e reencontrar o proprio placar.
-const MS_ESPERANDO_VOLTA = 10 * 60 * 1000;
+const MS_ESPERANDO_VOLTA = 60 * 60 * 1000;
 // Quantas salas uma rede lidera ao mesmo tempo. Um computador abrindo uma
 // sala por aba enchia o saguao; a casa no mesmo wi-fi joga junta numa so.
 const MAX_SALAS_POR_ORIGEM = 1;
@@ -342,7 +342,8 @@ function criarSala(config) {
       if (sala.campeonato && EVENTOS_DE_PONTOS.has(evento)) publicarCampeonatoLogo(sala.campeonato);
       // Partida de campeonato: o fim dela anda a chave.
       if (evento === 'jogo:fim' && sala.campeonato) {
-        const placar = (dados.placar || []).map((l) => ({
+        // Quem saiu no meio aparece no placar da tela, mas nao disputa a chave.
+        const placar = (dados.placar || []).filter((l) => !l.saiu).map((l) => ({
           cliente: (sala.jogadores.get(l.id) || {}).cliente || null,
           pontos: l.pontos
         }));
@@ -352,7 +353,10 @@ function criarSala(config) {
     // Cada socket é dono de uma sala com o próprio id, então dá para falar com
     // uma pessoa só — é assim que a pergunta do Presente Grego chega apenas a
     // quem está leiloando.
-    (socketId, evento, dados) => io.to(socketId).emit(evento, dados)
+    (jogadorId, evento, dados) => {
+      const jogador = sala.jogadores.get(jogadorId);
+      if (jogador) io.to(jogador.conexao).emit(evento, dados);
+    }
   );
   // A sala precisa saber quem ainda esta de pe para reconhecer a cadeira de
   // quem caiu e o servidor ainda nao percebeu.
@@ -365,7 +369,8 @@ function criarSala(config) {
 /**
  * Fecha a sala que ficou vazia — menos a que tem partida para voltar.
  *
- * Sala que nunca jogou nao guarda nada, entao morre na hora. A que estava no
+ * Sala que nunca jogou e de que todos sairam pelo botao nao guarda nada, entao
+ * morre na hora. Se alguem so caiu, a cadeira dele espera. A que estava no
  * meio de uma partida fica de molho: o placar e os pontos de quem caiu moram
  * nela, e sem isso "voltar com os pontos" nao existiria para o ultimo que sai.
  * Quem recolhe essas e a varredura, passado `MS_ESPERANDO_VOLTA`.
@@ -377,7 +382,7 @@ function removerSalaSeVazia(sala) {
     sala.vaziaDesde = null;
     return;
   }
-  if (sala.rodada === 0 && sala.estado === 'lobby') {
+  if (sala.jogadores.size === 0 && sala.rodada === 0 && sala.estado === 'lobby') {
     sala.destruir();
     salas.delete(sala.codigo);
     return;
@@ -399,7 +404,7 @@ function salasLideradasPor(origem) {
   let total = 0;
   for (const sala of salas.values()) {
     const lider = [...sala.jogadores.values()].find((j) => j.lider);
-    const conexao = lider && io.sockets.sockets.get(lider.id);
+    const conexao = lider && io.sockets.sockets.get(lider.conexao);
     if (conexao && conexao.data.origem === origem) total++;
   }
   return total;
@@ -458,7 +463,7 @@ function levarTelaParaPartida(camp) {
     s.data.assistindo = sala.codigo;
     if (!sala.plateia) sala.plateia = new Set();
     sala.plateia.add(s.id);
-    s.emit('camp:tela', { codigo: sala.codigo, sala: sala.estadoPublico() });
+    s.emit('camp:tela', { codigo: sala.codigo, sala: sala.estadoPublico(), reprise: sala.reprise() });
   }
 }
 
@@ -488,11 +493,28 @@ function publicarCampeonato(camp) {
 function tirarDaSala(s) {
   const sala = s.data.codigo ? salas.get(s.data.codigo) : null;
   if (!sala) return;
-  sala.sair(s.id);
+  sala.sair(s.data.jogadorId);
   s.leave(sala.codigo);
   s.data.codigo = null;
   removerSalaSeVazia(sala);
   if (salas.has(sala.codigo)) publicarEstado(sala);
+}
+
+/**
+ * Liga o socket ao jogador que ele e na sala. O id do jogador fica o mesmo de
+ * antes da queda; o socket velho, se ainda parece vivo, sai da sala.
+ */
+function sentar(s, sala, jogador, conexaoAntiga = null) {
+  const velho = conexaoAntiga && conexaoAntiga !== s.id && io.sockets.sockets.get(conexaoAntiga);
+  if (velho && velho.data.codigo === sala.codigo) {
+    velho.leave(sala.codigo);
+    velho.data.codigo = null;
+    velho.data.jogadorId = null;
+  }
+  s.join(sala.codigo);
+  s.data.codigo = sala.codigo;
+  s.data.jogadorId = jogador.id;
+  sala.vaziaDesde = null;
 }
 
 /** Senta o participante na sala da partida dele, se estiver online. */
@@ -501,10 +523,9 @@ function colocarNaSala(sala, participante) {
   if (!s) return;
   if (s.data.codigo && s.data.codigo !== sala.codigo) tirarDaSala(s);
   if (s.data.codigo === sala.codigo) return;
-  const { jogador, erro } = sala.entrar(s.id, participante.nickname, participante.cliente);
+  const { jogador, erro, conexaoAntiga } = sala.entrar(s.id, participante.nickname, participante.cliente);
   if (erro) return;
-  s.join(sala.codigo);
-  s.data.codigo = sala.codigo;
+  sentar(s, sala, jogador, conexaoAntiga);
   s.emit('camp:partida', { codigo: sala.codigo, eu: { ...jogador, tela: sala.ehTela(jogador.id) }, sala: sala.estadoPublico() });
 }
 
@@ -515,7 +536,7 @@ function colocarNaSala(sala, participante) {
  */
 function comecarPartidaQuandoDer(sala, clientes, desde = Date.now()) {
   if (!salas.has(sala.codigo) || sala.estado !== 'lobby') return;
-  const dentro = new Set([...sala.jogadores.values()].map((j) => j.cliente));
+  const dentro = new Set([...sala.jogadores.values()].filter((j) => j.online).map((j) => j.cliente));
   const todos = clientes.every((c) => dentro.has(c));
   const esgotou = Date.now() - desde >= MS_ESPERA_PARTIDA;
   if ((todos || esgotou) && sala.jogam.size > 0) {
@@ -578,8 +599,8 @@ const ganchosDoCampeonato = {
   fecharSala(codigo) {
     const sala = salas.get(codigo);
     if (!sala) return;
-    for (const id of [...sala.jogadores.keys()]) {
-      const s = io.sockets.sockets.get(id);
+    for (const { conexao } of [...sala.jogadores.values()]) {
+      const s = io.sockets.sockets.get(conexao);
       if (!s) continue;
       s.leave(codigo);
       s.data.codigo = null;
@@ -744,6 +765,8 @@ io.on('connection', (socket) => {
   // Cada socket participa de no máximo uma sala.
   socket.data.codigo = null;
 
+  // Quem este socket e na sala: o id do jogador sobrevive a troca de socket.
+  const meuId = () => socket.data.jogadorId || socket.id;
   const salaDoSocket = () => (socket.data.codigo ? salas.get(socket.data.codigo) : null);
 
   function responder(callback, payload) {
@@ -773,14 +796,13 @@ io.on('connection', (socket) => {
     const sala = criarSala(validacao.config);
     // A carteirinha vai desde a criacao: quem abre a sala tambem cai da
     // internet, e sem ela o dono voltaria como "Ana (2)".
-    const { jogador, erro } = sala.entrar(socket.id, nome, limparCliente(cliente));
+    const { jogador, erro, conexaoAntiga } = sala.entrar(socket.id, nome, limparCliente(cliente));
     if (erro) {
       removerSalaSeVazia(sala);
       return responder(callback, { erro });
     }
 
-    socket.join(sala.codigo);
-    socket.data.codigo = sala.codigo;
+    sentar(socket, sala, jogador, conexaoAntiga);
 
     responder(callback, { ok: true, codigo: sala.codigo, eu: { ...jogador, tela: sala.ehTela(jogador.id) }, sala: sala.estadoPublico() });
     publicarEstado(sala);
@@ -811,14 +833,15 @@ io.on('connection', (socket) => {
       iconeNaSala = participante.avatar;
     }
 
-    const { jogador, erro, voltou } = sala.entrar(socket.id, nomeNaSala, limparCliente(cliente), { avatar: iconeNaSala });
+    const { jogador, erro, voltou, conexaoAntiga } = sala.entrar(socket.id, nomeNaSala, limparCliente(cliente), { avatar: iconeNaSala });
     if (erro) return responder(callback, { erro });
 
-    socket.join(sala.codigo);
-    socket.data.codigo = sala.codigo;
+    sentar(socket, sala, jogador, conexaoAntiga);
 
     responder(callback, {
-      ok: true, codigo: sala.codigo, eu: { ...jogador, tela: sala.ehTela(jogador.id) }, sala: sala.estadoPublico(), voltou
+      ok: true, codigo: sala.codigo, eu: { ...jogador, tela: sala.ehTela(jogador.id) }, sala: sala.estadoPublico(), voltou,
+      // A rodada no ar: quem entra no meio cai direto na pergunta.
+      reprise: sala.reprise(jogador.id)
     });
     io.to(sala.codigo).emit('sala:entrou', {
       nickname: jogador.nickname, avatar: jogador.avatar, voltou
@@ -902,7 +925,7 @@ io.on('connection', (socket) => {
     socket.data.assistindo = sala.codigo;
     if (!sala.plateia) sala.plateia = new Set();
     sala.plateia.add(socket.id);
-    responder(callback, { ok: true, codigo: sala.codigo, sala: sala.estadoPublico() });
+    responder(callback, { ok: true, codigo: sala.codigo, sala: sala.estadoPublico(), reprise: sala.reprise() });
   });
 
   // Campeonato presencial: o dono escolhe qual aparelho aberto no campeonato e a tela.
@@ -1041,7 +1064,7 @@ io.on('connection', (socket) => {
   socket.on('sala:iniciar', (_dados, callback) => {
     const sala = salaDoSocket();
     if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
-    if (!sala.ehLider(socket.id)) return responder(callback, { erro: 'Só o líder pode começar.' });
+    if (!sala.ehLider(meuId())) return responder(callback, { erro: 'Só o líder pode começar.' });
 
     const { erro } = sala.iniciar();
     if (erro) return responder(callback, { erro });
@@ -1057,14 +1080,14 @@ io.on('connection', (socket) => {
     if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
     if (typeof texto !== 'string') return responder(callback, { erro: 'Mensagem inválida.' });
 
-    responder(callback, sala.palpitar(socket.id, texto));
+    responder(callback, sala.palpitar(meuId(), texto));
   });
 
   // Qual e a musica: o clique numa das quatro opcoes.
   socket.on('sala:opcao', ({ indice } = {}, callback) => {
     const sala = salaDoSocket();
     if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
-    responder(callback, sala.escolherOpcao(socket.id, Number(indice)));
+    responder(callback, sala.escolherOpcao(meuId(), Number(indice)));
   });
 
   // Cante o refrao: apertar o microfone (o primeiro leva a vez) e mandar o
@@ -1072,27 +1095,27 @@ io.on('connection', (socket) => {
   socket.on('cante:pedir', (_dados, callback) => {
     const sala = salaDoSocket();
     if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
-    responder(callback, sala.pedirVezCante(socket.id));
+    responder(callback, sala.pedirVezCante(meuId()));
   });
 
   socket.on('cante:resposta', ({ texto } = {}, callback) => {
     const sala = salaDoSocket();
     if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
-    responder(callback, sala.respostaCante(socket.id, texto, 'voz'));
+    responder(callback, sala.respostaCante(meuId(), texto, 'voz'));
   });
 
   // Eu te conheço: a ordem das cartas. `final` confirma; sem ele e o rascunho.
   socket.on('eu:ordem', ({ ordem, final } = {}, callback) => {
     const sala = salaDoSocket();
     if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
-    responder(callback, sala.ordenarEu(socket.id, ordem, final === true));
+    responder(callback, sala.ordenarEu(meuId(), ordem, final === true));
   });
 
   // Maria vai com as outras: o top 5 escrito. `final` confirma; sem ele e o rascunho.
   socket.on('maria:lista', ({ lista, final } = {}, callback) => {
     const sala = salaDoSocket();
     if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
-    responder(callback, sala.escreverMaria(socket.id, lista, final === true));
+    responder(callback, sala.escreverMaria(meuId(), lista, final === true));
   });
 
   // Carta na manga: a palavra e a carta, a carta da mesa ou o voto, conforme a
@@ -1101,7 +1124,7 @@ io.on('connection', (socket) => {
     const sala = salaDoSocket();
     if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
     const { fase, carta, palavra, final } = dados || {};
-    responder(callback, sala.escolherCarta(socket.id, { fase, carta, palavra, final: final === true }));
+    responder(callback, sala.escolherCarta(meuId(), { fase, carta, palavra, final: final === true }));
   });
 
   // A imagem (ou a musica) da proxima pergunta terminou de carregar neste navegador. Nao
@@ -1109,20 +1132,20 @@ io.on('connection', (socket) => {
   // quando todo mundo ja esta com ela.
   socket.on('rodada:imagemPronta', ({ rodada } = {}) => {
     const sala = salaDoSocket();
-    if (sala && Number.isInteger(rodada)) sala.imagemCarregada(socket.id, rodada);
+    if (sala && Number.isInteger(rodada)) sala.imagemCarregada(meuId(), rodada);
   });
 
   // O lider pausa e continua o jogo.
   socket.on('sala:pausar', (_dados, callback) => {
     const sala = salaDoSocket();
     if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
-    responder(callback, sala.pausar(socket.id));
+    responder(callback, sala.pausar(meuId()));
   });
 
   socket.on('sala:continuar', (_dados, callback) => {
     const sala = salaDoSocket();
     if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
-    responder(callback, sala.continuar(socket.id));
+    responder(callback, sala.continuar(meuId()));
   });
 
   // Voto para pular a rodada. Metade mais um fecha a conta.
@@ -1130,7 +1153,7 @@ io.on('connection', (socket) => {
     const sala = salaDoSocket();
     if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
 
-    responder(callback, sala.votarPular(socket.id));
+    responder(callback, sala.votarPular(meuId()));
   });
 
   // Presente Grego: o lance diz quantas respostas o PARCEIRO vai conseguir.
@@ -1143,14 +1166,14 @@ io.on('connection', (socket) => {
       return responder(callback, { erro: 'A aposta é um número inteiro a partir de 1.' });
     }
 
-    responder(callback, sala.apostar(socket.id, valor));
+    responder(callback, sala.apostar(meuId(), valor));
   });
 
   socket.on('sala:passar', (_dados, callback) => {
     const sala = salaDoSocket();
     if (!sala) return responder(callback, { erro: 'Voce nao esta em uma sala.' });
 
-    const { erro } = sala.passar(socket.id);
+    const { erro } = sala.passar(meuId());
     if (erro) return responder(callback, { erro });
     responder(callback, { ok: true });
   });
@@ -1159,13 +1182,13 @@ io.on('connection', (socket) => {
     const sala = salaDoSocket();
     if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
 
-    responder(callback, sala.duvidar(socket.id));
+    responder(callback, sala.duvidar(meuId()));
   });
 
   // O que o navegador conta enquanto a partida roda. Nao tem resposta.
   socket.on('sala:atividade', (dados) => {
     const sala = salaDoSocket();
-    if (sala && dados && typeof dados === 'object') sala.anotarAtividade(socket.id, dados);
+    if (sala && dados && typeof dados === 'object') sala.anotarAtividade(meuId(), dados);
   });
 
   // O perfil desta carteirinha: numeros de sempre e conquistas.
@@ -1201,7 +1224,7 @@ io.on('connection', (socket) => {
   socket.on('sala:novoJogo', (_dados, callback) => {
     const sala = salaDoSocket();
     if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
-    if (!sala.ehLider(socket.id)) return responder(callback, { erro: 'Só o líder pode reiniciar.' });
+    if (!sala.ehLider(meuId())) return responder(callback, { erro: 'Só o líder pode reiniciar.' });
 
     sala.voltarAoLobby();
     responder(callback, { ok: true });
@@ -1212,12 +1235,12 @@ io.on('connection', (socket) => {
   socket.on('sala:configurar', ({ config } = {}, callback) => {
     const sala = salaDoSocket();
     if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
-    if (!sala.ehLider(socket.id)) return responder(callback, { erro: 'Só o líder muda as regras.' });
+    if (!sala.ehLider(meuId())) return responder(callback, { erro: 'Só o líder muda as regras.' });
 
     const validacao = validarConfig(config);
     if (validacao.erro) return responder(callback, { erro: validacao.erro });
 
-    const { erro } = sala.reconfigurar(socket.id, validacao.config);
+    const { erro } = sala.reconfigurar(meuId(), validacao.config);
     if (erro) return responder(callback, { erro });
 
     responder(callback, { ok: true, sala: sala.estadoPublico() });
@@ -1230,7 +1253,7 @@ io.on('connection', (socket) => {
     const sala = salaDoSocket();
     if (!sala) return responder(callback, { erro: 'Voce nao esta em uma sala.' });
     if (typeof jogadorId !== 'string') return responder(callback, { erro: 'Aparelho invalido.' });
-    const r = sala.definirTela(socket.id, jogadorId);
+    const r = sala.definirTela(meuId(), jogadorId);
     if (r.erro) return responder(callback, r);
     publicarEstado(sala);
     responder(callback, { ok: true });
@@ -1241,12 +1264,13 @@ io.on('connection', (socket) => {
     if (!sala) return responder(callback, { erro: 'Voce nao esta em uma sala.' });
     if (typeof jogadorId !== 'string') return responder(callback, { erro: 'Jogador invalido.' });
 
-    const { erro, jogador } = sala.expulsar(socket.id, jogadorId);
+    const { conexao } = sala.jogadores.get(jogadorId) || {};
+    const { erro, jogador } = sala.expulsar(meuId(), jogadorId);
     if (erro) return responder(callback, { erro });
 
     // Avisa quem foi tirado e o desliga da sala, para nao continuar recebendo
     // os eventos da partida.
-    const alvo = io.sockets.sockets.get(jogadorId);
+    const alvo = io.sockets.sockets.get(conexao);
     if (alvo) {
       alvo.emit('sala:expulso');
       alvo.leave(sala.codigo);
@@ -1263,7 +1287,7 @@ io.on('connection', (socket) => {
     const sala = salaDoSocket();
     if (!sala) return responder(callback, { erro: 'Voce nao esta em uma sala.' });
 
-    const { erro } = sala.trocarEquipe(socket.id, equipeId);
+    const { erro } = sala.trocarEquipe(meuId(), equipeId);
     if (erro) return responder(callback, { erro });
 
     responder(callback, { ok: true });
@@ -1279,7 +1303,7 @@ io.on('connection', (socket) => {
     }
     if (delta !== 1 && delta !== -1) return responder(callback, { erro: 'Mude de um em um.' });
 
-    const r = sala.mudarFormato(socket.id, campo, delta);
+    const r = sala.mudarFormato(meuId(), campo, delta);
     if (r.erro) return responder(callback, { erro: r.erro });
 
     responder(callback, r);
@@ -1291,10 +1315,10 @@ io.on('connection', (socket) => {
     if (!sala) return responder(callback, { erro: 'Voce nao esta em uma sala.' });
     if (typeof avatar !== 'string') return responder(callback, { erro: 'Icone invalido.' });
 
-    const r = sala.trocarAvatar(socket.id, avatar);
+    const r = sala.trocarAvatar(meuId(), avatar);
     if (r.erro) return responder(callback, { erro: r.erro });
     // Na partida do campeonato, o icone novo vai junto para o podio.
-    if (sala.campeonato) sala.campeonato.trocarAvatar((sala.jogadores.get(socket.id) || {}).cliente, r.avatar);
+    if (sala.campeonato) sala.campeonato.trocarAvatar((sala.jogadores.get(meuId()) || {}).cliente, r.avatar);
 
     responder(callback, r);
     publicarEstado(sala);
@@ -1304,7 +1328,7 @@ io.on('connection', (socket) => {
     const sala = salaDoSocket();
     if (!sala) return responder(callback, { ok: true });
 
-    const jogador = sala.sair(socket.id);
+    const jogador = sala.sair(meuId());
     socket.leave(sala.codigo);
     socket.data.codigo = null;
 
@@ -1315,18 +1339,24 @@ io.on('connection', (socket) => {
     responder(callback, { ok: true });
   });
 
+  // A aba acordou e quer saber se a conexao ainda esta de pe.
+  socket.on('vivo', (callback) => responder(callback, { ok: true }));
+
+  // A conexao caiu: a pessoa continua na sala, com a cadeira e os pontos. So o
+  // botao de sair (ou o lider) tira alguem.
   socket.on('disconnect', () => {
     pararDeAssistir();
     sairDoCampeonato();
     const sala = salaDoSocket();
     if (!sala) return;
 
-    const jogador = sala.sair(socket.id);
+    const jogador = sala.desconectar(meuId(), socket.id);
     socket.data.codigo = null;
+    if (!jogador) return;
 
-    if (jogador) io.to(sala.codigo).emit('sala:saiu', { nickname: jogador.nickname });
+    io.to(sala.codigo).emit('sala:caiu', { nickname: jogador.nickname });
     removerSalaSeVazia(sala);
-    if (salas.has(sala.codigo)) publicarEstado(sala);
+    publicarEstado(sala);
   });
 });
 

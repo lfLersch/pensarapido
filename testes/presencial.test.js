@@ -121,13 +121,13 @@ function abrir(sala) {
   sala.iniciar();
   conferir('com a partida rolando nao troca', Boolean(sala.definirTela('a', 'c').erro), true);
 
-  // A TV caiu e voltou: continua sendo a tela.
+  // A TV saiu e voltou: continua sendo a tela.
   const { sala: volta } = montar({}, ['Lia', 'TV', 'Ana']);
   volta.definirTela('a', 'b');
   volta.sair('b');
-  conferir('a TV caiu: ninguem e a tela por enquanto', volta.telaId, null);
-  volta.entrar('b2', 'TV');
-  conferir('  voltou: e a tela de novo', volta.ehTela('b2'), true);
+  conferir('a TV saiu: ninguem e a tela por enquanto', volta.telaId, null);
+  const tv = volta.entrar('b2', 'TV');
+  conferir('  voltou: e a tela de novo', volta.ehTela(tv.jogador.id), true);
 
   // O lider sai e ele nao era a tela: a tela continua onde estava.
   const { sala: saiu } = montar({}, ['Lia', 'TV', 'Ana']);

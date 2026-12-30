@@ -311,7 +311,7 @@ function assistirPartida(partida) {
     document.body.classList.add('assistindo');
     estado.eu = null;
     estado.sala = r.sala;
-    abrirTelaDaSala(r.sala);
+    abrirTelaDaSala(r.sala, r.reprise);
     brindar('👀 Assistindo: voce ve tudo, mas nao joga.');
   });
 }
@@ -348,7 +348,7 @@ function voltarParaPartida(codigo) {
     estado.eu = r.eu;
     estado.sala = r.sala;
     salaLembrada.guardar(r.codigo);
-    abrirTelaDaSala(r.sala);
+    abrirTelaDaSala(r.sala, r.reprise);
   });
 }
 
@@ -380,14 +380,14 @@ socket.on('camp:partida', ({ codigo, eu, sala } = {}) => {
 });
 
 // Campeonato presencial: sou a tela, e a partida da vez comecou. Mostra sem jogar.
-socket.on('camp:tela', ({ codigo, sala } = {}) => {
+socket.on('camp:tela', ({ codigo, sala, reprise } = {}) => {
   estado.assistindo = codigo;
   estado.telaDoCampeonato = true;
   document.body.classList.add('assistindo');
   estado.eu = null;
   estado.sala = sala;
   pararRelogioDosBans();
-  abrirTelaDaSala(sala);
+  abrirTelaDaSala(sala, reprise);
 });
 
 // A partida acabou e o podio ja ficou na tela: de volta para a chave.

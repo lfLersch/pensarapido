@@ -57,15 +57,22 @@ a partida: **dá para entrar a qualquer momento**, inclusive no meio de uma
 rodada, e **quem volta com o mesmo nickname volta com o que era dele** — os
 pontos, os acertos, o ícone e a equipe.
 
-O nickname é a identidade, comparado sem olhar maiúscula nem acento: *ANA* volta
-como *Ana*. Quando alguém sai, a sala guarda a ficha dele; quando o mesmo nome
-entra de novo, ela devolve tudo e apaga a ficha. Xará de quem está na sala
-**agora** continua virando *Ana (2)* — o que não ganha sufixo é justamente o
-nome de quem caiu, porque ele é a chave de volta.
+**Queda de conexão não tira ninguém da sala.** A cadeira continua da pessoa, com
+o mesmo id, e o nome fica apagado no placar até ela voltar (`desconectar` e
+`religar`, em `server/sala.js`). O id do jogador não é o do socket: o socket muda
+a cada reconexão e fica em `conexao`. Só o botão *Sair* e o líder tiram alguém.
+A rodada espera 15 segundos por quem acabou de cair; depois disso, fecha quando
+os outros terminam.
+
+Quem sai pelo botão deixa uma ficha, e o mesmo nickname a recupera (*ANA* volta
+como *Ana*). Xará de quem está online continua virando *Ana (2)*.
+
+**O placar final é da partida, não da sala.** Ele inclui quem saiu no meio, e
+não muda quando as pessoas vão embora depois do fim.
 
 **A aba volta sozinha.** Ela guarda o código da sala no navegador, e quando a
 conexão cai e volta ela entra de novo com o mesmo nickname, sem ninguém digitar
-nada. Sair pelo botão *Sair* é de propósito: aí a aba esquece a sala e não tenta
+nada. Recarregar a página também volta. Sair pelo botão *Sair* é de propósito: aí a aba esquece a sala e não tenta
 voltar.
 
 **A carteirinha.** Junto com o nickname, a aba manda um número guardado no
@@ -81,17 +88,21 @@ outro aparelho), vale o nickname — e aí só quando o socket antigo já morreu
 fato. **Quem tem o mesmo nome, outra carteirinha e está online não é tocado:**
 esse é outra pessoa e continua virando *Ana (2)*.
 
-**Quem chega no meio de uma rodada começa a valer na seguinte.** A tela do jogo
-abre com *"Você entra na próxima rodada"* e o chat trancado até lá. Nos modos em
-equipe isso é obrigatório: mexer em quem está numa equipe com o leilão no ar
-trocaria os papéis dela na metade, então o encaixe acontece entre uma rodada e
-outra.
+**Quem volta cai direto na pergunta.** A sala grava os eventos da rodada (a
+*fita*) e manda para quem entra no meio (`reprise`); a tela passa todos pelos
+mesmos tratadores que os receberiam ao vivo, com os relógios e a música já
+andados. Junto vai o que a pessoa já tinha feito: a opção clicada, os itens
+ditos, o rascunho. Evento particular (a mão de cartas, a palavra do leilão) só
+volta para o dono. **Modo novo:** evento de sala que muda a tela já entra na fita
+sozinho; o que só chega pela resposta do clique precisa entrar em `oQueJaFiz`.
 
-**Saiu todo mundo? A sala espera.** Em vez de seguir jogando para uma plateia
-vazia, os relógios param e ela congela — em qualquer fase, inclusive na tela de
-resultado. Quem voltar reacende a sala a partir da próxima rodada, com o placar
-intacto. Passados **10 minutos** sem ninguém, a varredura recolhe a sala; a que
-nunca chegou a jogar morre na hora, porque não tem placar para guardar.
+Nos modos em equipe, quem *saiu* e voltou vê a pergunta mas só entra numa equipe
+na rodada seguinte: mexer nelas com o leilão no ar trocaria os papéis.
+
+**Caiu todo mundo? A sala espera.** Os relógios param onde estavam e, quando
+alguém volta, a mesma pergunta segue com o tempo que faltava. Passada **1 hora**
+sem ninguém conectado, a varredura recolhe a sala; a que nunca jogou e de que
+todos saíram pelo botão morre na hora.
 
 Duas coisas **não** voltam. Quem foi **expulso** pelo líder não volta com os
 pontos de antes (senão o botão do líder não serviria para nada), e a **coroa**

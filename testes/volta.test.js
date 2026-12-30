@@ -107,7 +107,8 @@ function salaCom(quantos, modo = 'tempo') {
   const volta = sala.entrar('ana-reconectada', 'Ana');
   conferir('ela volta com o proprio nome, sem sufixo', volta.jogador.nickname, 'Ana');
   conferir('  e com os pontos', volta.jogador.pontos, 25);
-  conferir('  e a cadeira velha foi liberada', sala.jogadores.has('ana'), false);
+  conferir('  na mesma cadeira, so com o socket novo',
+    [volta.jogador.id, volta.jogador.conexao, volta.conexaoAntiga], ['ana', 'ana-reconectada', 'ana']);
   conferir('  sem duplicar ninguem no placar', sala.placar().length, 2);
   sala.destruir();
 }
@@ -240,7 +241,7 @@ function salaCom(quantos, modo = 'tempo') {
 
   const volta = sala.entrar('ana2', 'Ana');
   conferir('no saguao ela volta para a equipe de antes',
-    sala.equipeDoJogador('ana2').id, daAna);
+    sala.equipeDoJogador(volta.jogador.id).id, daAna);
   conferir('  com os pontos', volta.jogador.pontos, 20);
   sala.destruir();
 }
@@ -275,6 +276,156 @@ function salaCom(quantos, modo = 'tempo') {
   conferir('a sala encheu', sala.jogadores.size, 20);
   conferir('  e o 21o e recusado',
     /ja esta cheia/.test(sala.entrar('tarde', 'Tarde').erro || ''), true);
+  sala.destruir();
+}
+
+/* ---------------- Queda de conexao nao tira ninguem da sala ---------------- */
+{
+  const { sala } = salaCom(3);
+  sala.desconectar('caio');
+  conferir('no saguao, quem cai continua na sala', sala.jogadores.has('caio'), true);
+  conferir('  marcado como fora do ar', sala.placar().find((j) => j.id === 'caio').online, false);
+  sala.desconectar('ana');
+  conferir('o lider caiu: a coroa vai para quem esta online', sala.ehLider('bia'), true);
+  sala.entrar('ana2', 'Ana');
+  conferir('  voltou, sem duplicar', [sala.jogadores.size, sala.jogadores.get('ana').online], [3, true]);
+
+  // O aviso do socket velho chega depois de a pessoa ja ter voltado por outro.
+  sala.desconectar('ana', 'ana');
+  conferir('o disconnect atrasado do socket velho nao derruba', sala.jogadores.get('ana').online, true);
+  sala.destruir();
+}
+
+/* ---------------- Volta direto na pergunta, com o que ja fez ---------------- */
+{
+  const { sala } = salaCom(3);
+  sala.iniciar();
+  sala.limparTemporizador();
+  sala.mostrarPergunta();
+  const certa = sala.perguntaAtual.itens[0].oficial;
+  sala.palpitar('ana', certa);
+  const pontos = sala.jogadores.get('ana').pontos;
+  for (const item of sala.fita) item.em -= 4000;
+
+  sala.desconectar('ana');
+  sala.desconectar('bia');
+  conferir('a rodada segue para quem ficou', [sala.estado, sala.congelada], ['pergunta', false]);
+
+  const ana = sala.entrar('ana2', 'Ana').jogador;
+  const reprise = sala.reprise(ana.id);
+  const abriu = reprise.eventos.find((e) => e.evento === 'rodada:pergunta');
+  conferir('quem volta recebe a pergunta que esta no ar', abriu.dados.pergunta, sala.perguntaAtual.pergunta);
+  conferir('  com ha quanto tempo ela abriu', abriu.haMs >= 4000 && abriu.haMs < 5000, true);
+  conferir('  e sabendo que ja acertou', reprise.minha.acertou, true);
+  conferir('  a resposta nao vai junto', JSON.stringify(abriu.dados).includes(certa), false);
+  sala.jogadores.get('ana').ultimaMensagem = 0;
+  sala.palpitar(ana.id, certa);
+  conferir('  e nao pontua de novo', sala.jogadores.get('ana').pontos, pontos);
+
+  const bia = sala.entrar('bia2', 'Bia').jogador;
+  conferir('quem nao tinha respondido responde na mesma pergunta',
+    sala.palpitar(bia.id, certa).veredito, 'certo');
+
+  // Quem sai pelo botao e volta tambem cai na pergunta, e tambem nao repete ponto.
+  const { sala: outra } = salaCom(2);
+  outra.iniciar();
+  outra.limparTemporizador();
+  outra.mostrarPergunta();
+  const resposta = outra.perguntaAtual.itens[0].oficial;
+  outra.palpitar('ana', resposta);
+  const antes = outra.jogadores.get('ana').pontos;
+  outra.sair('ana');
+  const voltou = outra.entrar('ana9', 'Ana').jogador;
+  outra.palpitar(voltou.id, resposta);
+  conferir('sair pelo botao e voltar nao pontua duas vezes', voltou.pontos, antes);
+  sala.destruir();
+  outra.destruir();
+}
+
+/* ---------------- Alternativas: voltar nao conta se acertou ---------------- */
+{
+  const { sala } = salaCom(2);
+  sala.config.resposta = 'alternativas';
+  sala.iniciar();
+  sala.limparTemporizador();
+  sala.mostrarPergunta();
+  const certa = sala.perguntaAtual.opcaoCerta;
+  sala.escolherOpcao('ana', certa);
+  sala.desconectar('ana');
+  sala.entrar('ana2', 'Ana');
+  conferir('volta com a opcao marcada e sem saber se acertou', sala.reprise('ana').minha, { opcao: certa });
+  sala.destruir();
+}
+
+/* ---------------- Particular e so do dono ---------------- */
+{
+  const { sala } = salaCom(4, 'presente-grego');
+  sala.iniciar();
+  sala.limparTemporizador();
+  sala.mostrarPergunta();
+  sala.limparTemporizador();
+  const tem = (id) => sala.reprise(id).eventos.some((e) => e.evento === 'leilao:pergunta');
+  const leiloeiros = sala.leilao.equipes.map((id) => sala.leiloeiroDe(sala.equipePorId(id)));
+  conferir('so quem leiloa recebe a pergunta de volta',
+    [...sala.jogadores.keys()].every((id) => tem(id) === leiloeiros.includes(id)), true);
+  conferir('  e quem so assiste nao', tem(null), false);
+  sala.destruir();
+}
+
+/* ---------------- Todos caem: a pergunta espera onde parou ---------------- */
+{
+  const { sala } = salaCom(2);
+  sala.iniciar();
+  sala.limparTemporizador();
+  sala.mostrarPergunta();
+  const rodada = sala.rodada;
+  sala.desconectar('ana');
+  sala.desconectar('bia');
+  conferir('sem ninguem online a sala congela', [sala.vazia, sala.congelada, sala.temporizador], [true, true, null]);
+  const faltava = sala.gelo.rodada.restante;
+  sala.entrar('bia2', 'Bia');
+  conferir('quem volta continua na mesma pergunta', [sala.rodada, sala.estado], [rodada, 'pergunta']);
+  conferir('  com o tempo que faltava', Math.abs(sala.agendado.fim - Date.now() - faltava) < 100, true);
+  conferir('  e podendo comandar a sala', sala.ehLider('bia'), true);
+  sala.destruir();
+}
+
+/* ---------------- A rodada nao fica presa em quem caiu ---------------- */
+{
+  const { sala } = salaCom(3);
+  sala.iniciar();
+  sala.limparTemporizador();
+  sala.mostrarPergunta();
+  sala.desconectar('caio');
+  const certa = sala.perguntaAtual.itens[0].oficial;
+  sala.palpitar('ana', certa);
+  sala.palpitar('bia', certa);
+  conferir('quem acabou de cair ainda e esperado', sala.ninguemMaisPontua(), false);
+  sala.jogadores.get('caio').caiuEm -= 60000;
+  conferir('  passado o respiro, nao mais', sala.ninguemMaisPontua(), true);
+  sala.destruir();
+}
+
+/* ---------------- O placar final guarda quem saiu ---------------- */
+{
+  const { sala, eventos } = salaCom(4);
+  sala.iniciar();
+  sala.limparTemporizador();
+  sala.jogadores.get('ana').pontos = 30;
+  sala.jogadores.get('bia').pontos = 20;
+  sala.jogadores.get('caio').pontos = 10;
+  sala.sair('bia');
+  sala.desconectar('caio');
+  sala.terminar();
+  const nomes = (placar) => placar.map((j) => `${j.nickname}=${j.pontos}`);
+  const esperado = ['Ana=30', 'Bia=20', 'Caio=10', 'Duda=0'];
+  conferir('o fim mostra tambem quem saiu e quem caiu',
+    nomes(eventos.find((e) => e.evento === 'jogo:fim').dados.placar), esperado);
+  sala.sair('ana');
+  conferir('  e nao muda quando alguem sai depois', nomes(sala.estadoPublico().placarFinal), esperado);
+  sala.iniciar();
+  sala.limparTemporizador();
+  conferir('partida nova: quem saiu nao traz os pontos da anterior', sala.entrar('b9', 'Bia').jogador.pontos, 0);
   sala.destruir();
 }
 

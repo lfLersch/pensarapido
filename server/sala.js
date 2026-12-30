@@ -938,6 +938,14 @@ function indicePerguntas() {
 
 /* -------------------------------- Sala ---------------------------------- */
 
+// Quem acabou de cair ainda e esperado por este tempo: um wi-fi que pisca nao
+// pode fechar a pergunta na cara de quem ja esta voltando.
+const MS_RESPIRO_QUEDA = 15000;
+
+// O que nao faz sentido repetir para quem volta: avisos do momento e o que ja
+// vai no estado da sala.
+const FORA_DA_FITA = new Set(['sala:pausa', 'conquista:nova', 'insignia:troca']);
+
 class Sala {
   /** Toda troca de estado guarda quando foi: o registro da partida diz quanto tempo depois algo aconteceu. */
   get estado() { return this._estado; }
@@ -962,8 +970,17 @@ class Sala {
     this.config = modo && modo.musical
       ? { ...config, categorias: ['ouvir'], subs: [], fora: [] }
       : config;
-    this.emitir = emitir;
-    this.emitirPara = emitirPara || (() => {});
+    // Tudo que a rodada mostra passa por aqui e fica gravado: quem volta (ou
+    // chega) no meio recebe a fita e cai direto na pergunta (ver `reprise`).
+    this.fita = [];
+    this.emitir = (evento, dados) => {
+      this.gravar(evento, dados);
+      emitir(evento, dados);
+    };
+    this.emitirPara = (id, evento, dados) => {
+      this.gravar(evento, dados, id);
+      if (emitirPara) emitirPara(id, evento, dados);
+    };
 
     // Bagunca: o modo da rodada que esta no ar, e a conta do sorteio. Fora da
     // Bagunca o modo e sempre o da sala e isto fica parado.
@@ -986,7 +1003,12 @@ class Sala {
     // carteirinha do navegador existe.
     this.estaOnline = () => true;
     // Sala sem ninguem no meio da partida: os relogios param e ela espera.
+    // `gelo` guarda quanto faltava em cada um, como a pausa.
     this.congelada = false;
+    this.gelo = null;
+    // O placar da partida que acabou, com quem saiu no meio. Fica na tela do
+    // fim como estava, saia quem sair depois.
+    this.placarFinal = null;
     this.estado = 'lobby';      // lobby | categoria | leilao | pergunta | resultado | fim
     this.criadaEm = Date.now();
     // Desde quando a sala esta sem ninguem. Quem recolhe as abandonadas e a
@@ -1115,17 +1137,20 @@ class Sala {
    * O nickname e a identidade: quem cai e volta com o mesmo nome recupera os
    * pontos, os acertos, o icone e a equipe que eram dele. Internet caindo no
    * meio de uma partida e coisa demais para custar o jogo inteiro.
+   *
+   * Quem so perdeu a conexao nem chegou a sair: a cadeira continua dele, com o
+   * mesmo id, e `religar` senta a pessoa de volta no meio da pergunta.
+   *
+   * O `id` do jogador nao e o do socket: nasce igual, mas sobrevive a ele. O
+   * socket de agora fica em `conexao`.
    */
   entrar(socketId, nickname, cliente, { avatar: preferido = null } = {}) {
+    const cadeira = this.cadeiraDe(nickname, cliente);
+    if (cadeira) return this.religar(cadeira, socketId, cliente);
+
     if (this.jogadores.size >= MAX_JOGADORES) {
       return { erro: 'Esta sala ja esta cheia.' };
     }
-
-    // Reconectar e mais rapido do que o `disconnect` chegar ao servidor. Sem
-    // isto, a cadeira de quem caiu ainda estava ocupada por ele mesmo, e a
-    // pessoa voltava como "Ana (2)", do zero, olhando para os proprios pontos
-    // no lugar de outra pessoa.
-    this.liberarCadeiraFantasma(nickname, cliente);
 
     const chave = normalizar(nickname);
     // Pelo nickname, ou pela carteirinha se a pessoa voltou digitando outro
@@ -1148,8 +1173,16 @@ class Sala {
     const avatar = [guardado && guardado.avatar, preferido].find((a) => a && AVATARES.includes(a) && !avataresUsados.has(a))
       || AVATARES.find((a) => !avataresUsados.has(a)) || AVATARES[0];
 
+    // Quem volta volta com o mesmo id: e por ele que a rodada no ar sabe o que
+    // a pessoa ja fez nela.
+    let id = guardado ? guardado.id : socketId;
+    while (this.jogadores.has(id)) id = `${socketId}:${Math.random().toString(36).slice(2, 8)}`;
+
     const jogador = {
-      id: socketId,
+      id,
+      conexao: socketId,
+      online: true,
+      caiuEm: null,
       nickname: nomeFinal,
       avatar,
       // A carteirinha do navegador: e ela que reconhece a MESMA aba voltando,
@@ -1159,16 +1192,22 @@ class Sala {
       acertos: guardado ? guardado.acertos : 0,
       // Sala de partida do campeonato nao tem lider: ninguem pausa, muda
       // regra ou expulsa — quem manda e o campeonato.
-      lider: this.jogadores.size === 0 && !this.config.competitivo,
+      lider: false,
       ultimaMensagem: 0
     };
 
-    this.jogadores.set(socketId, jogador);
-    this.desligados.delete(chave);
+    this.jogadores.set(id, jogador);
+    this.assumirSeNaoTemLider(jogador);
+    if (guardado) this.desligados.delete(normalizar(guardado.nickname));
+    // Ja tinha acertado esta pergunta antes de sair: continua acertada, senao
+    // sair e voltar deixaria pontuar duas vezes nela.
+    if (guardado && guardado.acerto && guardado.acerto.rodada === this.rodada && this.rodadaNoAr()) {
+      this.acertos.set(id, guardado.acerto.dados);
+    }
 
     // Presencial: quem cria a sala comeca como a tela; a tela que caiu volta a ser.
     if (this.config.presencial && !this.telaId && (jogador.lider || (guardado && guardado.tela))) {
-      this.telaId = socketId;
+      this.telaId = id;
     }
 
     // Fora de partida da para arrumar as equipes na hora. Com a rodada no ar
@@ -1176,8 +1215,8 @@ class Sala {
     // leilao. Entao quem chega agora entra na proxima rodada.
     if (!this.rodadaNoAr()) {
       const antiga = guardado && this.equipePorId(guardado.equipe);
-      if (antiga && antiga.jogadores.length < this.tamanhoEquipe) antiga.jogadores.push(socketId);
-      else this.encaixarNaEquipe(socketId);
+      if (antiga && antiga.jogadores.length < this.tamanhoEquipe) antiga.jogadores.push(id);
+      else this.encaixarNaEquipe(id);
     }
 
     // A sala estava parada esperando alguem voltar.
@@ -1187,13 +1226,9 @@ class Sala {
   }
 
   /**
-   * Libera a cadeira de quem esta voltando, antes de sentar de novo.
+   * A cadeira que ja e de quem esta entrando, se houver.
    *
-   * E a mesma saida que o `disconnect` faria, so que na hora: o que sobra
-   * daquela pessoa vai para `desligados`, e a entrada logo abaixo devolve tudo
-   * a ela.
-   *
-   * Duas coisas justificam tomar a cadeira. A carteirinha batendo e prova de
+   * Duas coisas justificam retomar a cadeira. A carteirinha batendo e prova de
    * que e a MESMA aba — vale mesmo que o socket velho ainda pareca vivo, que e
    * o normal logo depois de uma queda em long-polling. Sem carteirinha, resta
    * o nickname, e ai so quando o socket velho ja morreu de fato.
@@ -1201,17 +1236,81 @@ class Sala {
    * Quem tem o mesmo nome, outra carteirinha e esta online nao e tocado: esse
    * e outra pessoa, e continua virando "Ana (2)".
    */
-  liberarCadeiraFantasma(nickname, cliente) {
+  cadeiraDe(nickname, cliente) {
+    const todos = [...this.jogadores.values()];
     const alvo = normalizar(nickname);
-    for (const jogador of this.jogadores.values()) {
-      const mesmaAba = Boolean(cliente) && jogador.cliente === cliente;
-      const mesmoNomeEMorto = normalizar(jogador.nickname) === alvo
-        && !this.estaOnline(jogador.id);
-      if (!mesmaAba && !mesmoNomeEMorto) continue;
-      this.sair(jogador.id);
-      return true;
+    return (cliente && todos.find((j) => j.cliente === cliente))
+      || todos.find((j) => normalizar(j.nickname) === alvo && !(j.online && this.estaOnline(j.conexao)))
+      || null;
+  }
+
+  /** Senta a pessoa de volta na cadeira que ela nunca perdeu: so o socket e novo. */
+  religar(jogador, socketId, cliente) {
+    const conexaoAntiga = jogador.conexao;
+    jogador.conexao = socketId;
+    jogador.online = true;
+    jogador.caiuEm = null;
+    if (cliente) jogador.cliente = cliente;
+    this.assumirSeNaoTemLider(jogador);
+    if (this.congelada) this.descongelar();
+    return { jogador, voltou: true, conexaoAntiga };
+  }
+
+  /** Sem lider na sala (ou com ele fora do ar), quem chega assume. No campeonato nao ha lider. */
+  assumirSeNaoTemLider(jogador) {
+    if (this.config.competitivo || jogador.lider) return;
+    const atual = [...this.jogadores.values()].find((j) => j.lider);
+    if (atual && atual.online) return;
+    if (atual) atual.lider = false;
+    jogador.lider = true;
+  }
+
+  /**
+   * A conexao de alguem caiu (ou a aba fechou, ou o celular dormiu).
+   *
+   * Ninguem sai da sala por isso: a cadeira, os pontos, a equipe e a vez
+   * continuam dele. A rodada so deixa de esperar por quem esta fora (ver
+   * `esperaPor`), e o relogio de cada modo cuida do resto.
+   *
+   * `conexao` e o socket que caiu: se a pessoa ja voltou por outro, o aviso
+   * atrasado do velho nao vale nada.
+   */
+  desconectar(id, conexao = null) {
+    const jogador = this.jogadores.get(id);
+    if (!jogador || !jogador.online || (conexao && jogador.conexao !== conexao)) return null;
+    jogador.online = false;
+    jogador.caiuEm = Date.now();
+
+    // Alguem precisa poder comecar, pausar e continuar.
+    if (jogador.lider) {
+      const proximo = [...this.jogadores.values()].find((j) => j.online);
+      if (proximo) {
+        jogador.lider = false;
+        proximo.lider = true;
+      }
     }
-    return false;
+
+    if (this.vazia) this.congelar();
+    else {
+      this.reverPulos(id);
+      this.reverImagem();
+    }
+    return jogador;
+  }
+
+  /**
+   * A rodada ainda espera a resposta desta pessoa para fechar antes do tempo?
+   * Quem acabou de cair ganha um respiro para voltar; depois dele, a mesa nao
+   * fica olhando o relogio por causa de quem nao esta.
+   */
+  esperaPor(id) {
+    const j = this.jogam.get(id);
+    return Boolean(j) && (j.online || Date.now() - j.caiuEm < MS_RESPIRO_QUEDA);
+  }
+
+  /** Quem joga e a rodada ainda espera. */
+  esperados() {
+    return [...this.jogam.keys()].filter((id) => this.esperaPor(id));
   }
 
   /**
@@ -1226,26 +1325,159 @@ class Sala {
     // durante a tela de resultado deixava o temporizador da proxima rodada
     // correndo, e a sala seguia jogando para uma plateia vazia.
     if (this.congelada || !this.emPartida()) return;
-    this.limparTemporizador();
+    // Pausada, os relogios ja estao guardados na pausa.
+    if (!this.pausa) this.gelo = this.guardarRelogios();
     this.congelada = true;
   }
 
+  /** Voltou alguem: a rodada segue de onde parou. */
   descongelar() {
     if (!this.congelada) return;
     this.congelada = false;
-    // A sala esvaziou pausada: quem voltou recomeca da proxima rodada, sem pausa.
-    this.esquecerPausa();
+    const gelo = this.gelo;
+    this.gelo = null;
+    // Esvaziou pausada: continua pausada, e quem voltou (agora lider) continua.
+    if (this.pausa) return;
+    if (gelo && (gelo.rodada || gelo.vez)) return this.soltarRelogios(gelo);
     this.avisar('A sala voltou. Proxima rodada ja vem.', true);
     this.agendar(() => this.proximaRodada(), MS_VOLTA_DA_SALA);
   }
 
+  /** Para os dois relogios e devolve quanto faltava em cada um. */
+  guardarRelogios() {
+    const agora = Date.now();
+    const resto = (a) => (a ? { fn: a.fn, restante: Math.max(0, a.fim - agora) } : null);
+    const guardado = { desde: agora, rodada: resto(this.agendado), vez: resto(this.agendadoVez) };
+    this.limparTemporizador();
+    return guardado;
+  }
+
+  /**
+   * Cada relogio volta com o que faltava, e os horarios de inicio andam o
+   * tempo que ficou parado: a pontuacao por tempo nao conta a parada.
+   */
+  soltarRelogios({ desde, rodada, vez }) {
+    const parado = Date.now() - desde;
+    if (this.inicioPergunta) this.inicioPergunta += parado;
+    if (this.inicioVez) this.inicioVez += parado;
+    if (this.primeiroAcertoEm) this.primeiroAcertoEm += parado;
+    for (const item of this.fita) item.em += parado;
+
+    // A rodada antes da vez: agendar a rodada derruba o relogio da vez.
+    if (rodada) this.agendar(rodada.fn, rodada.restante);
+    if (vez) this.agendarVez(vez.fn, vez.restante);
+  }
+
+  /* ---------------------- Voltar no meio da rodada --------------------- */
+
+  /**
+   * Grava o que a sala mostrou desde que a rodada abriu. `para` e o dono de
+   * um evento particular (a mao de cartas, a palavra de quem da as dicas): so
+   * ele recebe de volta.
+   */
+  gravar(evento, dados, para = null) {
+    if (FORA_DA_FITA.has(evento)) return;
+    if (evento === 'rodada:categoria' || evento === 'bagunca:sorteio') this.fita = [];
+    if (evento === 'jogo:fim') { this.fita = []; return; }
+    if (!this.emPartida()) return;
+    // So o ultimo "3 de 5 carregaram" interessa.
+    if (evento === 'rodada:aguardando') this.fita = this.fita.filter((e) => e.evento !== evento);
+    // Copia: a sala mexe nesses objetos (a ordem, os vivos) depois de mandar.
+    this.fita.push({ evento, dados: JSON.parse(JSON.stringify(dados ?? null)), para, em: Date.now() });
+  }
+
+  /**
+   * A rodada no ar, para quem volta ou chega no meio: os eventos dela na
+   * ordem, com ha quanto tempo cada um saiu, e o que esta pessoa ja fez. A
+   * tela refaz tudo de uma vez e fica igual a dos outros, com o relogio no
+   * ponto certo. `id` null: so assiste, sem nada particular.
+   */
+  reprise(id = null) {
+    if (!this.emPartida() || !this.fita.length) return null;
+    const agora = this.pausa ? this.pausa.desde : Date.now();
+    const abriu = this.fita.some((e) => e.evento === 'rodada:pergunta');
+    const eventos = this.fita
+      .filter((e) => e.para === null || e.para === id)
+      .map(({ evento, dados, em }) => ({
+        evento,
+        // Com a pergunta aberta nao ha mais o que pre-carregar.
+        dados: abriu && evento === 'rodada:categoria' ? { ...dados, imagem: null, audio: null } : dados,
+        haMs: Math.max(0, agora - em)
+      }));
+    return { eventos, minha: this.oQueJaFiz(id) };
+  }
+
+  /** O que esta pessoa ja respondeu na pergunta aberta: so ela sabe, e a aba nova nao. */
+  oQueJaFiz(id) {
+    const jogador = id && this.jogadores.get(id);
+    if (!jogador || this.estado !== 'pergunta' || !this.perguntaAtual) return null;
+    const minha = {};
+    // Nos modos de clicar ninguem sabe se acertou ate o resultado: recarregar a
+    // pagina nao pode contar.
+    if (this.acertos.has(id) && !this.ehOpcoes()) minha.acertou = true;
+    if (this.sagas.has(id)) minha.saga = true;
+    if (this.usaChances()) {
+      const restam = this.chancesRestantes(jogador);
+      if (restam < CHANCES_POR_PERGUNTA) minha.chances = restam;
+    }
+    const itens = this.progresso.get(id);
+    if (itens && itens.size) minha.itens = [...itens].map((i) => this.perguntaAtual.itens[i].oficial);
+    if (this.opcoesEscolhidas.has(id)) minha.opcao = this.opcoesEscolhidas.get(id).indice;
+    if (this.ehVeni() && this.palpitesVeni.has(id)) minha.palpite = this.palpitesVeni.get(id);
+    if (this.ehSenso() && this.senso && this.senso.chutes && this.senso.chutes.has(id)) minha.palpite = this.senso.chutes.get(id);
+    if (this.ehEuTeConheco() && this.eu) {
+      minha.eu = {
+        fora: !this.eu.participam.has(id),
+        ordem: this.eu.rascunhos.get(id) || null,
+        travado: this.eu.travados.has(id)
+      };
+    }
+    if (this.ehMaria() && this.maria) {
+      minha.maria = { lista: this.maria.rascunhos.get(id) || null, travado: this.maria.travados.has(id) };
+    }
+    if (this.ehCarta() && this.carta) {
+      const c = this.carta;
+      const escolha = c.escolhas.get(id) || {};
+      minha.carta = {
+        carta: (c.fase === 'voto' ? c.votos.get(id) : escolha.carta) ?? null,
+        palavra: (c.fase === 'vez' ? escolha.palavra : null) ?? null,
+        travado: c.travados.has(id)
+      };
+    }
+    return minha;
+  }
+
+  /** Alguem saiu ou caiu: com uma pessoa a menos, os votos de pular podem ja bastar. */
+  reverPulos(id) {
+    if (!this.pulos.delete(id) && this.pulos.size === 0) return;
+    if (!this.rodadaNoAr() || this.vazia) return;
+    if (this.pulos.size >= this.votosParaPular()) return this.pularRodada();
+    this.emitir('rodada:pular', {
+      votos: this.pulos.size,
+      necessarios: this.votosParaPular(),
+      quem: [...this.pulos]
+    });
+  }
+
+  /** So faltava a imagem de quem saiu ou caiu: a pergunta abre para quem ficou. */
+  reverImagem() {
+    if (this.estado === 'categoria' && this.esperandoImagem && !this.pausa && !this.vazia && this.todosComImagem()) {
+      this.liberarPerguntaComImagem();
+    }
+  }
+
+  /** Sair de proposito (o botao) ou ser expulso. Queda de conexao e `desconectar`. */
   sair(socketId) {
     const jogador = this.jogadores.get(socketId);
     if (!jogador) return null;
 
     // Guarda o que era dele antes de apagar: o nickname e a chave de volta.
     this.desligados.set(normalizar(jogador.nickname), {
+      id: jogador.id,
       nickname: jogador.nickname,
+      // Saiu com a partida rolando: continua no placar final dela.
+      naPartida: this.emPartida(),
+      acerto: this.acertos.has(socketId) ? { rodada: this.rodada, dados: this.acertos.get(socketId) } : null,
       avatar: jogador.avatar,
       cliente: jogador.cliente || null,
       pontos: jogador.pontos,
@@ -1262,7 +1494,7 @@ class Sala {
 
     // Se o líder saiu, promove quem estiver na fila.
     if (jogador.lider) {
-      const proximo = this.jogadores.values().next().value;
+      const proximo = [...this.jogadores.values()].find((j) => j.online) || this.jogadores.values().next().value;
       if (proximo) proximo.lider = true;
       // No presencial, se o lider era a tela, quem vira lider vira a tela.
       if (proximo && this.config.presencial && eraTela) {
@@ -1287,24 +1519,8 @@ class Sala {
     if (this.ehLeilao() && this.estado !== 'lobby') this.desfazerEquipe(socketId);
     this.tirarDasEquipes(socketId);
 
-    // Sair muda o placar da votação de pular: com uma pessoa a menos o teto
-    // baixa, e os votos que já estavam na mesa podem fechar a conta sozinhos.
-    if (this.pulos.delete(socketId) || this.pulos.size > 0) {
-      if (this.rodadaNoAr() && this.jogadores.size > 0 && this.pulos.size >= this.votosParaPular()) {
-        this.pularRodada();
-      } else if (this.rodadaNoAr()) {
-        this.emitir('rodada:pular', {
-          votos: this.pulos.size,
-          necessarios: this.votosParaPular(),
-          quem: [...this.pulos]
-        });
-      }
-    }
-
-    // So faltava a imagem de quem saiu: a pergunta abre para quem ficou.
-    if (this.estado === 'categoria' && this.esperandoImagem && !this.pausa && this.jogadores.size > 0 && this.todosComImagem()) {
-      this.liberarPerguntaComImagem();
-    }
+    this.reverPulos(socketId);
+    this.reverImagem();
 
     // Só faltava quem saiu para fechar a rodada.
     if (this.estado === 'pergunta' && this.ninguemMaisPontua()) {
@@ -1439,8 +1655,9 @@ class Sala {
     return Boolean(jogador && jogador.lider);
   }
 
+  /** Ninguem conectado agora: ou sairam todos, ou caiu a conexao de quem ficou. */
   get vazia() {
-    return this.jogadores.size === 0;
+    return ![...this.jogadores.values()].some((j) => j.online);
   }
 
   /**
@@ -1531,6 +1748,7 @@ class Sala {
       jogador.errosPartida = 0;
       jogador.rodadasMedidas = 0;
     }
+    this.zerarQuemSaiu();
     this.ultimosNaMetade = null;
 
     this.rodada = 0;
@@ -2411,8 +2629,8 @@ class Sala {
    */
   travarSeTodosResponderam() {
     if (!this.ehVeni() || this.estado !== 'pergunta') return false;
-    if (this.jogam.size === 0) return false;
-    if (this.palpitesVeni.size < this.jogam.size) return false;
+    const esperados = this.esperados();
+    if (!esperados.length || esperados.some((id) => !this.palpitesVeni.has(id))) return false;
 
     this.agendar(() => this.fecharFaseVeni(), MS_TODOS_TRAVARAM);
     return true;
@@ -2497,7 +2715,9 @@ class Sala {
 
   /** O sorteio acima, com a volta (`jaForam`) e o ultimo de cada modo. */
   sortearDaVez(jaForam, ultimo) {
-    const todos = [...this.jogam.values()];
+    // Quem esta fora do ar nao puxa a rodada: a mesa ficaria esperando.
+    const presentes = [...this.jogam.values()].filter((j) => j.online);
+    const todos = presentes.length ? presentes : [...this.jogam.values()];
     let falta = todos.filter((j) => !jaForam.has(normalizar(j.nickname)));
     if (!falta.length) {
       jaForam.clear();
@@ -2642,7 +2862,9 @@ class Sala {
   fecharSeTodosTravaramEu() {
     const eu = this.eu;
     if (!eu || this.estado !== 'pergunta') return false;
-    const faltam = this.participantesEu().filter((id) => !eu.travados.has(id));
+    // A base e sempre esperada, mesmo fora do ar: sem o ranking dela ninguem pontua.
+    const faltam = this.participantesEu()
+      .filter((id) => !eu.travados.has(id) && (id === eu.escolhe || this.esperaPor(id)));
     if (faltam.length) return false;
     this.agendar(() => this.encerrarRodada(), MS_TODOS_TRAVARAM);
     return true;
@@ -2858,7 +3080,7 @@ class Sala {
   fecharSeTodosTravaramMaria() {
     const maria = this.maria;
     if (!maria || this.estado !== 'pergunta') return false;
-    const escrevem = this.escrevemMaria();
+    const escrevem = this.escrevemMaria().filter((id) => this.esperaPor(id));
     if (!escrevem.length || escrevem.some((id) => !maria.travados.has(id))) return false;
     this.agendar(() => this.encerrarRodada(), MS_TODOS_TRAVARAM);
     return true;
@@ -3150,7 +3372,10 @@ class Sala {
   /** Todo mundo que a fase esperava ja confirmou: ela fecha sem o relogio. */
   fecharFaseCarta() {
     const c = this.carta;
-    if (this.esperadosCarta().some((id) => !c.travados.has(id))) return;
+    // Na vez de escolher so ha uma pessoa: fora do ar ou nao, a fase e dela.
+    const faltam = this.esperadosCarta()
+      .filter((id) => !c.travados.has(id) && (c.fase === 'vez' || this.esperaPor(id)));
+    if (faltam.length) return;
     const seguir = {
       vez: () => this.abrirMesaCarta(),
       mesa: () => this.abrirVotoCarta(),
@@ -3373,7 +3598,9 @@ class Sala {
   fecharSeTodosChutaram() {
     const s = this.senso;
     if (!s || !s.aberta || this.estado !== 'pergunta') return false;
-    if ([...s.vez].some((id) => !s.chutes.has(id))) return false;
+    const faltam = [...s.vez].filter((id) => !s.chutes.has(id));
+    // So sobrou gente fora do ar na vez: o relogio da a ela o tempo de voltar.
+    if (faltam.some((id) => this.esperaPor(id)) || (faltam.length && faltam.length === s.vez.size)) return false;
     this.agendar(() => this.fecharVezSenso(), MS_TODOS_TRAVARAM);
     return true;
   }
@@ -4035,7 +4262,7 @@ class Sala {
   /** Todos que viram a categoria abrir (e continuam na sala) ja carregaram a imagem? */
   todosComImagem() {
     return [...this.esperaImagemDe]
-      .filter((id) => this.jogadores.has(id))
+      .filter((id) => (this.jogadores.get(id) || {}).online)
       .every((id) => this.imagemPronta.has(id));
   }
 
@@ -4061,7 +4288,7 @@ class Sala {
   }
 
   avisarEsperaDaImagem() {
-    const quem = [...this.esperaImagemDe].filter((id) => this.jogadores.has(id));
+    const quem = [...this.esperaImagemDe].filter((id) => (this.jogadores.get(id) || {}).online);
     this.emitir('rodada:aguardando', {
       rodada: this.rodada,
       prontos: quem.filter((id) => this.imagemPronta.has(id)).length,
@@ -4932,7 +5159,9 @@ class Sala {
     let daVez = null;
     for (let passo = 0; passo < s.ordem.length; passo++) {
       s.vez = (s.vez + 1) % s.ordem.length;
-      if (this.jogam.has(s.ordem[s.vez])) {
+      // Quem esta fora do ar so perde esta vez: na proxima volta, se voltou, joga.
+      const dela = this.jogam.get(s.ordem[s.vez]);
+      if (dela && dela.online) {
         daVez = s.ordem[s.vez];
         break;
       }
@@ -5192,7 +5421,7 @@ class Sala {
       });
     }
     this.emitir('cante:passou', { jogadorId: socketId, motivo });
-    const faltam = [...this.jogam.keys()].some((id) => !c.tentaram.has(id) && !this.ehTela(id));
+    const faltam = this.esperados().some((id) => !c.tentaram.has(id));
     if (!faltam) {
       c.fase = 'acabou';
       this.agendar(() => this.encerrarRodada(), MS_ENTRE_VEZES);
@@ -5875,13 +6104,11 @@ class Sala {
   }
 
   todosAcertaram() {
-    if (this.jogam.size === 0) return false;
+    const esperados = this.esperados();
     // O mais perto: quem chutou fora da lista tambem ja jogou a vez
     // dele, entao nao ha mais o que esperar dele nesta rodada.
-    const gastaram = this.ehRanking()
-      ? this.acertos.size + this.errouRanking.size
-      : this.acertos.size;
-    return gastaram >= this.jogam.size;
+    return esperados.length > 0 && esperados.every((id) => this.acertos.has(id)
+      || (this.ehRanking() && this.errouRanking.has(id)));
   }
 
   /**
@@ -5891,7 +6118,8 @@ class Sala {
    * da resposta fica o tempo cheio para essa pessoa.
    */
   ninguemMaisPontua() {
-    if (this.jogam.size === 0) return false;
+    const esperados = this.esperados();
+    if (!esperados.length) return false;
     // Eu te conheço: quem fecha a rodada sao as confirmacoes, nao os acertos.
     if (this.ehEuTeConheco() || this.ehMaria() || this.ehSenso() || this.ehCarta()) return false;
     // Pergunta secreta: quem fecha e a roda — um acerto, ou a palavras acabando.
@@ -5899,10 +6127,10 @@ class Sala {
     if (this.ehSecreta() || this.ehCante()) return false;
     // Qual e a musica e Alternativas: cada um clica uma vez, certo ou errado.
     if (this.ehOpcoes()) {
-      return [...this.jogam.keys()].every((id) => this.opcoesEscolhidas.has(id));
+      return esperados.every((id) => this.opcoesEscolhidas.has(id));
     }
-    return [...this.jogam.values()].every((j) => this.acertos.has(j.id)
-      || this.errouRanking.has(j.id) || this.chancesRestantes(j) === 0);
+    return esperados.every((id) => this.acertos.has(id)
+      || this.errouRanking.has(id) || this.chancesRestantes(this.jogadores.get(id)) === 0);
   }
 
   /**
@@ -6264,7 +6492,7 @@ class Sala {
 
   /** Metade mais um: 2 votos numa sala de 3, 3 numa de 4, 4 numa de 6. */
   votosParaPular() {
-    return Math.floor(this.jogadores.size / 2) + 1;
+    return Math.floor([...this.jogadores.values()].filter((j) => j.online).length / 2) + 1;
   }
 
   /** A partida esta rolando, em qualquer fase dela. */
@@ -6906,8 +7134,9 @@ class Sala {
     this.perguntaAtual = null;
     // Na Bagunca o placar final e de cada um: a equipe da ultima rodada sai dele.
     this.modoAtual = null;
+    if (!jaTerminou || !this.placarFinal) this.placarFinal = this.placarComQuemSaiu();
     this.emitir('jogo:fim', {
-      placar: this.placar(),
+      placar: this.placarFinal,
       metaPontos: this.config.metaPontos,
       // A tela do fim diz "meta de 120 pts" ou "15 musicas".
       totalMusicas: this.fimPorMusicas() ? (this.config.totalMusicas || TOTAL_MUSICAS_PADRAO) : null,
@@ -6926,10 +7155,20 @@ class Sala {
     registro.anotar(this, socketId, dados);
   }
 
+  /** Partida nova: os pontos que quem saiu fez na anterior nao valem mais. */
+  zerarQuemSaiu() {
+    this.placarFinal = null;
+    for (const ficha of this.desligados.values()) {
+      Object.assign(ficha, { pontos: 0, acertos: 0, naPartida: false, acerto: null });
+    }
+  }
+
   /** Volta ao saguão mantendo os jogadores, para uma nova partida. */
   voltarAoLobby() {
     this.esquecerPausa();
     this.limparTemporizador();
+    this.fita = [];
+    this.zerarQuemSaiu();
     this.estado = 'lobby';
     this.rodada = 0;
     this.perguntaAtual = null;
@@ -6996,6 +7235,7 @@ class Sala {
           pontos: j.pontos,
           acertos: j.acertos,
           lider: j.lider,
+          online: j.online,
           tela: this.ehTela(j.id),
           // As categorias em que a pessoa tem a insignia (o melhor de agora).
           insignias: insignias.doCliente(j.cliente),
@@ -7008,7 +7248,28 @@ class Sala {
           equipeIcone: equipe ? equipe.icone : null
         };
       })
-      .sort((a, b) => b.pontos - a.pontos || b.acertos - a.acertos || a.nickname.localeCompare(b.nickname));
+      .sort(porPontos);
+  }
+
+  /** O placar da partida inteira: quem esta na sala e quem saiu no meio dela. */
+  placarComQuemSaiu() {
+    const sairam = [...this.desligados.values()].filter((d) => d.naPartida && !d.tela).map((d) => ({
+      id: d.id,
+      nickname: d.nickname,
+      avatar: d.avatar,
+      pontos: d.pontos,
+      acertos: d.acertos,
+      lider: false,
+      online: false,
+      saiu: true,
+      tela: false,
+      insignias: insignias.doCliente(d.cliente),
+      derrotados: insignias.derrotadosDoCliente(d.cliente),
+      equipe: null,
+      equipeNome: null,
+      equipeIcone: null
+    }));
+    return this.placar().concat(sairam).sort(porPontos);
   }
 
   estadoPublico() {
@@ -7020,6 +7281,9 @@ class Sala {
       // Na Bagunca, o modo da rodada que esta no ar (quem entra no meio precisa dele).
       modoDaRodada: this.modo,
       jogadores: this.placar(true),
+      // A tela do fim desenha este, e nao os jogadores de agora: quem sai
+      // depois do fim nao some do podio.
+      placarFinal: this.estado === 'fim' ? this.placarFinal : null,
       equipes: this.equipes.map((e) => ({
         id: e.id, nome: e.nome, icone: e.icone, cor: e.cor, jogadores: e.jogadores
       })),
@@ -7120,12 +7384,7 @@ class Sala {
    * quem pausou foi a Bagunca, para a tela da pausa mostrar a regra dele.
    */
   pausarRelogios(por, modo = null) {
-    const agora = Date.now();
-    const resto = (a) => (a ? { fn: a.fn, restante: Math.max(0, a.fim - agora) } : null);
-    const rodada = resto(this.agendado);
-    const vez = resto(this.agendadoVez);
-    this.limparTemporizador();
-    this.pausa = { desde: agora, por, rodada, vez, ...(modo ? { modo } : {}) };
+    this.pausa = { ...this.guardarRelogios(), por, ...(modo ? { modo } : {}) };
     this.emitir('sala:pausa', { pausado: true, por, ...(modo ? { modo } : {}) });
   }
 
@@ -7139,24 +7398,15 @@ class Sala {
     if (!this.ehLider(socketId)) return { erro: 'So o lider pode continuar o jogo.' };
     if (!this.pausa) return { ok: true };
 
-    const { desde, rodada, vez } = this.pausa;
-    const parado = Date.now() - desde;
+    const pausa = this.pausa;
     this.pausa = null;
-    if (this.inicioPergunta) this.inicioPergunta += parado;
-    if (this.inicioVez) this.inicioVez += parado;
-    if (this.primeiroAcertoEm) this.primeiroAcertoEm += parado;
-
-    // A rodada antes da vez: agendar a rodada derruba o relogio da vez.
-    if (rodada) this.agendar(rodada.fn, rodada.restante);
-    if (vez) this.agendarVez(vez.fn, vez.restante);
+    this.soltarRelogios(pausa);
 
     this.emitir('sala:pausa', { pausado: false, por: jogador.nickname });
     this.avisar(`${jogador.nickname} continuou o jogo.`, true);
 
     // A imagem que faltava chegou durante a pausa: a pergunta abre agora.
-    if (this.estado === 'categoria' && this.esperandoImagem && this.todosComImagem()) {
-      this.liberarPerguntaComImagem();
-    }
+    this.reverImagem();
     return { ok: true };
   }
 
@@ -7173,6 +7423,11 @@ class Sala {
     this.limparTemporizador();
     this.jogadores.clear();
   }
+}
+
+/** Ordem do placar: pontos, depois acertos, depois o nome. */
+function porPontos(a, b) {
+  return b.pontos - a.pontos || b.acertos - a.acertos || a.nickname.localeCompare(b.nickname);
 }
 
 /**
