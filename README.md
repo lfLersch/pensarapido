@@ -1719,6 +1719,7 @@ server/
   questions.js   banco de perguntas por categoria
   questoes-series.js Séries e TV, uma parte por série
   questoes-cs.js as perguntas de Counter-Strike
+  questoes-harrypotter.js as perguntas de Harry Potter
   questoes-milhao.js as perguntas de Conhecimentos gerais, com as erradas
   alternativas.js as 4 opções de quem responde por alternativas
   musicas.js     duração e estilo de cada música de Ouvir músicas
@@ -2070,6 +2071,18 @@ número é chute.
 Na Escalada entram sete listas com o tema `cs`: mapas, armas, times,
 jogadores brasileiros, jogadores lendários e duas fechadas — os dois lados do
 jogo e os cinco da Luminosity campeã de Columbus 2016.
+
+### Categoria Harry Potter
+
+**276 perguntas** em sete partes: Personagens, Feitiços, Casas, Lugares,
+Criaturas, Objetos e poções, e Curiosidades. A resposta oficial é o nome da
+tradução brasileira (*Belatriz*, *Vira-Tempo*, *Dedosdemel*) e o original em
+inglês entra em `aceita`.
+
+As 29 que estavam em Cinema & TV, com as fotos dos personagens, vieram para
+cá; lá ficaram as cenas de filme e quem interpreta quem. As mesmas fotos também perguntam de que casa é
+cada um. Na Escalada são quatro listas com o tema `harrypotter`:
+personagens, feitiços, lugares e as quatro casas.
 
 ### Categoria Marcas — logos
 

@@ -86,6 +86,16 @@ const CATEGORIAS = [
       { id: 'got', nome: 'Game of Thrones', icone: '🐉' },
       { id: 'casadepapel', nome: 'La Casa de Papel', icone: '🎭' }
     ] },
+  { id: 'harrypotter', nome: 'Harry Potter', icone: '🧙', cor: '#be123c',
+    subs: [
+      { id: 'personagens', nome: 'Personagens', icone: '👓' },
+      { id: 'feiticos', nome: 'Feiticos', icone: '✨' },
+      { id: 'casas', nome: 'Casas', icone: '🏰' },
+      { id: 'lugares', nome: 'Lugares', icone: '🗺️' },
+      { id: 'criaturas', nome: 'Criaturas', icone: '🦉' },
+      { id: 'objetos', nome: 'Objetos e pocoes', icone: '⚗️' },
+      { id: 'curiosidades', nome: 'Curiosidades', icone: '⚡' }
+    ] },
   { id: 'complete', nome: 'Complete a frase', icone: '✍️', cor: '#7c3aed',
     subs: [
       { id: 'ditados', nome: 'Ditados populares', icone: '👵' },
@@ -4058,11 +4068,6 @@ const QUESTOES = {
     { pergunta: 'Em "O Cavaleiro das Trevas", qual policial honesto de Gotham e o aliado mais leal do Batman?', resposta: 'Gordon', aceita: ['Jim Gordon', 'James Gordon', 'Comissario Gordon'], dif: 35 },
     { pergunta: 'Em "O Cavaleiro das Trevas", qual amiga de infancia de Bruce Wayne morre numa armadilha do Coringa?', resposta: 'Rachel Dawes', aceita: ['Rachel', 'Dawes'], dif: 45 },
     { pergunta: 'Em "O Cavaleiro das Trevas", qual mordomo queima a carta de Rachel para poupar Bruce?', resposta: 'Alfred', aceita: ['Alfred Pennyworth'], dif: 40 },
-    { pergunta: 'Em "Harry Potter", qual e o nome da coruja branca de Harry?', resposta: 'Edwiges', aceita: ['Hedwig'], dif: 35 },
-    { pergunta: 'Em "Harry Potter", qual e o esporte jogado em vassouras voadoras?', resposta: 'Quadribol', aceita: ['Quidditch'], dif: 25 },
-    { pergunta: 'Em "Harry Potter", em qual casa de Hogwarts o Chapeu Seletor coloca Harry?', resposta: 'Grifinoria', aceita: ['Gryffindor'], dif: 25 },
-    { pergunta: 'Em "Harry Potter", de qual plataforma da estacao King\'s Cross sai o Expresso de Hogwarts?', resposta: '9 3/4', aceita: ['Nove e tres quartos', '9 e 3/4'], dif: 35 },
-    { pergunta: 'Em "Harry Potter", qual meio-gigante, guarda-caca de Hogwarts, leva Harry para o mundo bruxo?', resposta: 'Hagrid', aceita: ['Rubeo Hagrid', 'Rubeus Hagrid'], dif: 25 },
     { pergunta: 'Em "Jogos Vorazes", de qual distrito Katniss vem?', resposta: '12', aceita: ['Distrito 12', 'Doze'], dif: 30 },
     { pergunta: 'Em "Jogos Vorazes", qual filho de padeiro e sorteado junto com Katniss e se declara para ela?', resposta: 'Peeta', aceita: ['Peeta Mellark', 'Mellark'], dif: 30 },
     { pergunta: 'Em "Jogos Vorazes", qual presidente tirano governa Panem?', resposta: 'Snow', aceita: ['Coriolanus Snow', 'Presidente Snow'], dif: 35 },
@@ -4150,8 +4155,6 @@ const QUESTOES = {
     { pergunta: 'Qual e o copiloto peludo da Millennium Falcon?', sub: 'personagens', resposta: 'Chewbacca', aceita: ['Chewie'], dif: 30 },
     { pergunta: 'Qual personagem de "O Senhor dos Aneis" e obcecado pelo anel e diz "meu precioso"?', sub: 'personagens', resposta: 'Gollum', dif: 25 },
     { pergunta: 'Qual mago de "O Senhor dos Aneis" veste cinza e depois branco?', sub: 'personagens', resposta: 'Gandalf', dif: 25 },
-    { pergunta: 'Qual personagem de "Harry Potter" e o diretor de Hogwarts?', sub: 'personagens', resposta: 'Dumbledore', aceita: ['Alvo Dumbledore'], dif: 25 },
-    { pergunta: 'Qual e o elfo domestico libertado por Harry Potter?', sub: 'personagens', resposta: 'Dobby', dif: 35 },
     { pergunta: 'Qual personagem de "Matrix" oferece as duas pilulas?', sub: 'personagens', resposta: 'Morpheus', dif: 35 },
     { pergunta: 'Qual e o agente de terno e oculos escuros que persegue Neo?', sub: 'personagens', resposta: 'Agente Smith', aceita: ['Smith'], dif: 45 },
     { pergunta: 'Qual personagem de "Piratas do Caribe" e ferreiro e ama Elizabeth?', sub: 'personagens', resposta: 'Will Turner', aceita: ['Will'], dif: 45 },
@@ -4514,7 +4517,6 @@ const QUESTOES = {
     { pergunta: 'Em "Carros", para qual equipe Relampago McQueen sonha em correr?', resposta: 'Dinoco', dif: 45 },
     { pergunta: 'Quem interpreta o Grinch em "O Grinch" (2000)?', resposta: 'Jim Carrey', aceita: ['Carrey'], dif: 35 },
     { pergunta: 'Qual e o sobrenome do boxeador Rocky?', resposta: 'Balboa', dif: 35 },
-    { pergunta: 'Em "Harry Potter", a qual casa de Hogwarts pertence Draco Malfoy?', resposta: 'Sonserina', aceita: ['Slytherin'], dif: 25 },
     { pergunta: 'Em "Forrest Gump", em qual esporte Forrest vira craque no exercito e chega a jogar na China?', resposta: 'Pingue-pongue', aceita: ['Ping-pong', 'Ping pong', 'Tenis de mesa'], dif: 40 },
     { pergunta: 'Em "Interestelar", qual e o nome da filha de Cooper?', resposta: 'Murph', aceita: ['Murphy'], dif: 50 },
     { pergunta: 'Em "Jumanji" (1995), que tipo de jogo faz os perigos acontecerem?', resposta: 'Jogo de tabuleiro', aceita: ['Tabuleiro'], dif: 25 },
@@ -4559,10 +4561,6 @@ const QUESTOES = {
     { pergunta: 'Em "Hotel Transilvania", qual e o nome da filha do dono do hotel?', resposta: 'Mavis', dif: 40 },
     { pergunta: 'Em "Luca", em qual pais a historia acontece?', resposta: 'Italia', dif: 20 },
     { pergunta: 'Em "Operacao Big Hero", qual e o nome do robo inflavel que cuida da saude?', resposta: 'Baymax', dif: 30 },
-    { pergunta: 'Em "Harry Potter", qual feitico faz os objetos flutuarem?', resposta: 'Wingardium Leviosa', dif: 35 },
-    { pergunta: 'Em "Harry Potter", como sao chamados os guardas de Azkaban que sugam a felicidade?', resposta: 'Dementadores', aceita: ['Dementador'], dif: 35 },
-    { pergunta: 'Em "Harry Potter", qual e o sobrenome dos tios trouxas que criam Harry?', resposta: 'Dursley', aceita: ['Dursleys'], dif: 40 },
-    { pergunta: 'Em "Harry Potter", qual objeto herdado do pai deixa Harry invisivel?', resposta: 'Capa da invisibilidade', aceita: ['Capa de invisibilidade', 'Capa'], dif: 25 },
     { pergunta: 'Em "Star Wars", em qual planeta deserto Luke Skywalker cresceu?', resposta: 'Tatooine', dif: 45 },
     { pergunta: 'Em "Star Wars", qual droide dourado fala mais de seis milhoes de idiomas?', resposta: 'C-3PO', aceita: ['C3PO', 'C3P0'], dif: 35 },
     { pergunta: 'Em "O Senhor dos Aneis", qual hobbit jardineiro acompanha Frodo ate o fim?', resposta: 'Sam', aceita: ['Samwise', 'Samwise Gamgi', 'Sam Gamgi'], dif: 30 },
@@ -5148,16 +5146,6 @@ const QUESTOES = {
     { pergunta: 'Quem e este ator?', sub: 'atores', imagem: '/img/pessoa-charlie-chaplin.jpg', resposta: 'Charlie Chaplin', aceita: ['Chaplin', 'Carlitos'], dif: 15 },
     { pergunta: 'Quem e este ator?', sub: 'atores', imagem: '/img/pessoa-rowan-atkinson.jpg', resposta: 'Rowan Atkinson', aceita: ['Mr. Bean', 'Mr Bean', 'Mister Bean'], dif: 20 },
     { pergunta: 'Qual personagem e esta?', sub: 'personagens', imagem: '/img/papel-zendaya.jpg', resposta: 'MJ', aceita: ['Michelle Jones', 'Michelle', 'Mary Jane'], dif: 35 },
-    { pergunta: 'Qual personagem de Harry Potter e este?', sub: 'personagens', imagem: '/img/personagem-hp-rony-weasley.jpg', resposta: 'Rony Weasley', aceita: ['Ron Weasley', 'Rony', 'Ron', 'Weasley'], dif: 25 },
-    { pergunta: 'Qual personagem de Harry Potter e este?', sub: 'personagens', imagem: '/img/personagem-hp-dumbledore.jpg', resposta: 'Dumbledore', aceita: ['Alvo Dumbledore', 'Albus Dumbledore'], dif: 20 },
-    { pergunta: 'Qual personagem de Harry Potter e este?', sub: 'personagens', imagem: '/img/personagem-hp-severo-snape.jpg', resposta: 'Severo Snape', aceita: ['Severus Snape', 'Snape'], dif: 25 },
-    { pergunta: 'Qual personagem de Harry Potter e este?', sub: 'personagens', imagem: '/img/personagem-hp-voldemort.jpg', resposta: 'Voldemort', aceita: ['Lord Voldemort', 'Tom Riddle', 'Voldemorte'], dif: 15 },
-    { pergunta: 'Qual personagem de Harry Potter e este?', sub: 'personagens', imagem: '/img/personagem-hp-hagrid.jpg', resposta: 'Hagrid', aceita: ['Rubeo Hagrid', 'Rubeus Hagrid'], dif: 20 },
-    { pergunta: 'Qual personagem de Harry Potter e este?', sub: 'personagens', imagem: '/img/personagem-hp-draco-malfoy.jpg', resposta: 'Draco Malfoy', aceita: ['Draco', 'Malfoy'], dif: 25 },
-    { pergunta: 'Qual personagem de Harry Potter e este?', sub: 'personagens', imagem: '/img/personagem-hp-sirius-black.jpg', resposta: 'Sirius Black', aceita: ['Sirius'], dif: 40 },
-    { pergunta: 'Qual personagem de Harry Potter e este?', sub: 'personagens', imagem: '/img/personagem-hp-dobby.jpg', resposta: 'Dobby', dif: 20 },
-    { pergunta: 'Qual personagem de Harry Potter e esta?', sub: 'personagens', imagem: '/img/personagem-hp-luna-lovegood.jpg', resposta: 'Luna Lovegood', aceita: ['Luna'], dif: 45 },
-    { pergunta: 'Qual personagem de Harry Potter e esta?', sub: 'personagens', imagem: '/img/personagem-hp-minerva-mcgonagall.jpg', resposta: 'Minerva McGonagall', aceita: ['McGonagall', 'Minerva', 'Professora McGonagall'], dif: 40 },
     { pergunta: 'Qual personagem da Fenda do Biquini e este?', sub: 'personagens', imagem: '/img/personagem-bobesponja-bob-esponja.jpg', resposta: 'Bob Esponja', aceita: ['SpongeBob', 'Bob Esponja Calca Quadrada'], dif: 5 },
     { pergunta: 'Qual personagem da Fenda do Biquini e esta?', sub: 'personagens', imagem: '/img/personagem-bobesponja-sandy-bochechas.jpg', resposta: 'Sandy Bochechas', aceita: ['Sandy'], dif: 20 },
     { pergunta: 'Qual personagem da Fenda do Biquini e esta?', sub: 'personagens', imagem: '/img/personagem-bobesponja-sra-puff.jpg', resposta: 'Sra. Puff', aceita: ['Senhora Puff', 'Dona Puff', 'Puff', 'Mrs. Puff'], dif: 35 },
@@ -5610,13 +5598,6 @@ const QUESTOES = {
     { pergunta: 'Qual personagem de Star Wars e este?', sub: 'personagens', imagem: '/img/personagem-starwars-r2-d2.jpg', resposta: 'R2-D2', aceita: ['R2D2'], dif: 8 },
     { pergunta: 'Qual personagem de Star Wars e este?', sub: 'personagens', imagem: '/img/personagem-starwars-c-3po.jpg', resposta: 'C-3PO', aceita: ['C3PO'], dif: 10 },
     { pergunta: 'Qual personagem de Star Wars e este?', sub: 'personagens', imagem: '/img/personagem-starwars-grogu.jpg', resposta: 'Grogu', aceita: ['Baby Yoda'], dif: 8 },
-    { pergunta: 'Qual personagem de Harry Potter e esta?', sub: 'personagens', imagem: '/img/personagem-harrypotter-dolores-umbridge.jpg', resposta: 'Dolores Umbridge', aceita: ['Umbridge'], dif: 20 },
-    { pergunta: 'Qual personagem de Harry Potter e este?', sub: 'personagens', imagem: '/img/personagem-harrypotter-lucio-malfoy.jpg', resposta: 'Lucio Malfoy', aceita: ['Lucius Malfoy', 'Lucio'], dif: 18 },
-    { pergunta: 'Qual personagem de Harry Potter e este?', sub: 'personagens', imagem: '/img/personagem-harrypotter-neville-longbottom.jpg', resposta: 'Neville Longbottom', aceita: ['Neville'], dif: 18 },
-    { pergunta: 'Qual personagem de Harry Potter e esta?', sub: 'personagens', imagem: '/img/personagem-harrypotter-gina-weasley.jpg', resposta: 'Gina Weasley', aceita: ['Gina', 'Ginny Weasley', 'Ginny'], dif: 18 },
-    { pergunta: 'Qual personagem de Harry Potter e este?', sub: 'personagens', imagem: '/img/personagem-harrypotter-remo-lupin.jpg', resposta: 'Remo Lupin', aceita: ['Lupin', 'Professor Lupin', 'Remus Lupin'], dif: 22 },
-    { pergunta: 'Qual dupla de Harry Potter e esta?', sub: 'personagens', imagem: '/img/personagem-harrypotter-fred-e-jorge-weasley.jpg', resposta: 'Fred e Jorge Weasley', aceita: ['Fred e Jorge', 'Fred e George', 'Gemeos Weasley', 'Fred', 'Jorge'], dif: 18 },
-    { pergunta: 'Qual personagem de Harry Potter e este?', sub: 'personagens', imagem: '/img/personagem-harrypotter-cedrico-diggory.jpg', resposta: 'Cedrico Diggory', aceita: ['Cedrico', 'Cedric Diggory', 'Cedric'], dif: 22 },
     { pergunta: 'Qual personagem de O Senhor dos Aneis e este?', sub: 'personagens', imagem: '/img/personagem-osenhordosaneis-boromir.jpg', resposta: 'Boromir', dif: 25 },
     { pergunta: 'Qual personagem de O Senhor dos Aneis e este?', sub: 'personagens', imagem: '/img/personagem-osenhordosaneis-elrond.jpg', resposta: 'Elrond', dif: 28 },
     { pergunta: 'Qual personagem de filme e este?', sub: 'personagens', imagem: '/img/personagem-rocky-rocky-balboa.jpg', resposta: 'Rocky Balboa', aceita: ['Rocky'], dif: 5 },
@@ -7327,9 +7308,10 @@ QUESTOES.gerais = require('./questoes-milhao').QUESTOES_MILHAO.slice();
 // RuneScape: habilidades, itens, bosses e cidades, tudo com imagem.
 QUESTOES.runescape = require('./questoes-runescape').QUESTOES_RUNESCAPE.slice();
 
-// Series e TV (uma parte por serie) e Counter-Strike.
+// Series e TV (uma parte por serie), Counter-Strike e Harry Potter.
 QUESTOES.series = require('./questoes-series').QUESTOES_SERIES.slice();
 QUESTOES.cs = require('./questoes-cs').QUESTOES_CS.slice();
+QUESTOES.harrypotter = require('./questoes-harrypotter').QUESTOES_HARRYPOTTER.slice();
 
 // As tres erradas escritas a mao para o modo Alternativas (ver erradas/).
 // Sem elas a errada sai sorteada do banco, e pergunta avulsa ganhava opcao
