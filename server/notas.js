@@ -17,6 +17,15 @@
 
 const NOTAS = [
   {
+    versao: '1.65',
+    data: '2026-12-30',
+    titulo: 'Filtros de categoria salvos na sua conta',
+    itens: [
+      'Quem entra com o Google pode salvar as categorias marcadas como um filtro com nome, e escolher ele numa lista em cima das categorias na proxima vez, em qualquer aparelho.',
+      'Dois filtros ja vem prontos: Kids, com desenhos, bichos, herois e jogos, e Brasileirinho, com TV aberta, novela, futebol, ditados e o que quem tem mais de 40 sabe de cor.'
+    ]
+  },
+  {
     versao: '1.64',
     data: '2026-12-29',
     titulo: 'Caiu, voltou, continua jogando',

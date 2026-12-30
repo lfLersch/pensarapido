@@ -331,6 +331,14 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 .bloco__dica   { margin: 0 0 14px; font-size: 13.5px; color: var(--texto-fraco); }
 .bloco__dica--sub { margin: 16px 0 10px; font-weight: 600; color: var(--texto-suave); }
 
+/* Filtros de categoria salvos na conta */
+.filtros { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.filtros__rotulo { font-size: 14px; font-weight: 600; color: var(--texto-suave); }
+.filtros .est-campo { flex: 1; }
+.filtros .btn { flex: none; }
+.filtros--convite { flex-wrap: wrap; justify-content: space-between; font-size: 13.5px; color: var(--texto-suave); }
+.filtros--salvar { margin: 14px 0 0; }
+
 /* Categorias */
 
 .grade-categorias {

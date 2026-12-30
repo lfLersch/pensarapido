@@ -632,6 +632,7 @@ function entrarComGoogle({ credential }) {
     if (resposta?.erro) return brindar(resposta.erro);
     $('convite-login').hidden = true;
     renderizarPerfil(resposta.perfil);
+    carregarFiltros();
     brindar('Conta ligada: seu perfil agora vale em qualquer aparelho.');
     for (const c of resposta.conquistas || []) brindar(`${c.icone} Conquista: ${c.nome}`);
     // Se foi o dono entrando pela tela do Competitivo, ja libera o criar.
@@ -643,6 +644,7 @@ $('btn-conta-sair').addEventListener('click', () => {
   socket.emit('conta:sair', { cliente: carteirinha() }, (resposta) => {
     if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect();
     if (resposta?.perfil) renderizarPerfil(resposta.perfil);
+    carregarFiltros();
   });
 });
 
@@ -1553,6 +1555,7 @@ async function carregarConfig() {
   $('versao-atual').textContent = estado.config.versao ? `v${estado.config.versao}` : '';
   mostrarConviteDeLogin();
   montarCategorias();
+  carregarFiltros();
   estado.escolhas.limiteMusica = estado.config.limiteMusicaPadrao || 30;
   estado.escolhas.totalMusicas = estado.config.totalMusicasPadrao || 15;
   montarModos();
@@ -2001,8 +2004,130 @@ function sincronizarCategorias() {
     chip.setAttribute('aria-pressed', String(marcada));
   });
 
+  marcarFiltroNaLista();
   atualizarResumo();
 }
+
+/** O que esta marcado, no formato que a sala e os filtros usam. */
+function escolhaDeCategorias() {
+  // Categoria marcada vai inteira, menos as partes desmarcadas (`fora`);
+  // parte marcada de categoria desmarcada vai sozinha (`subs`).
+  const { categorias: marcadas, subs } = estado.escolhas;
+  return {
+    categorias: [...marcadas],
+    fora: estado.config.categorias.filter((c) => marcadas.has(c.id))
+      .flatMap(partesDe).filter((parte) => !subs.has(parte)),
+    subs: [...subs].filter((parte) => !marcadas.has(parte.split(':')[0]))
+  };
+}
+
+/** Marca nas escolhas uma selecao guardada (as regras da sala ou um filtro). */
+function aplicarEscolhaDeCategorias(escolha) {
+  const e = estado.escolhas;
+  const fora = new Set(escolha.fora || []);
+  e.categorias = new Set(escolha.categorias);
+  e.subs = new Set(escolha.subs || []);
+  for (const c of estado.config.categorias) {
+    if (!e.categorias.has(c.id)) continue;
+    partesDe(c).filter((parte) => !fora.has(parte)).forEach((parte) => e.subs.add(parte));
+  }
+}
+
+/* --------------------- Filtros salvos na conta do Google --------------------- *
+ *
+ * O servidor manda os prontos (Kids, Brasileirinho) e os da pessoa; sem login
+ * ele manda null e a tela mostra o convite para entrar.
+ */
+
+/** null: sem login. */
+let filtros = null;
+
+const todosOsFiltros = () => (filtros ? [...filtros.meus, ...filtros.prontos] : []);
+
+function carregarFiltros() {
+  // Com o login desligado no servidor ninguem tem conta: nada aparece.
+  if (!estado.config?.googleClientId) return;
+  socket.emit('filtros:ver', { cliente: carteirinha() }, (resposta) => mostrarFiltros(resposta?.filtros || null));
+}
+
+function mostrarFiltros(novos) {
+  filtros = novos;
+  $('filtros-escolher').hidden = !filtros;
+  $('filtros-salvar').hidden = !filtros;
+  $('filtros-convite').hidden = Boolean(filtros);
+  avisar('aviso-filtro', '');
+
+  if (!filtros) {
+    carregarGoogle()
+      .then(() => {
+        $('filtros-google').innerHTML = '';
+        google.accounts.id.renderButton($('filtros-google'), {
+          theme: 'filled_black', text: 'signin_with', shape: 'pill', locale: 'pt-BR'
+        });
+      })
+      .catch(() => {});
+    return;
+  }
+
+  const lista = $('filtros-lista');
+  lista.innerHTML = '';
+  lista.add(new Option('Escolher um filtro...', ''));
+  const grupo = (rotulo, itens) => {
+    if (!itens.length) return;
+    const og = criar('optgroup');
+    og.label = rotulo;
+    for (const f of itens) og.appendChild(new Option(f.icone ? `${f.icone} ${f.nome}` : f.nome, f.id));
+    lista.appendChild(og);
+  };
+  grupo('Meus filtros', filtros.meus);
+  grupo('Prontos', filtros.prontos);
+  marcarFiltroNaLista();
+}
+
+/** A lista mostra o filtro igual ao que esta marcado; mexeu numa categoria, nenhum. */
+function marcarFiltroNaLista(preferido = $('filtros-lista').value) {
+  if (!filtros) return;
+  const chave = (e) => JSON.stringify([e.categorias, e.fora || [], e.subs || []].map((l) => [...l].sort()));
+  const atual = chave(escolhaDeCategorias());
+  const iguais = todosOsFiltros().filter((f) => chave(f) === atual);
+  // Dois filtros com as mesmas categorias: fica o que a pessoa escolheu.
+  const escolhido = iguais.find((f) => f.id === preferido) || iguais[0];
+  $('filtros-lista').value = escolhido ? escolhido.id : '';
+  $('btn-filtro-apagar').hidden = !filtros.meus.includes(escolhido);
+}
+
+$('filtros-lista').addEventListener('change', () => {
+  const f = todosOsFiltros().find((x) => x.id === $('filtros-lista').value);
+  if (!f) return marcarFiltroNaLista();
+  aplicarEscolhaDeCategorias(f);
+  // O nome ja escrito: para mudar um filtro seu basta mexer e salvar de novo.
+  $('filtro-nome').value = filtros.meus.includes(f) ? f.nome : '';
+  avisar('aviso-filtro', '');
+  sincronizarCategorias();
+});
+
+$('filtros-salvar').addEventListener('submit', (evento) => {
+  evento.preventDefault();
+  const filtro = { nome: $('filtro-nome').value, ...escolhaDeCategorias() };
+  socket.emit('filtros:salvar', { cliente: carteirinha(), filtro }, (resposta) => {
+    if (!resposta?.filtros) return avisar('aviso-filtro', resposta?.erro || 'Nao deu para salvar. Tente de novo.');
+    mostrarFiltros(resposta.filtros);
+    marcarFiltroNaLista(resposta.id);
+    $('filtro-nome').value = '';
+    brindar(resposta.atualizado ? 'Filtro atualizado.' : 'Filtro salvo na sua conta.');
+  });
+});
+
+$('btn-filtro-apagar').addEventListener('click', () => {
+  const f = filtros?.meus.find((x) => x.id === $('filtros-lista').value);
+  if (!f || !confirm(`Apagar o filtro "${f.nome}"?`)) return;
+  socket.emit('filtros:apagar', { cliente: carteirinha(), id: f.id }, (resposta) => {
+    if (!resposta?.filtros) return avisar('aviso-filtro', resposta?.erro || 'Nao deu para apagar. Tente de novo.');
+    mostrarFiltros(resposta.filtros);
+    $('filtro-nome').value = '';
+    brindar('Filtro apagado.');
+  });
+});
 
 $('btn-todas-categorias').addEventListener('click', marcarTodasCategorias);
 
@@ -2380,13 +2505,7 @@ function aplicarConfigNasEscolhas(cfg) {
   }
   // Modo musical e Eu te conheço nao guardam categoria: fica a marcacao que ja estava.
   if (!modo.musical && !modo.semCategorias) {
-    const fora = new Set(cfg.fora || []);
-    e.categorias = new Set(cfg.categorias);
-    e.subs = new Set(cfg.subs || []);
-    for (const c of estado.config.categorias) {
-      if (!e.categorias.has(c.id)) continue;
-      partesDe(c).filter((parte) => !fora.has(parte)).forEach((parte) => e.subs.add(parte));
-    }
+    aplicarEscolhaDeCategorias(cfg);
   }
 
   document.querySelectorAll('.modo').forEach((m) => m.classList.toggle('escolhido', m.dataset.id === e.modo));
@@ -2444,14 +2563,8 @@ $('btn-criar').addEventListener('click', () => {
     return avisar('aviso-config', 'Deixe pelo menos um modo no sorteio da Bagunca.');
   }
 
-  // Categoria marcada vai inteira, menos as partes desmarcadas (`fora`);
-  // parte marcada de categoria desmarcada vai sozinha (`subs`).
-  const marcadas = estado.escolhas.categorias;
   const config = {
-    categorias: [...marcadas],
-    fora: estado.config.categorias.filter((c) => marcadas.has(c.id))
-      .flatMap(partesDe).filter((parte) => !estado.escolhas.subs.has(parte)),
-    subs: [...estado.escolhas.subs].filter((parte) => !marcadas.has(parte.split(':')[0])),
+    ...escolhaDeCategorias(),
     modo: estado.escolhas.modo,
     metaPontos: estado.escolhas.metaPontos,
     segundosPorPergunta: estado.escolhas.segundosPorPergunta,
