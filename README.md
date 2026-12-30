@@ -1578,6 +1578,10 @@ Com o login, o perfil passa a ser da **conta**, e vale em qualquer aparelho.
   conta. Entrar de novo na mesma conta não soma de novo.
 - **Sair da conta:** o navegador volta a jogar sem login, do zero, e a conta
   continua intacta nos outros aparelhos.
+- **Filtros de categoria:** a conta guarda até 20 marcações de categorias com
+  nome, e também vê os prontos (Kids e Brasileirinho). A lista dos prontos e a
+  validação ficam em [`server/filtros.js`](server/filtros.js). Sem conta não
+  há filtro nenhum.
 - **Quem confere:** o servidor ([`server/google.js`](server/google.js)) confere
   a assinatura do bilhete do Google e se ele foi emitido para o nosso app.
 - **O que fica guardado:** só o primeiro nome e o `sub` (o id fixo da conta).

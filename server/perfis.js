@@ -22,6 +22,7 @@ const fs = require('fs');
 const path = require('path');
 const banco = require('./banco');
 const { temaValido } = require('./temas');
+const filtros = require('./filtros');
 const { NIVEIS, chanceDeAcerto, ESCALA_NOTA } = require('./dificuldade');
 
 // Os testes apontam para um arquivo temporario, para nao sujar os perfis de verdade.
@@ -288,6 +289,8 @@ function perfilVazio() {
     conquistas: {}, // id -> quando foi alcançada (ms)
     // Do podio dos campeonatos: { campeonato, nome, tipo, tema, posicao, inscritos, quando }.
     medalhas: [],
+    // Filtros de categoria salvos (so a conta do Google tem): ver filtros.js.
+    filtros: [],
     // A ultima vez que a pessoa jogou (ms): as insignias saem de quem para de jogar.
     ultimaVez: 0
   };
@@ -316,6 +319,7 @@ function normalizarPerfil(bruto) {
   if (!Array.isArray(p.historico)) p.historico = [];
   if (!Array.isArray(p.mexidas)) p.mexidas = [];
   if (!Array.isArray(p.medalhas)) p.medalhas = [];
+  if (!Array.isArray(p.filtros)) p.filtros = [];
   // Perfil de antes da ultimaVez: a hora mais recente que ele guarda.
   p.ultimaVez = Number(p.ultimaVez) || Math.max(0,
     ...p.historico.map((h) => Number(h && h.quando) || 0),
@@ -386,6 +390,12 @@ async function lerBanco() {
     // que terminou, entao a hora em que o banco gravou o perfil vale tambem.
     if (!(dados && dados.ultimaVez) && atualizadoEm) {
       lido.ultimaVez = Math.max(lido.ultimaVez, new Date(atualizadoEm).getTime() || 0);
+    }
+    if (atual) {
+      // Filtro salvo com o banco fora do ar e os que ja estavam la: ficam os dois.
+      const juntos = [...lido.filtros.filter((f) => !atual.filtros.some((a) => a.nome === f.nome)), ...atual.filtros];
+      lido.filtros = juntos;
+      atual.filtros = juntos;
     }
     if (!atual || lido.partidas > atual.partidas) perfis.set(cliente, lido);
   }
@@ -827,7 +837,45 @@ function fichasDaCategoria(categoria) {
 const pronto = carregar();
 process.on('exit', () => { if (pendente && !banco.ativo()) gravarArquivo(); });
 
+/* --------------------------- Filtros de categoria --------------------------- *
+ *
+ * So de quem entrou com o Google: sem conta, nem os prontos aparecem.
+ * -------------------------------------------------------------------------- */
+
+const SEM_CONTA = { erro: 'Entre com o Google para usar os filtros.' };
+
+/** Os prontos e os da conta ligada a esta carteirinha; null sem conta. */
+function verFiltros(cliente) {
+  const conta = cliente ? vinculos.get(cliente) : null;
+  if (!conta) return null;
+  const p = perfis.get(conta);
+  return { prontos: filtros.FILTROS_PRONTOS, meus: p ? p.filtros : [] };
+}
+
+function salvarFiltro(cliente, bruto) {
+  const conta = cliente ? vinculos.get(cliente) : null;
+  if (!conta) return SEM_CONTA;
+  const p = perfilDe(conta);
+  const r = filtros.guardar(p.filtros, bruto);
+  if (r.erro) return r;
+  p.filtros = r.filtros;
+  marcar(conta);
+  return { filtros: verFiltros(cliente), id: r.filtro.id, atualizado: r.atualizado };
+}
+
+function apagarFiltro(cliente, id) {
+  const conta = cliente ? vinculos.get(cliente) : null;
+  if (!conta) return SEM_CONTA;
+  const p = perfilDe(conta);
+  p.filtros = p.filtros.filter((f) => f.id !== id);
+  marcar(conta);
+  return { filtros: verFiltros(cliente) };
+}
+
 module.exports = {
+  verFiltros,
+  salvarFiltro,
+  apagarFiltro,
   anotarRodada, fimDePartida, darMedalha, verPerfil, melhores, salvar, pronto, entrarComConta, sairDaConta, ehDono,
   CONQUISTAS, MS_RELAMPAGO, MS_GATILHO, MS_ULTIMO_SEGUNDO, DIF_MUITO_DIFICIL, horaDeBrasilia,
   chanceDeAcerto, novaNota, NOTA_INICIAL, ESCALA_NOTA, RODADAS_PARA_NOTA, MAX_HISTORICO,

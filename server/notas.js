@@ -17,12 +17,21 @@
 
 const NOTAS = [
   {
-    versao: '1.65',
+    versao: '1.66',
     data: '2026-12-30',
     titulo: 'Personagens do Brasil e das series',
     itens: [
       'Entraram 55 personagens brasileiros com foto: A Grande Familia, Os Trapalhoes, Sai de Baixo, a Escolinha, O Auto da Compadecida, o Sitio e as novelas.',
       'Entraram tambem 33 personagens de series, filmes, desenhos e games, de Tony Soprano e Alf ao Mestre dos Magos.'
+    ]
+  },
+  {
+    versao: '1.65',
+    data: '2026-12-30',
+    titulo: 'Filtros de categoria salvos na sua conta',
+    itens: [
+      'Quem entra com o Google pode salvar as categorias marcadas como um filtro com nome, e escolher ele numa lista em cima das categorias na proxima vez, em qualquer aparelho.',
+      'Dois filtros ja vem prontos: Kids, com desenhos, bichos, herois e jogos, e Brasileirinho, com TV aberta, novela, futebol, ditados e o que quem tem mais de 40 sabe de cor.'
     ]
   },
   {

@@ -518,7 +518,26 @@
           </div>
         </div>
         <p class="bloco__dica">As perguntas sao sorteadas entre as categorias marcadas.</p>
+
+        <!-- Filtros salvos na conta do Google: a lista em cima, o salvar embaixo. -->
+        <div class="filtros" id="filtros-escolher" hidden>
+          <label class="filtros__rotulo" for="filtros-lista">Filtro</label>
+          <select class="est-campo" id="filtros-lista"></select>
+          <button type="button" class="link" id="btn-filtro-apagar" hidden>Apagar</button>
+        </div>
+        <div class="filtros filtros--convite" id="filtros-convite" hidden>
+          <span>Entre com o Google para usar e salvar filtros de categorias.</span>
+          <div id="filtros-google"></div>
+        </div>
+
         <div class="grade-categorias" id="grade-categorias"></div>
+
+        <form class="filtros filtros--salvar" id="filtros-salvar" hidden>
+          <input class="est-campo" id="filtro-nome" type="text" maxlength="24" autocomplete="off"
+            placeholder="Nome do filtro" aria-label="Nome do filtro" />
+          <button type="submit" class="btn btn--secundario">💾 Salvar filtro</button>
+        </form>
+        <p class="aviso" id="aviso-filtro" role="alert"></p>
       </div>
 
       <div class="bloco">
