@@ -1221,6 +1221,19 @@ io.on('connection', (socket) => {
     responder(callback, { perfil: perfilCompleto(carteirinha) });
   });
 
+  // Filtros de categoria: `filtros` vem null para quem nao entrou com o Google.
+  socket.on('filtros:ver', ({ cliente } = {}, callback) => {
+    responder(callback, { filtros: perfis.verFiltros(limparCliente(cliente)) });
+  });
+
+  socket.on('filtros:salvar', ({ cliente, filtro } = {}, callback) => {
+    responder(callback, perfis.salvarFiltro(limparCliente(cliente), filtro));
+  });
+
+  socket.on('filtros:apagar', ({ cliente, id } = {}, callback) => {
+    responder(callback, perfis.apagarFiltro(limparCliente(cliente), id));
+  });
+
   socket.on('sala:novoJogo', (_dados, callback) => {
     const sala = salaDoSocket();
     if (!sala) return responder(callback, { erro: 'Você não está em uma sala.' });
