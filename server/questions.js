@@ -5755,7 +5755,7 @@ const QUESTOES = {
     { pergunta: 'Qual personagem de Vale Tudo e esta?', sub: 'novelas', imagem: '/img/personagem-extra-heleninha-roitman.jpg', resposta: 'Heleninha Roitman', aceita: ['Heleninha', 'Helena Roitman'], dif: 28 },
     { pergunta: 'Qual personagem de Pantanal e esta?', sub: 'novelas', imagem: '/img/personagem-extra-juma-marrua.jpg', resposta: 'Juma Marrua', aceita: ['Juma'], dif: 15 },
     { pergunta: 'Qual personagem de Pantanal e este?', sub: 'novelas', imagem: '/img/personagem-extra-ze-leoncio.jpg', resposta: 'Ze Leoncio', aceita: ['Jose Leoncio'], dif: 25 },
-    { pergunta: 'Qual personagem de Pantanal e este?', sub: 'novelas', imagem: '/img/personagem-extra-tenorio.jpg', resposta: 'Tenorio', dif: 35 },
+    { pergunta: 'Qual personagem de Pantanal e este?', sub: 'novelas', imagem: '/img/personagem-extra-tenorio.jpg', resposta: 'Tenorio', dif: 25 },
     { pergunta: 'Qual personagem de novela e este?', sub: 'novelas', imagem: '/img/personagem-extra-roque-santeiro.jpg', resposta: 'Roque Santeiro', aceita: ['Roque'], dif: 30 },
     { pergunta: 'Qual personagem de Roque Santeiro e esta?', sub: 'novelas', imagem: '/img/personagem-extra-viuva-porcina.jpg', resposta: 'Viuva Porcina', aceita: ['Porcina'], dif: 18 },
     { pergunta: 'Qual personagem de Roque Santeiro e este?', sub: 'novelas', imagem: '/img/personagem-extra-sinhozinho-malta.jpg', resposta: 'Sinhozinho Malta', dif: 18 },
