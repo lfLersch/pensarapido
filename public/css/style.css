@@ -343,11 +343,12 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 
 .grade-categorias {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
   gap: 10px;
 }
 
 .categoria {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -365,16 +366,26 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
   border-color: var(--cor);
   box-shadow: 0 6px 18px color-mix(in srgb, var(--cor) 28%, transparent);
 }
-.categoria__icone { font-size: 22px; line-height: 1; }
-.categoria__nome  { font-size: 14.5px; font-weight: 600; }
+.categoria__icone { flex: none; font-size: 22px; line-height: 1; }
+.categoria__nome  { min-width: 0; font-size: 14.5px; font-weight: 600; text-align: left; overflow-wrap: anywhere; }
+/* No canto, por cima: dentro da fila ele roubava a largura do nome ate desmarcado. */
 .categoria__check {
-  margin-left: auto;
-  font-size: 13px;
+  position: absolute;
+  top: 4px;
+  right: 7px;
+  font-size: 11px;
   color: var(--cor);
   opacity: 0;
   transition: opacity var(--transicao);
 }
 .categoria.marcada .categoria__check { opacity: 1; }
+/* Duas colunas no celular: "Conhecimentos" tem que caber inteiro na caixa. */
+@media (max-width: 480px) {
+  .grade-categorias { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .categoria { gap: 6px; padding: 12px 7px; }
+  .categoria__icone { font-size: 18px; }
+  .categoria__nome { font-size: 13px; }
+}
 
 /* Partes de uma categoria (ex.: Naruto dentro de Anime) */
 
