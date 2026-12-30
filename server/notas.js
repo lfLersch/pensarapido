@@ -17,6 +17,17 @@
 
 const NOTAS = [
   {
+    versao: '1.70',
+    data: '2026-12-30',
+    titulo: 'Personagens de anime e de series',
+    itens: [
+      'Entraram 65 personagens de anime com foto, de Naruto, Dragon Ball e One Piece a Chainsaw Man, Spy x Family e Frieren.',
+      'Pain e Nagato sao perguntas diferentes: cada um tem a sua foto, e o nome de um nao vale para o outro.',
+      'Entraram mais 57 personagens de series, de Supernatural e The Vampire Diaries a The Boys e A Familia Addams.',
+      'Do Brasil chegaram Ze Pequeno, Saci, Horacio, Penadinho, Franjinha e Anjinho.'
+    ]
+  },
+  {
     versao: '1.69',
     data: '2026-12-30',
     titulo: 'Futebol com os campeoes de cada ano',
