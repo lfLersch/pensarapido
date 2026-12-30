@@ -5747,7 +5747,7 @@ const QUESTOES = {
     { pergunta: 'Qual personagem do Sitio do Picapau Amarelo e este?', sub: 'personagens', imagem: '/img/personagem-extra-marques-de-rabico.jpg', resposta: 'Marques de Rabico', aceita: ['Rabico'], dif: 22 },
     { pergunta: 'Qual personagem da Turma da Monica e este?', sub: 'personagens', imagem: '/img/personagem-extra-piteco.jpg', resposta: 'Piteco', dif: 18 },
     { pergunta: 'Qual personagem da Turma da Monica e este?', sub: 'personagens', imagem: '/img/personagem-extra-jotalhao.jpg', resposta: 'Jotalhao', dif: 18 },
-    { pergunta: 'Qual personagem da Turma da Monica e este?', sub: 'personagens', imagem: '/img/personagem-extra-sansao.jpg', resposta: 'Sansao', dif: 8 },
+    { pergunta: 'Qual personagem da Turma da Monica e o coelho azul?', sub: 'personagens', imagem: '/img/personagem-extra-sansao.jpg', resposta: 'Sansao', dif: 8 },
     { pergunta: 'Qual personagem do Castelo Ra-Tim-Bum e este?', sub: 'personagens', imagem: '/img/personagem-extra-nino.jpg', resposta: 'Nino', dif: 15 },
     { pergunta: 'Qual personagem de Vale Tudo e esta?', sub: 'novelas', imagem: '/img/personagem-extra-raquel-accioli.jpg', resposta: 'Raquel Accioli', aceita: ['Raquel'], dif: 28 },
     { pergunta: 'Qual personagem de Vale Tudo e esta?', sub: 'novelas', imagem: '/img/personagem-extra-odete-roitman.jpg', resposta: 'Odete Roitman', aceita: ['Odete', 'Odete Roitmann'], dif: 15 },
