@@ -854,6 +854,29 @@ const NOVAS = [
     { pergunta: 'Qual fugitiva de "Lost" vive dividida entre Jack e Sawyer?', resposta: 'Kate', aceita: ['Kate Austen'], dif: 40 },
     { pergunta: 'Qual ator ingles interpreta o Dr. House?', resposta: 'Hugh Laurie', aceita: ['Laurie'], dif: 40 },
     { pergunta: 'Qual diretora do hospital e a chefe do Dr. House?', resposta: 'Cuddy', aceita: ['Lisa Cuddy'], dif: 45 },
+    // Fotos enviadas em 30/12
+    { pergunta: 'Qual personagem de Two and a Half Men e este?', imagem: '/img/personagem-extra-alan-harper.jpg', resposta: 'Alan Harper', aceita: ['Alan'], dif: 25 },
+    { pergunta: 'Qual personagem de Two and a Half Men e este?', imagem: '/img/personagem-extra-charlie-harper.jpg', resposta: 'Charlie Harper', aceita: ['Charlie'], dif: 18 },
+    { pergunta: 'Qual personagem alienigena de serie e este?', imagem: '/img/personagem-extra-alf.jpg', resposta: 'Alf', aceita: ['Alf o ETeimoso'], dif: 15 },
+    { pergunta: 'Qual personagem de The Big Bang Theory e esta?', sub: 'bigbang', imagem: '/img/personagem-extra-amy-farrah-fowler.jpg', resposta: 'Amy Farrah Fowler', aceita: ['Amy'], dif: 28 },
+    { pergunta: 'Qual personagem de The Big Bang Theory e esta?', sub: 'bigbang', imagem: '/img/personagem-extra-bernadette.jpg', resposta: 'Bernadette', aceita: ['Bernadette Rostenkowski', 'Bernadete'], dif: 30 },
+    { pergunta: 'Qual personagem de The Big Bang Theory e este?', sub: 'bigbang', imagem: '/img/personagem-extra-raj-koothrappali.jpg', resposta: 'Raj Koothrappali', aceita: ['Raj', 'Rajesh', 'Koothrappali'], dif: 25 },
+    { pergunta: 'Qual personagem de Grey\'s Anatomy e esta?', imagem: '/img/personagem-extra-cristina-yang.jpg', resposta: 'Cristina Yang', aceita: ['Cristina', 'Yang'], dif: 22 },
+    { pergunta: 'Qual personagem de Grey\'s Anatomy e esta?', imagem: '/img/personagem-extra-meredith-grey.jpg', resposta: 'Meredith Grey', aceita: ['Meredith'], dif: 18 },
+    { pergunta: 'Qual personagem de Grey\'s Anatomy e este?', imagem: '/img/personagem-extra-derek-shepherd.jpg', resposta: 'Derek Shepherd', aceita: ['Derek', 'Shepherd'], dif: 20 },
+    { pergunta: 'Qual personagem de Todo Mundo Odeia o Chris e este?', sub: 'chris', imagem: '/img/personagem-extra-drew.jpg', resposta: 'Drew', dif: 18 },
+    { pergunta: 'Qual personagem de Todo Mundo Odeia o Chris e este?', sub: 'chris', imagem: '/img/personagem-extra-greg.jpg', resposta: 'Greg', aceita: ['Greg Wuliger'], dif: 18 },
+    { pergunta: 'Qual personagem de Todo Mundo Odeia o Chris e esta?', sub: 'chris', imagem: '/img/personagem-extra-tonya.jpg', resposta: 'Tonya', dif: 18 },
+    { pergunta: 'Qual personagem de Vikings e este?', imagem: '/img/personagem-extra-floki.jpg', resposta: 'Floki', dif: 28 },
+    { pergunta: 'Qual personagem de Vikings e esta?', imagem: '/img/personagem-extra-lagertha.jpg', resposta: 'Lagertha', dif: 25 },
+    { pergunta: 'Qual personagem da vila do Chaves e este?', sub: 'chaves', imagem: '/img/personagem-extra-godinez.jpg', resposta: 'Godinez', aceita: ['Godines'], dif: 22 },
+    { pergunta: 'Qual personagem da vila do Chaves e este?', sub: 'chaves', imagem: '/img/personagem-extra-jaiminho.jpg', resposta: 'Jaiminho', aceita: ['Carteiro Jaiminho', 'O Carteiro', 'Jaiminho o Carteiro'], dif: 15 },
+    { pergunta: 'Qual personagem de Eu, a Patroa e as Criancas e esta?', sub: 'patroa', imagem: '/img/personagem-extra-jay-kyle.jpg', resposta: 'Jay Kyle', aceita: ['Jay', 'Janet Kyle'], dif: 25 },
+    { pergunta: 'Qual personagem de The Office e este?', sub: 'theoffice', imagem: '/img/personagem-extra-kevin-malone.jpg', resposta: 'Kevin Malone', aceita: ['Kevin'], dif: 25 },
+    { pergunta: 'Qual personagem de Prison Break e este?', sub: 'prisonbreak', imagem: '/img/personagem-extra-lincoln-burrows.jpg', resposta: 'Lincoln Burrows', aceita: ['Lincoln'], dif: 28 },
+    { pergunta: 'Qual personagem de Peaky Blinders e esta?', imagem: '/img/personagem-extra-polly-gray.jpg', resposta: 'Polly Gray', aceita: ['Polly', 'Tia Polly'], dif: 32 },
+    { pergunta: 'Qual personagem de Lost e este?', imagem: '/img/personagem-extra-sawyer.jpg', resposta: 'Sawyer', aceita: ['James Ford', 'James Sawyer'], dif: 28 },
+    { pergunta: 'Qual personagem de serie e este?', imagem: '/img/personagem-extra-tony-soprano.jpg', resposta: 'Tony Soprano', aceita: ['Tony'], dif: 25 }
 ];
 
 for (const q of DE_CINEMA) q.idCategoria = 'cinema';
