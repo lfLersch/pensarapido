@@ -79,6 +79,7 @@ const TEMAS_DA_CATEGORIA = {
   cinema: ['cinema', 'filmes'],
   series: ['cinema'],
   cs: ['cs'],
+  harrypotter: ['harrypotter'],
   frases: ['cinema', 'filmes'],
   complete: [],
   herois: ['cinema', 'filmes'],

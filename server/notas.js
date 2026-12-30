@@ -17,6 +17,17 @@
 
 const NOTAS = [
   {
+    versao: '1.66',
+    data: '2026-12-30',
+    titulo: 'Harry Potter',
+    itens: [
+      'Harry Potter virou categoria, com 276 perguntas em sete partes que da para escolher separadas: Personagens, Feiticos, Casas, Lugares, Criaturas, Objetos e pocoes, e Curiosidades.',
+      'As fotos de personagens de Harry Potter sairam de Cinema & TV e foram para a categoria nova, junto com 13 fotos para dizer de que casa cada um e.',
+      'A Escalada ganhou 3 listas: feiticos, lugares e as quatro casas de Hogwarts.',
+      'O nome "Conhecimentos gerais" nao sai mais para fora da caixa na escolha de categorias.'
+    ]
+  },
+  {
     versao: '1.65',
     data: '2026-12-30',
     titulo: 'Filtros de categoria salvos na sua conta',

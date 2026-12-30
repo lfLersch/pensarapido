@@ -76,14 +76,14 @@ const contar = (filtro) => cinema.filter(filtro).length;
     for (const s of c.subs || []) {
       const n = (QUESTOES[c.id] || []).filter((p) => p.sub === s.id).length;
       if (!n) vazias.push(`${c.id}:${s.id}`);
-      // As duas categorias que nasceram divididas; nas outras ha parte pequena
+      // As categorias que nasceram divididas; nas outras ha parte pequena
       // de proposito (os bosses do RuneScape).
-      if (['series', 'cs'].includes(c.id) && n < 8) magras.push(`${c.id}:${s.id} (${n})`);
+      if (['series', 'cs', 'harrypotter'].includes(c.id) && n < 8) magras.push(`${c.id}:${s.id} (${n})`);
     }
   }
   conferir('toda pergunta aponta para uma parte que existe', orfas, []);
   conferir('nenhuma parte esta vazia', vazias, []);
-  conferir('as partes de Series e de Counter-Strike tem pelo menos 8', magras, []);
+  conferir('as partes de Series, CS e Harry Potter tem pelo menos 8', magras, []);
 }
 
 /* ---------- Ouvir musicas ---------- */

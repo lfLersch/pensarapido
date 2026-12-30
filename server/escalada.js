@@ -1760,7 +1760,7 @@ const LISTAS = [
   },
   {
     pergunta: 'Cite {n} personagens de Harry Potter',
-    tema: 'cinema', dif: 30,
+    tema: 'harrypotter', dif: 30,
     respostas: [
       ['Harry Potter', 'Harry'],
       ['Hermione', 'Hermione Granger'],
@@ -1817,6 +1817,89 @@ const LISTAS = [
       ['Nick Quase Sem Cabeca', 'Nick Quase Sem Cabeça'],
       ['Murta Que Geme', 'Murta'],
       ['Edwiges', 'Hedwig'], ['Olivaras', 'Olivander', 'Ollivander'], ['Olivio Wood', 'Oliver Wood', 'Wood'], ['Tiago Potter', 'James Potter']
+    ]
+  },
+  {
+    pergunta: 'Quais sao as quatro casas de Hogwarts?',
+    fixo: true, tema: 'harrypotter', dif: 20,
+    respostas: [
+      ['Grifinoria', 'Gryffindor'],
+      ['Sonserina', 'Slytherin'],
+      ['Corvinal', 'Ravenclaw'],
+      ['Lufa-Lufa', 'Lufa Lufa', 'Hufflepuff']
+    ]
+  },
+  {
+    pergunta: 'Cite {n} feiticos de Harry Potter',
+    tema: 'harrypotter', dif: 35,
+    respostas: [
+      'Expelliarmus',
+      ['Expecto Patronum', 'Patronum'],
+      'Lumos',
+      'Nox',
+      'Alohomora',
+      'Accio',
+      ['Avada Kedavra', 'Maldicao da Morte'],
+      ['Crucio', 'Cruciatus', 'Maldicao Cruciatus'],
+      ['Imperio', 'Imperius', 'Maldicao Imperius'],
+      'Sectumsempra',
+      ['Riddikulus', 'Ridiculus', 'Ridikulus'],
+      'Obliviate',
+      'Petrificus Totalus',
+      ['Reparo', 'Oculus Reparo'],
+      'Protego',
+      ['Estupefaca', 'Estupefaça', 'Stupefy'],
+      'Incendio',
+      'Aguamenti',
+      'Levicorpus',
+      'Sonorus',
+      'Morsmordre',
+      ['Legilimens', 'Legilimencia'],
+      'Homenum Revelio',
+      ['Abaffiato', 'Muffliato'],
+      'Engorgio',
+      'Wingardium Leviosa',
+      'Bombarda',
+      'Silencio',
+      'Confundus',
+      'Reducto'
+    ]
+  },
+  {
+    pergunta: 'Cite {n} lugares do mundo de Harry Potter',
+    tema: 'harrypotter', dif: 45,
+    respostas: [
+      ['Beco Diagonal', 'Diagon Alley'],
+      'Hogsmeade',
+      'Azkaban',
+      ['Gringotes', 'Gringotts', 'Gringots'],
+      ['A Toca', 'Toca', 'The Burrow'],
+      ['Floresta Proibida', 'Floresta Negra', 'Forbidden Forest'],
+      ['Sala Precisa', 'Room of Requirement'],
+      ['Caldeirao Furado', 'O Caldeirao Furado', 'Leaky Cauldron'],
+      ['Travessa do Tranco', 'Knockturn Alley'],
+      ['Tres Vassouras', 'O Tres Vassouras', 'Three Broomsticks'],
+      ['Cabeca de Javali', 'Hog\'s Head', 'Javali'],
+      ['Dedosdemel', 'Dedos de Mel', 'Honeydukes'],
+      ['Casa dos Gritos', 'Shrieking Shack'],
+      ['Rua dos Alfeneiros', 'Rua dos Alfeneiros 4', 'Privet Drive', 'Alfeneiros'],
+      ['Largo Grimmauld', 'Grimmauld Place', 'Largo Grimmauld 12', 'Grimmauld'],
+      ['Godric\'s Hollow', 'Godrics Hollow', 'Godric Hollow'],
+      ['Ministerio da Magia', 'Ministerio', 'Ministry of Magic'],
+      ['St. Mungus', 'Saint Mungus', 'Sao Mungus', 'Mungus', 'Hospital St Mungus'],
+      ['Durmstrang', 'Instituto Durmstrang'],
+      ['Beauxbatons', 'Academia Beauxbatons'],
+      ['Castelobruxo', 'Castelo Bruxo'],
+      'Ilvermorny',
+      ['Camara Secreta', 'Chamber of Secrets'],
+      ['King\'s Cross', 'Kings Cross', 'King Cross', 'Estacao King\'s Cross'],
+      ['Floreios e Borroes', 'Flourish and Blotts'],
+      ['Borgin & Burkes', 'Borgin e Burkes', 'Borgin and Burkes', 'Borgin'],
+      ['Gemialidades Weasley', 'Gemialidades', 'Weasleys\' Wizard Wheezes'],
+      ['9 3/4', 'Nove e tres quartos', '9 e 3/4'],
+      ['Hogwarts', 'Castelo de Hogwarts'],
+      'Torre de Astronomia',
+      ['Zonko\'s', 'Zonko']
     ]
   },
   {
