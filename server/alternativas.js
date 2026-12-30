@@ -158,7 +158,7 @@ let listasDe = null;   // forma normalizada -> as listas da Escalada que a tem
 function tracosDe(categoria, q) {
   const ps = palavras(q.pergunta);
   const tipo = tipoDaPergunta(ps);
-  const pessoa = categoria === 'futebol' || ps[0] === 'quem' || (tipo !== null && PAPEIS_DE_PESSOA.has(tipo));
+  const pessoa = ps[0] === 'quem' || (tipo !== null && PAPEIS_DE_PESSOA.has(tipo));
   return {
     categoria,
     q,

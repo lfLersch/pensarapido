@@ -89,6 +89,7 @@ const conferir = (nome, obtido, esperado) => {
   let fotos = 0;
   let comSobrenome = 0;
   for (const q of QUESTOES.futebol) {
+    if (!q.pergunta.startsWith('Quem e est')) continue;
     const [s] = sobrenomesDe(q.resposta);
     if (!s) continue;
     fotos++;

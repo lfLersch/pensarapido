@@ -122,7 +122,7 @@ e que a versão do topo seja a do jogo.
 
 | Ajuste | Opções |
 | --- | --- |
-| Categorias | Bandeiras, Geografia, Matemática, Esportes (com a parte **Fórmula 1**), **Futebol**, Anime (com as partes **Naruto**, **Dragon Ball Z** e **Pokémon**), Música, **Ouvir músicas** (toca a música), Cinema & TV, História (com as partes Mitologia e **Quem dá nome**), **Ciência** (com as partes Botânica, Biologia e Química), Games, **RuneScape** (com as partes Habilidades, Armas e armaduras, Bosses e Cidades), **Mainstream**, **Marcas**, **Conhecimentos gerais** |
+| Categorias | Bandeiras, Geografia, Matemática, Esportes (com a parte **Fórmula 1**), **Futebol** (com as partes **Futebol brasileiro**, **Futebol europeu** e **Futebol de seleções**), Anime (com as partes **Naruto**, **Dragon Ball Z** e **Pokémon**), Música, **Ouvir músicas** (toca a música), Cinema & TV, História (com as partes Mitologia e **Quem dá nome**), **Ciência** (com as partes Botânica, Biologia e Química), Games, **RuneScape** (com as partes Habilidades, Armas e armaduras, Bosses e Cidades), **Mainstream**, **Marcas**, **Conhecimentos gerais** |
 | Tipo de jogo | **Modo Tempo**, **Escalada**, **Carrossel** (visível, às cegas ou alfabetizado), **Pergunta secreta**, **1 é bom 2 ok 3 é demais**, **O mais perto**, **Presente Grego**, **Leilão Geral**, **Dando dicas**, **Corrida musical**, **Qual é a música** ou **Bagunça**, todos num só (Equipes aparece como *em breve*) |
 | Como responder | só no Modo Tempo e na Bagunça: **Escrever** (padrão, no chat) ou **Alternativas** (4 opções, a resposta é o clique) — ver [Alternativas](#alternativas) |
 | Dificuldade das perguntas | só no Modo Tempo: uma faixa de **0 a 100** (padrão, *Normal*), que dá o título da sala — ver [Faixa de dificuldade](#faixa-de-dificuldade-modo-tempo) |
@@ -1095,6 +1095,12 @@ categoria e na do sorteio). No celular fica só o ícone.
 Tudo o que seria agendado durante a pausa (alguém sai e a rodada fecharia, por
 exemplo) espera a volta: `agendar` e `agendarVez` guardam o que chega em vez de
 disparar. `testes/pausa.test.js` cobre.
+
+### Ordem das categorias na tela
+
+`GRUPOS`, no fim de `server/questions.js`, separa as categorias por assunto e
+da a ordem delas em todas as telas. Categoria nova tem que entrar num grupo: sem
+isso o servidor nem sobe.
 
 ### Categorias variadas (Modo Tempo)
 

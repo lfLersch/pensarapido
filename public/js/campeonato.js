@@ -852,9 +852,7 @@ function montarBans(c) {
     modos.appendChild(b);
   }
 
-  const grade = $('camp-bans-categorias');
-  grade.innerHTML = '';
-  for (const categoria of estado.config.categorias) {
+  desenharGrupos($('camp-bans-categorias'), (categoria) => {
     const item = criar('button', 'categoria');
     item.type = 'button';
     item.dataset.id = categoria.id;
@@ -871,10 +869,10 @@ function montarBans(c) {
         : [...ja, categoria.id].slice(-(c.maxCategorias || 2));
       sincronizarBans();
     });
-    grade.appendChild(item);
 
+    let caixa = null;
     if (categoria.subs && categoria.subs.length) {
-      const caixa = criar('div', 'subcategorias');
+      caixa = criar('div', 'subcategorias');
       for (const sub of categoria.subs) {
         const id = `${categoria.id}:${sub.id}`;
         const chip = criar('button', 'subchip');
@@ -888,9 +886,9 @@ function montarBans(c) {
         });
         caixa.appendChild(chip);
       }
-      grade.appendChild(caixa);
     }
-  }
+    return [item, caixa];
+  });
 }
 
 function sincronizarBans() {

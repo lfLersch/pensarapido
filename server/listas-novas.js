@@ -3,8 +3,8 @@
 /**
  * Mais listas para a Escalada, o Carrossel e o Presente Grego.
  *
- * Mesmo formato de escalada.js (que junta estas as dele). Todas tem pelo
- * menos 20 itens: o Carrossel pede uma lista grande, porque a roda gira ate
+ * Mesmo formato de escalada.js (que junta estas as dele). Quase todas tem
+ * pelo menos 20 itens (as de campeoes tem quantos existem): o Carrossel pede uma lista grande, porque a roda gira ate
  * sobrar um e nao pode acabar a resposta antes disso.
  */
 const LISTAS_NOVAS = [
@@ -461,6 +461,64 @@ const LISTAS_NOVAS = [
       // Mexicano, mas passou a vida inteira no SBT: quem diz nao pode ouvir que errou.
       ['Chaves', 'El Chavo', 'Chaves do 8']
     ]
+  },
+  {
+    pergunta: 'Cite {n} clubes que ja ganharam a Libertadores',
+    tema: 'futebol', dif: 45,
+    respostas: [
+      'Independiente', ['Boca Juniors', 'Boca'], 'Penarol', ['River Plate', 'River'], ['Estudiantes', 'Estudiantes de La Plata'],
+      ['Flamengo', 'Mengao'], ['Palmeiras', 'Verdao'], 'Olimpia', ['Nacional do Uruguai', 'Nacional'],
+      ['Sao Paulo', 'SPFC'], 'Santos', 'Gremio', 'Cruzeiro', ['Internacional', 'Inter'],
+      ['Atletico Nacional', 'Nacional de Medellin'], 'Racing', 'Argentinos Juniors', ['Colo-Colo', 'Colo Colo'],
+      ['Velez Sarsfield', 'Velez'], ['Vasco da Gama', 'Vasco'], 'Once Caldas', ['LDU', 'LDU de Quito', 'Liga de Quito'],
+      ['Corinthians', 'Timao'], ['Atletico Mineiro', 'Atletico-MG', 'Galo'], 'San Lorenzo',
+      ['Fluminense', 'Flu'], ['Botafogo', 'Fogao']
+    ]
+  },
+  {
+    pergunta: 'Cite {n} clubes que ja foram campeoes brasileiros',
+    tema: 'futebol', dif: 35,
+    respostas: [
+      ['Palmeiras', 'Verdao'], 'Santos', ['Flamengo', 'Mengao'], ['Corinthians', 'Timao'], ['Sao Paulo', 'SPFC'],
+      ['Cruzeiro', 'Raposa'], ['Fluminense', 'Flu'], ['Vasco da Gama', 'Vasco'], ['Internacional', 'Inter', 'Colorado'],
+      ['Atletico Mineiro', 'Atletico-MG', 'Galo'], ['Botafogo', 'Fogao'], 'Gremio', 'Bahia', 'Guarani',
+      ['Coritiba', 'Coxa'], ['Sport Recife', 'Sport'], ['Athletico Paranaense', 'Athletico-PR', 'Furacao']
+    ]
+  },
+  {
+    pergunta: 'Cite {n} clubes que ja ganharam a Copa do Brasil',
+    tema: 'futebol', dif: 40,
+    respostas: [
+      ['Cruzeiro', 'Raposa'], 'Gremio', ['Flamengo', 'Mengao'], ['Palmeiras', 'Verdao'], ['Corinthians', 'Timao'],
+      ['Atletico Mineiro', 'Atletico-MG', 'Galo'], ['Internacional', 'Inter', 'Colorado'], ['Fluminense', 'Flu'],
+      ['Vasco da Gama', 'Vasco'], 'Santos', ['Sao Paulo', 'SPFC'], ['Athletico Paranaense', 'Athletico-PR', 'Furacao'],
+      ['Sport Recife', 'Sport'], 'Criciuma', 'Juventude', 'Santo Andre', ['Paulista de Jundiai', 'Paulista']
+    ]
+  },
+  {
+    pergunta: 'Cite {n} clubes que ja ganharam a Champions League',
+    tema: 'futebol', dif: 45,
+    respostas: [
+      ['Real Madrid', 'Real'], ['Milan', 'AC Milan'], ['Bayern de Munique', 'Bayern'], 'Liverpool', ['Barcelona', 'Barca'],
+      'Ajax', ['Manchester United', 'United'], ['Inter de Milao', 'Inter', 'Internazionale'], ['Juventus', 'Juve'],
+      'Benfica', 'Chelsea', 'Nottingham Forest', ['Porto', 'FC Porto'], ['PSG', 'Paris Saint-Germain'], 'Celtic',
+      'Feyenoord', 'Aston Villa', ['Hamburgo', 'HSV'], ['Steaua Bucareste', 'Steaua'], ['PSV Eindhoven', 'PSV'],
+      ['Estrela Vermelha', 'Red Star'], ['Olympique de Marselha', 'Marselha', 'Marseille'],
+      ['Borussia Dortmund', 'Dortmund'], ['Manchester City', 'City']
+    ]
+  },
+  {
+    pergunta: 'Cite {n} selecoes que ja ganharam a Eurocopa',
+    tema: 'futebol', dif: 45,
+    respostas: [
+      'Espanha', ['Alemanha', 'Alemanha Ocidental'], 'Franca', 'Italia', 'Portugal', ['Holanda', 'Paises Baixos'],
+      'Grecia', 'Dinamarca', ['Uniao Sovietica', 'URSS'], ['Tchecoslovaquia', 'Checoslovaquia']
+    ]
+  },
+  {
+    pergunta: 'Cite {n} selecoes que ja ganharam a Copa America',
+    tema: 'futebol', dif: 30,
+    respostas: ['Argentina', 'Uruguai', 'Brasil', 'Chile', 'Paraguai', 'Peru', 'Colombia', 'Bolivia']
   }
 ];
 

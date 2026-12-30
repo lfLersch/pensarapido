@@ -36,7 +36,12 @@ const CATEGORIAS = [
       { id: 'lutas', nome: 'UFC e lutas', icone: '🥊' },
       { id: 'outros', nome: 'Atletas', icone: '🏆' }
     ] },
-  { id: 'futebol', nome: 'Futebol', icone: '⚽', cor: '#84cc16' },
+  { id: 'futebol', nome: 'Futebol', icone: '⚽', cor: '#84cc16',
+    subs: [
+      { id: 'brasileiro', nome: 'Futebol brasileiro', icone: '🇧🇷' },
+      { id: 'europeu', nome: 'Futebol europeu', icone: '🇪🇺' },
+      { id: 'selecoes', nome: 'Futebol de selecoes', icone: '🏆' }
+    ] },
   { id: 'anime', nome: 'Anime', icone: '🍥', cor: '#ec4899',
     subs: [
       { id: 'naruto', nome: 'Naruto', icone: '🌀' },
@@ -1094,7 +1099,7 @@ const QUESTOES = {
     { pergunta: 'Quem e esta jogadora?', imagem: '/img/jogadora-alexia-putellas.jpg', resposta: 'Alexia Putellas', aceita: ['Putellas'], dif: 60, fonte: 'https://commons.wikimedia.org/wiki/File:UWCL_2025-26_Final_C16.jpg' },
     { pergunta: 'Quem e esta jogadora?', imagem: '/img/jogadora-aitana-bonmati.jpg', resposta: 'Aitana Bonmati', aceita: ['Bonmati'], dif: 60, fonte: 'https://commons.wikimedia.org/wiki/File:25th_Laureus_World_Sports_Awards_-_240422_214032.jpg' },
     { pergunta: 'Quem e esta jogadora?', imagem: '/img/jogadora-marta.jpg', resposta: 'Marta', aceita: ['Marta Vieira da Silva', 'Marta Silva'], dif: 50 },
-    { pergunta: 'De qual clube e este simbolo?', imagem: '/img/escudo-manchesterunited.jpg', resposta: 'Manchester United', aceita: ['Man United'], dif: 40 },
+    { pergunta: 'De qual clube e este simbolo?', imagem: '/img/escudo-manchesterunited.jpg', resposta: 'Manchester United', aceita: ['Man United', 'United'], dif: 40 },
     { pergunta: 'De qual clube e este simbolo?', imagem: '/img/escudo-liverpool.jpg', resposta: 'Liverpool', aceita: ['Liverpool FC'], dif: 45 }
   ],
 
@@ -7301,6 +7306,13 @@ for (const [categoria, novas] of Object.entries(require('./questoes-curiosidades
   QUESTOES[categoria].push(...novas);
 }
 
+// Futebol: campeoes ano a ano e as partes (ver questoes-futebol.js).
+{
+  const { QUESTOES_FUTEBOL, marcarPartes } = require('./questoes-futebol');
+  marcarPartes(QUESTOES.futebol);
+  QUESTOES.futebol.push(...QUESTOES_FUTEBOL);
+}
+
 // Conhecimentos gerais: o banco no estilo do Show do Milhao, com as quatro
 // alternativas de cada pergunta (ver questoes-milhao.js).
 QUESTOES.gerais = require('./questoes-milhao').QUESTOES_MILHAO.slice();
@@ -7358,9 +7370,10 @@ function mesmaResposta(a, b) {
   return distancia(a, b) / b.length < LIMITE_CERTO;
 }
 
-for (const [idCategoria, perguntas] of Object.entries(QUESTOES)) {
-  // Futebol e so foto de jogador; nas outras, quem diz e o enunciado.
-  const dePessoa = perguntas.map((q) => idCategoria === 'futebol' || PERGUNTA_DE_PESSOA.test(q.pergunta));
+for (const perguntas of Object.values(QUESTOES)) {
+  // Quem diz se a resposta e uma pessoa e o enunciado: em Futebol tambem ha
+  // clube e pais, e "Sul" nao pode valer por Africa do Sul.
+  const dePessoa = perguntas.map((q) => PERGUNTA_DE_PESSOA.test(q.pergunta));
   const atalhos = perguntas.map((q, i) => (dePessoa[i] ? sobrenomesDe(q.resposta) : []));
   const formas = perguntas.map((q, i) =>
     [q.resposta, ...(q.aceita || []), ...atalhos[i]].map(normalizar).filter(Boolean));
@@ -7414,4 +7427,27 @@ QUESTOES.matematica.push(...FORMULAS.map(([slug, nome, aceita, dif]) => ({
   }
 }
 
-module.exports = { CATEGORIAS, QUESTOES };
+// A ordem das telas: um assunto por grupo, e dentro dele primeiro as
+// categorias sem partes (cabem lado a lado), depois as divididas em partes.
+const GRUPOS = [
+  { id: 'saber', nome: 'Conhecimento', icone: '🧠',
+    categorias: ['gerais', 'bandeiras', 'matematica', 'animais', 'biblia', 'geografia', 'historia', 'ciencia', 'arte'] },
+  { id: 'esporte', nome: 'Esportes', icone: '🏆', categorias: ['futebol', 'esportes', 'kings'] },
+  { id: 'telas', nome: 'Filmes, series e TV', icone: '🎬',
+    categorias: ['cinema', 'series', 'tvbr', 'reality', 'anime', 'herois', 'harrypotter'] },
+  { id: 'som', nome: 'Musica', icone: '🎵', categorias: ['ouvir', 'rap', 'musica'] },
+  { id: 'jogos', nome: 'Games', icone: '🎮', categorias: ['games', 'cs', 'lol', 'runescape'] },
+  { id: 'pop', nome: 'Cultura pop e dia a dia', icone: '🍿',
+    categorias: ['mainstream', 'internet', 'carros', 'marcas', 'comidas', 'brasil', 'frases', 'complete'] }
+];
+{
+  const ordem = GRUPOS.flatMap((g) => g.categorias);
+  for (const c of CATEGORIAS) {
+    const grupo = GRUPOS.find((g) => g.categorias.includes(c.id));
+    if (!grupo) throw new Error(`categoria "${c.id}" sem grupo: ponha em GRUPOS`);
+    c.grupo = grupo.id;
+  }
+  CATEGORIAS.sort((a, b) => ordem.indexOf(a.id) - ordem.indexOf(b.id));
+}
+
+module.exports = { CATEGORIAS, GRUPOS, QUESTOES };
