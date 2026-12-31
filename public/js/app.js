@@ -2954,7 +2954,10 @@ function sairDaSala() {
   // Sair no botao e de proposito: a aba esquece a sala e nao tenta voltar.
   salaLembrada.esquecer();
   const doCampeonato = Boolean(estado.sala?.config?.competitivo && estado.campeonato);
+  const codigo = estado.sala?.codigo;
   socket.emit('sala:sair', {}, () => {
+    // O codigo fica no campo: quem saiu so para trocar de nick volta em um toque.
+    if (codigo && !doCampeonato) inputCodigo.value = codigo;
     estado.eu = null;
     estado.sala = null;
     pararAnimacao();

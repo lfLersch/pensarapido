@@ -46,6 +46,9 @@ const TOTAIS_MUSICAS = [10, 15, 20, 30];
 // Sala sem ninguem conectado nao morre na hora: quem caiu tem esse
 // tempo para voltar e reencontrar o proprio placar.
 const MS_ESPERANDO_VOLTA = 60 * 60 * 1000;
+// A que nunca jogou so guarda as regras: espera o bastante para quem criou
+// sair, trocar de nick e voltar pelo mesmo codigo.
+const MS_ESPERANDO_NO_SAGUAO = 10 * 60 * 1000;
 // Quantas salas uma rede lidera ao mesmo tempo. Um computador abrindo uma
 // sala por aba enchia o saguao; a casa no mesmo wi-fi joga junta numa so.
 const MAX_SALAS_POR_ORIGEM = 1;
@@ -370,27 +373,32 @@ function criarSala(config) {
 }
 
 /**
- * Fecha a sala que ficou vazia — menos a que tem partida para voltar.
- *
- * Sala que nunca jogou e de que todos sairam pelo botao nao guarda nada, entao
- * morre na hora. Se alguem so caiu, a cadeira dele espera. A que estava no
- * meio de uma partida fica de molho: o placar e os pontos de quem caiu moram
- * nela, e sem isso "voltar com os pontos" nao existiria para o ultimo que sai.
- * Quem recolhe essas e a varredura, passado `MS_ESPERANDO_VOLTA`.
+ * Anota desde quando a sala esta vazia. Ela nao morre na hora: quem saiu pode
+ * voltar pelo mesmo codigo. Quem recolhe e a varredura: a que nunca jogou
+ * depois de `MS_ESPERANDO_NO_SAGUAO`, a que tem placar ou cadeira guardada
+ * depois de `MS_ESPERANDO_VOLTA`.
  */
-function removerSalaSeVazia(sala) {
+function marcarSeVazia(sala) {
   // A sala da partida do campeonato e o campeonato quem fecha.
   if (sala.campeonato) return;
   if (!sala.vazia) {
     sala.vaziaDesde = null;
     return;
   }
-  if (sala.jogadores.size === 0 && sala.rodada === 0 && sala.estado === 'lobby') {
-    sala.destruir();
-    salas.delete(sala.codigo);
-    return;
-  }
   if (!sala.vaziaDesde) sala.vaziaDesde = Date.now();
+}
+
+/** Ninguem sentado e nenhuma partida jogada: nao ha placar para guardar. */
+const nuncaJogou = (sala) => sala.jogadores.size === 0 && sala.rodada === 0 && sala.estado === 'lobby';
+
+/** Quem abre outra sala desistiu da que deixou vazia: elas nao se acumulam. */
+function fecharVaziasDe(origem) {
+  if (!origem) return;
+  for (const [codigo, sala] of salas) {
+    if (sala.origem !== origem || sala.campeonato || !nuncaJogou(sala)) continue;
+    sala.destruir();
+    salas.delete(codigo);
+  }
 }
 
 function publicarEstado(sala) {
@@ -499,7 +507,7 @@ function tirarDaSala(s) {
   sala.sair(s.data.jogadorId);
   s.leave(sala.codigo);
   s.data.codigo = null;
-  removerSalaSeVazia(sala);
+  marcarSeVazia(sala);
   if (salas.has(sala.codigo)) publicarEstado(sala);
 }
 
@@ -796,12 +804,14 @@ io.on('connection', (socket) => {
     const validacao = validarConfig(config);
     if (validacao.erro) return responder(callback, { erro: validacao.erro });
 
+    fecharVaziasDe(socket.data.origem);
     const sala = criarSala(validacao.config);
+    sala.origem = socket.data.origem;
     // A carteirinha vai desde a criacao: quem abre a sala tambem cai da
     // internet, e sem ela o dono voltaria como "Ana (2)".
     const { jogador, erro, conexaoAntiga } = sala.entrar(socket.id, nome, limparCliente(cliente));
     if (erro) {
-      removerSalaSeVazia(sala);
+      marcarSeVazia(sala);
       return responder(callback, { erro });
     }
 
@@ -1295,7 +1305,7 @@ io.on('connection', (socket) => {
 
     io.to(sala.codigo).emit('sala:saiu', { nickname: jogador.nickname, expulso: true });
     responder(callback, { ok: true });
-    removerSalaSeVazia(sala);
+    marcarSeVazia(sala);
     if (salas.has(sala.codigo)) publicarEstado(sala);
   });
 
@@ -1349,7 +1359,7 @@ io.on('connection', (socket) => {
     socket.data.codigo = null;
 
     if (jogador) io.to(sala.codigo).emit('sala:saiu', { nickname: jogador.nickname });
-    removerSalaSeVazia(sala);
+    marcarSeVazia(sala);
     if (salas.has(sala.codigo)) publicarEstado(sala);
 
     responder(callback, { ok: true });
@@ -1371,19 +1381,19 @@ io.on('connection', (socket) => {
     if (!jogador) return;
 
     io.to(sala.codigo).emit('sala:caiu', { nickname: jogador.nickname });
-    removerSalaSeVazia(sala);
+    marcarSeVazia(sala);
     publicarEstado(sala);
   });
 });
 
 // Varredura das salas abandonadas: as que esvaziaram e ninguem voltou.
 setInterval(() => {
-  const limite = Date.now() - MS_ESPERANDO_VOLTA;
   for (const [codigo, sala] of salas) {
     if (!sala.vazia || sala.campeonato) continue;
     // `vaziaDesde` e a hora em que a ultima pessoa saiu; a sala que nunca teve
     // ninguem cai pela hora em que foi criada.
-    if ((sala.vaziaDesde || sala.criadaEm) < limite) {
+    const espera = nuncaJogou(sala) ? MS_ESPERANDO_NO_SAGUAO : MS_ESPERANDO_VOLTA;
+    if ((sala.vaziaDesde || sala.criadaEm) < Date.now() - espera) {
       sala.destruir();
       salas.delete(codigo);
     }
