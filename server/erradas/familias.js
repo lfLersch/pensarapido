@@ -51,6 +51,8 @@ const EXTRAS = {
   'Qual personagem de Death Note e este?': ['Near', 'Mello', 'Soichiro Yagami', 'Touta Matsuda'],
   'Qual personagem de Attack on Titan e este?': ['Armin Arlert', 'Jean Kirstein', 'Erwin Smith', 'Reiner Braun'],
   'Qual personagem de Jujutsu Kaisen e este?': ['Megumi Fushiguro', 'Sukuna', 'Nanami', 'Yuta Okkotsu'],
+  'Qual personagem de Demon Slayer e este?': ['Giyu Tomioka', 'Akaza', 'Tengen Uzui'],
+  'Qual personagem de Dragon Ball e esta?': ['Videl', 'Lunch', 'Pan', 'Mai'],
 
   // Games
   'Qual personagem de Super Mario e este?': ['Toad', 'Wario', 'Waluigi'],
@@ -71,6 +73,10 @@ const EXTRAS = {
   'Qual personagem de The Boys e este?': ['Hughie Campbell', 'Leitinho', 'Frances', 'Profundo', 'Trem-Bala'],
   'Qual personagem de How I Met Your Mother e este?': ['Marshall Eriksen', 'Ranjit', 'Carl', 'James Stinson'],
   'Qual personagem de The Walking Dead e este?': ['Rick Grimes', 'Hershel Greene', 'Carl Grimes', 'Merle Dixon'],
+  'Qual personagem de Stranger Things e esta?': ['Joyce Byers', 'Erica Sinclair', 'Karen Wheeler'],
+  'Qual personagem de The Vampire Diaries e este?': ['Elijah Mikaelson', 'Alaric Saltzman', 'Tyler Lockwood'],
+  'Qual personagem de Supernatural e este?': ['Bobby Singer', 'Gabriel', 'Metatron'],
+  'Qual personagem de A Familia Addams e este?': ['Feioso', 'Primo Itt', 'Maozinha'],
 
   // Desenhos
   'Qual personagem da Fenda do Biquini e esta?': ['Perola', 'Karen', 'Mindy', 'Vovo Calca Quadrada'],
