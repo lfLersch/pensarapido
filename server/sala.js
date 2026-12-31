@@ -988,9 +988,10 @@ class Sala {
     this.bagunca = null;
 
     this.jogadores = new Map(); // socketId -> jogador
-    // Quem caiu, guardado pelo nickname: quem volta com o mesmo nome volta com
-    // o que era dele. Uma queda de conexao nao devia custar a partida.
-    this.desligados = new Map(); // nickname normalizado -> { pontos, acertos, ... }
+    // Quem saiu, guardado pelo id: a pessoa volta com o que era dela, achada
+    // pela carteirinha ou pelo nickname. A chave nao e o nickname porque ele
+    // pode mudar na volta, e dois que sairam podem ter usado o mesmo.
+    this.desligados = new Map(); // id do jogador -> { pontos, acertos, ... }
     // Presencial: o aparelho que e a tela (a TV). Comeca no lider, e ele pode
     // passar para outro aparelho da sala. A tela nao joga.
     this.telaId = null;
@@ -1027,8 +1028,8 @@ class Sala {
     this.pulos = new Set();        // quem votou para pular a rodada atual
     this.errouRanking = new Set(); // O mais perto: quem ja gastou a vez errando
     // Modo Tempo e Escalada: palpites errados de cada um nesta rodada. A chave
-    // e o nickname, que sobrevive a cair e voltar; o socket muda na volta, e
-    // recarregar a pagina devolveria as chances.
+    // e o id do jogador, que sobrevive a cair, sair e voltar: pelo nickname,
+    // trocar de nome devolveria as chances.
     this.chancesGastas = new Map();
     this.ultimoTema = null;     // tema da rodada anterior, para não repetir
     this.jogadoresNaRodada = 0;
@@ -1092,7 +1093,7 @@ class Sala {
     // Eu te conheço: a rodada no ar (quem rankeia, as coisas, os rankings) e,
     // na partida, quem ja teve a vez e quais coisas ja sairam.
     this.eu = null;
-    this.jaRankearam = new Set();   // nicknames normalizados
+    this.jaRankearam = new Set();   // ids de jogador
     this.ultimaBaseEu = null;       // quem foi a base da rodada anterior
     this.coisasUsadas = new Set();
 
@@ -1114,7 +1115,7 @@ class Sala {
     // Carta na manga: a rodada no ar e, na partida, quem ja teve a vez e as
     // cartas e palavras que ja sairam.
     this.carta = null;
-    this.jaNarraram = new Set();    // nicknames normalizados
+    this.jaNarraram = new Set();    // ids de jogador
     this.ultimoNarrador = null;
     this.cartasUsadas = new Set();
     this.palavrasUsadas = new Set();
@@ -1134,9 +1135,9 @@ class Sala {
   /**
    * Entrar na sala — a qualquer momento, inclusive no meio da partida.
    *
-   * O nickname e a identidade: quem cai e volta com o mesmo nome recupera os
-   * pontos, os acertos, o icone e a equipe que eram dele. Internet caindo no
-   * meio de uma partida e coisa demais para custar o jogo inteiro.
+   * Quem volta recupera os pontos, os acertos, o icone e a equipe que eram
+   * dele. A carteirinha do navegador reconhece a pessoa mesmo com outro
+   * nickname, e ai vale o nome novo; sem ela, quem reconhece e o nickname.
    *
    * Quem so perdeu a conexao nem chegou a sair: a cadeira continua dele, com o
    * mesmo id, e `religar` senta a pessoa de volta no meio da pergunta.
@@ -1146,26 +1147,20 @@ class Sala {
    */
   entrar(socketId, nickname, cliente, { avatar: preferido = null } = {}) {
     const cadeira = this.cadeiraDe(nickname, cliente);
-    if (cadeira) return this.religar(cadeira, socketId, cliente);
+    if (cadeira) return this.religar(cadeira, socketId, cliente, nickname);
 
     if (this.jogadores.size >= MAX_JOGADORES) {
       return { erro: 'Esta sala ja esta cheia.' };
     }
 
     const chave = normalizar(nickname);
-    // Pelo nickname, ou pela carteirinha se a pessoa voltou digitando outro
-    // nome: a aba e a mesma, e os pontos sao dela.
-    const guardado = this.desligados.get(chave)
-      || (cliente && [...this.desligados.values()].find((d) => d.cliente === cliente));
-    // Nome ja em uso por quem esta na sala AGORA vira "Ana (2)"; nome de quem
-    // caiu nao, porque e justamente a chave de volta.
-    const emUso = new Set([...this.jogadores.values()].map((j) => normalizar(j.nickname)));
-
-    let nomeFinal = guardado ? guardado.nickname : nickname;
-    let sufixo = 2;
-    while (emUso.has(normalizar(nomeFinal))) {
-      nomeFinal = `${nickname} (${sufixo++})`;
-    }
+    // Primeiro a carteirinha: a aba e a mesma, e os pontos sao dela, com
+    // qualquer nome. So depois o nickname — antes dela, quem voltasse com o
+    // nome de outra pessoa que saiu levaria os pontos da outra.
+    const sairam = [...this.desligados.values()].reverse();
+    const guardado = (cliente && sairam.find((d) => d.cliente === cliente))
+      || sairam.find((d) => normalizar(d.nickname) === chave);
+    const nomeFinal = this.nomeLivre(nickname);
 
     const avataresUsados = new Set([...this.jogadores.values()].map((j) => j.avatar));
     // O de quem voltou, senao o que a pessoa ja usa fora daqui (o do
@@ -1198,7 +1193,7 @@ class Sala {
 
     this.jogadores.set(id, jogador);
     this.assumirSeNaoTemLider(jogador);
-    if (guardado) this.desligados.delete(normalizar(guardado.nickname));
+    if (guardado) this.desligados.delete(guardado.id);
     // Ja tinha acertado esta pergunta antes de sair: continua acertada, senao
     // sair e voltar deixaria pontuar duas vezes nela.
     if (guardado && guardado.acerto && guardado.acerto.rodada === this.rodada && this.rodadaNoAr()) {
@@ -1244,8 +1239,17 @@ class Sala {
       || null;
   }
 
-  /** Senta a pessoa de volta na cadeira que ela nunca perdeu: so o socket e novo. */
-  religar(jogador, socketId, cliente) {
+  /** O nickname pedido, ou "Ana (2)" se alguem da sala (fora `menos`) ja usa. */
+  nomeLivre(nickname, menos = null) {
+    const emUso = new Set([...this.jogadores.values()].filter((j) => j !== menos).map((j) => normalizar(j.nickname)));
+    let nome = nickname;
+    for (let sufixo = 2; emUso.has(normalizar(nome)); sufixo++) nome = `${nickname} (${sufixo})`;
+    return nome;
+  }
+
+  /** Senta a pessoa de volta na cadeira que ela nunca perdeu: o socket e novo, e o nickname pode ser. */
+  religar(jogador, socketId, cliente, nickname) {
+    jogador.nickname = this.nomeLivre(nickname, jogador);
     const conexaoAntiga = jogador.conexao;
     jogador.conexao = socketId;
     jogador.online = true;
@@ -1471,8 +1475,8 @@ class Sala {
     const jogador = this.jogadores.get(socketId);
     if (!jogador) return null;
 
-    // Guarda o que era dele antes de apagar: o nickname e a chave de volta.
-    this.desligados.set(normalizar(jogador.nickname), {
+    // Guarda o que era dele antes de apagar, para a volta.
+    this.desligados.set(jogador.id, {
       id: jogador.id,
       nickname: jogador.nickname,
       // Saiu com a partida rolando: continua no placar final dela.
@@ -1597,9 +1601,9 @@ class Sala {
     if (!alvo) return { erro: 'Esse jogador nao esta na sala.' };
 
     const removido = this.sair(socketIdAlvo);
-    // Expulsar e de proposito: nao da para voltar pelo mesmo nome com os
+    // Expulsar e de proposito: nao da para voltar com os
     // pontos de antes, senao o botao do lider nao serviria para nada.
-    this.desligados.delete(normalizar(alvo.nickname));
+    this.desligados.delete(alvo.id);
     return { ok: true, jogador: removido };
   }
 
@@ -2705,11 +2709,11 @@ class Sala {
    * Quem chega no meio entra na volta que esta rolando.
    *
    * Antes ia pela ordem de chegada, e a primeira base era sempre o lider.
-   * Vai pelo nickname, que sobrevive a cair e voltar.
+   * Vai pelo id do jogador, que sobrevive a cair, voltar e trocar de nome.
    */
   proximoARankear() {
     const quem = this.sortearDaVez(this.jaRankearam, this.ultimaBaseEu);
-    this.ultimaBaseEu = normalizar(quem.nickname);
+    this.ultimaBaseEu = quem.id;
     return quem;
   }
 
@@ -2718,14 +2722,14 @@ class Sala {
     // Quem esta fora do ar nao puxa a rodada: a mesa ficaria esperando.
     const presentes = [...this.jogam.values()].filter((j) => j.online);
     const todos = presentes.length ? presentes : [...this.jogam.values()];
-    let falta = todos.filter((j) => !jaForam.has(normalizar(j.nickname)));
+    let falta = todos.filter((j) => !jaForam.has(j.id));
     if (!falta.length) {
       jaForam.clear();
-      const semRepetir = todos.filter((j) => normalizar(j.nickname) !== ultimo);
+      const semRepetir = todos.filter((j) => j.id !== ultimo);
       falta = semRepetir.length ? semRepetir : todos;
     }
     const quem = falta[Math.floor(Math.random() * falta.length)];
-    jaForam.add(normalizar(quem.nickname));
+    jaForam.add(quem.id);
     return quem;
   }
 
@@ -3198,7 +3202,7 @@ class Sala {
    */
   perguntaCarta() {
     const quem = this.sortearDaVez(this.jaNarraram, this.ultimoNarrador);
-    this.ultimoNarrador = normalizar(quem.nickname);
+    this.ultimoNarrador = quem.id;
 
     // Baralho no fim: volta tudo antes de dar as cartas, nunca no meio da rodada.
     if (CARTAS.length - this.cartasUsadas.size < MAO_DA_VEZ + MAO_DA_MESA * MAX_JOGADORES) this.cartasUsadas.clear();
@@ -6210,7 +6214,7 @@ class Sala {
   /** Quantos palpites errados a pessoa ainda pode dar nesta pergunta. */
   chancesRestantes(jogador) {
     if (!this.usaChances()) return Infinity;
-    const gastas = this.chancesGastas.get(normalizar(jogador.nickname)) || 0;
+    const gastas = this.chancesGastas.get(jogador.id) || 0;
     return Math.max(CHANCES_POR_PERGUNTA - gastas, 0);
   }
 
@@ -6219,8 +6223,7 @@ class Sala {
    * gastou a ultima pode ser justamente quem a rodada ainda esperava.
    */
   gastarChance(jogador) {
-    const chave = normalizar(jogador.nickname);
-    this.chancesGastas.set(chave, (this.chancesGastas.get(chave) || 0) + 1);
+    this.chancesGastas.set(jogador.id, (this.chancesGastas.get(jogador.id) || 0) + 1);
     const restam = this.chancesRestantes(jogador);
     if (restam === 0 && this.ninguemMaisPontua()) {
       this.agendar(() => this.encerrarRodada(), MS_APOS_ULTIMO);

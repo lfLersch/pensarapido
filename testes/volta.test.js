@@ -6,7 +6,8 @@ require('./provisorio');
  *
  * Conexao cai, aba fecha sem querer, celular dorme. Nada disso devia custar a
  * partida: da para entrar a qualquer momento, e quem volta com o MESMO
- * nickname volta com os pontos, os acertos, o icone e a equipe que eram dele.
+ * nickname (ou do mesmo navegador, com qualquer nickname) volta com os pontos,
+ * os acertos, o icone e a equipe que eram dele.
  *
  * Quem entra no meio de uma rodada so entra em equipe na rodada seguinte —
  * mexer numa equipe com o leilao no ar trocaria os papeis dela na metade.
@@ -60,7 +61,7 @@ function salaCom(quantos, modo = 'tempo') {
   const iconeDela = ana.avatar;
 
   sala.sair('ana');
-  conferir('quem sai fica guardado pelo nickname', [...sala.desligados.keys()], ['ana']);
+  conferir('quem sai fica guardado', [...sala.desligados.keys()], ['ana']);
   conferir('  e some da sala', sala.jogadores.has('ana'), false);
 
   const volta = sala.entrar('ana-nova', 'Ana');
@@ -85,7 +86,7 @@ function salaCom(quantos, modo = 'tempo') {
 
   const volta = sala.entrar('x', 'ANA');
   conferir('o nick bate sem olhar maiuscula', volta.jogador.pontos, 10);
-  conferir('  e volta com a grafia que ele usava', volta.jogador.nickname, 'Ana');
+  conferir('  e vale a grafia que ele digitou agora', volta.jogador.nickname, 'ANA');
   sala.destruir();
 }
 
@@ -143,7 +144,55 @@ function salaCom(quantos, modo = 'tempo') {
 
   const volta = sala.entrar('ana3', 'Aninha', 'aba-da-ana-0001');
   conferir('voltou com outro nick, mas e a mesma aba', volta.jogador.pontos, 15);
-  conferir('  e usa a grafia guardada', volta.jogador.nickname, 'Ana');
+  conferir('  e o nick novo vale', volta.jogador.nickname, 'Aninha');
+  conferir('  no placar tambem', sala.placar().map((j) => j.nickname), ['Aninha', 'Bia']);
+
+  // So caiu (nao apertou Sair) e voltou com outro nick: a cadeira e a mesma.
+  sala.desconectar('ana');
+  const denovo = sala.entrar('ana4', 'Nina', 'aba-da-ana-0001');
+  conferir('caiu e voltou com outro nick: vale o novo',
+    [denovo.jogador.id, denovo.jogador.nickname, denovo.jogador.pontos], ['ana', 'Nina', 15]);
+  conferir('  nome de quem esta na sala vira (2)',
+    sala.entrar('ana5', 'Bia', 'aba-da-ana-0001').jogador.nickname, 'Bia (2)');
+  conferir('  e voltar com o proprio nome nao soma sufixo',
+    sala.entrar('ana6', 'Bia', 'aba-da-ana-0001').jogador.nickname, 'Bia (2)');
+  conferir('  sem duplicar ninguem', sala.jogadores.size, 2);
+  sala.destruir();
+}
+
+/* ---------------- O nick de outra pessoa que saiu nao traz os pontos dela ---------------- */
+{
+  const { sala } = salaCom(3);
+  sala.iniciar();
+  sala.limparTemporizador();
+  for (const [id, pontos] of [['ana', 30], ['bia', 5]]) {
+    sala.jogadores.get(id).pontos = pontos;
+    sala.jogadores.get(id).cliente = `aba-da-${id}-0001`;
+  }
+  sala.sair('ana');
+  sala.sair('bia');
+
+  const bia = sala.entrar('bia2', 'Ana', 'aba-da-bia-0001').jogador;
+  conferir('voltou com o nick de outra: os pontos sao os seus', [bia.nickname, bia.pontos], ['Ana', 5]);
+  sala.sair(bia.id);
+  const ana = sala.entrar('ana2', 'Ana', 'aba-da-ana-0001').jogador;
+  conferir('  e a dona do nome ainda acha os dela', [ana.nickname, ana.pontos], ['Ana', 30]);
+  sala.destruir();
+}
+
+/* ---------------- Trocar de nick nao devolve as chances ---------------- */
+{
+  const { sala } = salaCom(2);
+  sala.iniciar();
+  sala.limparTemporizador();
+  sala.usaChances = () => true;
+  const ana = sala.jogadores.get('ana');
+  ana.cliente = 'aba-da-ana-0001';
+  sala.gastarChance(ana);
+  const restam = sala.chancesRestantes(ana);
+  sala.sair('ana');
+  const volta = sala.entrar('ana2', 'Aninha', 'aba-da-ana-0001').jogador;
+  conferir('trocar de nick nao devolve as chances', sala.chancesRestantes(volta), restam);
   sala.destruir();
 }
 
