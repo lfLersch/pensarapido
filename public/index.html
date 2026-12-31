@@ -225,9 +225,21 @@
         </div>
       </div>
 
-      <div class="camp-acoes" id="camp-acoes">
-        <button class="btn btn--primario" type="button" id="btn-camp-inscrever" hidden>
+      <!-- A inscricao com o nome aqui mesmo: quem chega pelo convite nao passou pelo inicio. -->
+      <form class="camp-inscricao" id="camp-inscricao" hidden>
+        <label class="campo">
+          <span class="campo__rotulo">Seu nickname</span>
+          <input id="camp-nickname" type="text" maxlength="16" autocomplete="off"
+                 placeholder="Seu nome no jogo" spellcheck="false" enterkeyhint="go" />
+        </label>
+        <button class="btn btn--primario btn--bloco" type="submit" id="btn-camp-inscrever">
           <span class="btn__icone">✍️</span> Inscrever-me
+        </button>
+      </form>
+
+      <div class="camp-acoes" id="camp-acoes">
+        <button class="btn btn--secundario" type="button" id="btn-camp-convidar" hidden>
+          <span class="btn__icone">🔗</span> Convidar com um link
         </button>
         <button class="btn btn--fantasma" type="button" id="btn-camp-desinscrever" hidden>Sair da inscricao</button>
         <button class="btn btn--primario" type="button" id="btn-camp-voltar-partida" hidden>
@@ -242,6 +254,11 @@
         <button class="btn btn--fantasma" type="button" id="btn-camp-cancelar" hidden>Cancelar campeonato</button>
       </div>
       <p class="aviso" id="aviso-campeonato" role="alert"></p>
+
+      <details class="camp-regras" id="camp-regras" hidden>
+        <summary>Como funciona o campeonato</summary>
+        <ol id="camp-regras-lista"></ol>
+      </details>
 
       <!-- O fim: a taca, o campeao e o podio do 1o ao 3o. -->
       <div class="camp-podio" id="camp-podio" hidden>

@@ -585,5 +585,72 @@ for (const modo of ['carrossel', 'carrossel-cego']) {
   qual.destruir();
 }
 
+/* ---------------- Guardar e voltar depois do reinicio ---------------- */
+{
+  const relogios = [];
+  const ganchos = {
+    agendar: (fn, ms) => { const r = { fn, ms }; relogios.push(r); return r; },
+    cancelar: (r) => { const i = relogios.indexOf(r); if (i >= 0) relogios.splice(i, 1); },
+    abrirSala: (c, alvo) => `S-${alvo.id}`
+  };
+  // Passa pelo JSON, como no banco: Map ou funcao que escapasse sumiria aqui.
+  const reiniciar = (c) => {
+    relogios.length = 0;
+    return Campeonato.restaurar(JSON.parse(JSON.stringify(c.guardado())), ganchos);
+  };
+  const criar = (tipo, mais = {}) => new Campeonato({ codigo: 'ABCD', nome: 'Copa', tipo, metaPontos: 90,
+    segundosPorPergunta: 20, dono: 'dono', donoNome: 'Luiz', ...mais }, ganchos);
+  const semOnline = (c) => JSON.stringify(c.guardado());
+
+  let c = criar('copa', { inicioEm: Date.now() + 3600 * 1000 });
+  ['a', 'b', 'c', 'd'].forEach((x) => c.inscrever(`cli-${x}`, `Nome ${x}`));
+  let volta = reiniciar(c);
+  conferir('reinicio na inscricao: tudo igual', semOnline(volta), semOnline(c));
+  conferir('  a hora marcada continua valendo', relogios.length, 1);
+  conferir('  quem volta e reconhecido, sem duplicar', [volta.inscrever('cli-a', 'Outro').participante.nickname, volta.participantes.size], ['Nome a', 4]);
+  conferir('  gente nova ganha id novo', volta.inscrever('cli-e', 'Eva').participante.id, 'j5');
+  volta.desinscrever('cli-e');
+
+  volta.horaPassou = true;
+  reiniciar(volta);
+  conferir('  hora ja passada nao sorteia sozinha depois', relogios.length, 0);
+
+  c.iniciar();
+  c.fase.prazo = Date.now() - 1000; // o intervalo venceu com o servidor fora
+  volta = reiniciar(c);
+  conferir('reinicio no intervalo: 30s para reconectar', [volta.fase.estado, relogios.length, relogios[0].ms], ['intervalo', 1, 30000]);
+  relogios[0].fn();
+  const daFase = () => volta.partidas.filter((p) => p.fase === volta.fase.numero && !p.bye);
+  conferir('  e os bans abrem', daFase().every((p) => p.estado === 'bans'), true);
+
+  const [p1, p2] = daFase();
+  const cli = (id) => volta.participantes.get(id).cliente;
+  for (const p of [p1, p2]) for (const id of [p.a, p.b]) volta.banir(cli(id), { categorias: ['geografia'] });
+  volta.fimDaSala(p1.sala, [{ cliente: cli(p1.a), pontos: 90 }, { cliente: cli(p1.b), pontos: 40 }]);
+  volta = reiniciar(volta);
+  const [q1, q2] = [p1, p2].map((p) => volta.partidas.find((x) => x.id === p.id));
+  conferir('reinicio com partida rolando: a que acabou fica', [q1.estado, q1.vencedor, q1.pontos], ['fim', p1.a, { a: 90, b: 40 }]);
+  conferir('  o ban dela continua no historico', q1.bans.get(p1.a).categorias, ['geografia']);
+  conferir('  a que rolava volta aos bans, zerada', [q2.estado, q2.bans.size, relogios.length], ['bans', 0, 1]);
+  conferir('  e o estado para a tela monta', volta.publico().partidas.length, volta.partidas.length);
+
+  // Segue ate o campeao, reiniciando a cada partida.
+  for (let guarda = 0; guarda < 40 && volta.estado !== 'fim'; guarda++) {
+    if (volta.fase.estado === 'intervalo') volta.abrirFase();
+    const p = volta.partidas.find((x) => x.estado === 'bans');
+    volta.fecharBans(p);
+    volta.fimDaSala(p.sala, [{ cliente: cli(p.a), pontos: 90 }, { cliente: cli(p.b), pontos: 1 }]);
+    volta = reiniciar(volta);
+  }
+  conferir('reiniciando a cada partida, chega ao campeao', [volta.estado, volta.classificacao.length, volta.medalhas().length], ['fim', 4, 3]);
+
+  c = criar('tradicional');
+  ['a', 'b', 'c'].forEach((x) => c.inscrever(`cli-${x}`, `Nome ${x}`));
+  c.iniciar();
+  c.fecharBans(c.geral);
+  volta = reiniciar(c);
+  conferir('Tradicional: a partida recomeca pelos bans', [volta.geral.estado, volta.geral.jogadores.length], ['bans', 3]);
+}
+
 console.log(falhas ? `\n${falhas} falha(s).` : '\nTudo certo.');
 process.exit(falhas ? 1 : 0);

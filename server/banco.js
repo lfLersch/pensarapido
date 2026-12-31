@@ -86,6 +86,13 @@ const TABELAS = `
   );
   CREATE INDEX IF NOT EXISTS partidas_inicio ON partidas (inicio DESC);
 
+  -- Os campeonatos abertos (inscritos, chave, fase), para sobreviverem ao reinicio.
+  CREATE TABLE IF NOT EXISTS campeonatos (
+    codigo        text PRIMARY KEY,
+    dados         jsonb NOT NULL,
+    atualizado_em timestamptz NOT NULL DEFAULT now()
+  );
+
   -- No Supabase, toda tabela do schema public aparece na API pública dele
   -- (anon/authenticated). O jogo não usa essa API: o servidor fala direto com
   -- o Postgres, como dono das tabelas, e o RLS não vale para o dono. Ligado e
@@ -99,6 +106,7 @@ const TABELAS = `
   ALTER TABLE sugestoes       ENABLE ROW LEVEL SECURITY;
   ALTER TABLE insignias       ENABLE ROW LEVEL SECURITY;
   ALTER TABLE partidas        ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE campeonatos     ENABLE ROW LEVEL SECURITY;
 `;
 
 let pool = null;

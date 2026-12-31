@@ -17,7 +17,7 @@ const os = require('os');
 const path = require('path');
 
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'pensarapido-teste-'));
-for (const nome of ['usos', 'alternativas', 'dificuldade', 'partidas', 'perfis', 'insignias', 'senso', 'sugestoes']) {
+for (const nome of ['usos', 'alternativas', 'dificuldade', 'partidas', 'perfis', 'insignias', 'senso', 'sugestoes', 'campeonatos']) {
   process.env[`${nome.toUpperCase()}_ARQUIVO`] = path.join(pasta, `${nome}.json`);
 }
 delete process.env.DATABASE_URL;

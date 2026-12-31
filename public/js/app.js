@@ -104,6 +104,18 @@ const plural = (n, um, muitos) => `${n} ${n === 1 ? um : muitos}`;
 const CODIGO_DO_LINK = (new URLSearchParams(location.search).get('sala') || '')
   .toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
 
+// O convite de um campeonato: abre direto a tela dele (ver campeonato.js). O
+// codigo sai daqui quando a pessoa deixa a tela do campeonato.
+const conviteDoCamp = {
+  codigo: (new URLSearchParams(location.search).get('campeonato') || '')
+    .toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4),
+  esquecer() {
+    if (!this.codigo) return;
+    this.codigo = '';
+    history.replaceState(null, '', location.pathname);
+  }
+};
+
 const inputNickname = $('input-nickname');
 const inputCodigo = $('input-codigo');
 
@@ -7637,7 +7649,7 @@ socket.on('connect', () => {
 async function voltarDepoisDeRecarregar() {
   const codigo = salaLembrada.destaAba();
   const nickname = localStorage.getItem('pensarapido:nickname') || '';
-  if (!codigo || nickname.length < 2 || estado.sala || estado.campeonato || campLembrado.ler()) return;
+  if (!codigo || nickname.length < 2 || estado.sala || estado.campeonato || campLembrado.ler() || conviteDoCamp.codigo) return;
   // Abriu o link de outra sala: e para la que a pessoa quer ir.
   if (CODIGO_DO_LINK && CODIGO_DO_LINK !== codigo) return;
 
@@ -7659,6 +7671,12 @@ async function voltarDepoisDeRecarregar() {
 function caiuFora(aviso) {
   salaLembrada.esquecer();
   pararAnimacao();
+  // Era partida de campeonato (o servidor reiniciou): a chave continua la, e
+  // o campeonato.js volta a ouvir ela.
+  if (estado.campeonato) {
+    pararAudio();
+    return mostrarTela('tela-campeonato');
+  }
   mostrarTela('tela-lobby');
   avisar('aviso-lobby', aviso);
 }

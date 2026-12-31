@@ -17,6 +17,16 @@
 
 const NOTAS = [
   {
+    versao: '1.74',
+    data: '2026-12-31',
+    titulo: 'Convite direto para o campeonato',
+    itens: [
+      'A tela do campeonato ganhou o botao Convidar com um link. Quem abre o link cai direto nela, sem passar pelo inicio.',
+      'A mesma tela agora explica como o campeonato funciona, com a meta e os tempos dele, e a inscricao e feita ali: e so escrever o nome.',
+      'Se o servidor reiniciar, o campeonato, os inscritos e a chave continuam la. A partida que estava rolando recomeca pelos bans.'
+    ]
+  },
+  {
     versao: '1.73',
     data: '2026-12-31',
     titulo: 'Estatisticas: o acerto nas alternativas',

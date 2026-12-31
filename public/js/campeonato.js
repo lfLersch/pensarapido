@@ -264,6 +264,7 @@ function abrirCampeonato(r) {
 }
 
 $('btn-voltar-campeonato').addEventListener('click', () => {
+  conviteDoCamp.esquecer();
   const c = estado.campeonato;
   // Quem joga continua ouvindo o campeonato: a partida dele chega mesmo com
   // a pessoa olhando outra tela. Quem so assistia sai.
@@ -286,9 +287,42 @@ function emitirCamp(evento, dados = {}, aoDarCerto = null) {
   });
 }
 
-$('btn-camp-inscrever').addEventListener('click', () => {
-  if (!nicknameDoSaguao()) return avisar('aviso-campeonato', 'Escreva seu nickname na tela inicial antes de se inscrever.');
+$('camp-inscricao').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!estado.campeonato) return;
+  // O nome e um so no jogo inteiro: o do inicio acompanha o daqui.
+  inputNickname.value = $('camp-nickname').value.trim();
+  const nome = nicknameDoSaguao();
+  if (!nome) {
+    avisar('aviso-campeonato', 'Digite um nickname com pelo menos 2 caracteres.');
+    return $('camp-nickname').focus();
+  }
+  try { localStorage.setItem('pensarapido:nickname', nome); } catch { /* sem armazenamento */ }
+  $('camp-nickname').blur(); // no celular, fecha o teclado
   entrarNoCampeonato(estado.campeonato.codigo, { inscrever: true });
+});
+
+/** O link que abre direto a tela deste campeonato. */
+const linkDoCampeonato = (codigo) => `${location.origin}/?campeonato=${encodeURIComponent(codigo)}`;
+
+// No celular abre o "compartilhar" do aparelho; no computador, copia o link.
+$('btn-camp-convidar').addEventListener('click', async () => {
+  const c = estado.campeonato;
+  if (!c) return;
+  const url = linkDoCampeonato(c.codigo);
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try {
+      return await navigator.share({ title: c.nome, text: `Vem jogar o campeonato ${c.nome} no PensaRapido!`, url });
+    } catch (erro) {
+      if (erro.name === 'AbortError') return; // a pessoa fechou sem mandar
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    brindar('🔗 Link copiado: e so colar para quem voce quer convidar.');
+  } catch {
+    prompt('Copie o link do campeonato:', url);
+  }
 });
 $('btn-camp-desinscrever').addEventListener('click', () => emitirCamp('camp:desinscrever'));
 $('btn-camp-iniciar').addEventListener('click', () => emitirCamp('camp:iniciar'));
@@ -410,9 +444,12 @@ socket.on('camp:voltar', () => {
 
 // Reconexao (ou pagina recarregada): volta a ouvir o campeonato.
 socket.on('connect', () => {
+  if (!estado.campeonato && conviteDoCamp.codigo) return abrirPeloConvite();
   const codigo = (estado.campeonato && estado.campeonato.codigo) || campLembrado.ler();
   if (!codigo) return;
   const recarregou = !estado.campeonato;
+  // Anotado antes de perguntar: o estado novo chega antes da resposta.
+  const inscrito = recarregou ? null : participanteCamp(estado.campeonato.eu);
   socket.emit('camp:entrar', { codigo, cliente: carteirinha(), nickname: nicknameDoSaguao() || '', inscrever: false }, (r) => {
     if (r?.erro) {
       estado.campeonato = null;
@@ -425,12 +462,43 @@ socket.on('connect', () => {
       }
       return abrirCampeonato(r);
     }
+    // O servidor trocou bem na hora da minha inscricao e ela nao chegou a ser
+    // guardada: inscreve de novo, sem a pessoa precisar notar.
     estado.campeonato = r.campeonato;
     renderizarCampeonato();
+    if (inscrito && !r.campeonato.eu && r.campeonato.estado === 'inscricao') {
+      return socket.emit('camp:entrar', { codigo, cliente: carteirinha(), nickname: inscrito.nickname, inscrever: true }, (de) => {
+        if (de?.erro || !estado.campeonato) return;
+        estado.campeonato = de.campeonato;
+        renderizarCampeonato();
+      });
+    }
     // O app.js ja esta voltando para a sala que lembrava; so entro se for outra.
     if (r.salaAtiva && !estado.sala && salaLembrada.ler() !== r.salaAtiva) voltarParaPartida(r.salaAtiva);
   });
 });
+
+/**
+ * Chegou pelo link de convite: a tela do campeonato, com as regras e a
+ * inscricao, sem passar pelo inicio. Se ele ja sumiu, a lista dos que ha.
+ */
+async function abrirPeloConvite() {
+  const { codigo } = conviteDoCamp;
+  await configPronta; // os bans e a chave usam os nomes de modos e categorias
+  if (conviteDoCamp.codigo !== codigo || estado.campeonato) return;
+  socket.emit('camp:entrar', { codigo, cliente: carteirinha(), nickname: nicknameDoSaguao() || '', inscrever: false }, (r) => {
+    if (conviteDoCamp.codigo !== codigo) return; // voltou antes de abrir
+    if (!r?.erro) return abrirCampeonato(r);
+    conviteDoCamp.esquecer();
+    abrirCompetitivo();
+    avisar('aviso-competitivo', 'O campeonato deste link nao esta mais aberto. Peca um link novo a quem convidou.');
+  });
+}
+// Enquanto a conexao abre, ja a tela certa em vez do inicio piscando.
+if (conviteDoCamp.codigo) {
+  $('camp-status').textContent = 'Abrindo o campeonato…';
+  mostrarTela('tela-campeonato');
+}
 
 /* ------------------------------- Desenho ------------------------------- */
 
@@ -511,13 +579,18 @@ function renderizarCampeonato() {
   $('camp-status').hidden = c.estado === 'fim' && Boolean((c.classificacao || []).length);
 
   const inscricao = c.estado === 'inscricao';
-  $('btn-camp-inscrever').hidden = !inscricao || Boolean(c.eu);
+  const podeInscrever = inscricao && !c.eu && !c.souTela;
+  // O campo aparece com o nome que a pessoa ja usa, sem apagar o que ela digita depois.
+  if (podeInscrever && $('camp-inscricao').hidden) $('camp-nickname').value = inputNickname.value.trim();
+  $('camp-inscricao').hidden = !podeInscrever;
+  $('btn-camp-convidar').hidden = !inscricao;
   $('btn-camp-desinscrever').hidden = !inscricao || !c.eu;
   $('btn-camp-iniciar').hidden = !(c.souDono && inscricao);
   $('btn-camp-cancelar').hidden = !(c.souDono && (inscricao || c.estado === 'andamento'));
   $('btn-camp-voltar-partida').hidden = !minhaSalaAtiva() || Boolean(estado.sala);
   $('btn-camp-pular-intervalo').hidden = !(c.souDono && c.fase && c.fase.estado === 'intervalo');
 
+  desenharRegras(c);
   desenharFase(c);
   desenharAdversario(c);
   desenharBans(c);
@@ -526,6 +599,42 @@ function renderizarCampeonato() {
   desenharChave(c);
   desenharInscritos(c);
   desenharTela(c);
+}
+
+/** Como funciona este campeonato, com os numeros dele. */
+function regrasDoCampeonato(c) {
+  const copa = c.tipo === 'copa';
+  const meta = `${c.metaPontos.toLocaleString('pt-BR')} pontos`;
+  return [
+    ['Inscricao', c.inicioEm && !c.horaPassou
+      ? `Escreva seu nome e toque em Inscrever-me. O sorteio sai sozinho ${quandoCurto(c.inicioEm)}: esteja com esta pagina aberta.`
+      : 'Escreva seu nome, toque em Inscrever-me e deixe esta pagina aberta. O campeonato comeca quando quem organiza sortear.'],
+    copa
+      ? ['Chave', 'As partidas sao 1 contra 1, com a chave sorteada. Quem perde uma vez vai para a repescagem; perdeu de novo, esta fora.']
+      : ['Partida unica', 'Todo mundo joga junto, na mesma partida.'],
+    ['Bans', `Antes ${copa ? 'de cada partida' : 'da partida'} voce tem 1 minuto para tirar 1 modo, ate ${c.maxCategorias} categorias e ate ${c.maxPartes} partes de categorias.`],
+    ['Respostas', `${c.soAlternativas ? 'So alternativas: e tocar na resposta certa, sem digitar.' : 'Os modos vao mudando, e na maioria deles voce digita a resposta.'} Sao ${c.segundosPorPergunta} segundos por pergunta, e quase sempre quem acerta mais rapido ganha mais pontos.`],
+    ['Vitoria', copa
+      ? `Vence a partida quem chegar primeiro a ${meta}. Entre as fases ha ${c.intervaloMin} min de intervalo.`
+      : `A partida acaba quando alguem chega a ${meta}, e a classificacao sai dos pontos.`],
+    c.presencial ? ['Presencial', 'Todo mundo no mesmo lugar: as perguntas aparecem na TV e cada um responde pelo seu celular.'] : null,
+    ['Premio', c.valendo
+      ? 'O 1o, o 2o e o 3o lugar ganham medalha no perfil.'
+      : 'Este e um campeonato de teste: joga igual, mas nao da medalha.']
+  ].filter(Boolean);
+}
+
+function desenharRegras(c) {
+  const caixa = $('camp-regras');
+  caixa.hidden = c.estado === 'fim' || c.estado === 'cancelado';
+  $('camp-regras-lista').innerHTML = regrasDoCampeonato(c)
+    .map(([titulo, texto]) => `<li><b>${titulo}.</b> ${escapar(texto)}</li>`).join('');
+  // Aberta na inscricao e fechada depois. So quando muda, para respeitar quem abriu ou fechou.
+  const momento = `${c.codigo}:${c.estado}`;
+  if (comp.momentoDasRegras !== momento) {
+    comp.momentoDasRegras = momento;
+    caixa.open = c.estado === 'inscricao';
+  }
 }
 
 /**

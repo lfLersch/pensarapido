@@ -4447,6 +4447,28 @@ textarea.est-campo { display: block; }
   border-radius: var(--raio-peq);
 }
 
+/* Chegou pelo convite: o nome e o botao juntos, sem passar pelo inicio. */
+.camp-inscricao { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
+.camp-inscricao[hidden] { display: none; }
+.camp-inscricao .campo { flex: 1; min-width: 0; margin: 0; }
+.camp-inscricao .btn { width: auto; flex: none; }
+@media (max-width: 560px) {
+  .camp-inscricao { flex-direction: column; align-items: stretch; }
+  .camp-inscricao .btn { width: 100%; }
+}
+
+.camp-regras {
+  margin: 8px 0 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-peq);
+  background: var(--superficie);
+}
+.camp-regras summary { font-size: 16px; font-weight: 700; cursor: pointer; }
+.camp-regras ol { display: grid; gap: 10px; margin: 14px 0 0; padding-left: 22px; }
+.camp-regras li { font-size: 14.5px; line-height: 1.45; color: var(--texto-suave); }
+.camp-regras b { color: var(--texto); }
+
 .camp-acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
 .camp-acoes:not(:has(button:not([hidden]))) { display: none; }
 

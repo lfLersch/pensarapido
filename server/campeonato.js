@@ -52,6 +52,8 @@ const INTERVALO_PADRAO = 1;
 const MS_MAX_ATE_COMECAR = 7 * 24 * 60 * 60 * 1000;
 /** Depois do fim da partida, quanto a tela do podio fica antes de voltar a chave. */
 const MS_VOLTA = 8 * 1000;
+/** O servidor reiniciou no intervalo: o minimo para quem joga reconectar. */
+const MS_VOLTA_DO_REINICIO = 30 * 1000;
 /** Quantas categorias inteiras, e quantas partes delas, cada um pode banir. */
 const MAX_CATEGORIAS_BANIDAS = 2;
 const MAX_PARTES_BANIDAS = 2;
@@ -273,6 +275,7 @@ class Campeonato {
     this.salas = new Map();      // codigo da sala -> partida (ou this.geral)
     this.classificacao = null;   // [{ id, posicao, pontos? }]
     this.acabouEm = null;
+    this.vazioDesde = null;      // em andamento e ninguem conectado (o index.js recolhe)
     // Copa: a fase da vez. { numero, estado: 'intervalo' | 'partidas', prazo, relogio }
     this.fase = null;
     this.totalFases = 0;
@@ -284,6 +287,86 @@ class Campeonato {
     this.relogioInicio = this.inicioEm
       ? this.ganchos.agendar(() => this.iniciarNaHora(), Math.max(0, this.inicioEm - Date.now()))
       : null;
+  }
+
+  /* ------------------------------- Guardar ------------------------------- */
+
+  /** Tudo o que e preciso para remontar o campeonato depois de um reinicio. */
+  guardado() {
+    // Relogio e sala sao deste processo; o ban e um Map, e vai como pares.
+    const alvo = ({ relogio, sala, bans, ...resto }) => ({ ...resto, bans: bans ? [...bans] : null });
+    return {
+      codigo: this.codigo,
+      nome: this.nome,
+      tipo: this.tipo,
+      metaPontos: this.metaPontos,
+      segundosPorPergunta: this.segundosPorPergunta,
+      tema: this.tema,
+      soAlternativas: this.soAlternativas,
+      presencial: this.presencial,
+      valendo: this.valendo,
+      intervaloMin: this.intervaloMin,
+      inicioEm: this.inicioEm,
+      dono: this.dono,
+      donoNome: this.donoNome,
+      criadoEm: this.criadoEm,
+      estado: this.estado,
+      participantes: [...this.participantes.values()].map(({ id, cliente, nickname, avatar }) => ({ id, cliente, nickname, avatar })),
+      proximoId: this.proximoId,
+      partidas: this.partidas.map(alvo),
+      geral: this.geral ? alvo(this.geral) : null,
+      classificacao: this.classificacao,
+      acabouEm: this.acabouEm,
+      vazioDesde: this.vazioDesde,
+      fase: this.fase ? { numero: this.fase.numero, estado: this.fase.estado, prazo: this.fase.prazo } : null,
+      totalFases: this.totalFases,
+      horaPassou: this.horaPassou,
+      telaCliente: this.telaCliente,
+      telaNome: this.telaNome
+    };
+  }
+
+  /**
+   * Remonta o que `guardado()` salvou. Todo mundo volta offline, ate reconectar.
+   * O intervalo segue de onde estava; a partida que bania ou jogava perdeu a
+   * sala com o servidor, entao abre os bans de novo.
+   */
+  static restaurar(dados, ganchos) {
+    const camp = new Campeonato(dados, ganchos);
+    const alvo = ({ bans, ...resto }) => ({ ...resto, ...(bans ? { bans: new Map(bans) } : {}) });
+    Object.assign(camp, {
+      criadoEm: dados.criadoEm,
+      estado: dados.estado,
+      participantes: new Map(dados.participantes.map((p) => [p.id, { ...p, online: false }])),
+      proximoId: dados.proximoId,
+      partidas: dados.partidas.map(alvo),
+      geral: dados.geral ? alvo(dados.geral) : null,
+      classificacao: dados.classificacao,
+      acabouEm: dados.acabouEm,
+      vazioDesde: dados.vazioDesde,
+      fase: dados.fase ? { ...dados.fase, relogio: null } : null,
+      totalFases: dados.totalFases,
+      horaPassou: dados.horaPassou,
+      telaCliente: dados.telaCliente,
+      telaNome: dados.telaNome
+    });
+    // A hora marcada so vale para quem ainda esperava por ela.
+    if (camp.relogioInicio && (camp.estado !== 'inscricao' || camp.horaPassou)) {
+      camp.ganchos.cancelar(camp.relogioInicio);
+      camp.relogioInicio = null;
+    }
+    if (camp.estado !== 'andamento') return camp;
+
+    if (camp.fase && camp.fase.estado === 'intervalo') {
+      // Da um tempo para todo mundo reconectar, mesmo se o intervalo venceu no reinicio.
+      const ms = Math.max(MS_VOLTA_DO_REINICIO, camp.fase.prazo - Date.now());
+      camp.fase.prazo = Date.now() + ms;
+      camp.fase.relogio = camp.ganchos.agendar(() => camp.abrirFase(), ms);
+    }
+    for (const a of [camp.geral, ...camp.partidas]) {
+      if (a && (a.estado === 'bans' || a.estado === 'jogando')) camp.abrirBans(a);
+    }
+    return camp;
   }
 
   /* ------------------------------ Inscricao ------------------------------ */

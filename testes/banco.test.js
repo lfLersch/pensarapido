@@ -87,6 +87,48 @@ async function main() {
     delete process.env.BANCO_ESPERA_MS;
   }
 
+  /* ------------------- Campeonatos: so grava depois de ler ------------------- */
+
+  {
+    process.env.BANCO_ESPERA_MS = '5';
+    const caminho = require.resolve('../server/campeonatos-guardados.js');
+    for (const m of [...MODULOS, caminho]) delete require.cache[m];
+    process.env.DATABASE_URL = 'postgresql://u:s@127.0.0.1:1/x?sslmode=disable';
+    const falso = require('../server/banco.js');
+    const { Campeonato } = require('../server/campeonato.js');
+    const novo = (codigo) => new Campeonato({ codigo, nome: 'Copa', tipo: 'copa', metaPontos: 90,
+      segundosPorPergunta: 20, dono: 'd', donoNome: 'Luiz' }, {});
+    const antigo = novo('AAAA');
+    antigo.inscrever('cli-a', 'Ana');
+    let foraDoAr = true;
+    const feitos = [];
+    falso.consultar = async (sql, parametros) => {
+      if (foraDoAr) throw new Error('banco fora do ar');
+      if (/^\s*SELECT/i.test(sql)) return { rows: [{ dados: JSON.parse(JSON.stringify(antigo.guardado())) }] };
+      feitos.push([sql.trim().split(' ')[0], parametros[0]]);
+      return { rows: [] };
+    };
+    const guardados = require('../server/campeonatos-guardados.js');
+    const mapa = new Map();
+    await guardados.carregar(mapa, {});
+    mapa.set('BBBB', novo('BBBB'));
+    guardados.marcar('BBBB');
+    await guardados.salvar();
+    conferir('campeonato: com o banco fora nao grava', feitos, []);
+    foraDoAr = false;
+    for (let i = 0; i < 100 && !mapa.has('AAAA'); i++) await new Promise((r) => setTimeout(r, 10));
+    conferir('  o banco volta: o guardado entra junto do novo', [...mapa.keys()].sort(), ['AAAA', 'BBBB']);
+    conferir('  com os inscritos', [...mapa.get('AAAA').participantes.values()].map((p) => p.nickname), ['Ana']);
+    guardados.marcar('AAAA');
+    await guardados.salvar();
+    conferir('  grava o novo; o que nao mudou, nao', feitos, [['INSERT', 'BBBB']]);
+    mapa.get('AAAA').cancelar();
+    guardados.marcar('AAAA');
+    await guardados.salvar();
+    conferir('  cancelado sai do banco', feitos[1], ['DELETE', 'AAAA']);
+    delete process.env.BANCO_ESPERA_MS;
+  }
+
   /* --------------------------- Com banco: reinicio --------------------------- */
 
   const url = process.env.TESTE_DATABASE_URL;

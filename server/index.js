@@ -18,6 +18,7 @@ const {
 } = require('./sala');
 const dificuldade = require('./dificuldade');
 const usos = require('./usos');
+const campeonatosGuardados = require('./campeonatos-guardados');
 const acertosAlternativas = require('./acertos-alternativas');
 const perfis = require('./perfis');
 const insignias = require('./insignias');
@@ -59,7 +60,10 @@ const MS_ESPERA_PARTIDA = 20 * 1000;
 const MS_ANTES_DA_PARTIDA = 3000;
 // Campeonato que acabou (ou que ninguem comecou) sai da lista depois disto.
 const MS_CAMPEONATO_ACABADO = 3 * 60 * 60 * 1000;
-const MS_CAMPEONATO_PARADO = 24 * 60 * 60 * 1000;
+// O convite pode ir dias antes: o mesmo prazo de quem marca a hora.
+const MS_CAMPEONATO_PARADO = 7 * 24 * 60 * 60 * 1000;
+/** Campeonato em andamento sem ninguem conectado: recolhe depois de um dia. */
+const MS_CAMPEONATO_ABANDONADO = 24 * 60 * 60 * 1000;
 // Quantas abas uma rede mantem conectadas. Um campeonato presencial (64 pessoas
 // no mesmo wi-fi, mais as telas) nao passa disso;
 // um script abrindo conexoes para lotar as salas dos outros (20 vagas cada)
@@ -496,6 +500,7 @@ function publicarCampeonatoLogo(camp) {
 }
 
 function publicarCampeonato(camp) {
+  campeonatosGuardados.marcar(camp.codigo);
   for (const s of io.sockets.sockets.values()) {
     if (s.data.campeonato === camp.codigo) s.emit('camp:estado', visaoDoCampeonato(camp, s));
   }
@@ -1399,20 +1404,29 @@ setInterval(() => {
       salas.delete(codigo);
     }
   }
-  // Campeonato acabado sai da lista depois de umas horas; o que ninguem comecou, depois de um dia.
+  // Campeonato acabado sai da lista depois de umas horas; o que ninguem comecou, depois de uma semana.
   for (const [codigo, camp] of campeonatos) {
+    // Ele e guardado, entao o largado no meio voltaria para sempre a cada reinicio.
+    const largado = camp.estado === 'andamento' && ![...camp.participantes.values()].some((p) => p.online);
+    if (largado !== Boolean(camp.vazioDesde)) {
+      camp.vazioDesde = largado ? Date.now() : null;
+      campeonatosGuardados.marcar(codigo);
+    }
+    if (largado && camp.vazioDesde < Date.now() - MS_CAMPEONATO_ABANDONADO) camp.cancelar();
     const acabado = camp.estado === 'fim' || camp.estado === 'cancelado';
     if ((acabado && (camp.acabouEm || camp.criadoEm) < Date.now() - MS_CAMPEONATO_ACABADO)
         // Com hora marcada, o "parado" conta a partir dela.
         || (camp.estado === 'inscricao' && (camp.inicioEm || camp.criadoEm) < Date.now() - MS_CAMPEONATO_PARADO)) {
       campeonatos.delete(codigo);
+      campeonatosGuardados.marcar(codigo);
     }
   }
 }, 60 * 1000).unref();
 
 // Com banco, os contadores chegam por rede: so abre a porta depois de le-los,
 // senao a primeira partida sortearia como se nada tivesse rodado ainda.
-Promise.all([dificuldade.pronto, usos.pronto, acertosAlternativas.pronto, perfis.pronto, senso.pronto, insignias.pronto]).then(() => {
+Promise.all([dificuldade.pronto, usos.pronto, acertosAlternativas.pronto, perfis.pronto, senso.pronto, insignias.pronto,
+  campeonatosGuardados.carregar(campeonatos, ganchosDoCampeonato)]).then(() => {
   servidor.listen(PORTA, () => {
     const onde = banco.ativo() ? 'banco de dados' : 'arquivos em server/dados';
     console.log(`\n  🧠 PensaRápido rodando em http://localhost:${PORTA} (dados: ${onde})\n`);
@@ -1425,7 +1439,7 @@ async function encerrar() {
   if (saindo) return;
   saindo = true;
   try {
-    await Promise.all([dificuldade.salvar(), usos.salvar(), acertosAlternativas.salvar(), perfis.salvar(), senso.salvar(), insignias.salvar()]);
+    await Promise.all([dificuldade.salvar(), usos.salvar(), acertosAlternativas.salvar(), perfis.salvar(), senso.salvar(), insignias.salvar(), campeonatosGuardados.salvar()]);
     await banco.fechar();
   } catch (erro) {
     console.warn('Erro ao gravar antes de sair:', erro.message);
