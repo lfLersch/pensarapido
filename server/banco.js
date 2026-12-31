@@ -30,6 +30,12 @@ const TABELAS = `
     atualizado_em timestamptz NOT NULL DEFAULT now()
   );
 
+  CREATE TABLE IF NOT EXISTS perguntas_alternativas (
+    id         text PRIMARY KEY,
+    respostas  integer NOT NULL,
+    acertos    integer NOT NULL
+  );
+
   CREATE TABLE IF NOT EXISTS jogadores (
     cliente       text PRIMARY KEY,
     nickname      text NOT NULL,
@@ -86,6 +92,7 @@ const TABELAS = `
   -- sem nenhuma política, ele só tranca a porta da API.
   ALTER TABLE perguntas_usos  ENABLE ROW LEVEL SECURITY;
   ALTER TABLE perguntas_stats ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE perguntas_alternativas ENABLE ROW LEVEL SECURITY;
   ALTER TABLE jogadores       ENABLE ROW LEVEL SECURITY;
   ALTER TABLE vinculos        ENABLE ROW LEVEL SECURITY;
   ALTER TABLE senso_respostas ENABLE ROW LEVEL SECURITY;

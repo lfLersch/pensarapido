@@ -4074,7 +4074,7 @@ select.est-campo option { color: var(--texto); background: var(--fundo-2); }
   .est-tabela thead { display: none; }
   .est-tabela tr {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px 8px;
     margin-bottom: 8px;
     padding: 12px;

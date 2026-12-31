@@ -38,7 +38,11 @@ const ESTATISTICAS = {
   c: { vezes: 1, jogadores: 3, acertos: 0, dificuldade: 75, tempoMedio: 0 }
 };
 const USOS = { a: 4, b: 5, c: 1, e: 2 }; // e: so caiu no Leilao, sem estatistica
-const fontes = { estatisticaDe: (id) => ESTATISTICAS[id] || null, usosDe: (id) => USOS[id] || 0 };
+// a: 1 de 4 nas alternativas; d: ninguem acertou; o resto nunca caiu assim
+const ALTERNATIVAS = { a: { respostas: 4, acertos: 1 }, d: { respostas: 2, acertos: 0 } };
+const fontes = {
+  estatisticaDe: (id) => ESTATISTICAS[id] || null, usosDe: (id) => USOS[id] || 0, alternativasDe: (id) => ALTERNATIVAS[id] || null
+};
 const ver = (query) => consultar(indice, query, fontes);
 const ids = (r) => r.linhas.map((l) => l.id);
 
@@ -53,6 +57,9 @@ const ids = (r) => r.linhas.map((l) => l.id);
   conferir('nunca caiu: zero vezes, sem acerto e sem tempo', [linha('d').vezes, linha('d').acerto, linha('d').tempoMedioMs], [0, null, null]);
   conferir('  e a dificuldade e a escrita no banco', linha('d').dificuldade, 40);
   conferir('so caiu onde nao mede: vezes conta, acerto nao', [linha('e').vezes, linha('e').acerto], [2, null]);
+  conferir('alternativas: coluna propria, 1 de 4', [linha('a').acertoAlternativas, linha('a').alternativas], [25, { respostas: 4, acertos: 1 }]);
+  conferir('  nao entra no acerto de quem escreve', [linha('d').acertoAlternativas, linha('d').acerto], [0, null]);
+  conferir('  nunca caiu assim: sem numero', [linha('b').acertoAlternativas, linha('b').alternativas], [null, null]);
   conferir('dificuldade aprendida e o nivel dela', [linha('b').dificuldade, linha('b').nivel], [81, 'Muito difícil']);
   conferir('a imagem e o audio vao junto', [linha('b').imagem, linha('e').audio], ['https://exemplo/mapa.png', '/audio/trecho.mp3']);
   conferir('a parte da categoria vai junto', [linha('a').sub, linha('d').sub], ['lugares', null]);
@@ -61,7 +68,7 @@ const ids = (r) => r.linhas.map((l) => l.id);
 
 /* ---------------- 2. O rodizio chegou depois ---------------- */
 {
-  const r = consultar(indice, {}, { estatisticaDe: fontes.estatisticaDe, usosDe: () => 0 });
+  const r = consultar(indice, {}, { ...fontes, usosDe: () => 0 });
   conferir('sem rodizio, vale o que a dificuldade contou', r.linhas.find((l) => l.id === 'b').vezes, 5);
 }
 
@@ -99,6 +106,8 @@ const ids = (r) => r.linhas.map((l) => l.id);
   conferir('acerto mais rapido (sem tempo no fim)', ids(ver({ ordem: 'rapidas' })), ['a', 'b', 'e', 'c', 'd']);
   conferir('acerto mais lento (sem tempo no fim tambem)', ids(ver({ ordem: 'lentas' })), ['b', 'a', 'e', 'c', 'd']);
   conferir('mais dificeis (empate: a mais feita antes)', ids(ver({ ordem: 'dificuldade' })), ['b', 'c', 'e', 'd', 'a']);
+  conferir('mais acertadas nas alternativas (sem numero no fim)', ids(ver({ ordem: 'alternativas' })), ['a', 'd', 'b', 'e', 'c']);
+  conferir('menos acertadas nas alternativas', ids(ver({ ordem: 'menos-alternativas' })), ['d', 'a', 'b', 'e', 'c']);
   conferir('ordem que nao existe vira a padrao', ver({ ordem: 'toString' }).ordem, 'vezes');
 }
 

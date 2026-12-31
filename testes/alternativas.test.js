@@ -17,6 +17,8 @@ const { EXTRAS, MULHERES } = require('../server/erradas/familias.js');
 const { tipoMusical } = require('../server/sala.js');
 const { QUESTOES_MILHAO } = require('../server/questoes-milhao.js');
 const { normalizar, distancia } = require('../server/comparar.js');
+const dificuldade = require('../server/dificuldade.js');
+const acertosAlternativas = require('../server/acertos-alternativas.js');
 
 let falhas = 0;
 const conferir = (nome, obtido, esperado) => {
@@ -193,6 +195,11 @@ function abrir(sala) {
   const resultado = ultimo('rodada:resultado').dados;
   conferir('o resultado mostra a certa', resultado.opcoes.certa, certa);
   conferir('  e em que cada um clicou', resultado.detalhes.find((d) => d.nickname === 'Bia').escolha, pergunta.opcoes[errada]);
+  const { id } = sala.perguntaAtual;
+  conferir('estatistica: 2 de 3 acertaram nas alternativas', acertosAlternativas.acertosDe(id), { respostas: 3, acertos: 2 });
+  conferir('  e a dificuldade e o acerto de quem escreve nao mudam', dificuldade.estatisticaDe(id), null);
+  acertosAlternativas.registrar(id, { respostas: 2, acertos: 0 });
+  conferir('  a rodada seguinte soma', acertosAlternativas.acertosDe(id), { respostas: 5, acertos: 2 });
 
   conferir('pontos: 1000 no primeiro instante', pontosQualMusica(0, 20000), 1000);
   conferir('  100 no fim do tempo', pontosQualMusica(20000, 20000), 100);

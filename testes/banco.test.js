@@ -20,7 +20,7 @@ const conferir = (nome, obtido, esperado) => {
     ok ? '' : '<-- esperava ' + JSON.stringify(esperado));
 };
 
-const MODULOS = ['banco', 'usos', 'dificuldade'].map((m) => require.resolve(`../server/${m}.js`));
+const MODULOS = ['banco', 'usos', 'dificuldade', 'acertos-alternativas'].map((m) => require.resolve(`../server/${m}.js`));
 
 /** Carrega os modulos do zero, como numa subida nova do servidor. */
 function subir(url) {
@@ -30,6 +30,7 @@ function subir(url) {
   return {
     banco: require('../server/banco.js'),
     usos: require('../server/usos.js'),
+    alternativas: require('../server/acertos-alternativas.js'),
     dificuldade: require('../server/dificuldade.js')
   };
 }
@@ -93,21 +94,23 @@ async function main() {
     console.log('pulado  parte com banco (defina TESTE_DATABASE_URL para rodar)');
   } else {
     const limpeza = subir(url);
-    await limpeza.banco.consultar('DELETE FROM perguntas_usos; DELETE FROM perguntas_stats;');
+    await limpeza.banco.consultar('DELETE FROM perguntas_usos; DELETE FROM perguntas_stats; DELETE FROM perguntas_alternativas;');
     await limpeza.banco.fechar();
 
     const primeira = subir(url);
-    await Promise.all([primeira.usos.pronto, primeira.dificuldade.pronto]);
+    await Promise.all([primeira.usos.pronto, primeira.dificuldade.pronto, primeira.alternativas.pronto]);
+    primeira.alternativas.registrar('p1', { respostas: 4, acertos: 3 });
     primeira.usos.registrar('p1');
     primeira.usos.registrar('p1');
     primeira.usos.registrar('p2');
     const dif = primeira.dificuldade.registrar('p1', 50,
       { jogadores: 4, tempos: [3000], duracaoMs: 15000 });
-    await Promise.all([primeira.usos.salvar(), primeira.dificuldade.salvar()]);
+    await Promise.all([primeira.usos.salvar(), primeira.dificuldade.salvar(), primeira.alternativas.salvar()]);
     await primeira.banco.fechar();
 
     const segunda = subir(url);
-    await Promise.all([segunda.usos.pronto, segunda.dificuldade.pronto]);
+    await Promise.all([segunda.usos.pronto, segunda.dificuldade.pronto, segunda.alternativas.pronto]);
+    conferir('alternativas voltam do banco', segunda.alternativas.acertosDe('p1'), { respostas: 4, acertos: 3 });
     conferir('usos voltam do banco depois do reinicio',
       [segunda.usos.usosDe('p1'), segunda.usos.usosDe('p2')], [2, 1]);
     conferir('dificuldade volta do banco depois do reinicio',
@@ -126,10 +129,10 @@ async function main() {
     // A API publica do Supabase nao pode ler nem apagar nada.
     const rls = await segunda.banco.consultar(
       `SELECT relname FROM pg_class
-        WHERE relname IN ('perguntas_usos', 'perguntas_stats', 'jogadores', 'vinculos')
+        WHERE relname IN ('perguntas_usos', 'perguntas_stats', 'perguntas_alternativas', 'jogadores', 'vinculos')
           AND relrowsecurity ORDER BY relname`);
-    conferir('RLS ligado nas quatro tabelas', rls.rows.map((r) => r.relname),
-      ['jogadores', 'perguntas_stats', 'perguntas_usos', 'vinculos']);
+    conferir('RLS ligado nas cinco tabelas', rls.rows.map((r) => r.relname),
+      ['jogadores', 'perguntas_alternativas', 'perguntas_stats', 'perguntas_usos', 'vinculos']);
     await segunda.banco.fechar();
   }
 

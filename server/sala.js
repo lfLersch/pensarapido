@@ -9,6 +9,7 @@ const dificuldade = require('./dificuldade');
 const usos = require('./usos');
 const perfis = require('./perfis');
 const insignias = require('./insignias');
+const acertosAlternativas = require('./acertos-alternativas');
 const registro = require('./registro');
 const { musicaDe, categoriaDoEstilo, ehEstilo } = require('./musicas');
 const { trechoDe } = require('./trechos');
@@ -6725,6 +6726,10 @@ class Sala {
     // acertar, e no Qual e a musica um em cada quatro acerta no chute.
     // Pergunta secreta tambem: so uma pessoa acerta, e com a pergunta pela metade.
     // Alternativas tambem: com quatro opcoes, um em cada quatro acerta no chute.
+    // O acerto delas vai para um contador proprio, so para a aba Estatisticas.
+    if (this.ehAlternativas() && !this.perguntaAtual.isca) {
+      acertosAlternativas.registrar(this.perguntaAtual.id, { respostas: participantes, acertos: this.acertos.size });
+    }
     const novaDificuldade = this.ehLeilao() || this.ehRanking() || this.ehMusical() || this.ehSecreta() || this.ehAlternativas()
       || this.ehCante() || this.perguntaAtual.isca
       ? dificuldade.dificuldadeDe(this.perguntaAtual.id, this.perguntaAtual.difBase)

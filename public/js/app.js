@@ -322,10 +322,11 @@ const abaEstatisticas = {
 const ORDENS_DA_COLUNA = {
   vezes: ['vezes', 'menos-vezes'],
   acerto: ['acerto', 'menos-acerto'],
+  alternativas: ['alternativas', 'menos-alternativas'],
   rapidas: ['rapidas', 'lentas'],
   dificuldade: ['dificuldade', 'menos-dificuldade']
 };
-const ORDENS_CRESCENTES = new Set(['menos-vezes', 'menos-acerto', 'rapidas', 'menos-dificuldade']);
+const ORDENS_CRESCENTES = new Set(['menos-vezes', 'menos-acerto', 'menos-alternativas', 'rapidas', 'menos-dificuldade']);
 
 const milhar = (n) => Number(n || 0).toLocaleString('pt-BR');
 const emSegundos = (ms) => (ms === null || ms === undefined ? '—'
@@ -478,12 +479,12 @@ function linhaDaAba(l) {
   const sub = l.sub && (c.subs || []).find((s) => s.id === l.sub);
   const nivel = (estado.config?.niveis || []).find((n) => n.nome === l.nivel);
 
-  const acerto = l.acerto === null ? '<span class="est-sem">—</span>' : `
+  const celulaDeAcerto = (porcento, acertos, respostas) => (porcento === null ? '<span class="est-sem">—</span>' : `
     <span class="est-acerto">
-      <span class="est-barra" aria-hidden="true"><span style="width:${l.acerto}%"></span></span>
-      <span>${l.acerto}%</span>
+      <span class="est-barra" aria-hidden="true"><span style="width:${porcento}%"></span></span>
+      <span>${porcento}%</span>
     </span>
-    <span class="est-detalhe">${milhar(l.acertos)} de ${milhar(l.respostas)}</span>`;
+    <span class="est-detalhe">${milhar(acertos)} de ${milhar(respostas)}</span>`);
 
   tr.innerHTML = `
     <td class="est-col-pergunta">
@@ -496,9 +497,11 @@ function linhaDaAba(l) {
       </div>
     </td>
     <td class="est-num" data-rotulo="Vezes">${l.vezes ? milhar(l.vezes) : '<span class="est-sem">0</span>'}</td>
-    <td class="est-num" data-rotulo="Acerto">${acerto}</td>
+    <td class="est-num" data-rotulo="Acerto">${celulaDeAcerto(l.acerto, l.acertos, l.respostas)}</td>
     <td class="est-num" data-rotulo="Tempo">${l.tempoMedioMs === null
       ? '<span class="est-sem">—</span>' : emSegundos(l.tempoMedioMs)}</td>
+    <td class="est-num" data-rotulo="Alternativas">${
+      celulaDeAcerto(l.acertoAlternativas, l.alternativas?.acertos, l.alternativas?.respostas)}</td>
     <td class="est-num" data-rotulo="Dificuldade">
       <span class="est-nivel"><i style="background:${nivel ? nivel.cor : 'var(--texto-fraco)'}"></i>${Math.round(l.dificuldade)}</span>
       <span class="est-detalhe">${escapar(l.nivel)}</span>

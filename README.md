@@ -1611,7 +1611,7 @@ Render o disco zera a cada deploy**. Com a variável **`DATABASE_URL`**, os mesm
 dados vão para um **Postgres** (Supabase, Neon ou outro) e voltam em cada subida.
 
 **As tabelas se criam sozinhas** quando o servidor sobe (`perguntas_usos`,
-`perguntas_stats`, `jogadores`, `vinculos`, `senso_respostas` e `insignias`), então não há SQL para rodar no painel. A conexão fica em
+`perguntas_stats`, `perguntas_alternativas`, `jogadores`, `vinculos`, `senso_respostas` e `insignias`), então não há SQL para rodar no painel. A conexão fica em
 [`server/banco.js`](server/banco.js).
 
 Na mesma subida o servidor liga o **RLS** (Row-Level Security) em todas, sem

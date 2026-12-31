@@ -18,6 +18,7 @@ const {
 } = require('./sala');
 const dificuldade = require('./dificuldade');
 const usos = require('./usos');
+const acertosAlternativas = require('./acertos-alternativas');
 const perfis = require('./perfis');
 const insignias = require('./insignias');
 const partidas = require('./partidas');
@@ -1411,7 +1412,7 @@ setInterval(() => {
 
 // Com banco, os contadores chegam por rede: so abre a porta depois de le-los,
 // senao a primeira partida sortearia como se nada tivesse rodado ainda.
-Promise.all([dificuldade.pronto, usos.pronto, perfis.pronto, senso.pronto, insignias.pronto]).then(() => {
+Promise.all([dificuldade.pronto, usos.pronto, acertosAlternativas.pronto, perfis.pronto, senso.pronto, insignias.pronto]).then(() => {
   servidor.listen(PORTA, () => {
     const onde = banco.ativo() ? 'banco de dados' : 'arquivos em server/dados';
     console.log(`\n  🧠 PensaRápido rodando em http://localhost:${PORTA} (dados: ${onde})\n`);
@@ -1424,7 +1425,7 @@ async function encerrar() {
   if (saindo) return;
   saindo = true;
   try {
-    await Promise.all([dificuldade.salvar(), usos.salvar(), perfis.salvar(), senso.salvar(), insignias.salvar()]);
+    await Promise.all([dificuldade.salvar(), usos.salvar(), acertosAlternativas.salvar(), perfis.salvar(), senso.salvar(), insignias.salvar()]);
     await banco.fechar();
   } catch (erro) {
     console.warn('Erro ao gravar antes de sair:', erro.message);

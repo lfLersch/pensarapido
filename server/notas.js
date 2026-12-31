@@ -17,6 +17,15 @@
 
 const NOTAS = [
   {
+    versao: '1.73',
+    data: '2026-12-31',
+    titulo: 'Estatisticas: o acerto nas alternativas',
+    itens: [
+      'A aba Estatisticas ganhou a coluna Alternativas, com quanto cada pergunta e acertada quando a sala responde escolhendo uma das quatro opcoes. Conta das partidas daqui para a frente.',
+      'O acerto de quem escreve e a dificuldade continuam separados, porque nas alternativas da para acertar no chute.'
+    ]
+  },
+  {
     versao: '1.72',
     data: '2026-12-31',
     titulo: 'Teclado do jogo, para quem quiser',

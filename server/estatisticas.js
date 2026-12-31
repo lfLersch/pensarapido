@@ -4,13 +4,15 @@
  * A aba Estatisticas: quantas vezes cada pergunta caiu, quanto acertam e em
  * quanto tempo.
  *
- * Nao guarda nada proprio. Junta os dois contadores que ja existiam:
+ * Nao guarda nada proprio. Junta os contadores que ja existiam:
  *
  *   - `usos.js` conta toda vez que a pergunta entrou em jogo, em qualquer
  *     modo. E o "vezes" da aba;
  *   - `dificuldade.js` guarda, das rodadas que medem a pergunta (os leiloes
  *     e O mais perto ficam de fora), quantas pessoas podiam
- *     responder, quantas acertaram e o tempo medio do acerto.
+ *     responder, quantas acertaram e o tempo medio do acerto;
+ *   - `acertos-alternativas.js` guarda o acerto das rodadas por alternativas,
+ *     que tem coluna propria: ali da para acertar no chute.
  *
  * A resposta nao sai daqui: a aba e publica, e aberta noutra guia viraria
  * cola no meio da partida. Pelo mesmo motivo a busca so olha o texto da
@@ -21,6 +23,7 @@
 
 const dificuldade = require('./dificuldade');
 const usos = require('./usos');
+const acertosAlternativas = require('./acertos-alternativas');
 
 const TAMANHO_PADRAO = 50;
 const TAMANHO_MAXIMO = 100;
@@ -48,6 +51,8 @@ const ORDENS = {
   'menos-vezes': (a, b) => a.vezes - b.vezes,
   acerto: nulosNoFim('taxa', -1),
   'menos-acerto': nulosNoFim('taxa', 1),
+  alternativas: nulosNoFim('taxaAlternativas', -1),
+  'menos-alternativas': nulosNoFim('taxaAlternativas', 1),
   rapidas: nulosNoFim('tempoMedioMs', 1),
   lentas: nulosNoFim('tempoMedioMs', -1),
   dificuldade: (a, b) => b.dificuldade - a.dificuldade,
@@ -80,6 +85,7 @@ function linhaDe(id, meta, fontes) {
   const dados = fontes.estatisticaDe(id);
   const respostas = dados ? dados.jogadores : 0;
   const acertos = dados ? dados.acertos : 0;
+  const alternativas = fontes.alternativasDe(id);
   const valor = dados ? dados.dificuldade : meta.base;
   return {
     id,
@@ -95,6 +101,8 @@ function linhaDe(id, meta, fontes) {
     acertos,
     taxa: respostas ? acertos / respostas : null,
     tempoMedioMs: acertos ? dados.tempoMedio : null,
+    alternativas, // { respostas, acertos } ou null
+    taxaAlternativas: alternativas ? alternativas.acertos / alternativas.respostas : null,
     dificuldade: valor,
     nivel: dificuldade.nivelDe(valor).nome
   };
@@ -149,7 +157,9 @@ function lerFiltros(query = {}) {
  * @returns {{ resumo: object, total: number, pagina: number, tamanho: number, ordem: string, linhas: object[] }}
  *   O resumo e do recorte inteiro (todas as paginas), nao so da pagina.
  */
-function consultar(indice, query, fontes = { estatisticaDe: dificuldade.estatisticaDe, usosDe: usos.usosDe }) {
+function consultar(indice, query, fontes = {
+  estatisticaDe: dificuldade.estatisticaDe, usosDe: usos.usosDe, alternativasDe: acertosAlternativas.acertosDe
+}) {
   const f = lerFiltros(query);
   const termos = f.busca ? f.busca.split(' ') : [];
 
@@ -173,9 +183,10 @@ function consultar(indice, query, fontes = { estatisticaDe: dificuldade.estatist
     pagina: f.pagina,
     tamanho: f.tamanho,
     ordem: f.ordem,
-    linhas: linhas.slice(inicio, inicio + f.tamanho).map(({ taxa, ...linha }) => ({
+    linhas: linhas.slice(inicio, inicio + f.tamanho).map(({ taxa, taxaAlternativas, ...linha }) => ({
       ...linha,
-      acerto: taxa === null ? null : Math.round(taxa * 100)
+      acerto: taxa === null ? null : Math.round(taxa * 100),
+      acertoAlternativas: taxaAlternativas === null ? null : Math.round(taxaAlternativas * 100)
     }))
   };
 }
