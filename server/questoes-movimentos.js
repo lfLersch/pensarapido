@@ -75,6 +75,8 @@ const CROSSFIT = [
   ['boxjump', 'Box jump', 30, 'Salto na caixa'],
   ['doubleunder', 'Double under', 40, 'Pulo duplo'],
   ['t2b', 'Toes to bar', 45, 'T2B', 'Pe na barra'],
+  ['kipping', 'Kipping', 50, 'Kipping pull-up'],
+  ['muscleup', 'Muscle-up', 40, 'Muscle up'],
   ['ringdip', 'Ring dip', 55, 'Dip na argola'],
   ['hspu', 'Handstand push-up', 50, 'HSPU', 'Flexao de cabeca para baixo'],
   ['ropeclimb', 'Rope climb', 35, 'Subida na corda'],

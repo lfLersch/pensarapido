@@ -22,7 +22,7 @@ const NOTAS = [
     titulo: 'Que movimento e este?',
     itens: [
       'Esportes ganhou a parte Movimentos de treino: aparece um boneco animado fazendo um exercicio e e preciso dizer qual e.',
-      'Sao 67 movimentos de academia e de CrossFit, do supino ao devil press. Vale o nome em portugues ou em ingles, e da para jogar so essa parte.'
+      'Sao 69 movimentos de academia e de CrossFit, do supino ao devil press. Vale o nome em portugues ou em ingles, e da para jogar so essa parte.'
     ]
   },
   {
