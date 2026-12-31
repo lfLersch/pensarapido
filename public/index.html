@@ -730,6 +730,17 @@
         </div>
       </div>
 
+      <!-- So no celular e no tablet: com que teclado esta pessoa escreve. -->
+      <div class="escolha-teclado" id="escolha-teclado" role="group" aria-labelledby="escolha-teclado-rotulo" hidden>
+        <span class="escolha-teclado__rotulo" id="escolha-teclado-rotulo">
+          ⌨️ Meu teclado <small>vale so neste aparelho</small>
+        </span>
+        <div class="escolha-teclado__opcoes">
+          <button type="button" data-teclado="celular">Do celular</button>
+          <button type="button" data-teclado="jogo">Do jogo</button>
+        </div>
+      </div>
+
       <p class="aviso" id="aviso-sala" role="alert"></p>
       <p class="dica-equipes" id="dica-equipes" hidden></p>
 
@@ -1020,12 +1031,16 @@
             <input id="chat-input" type="text" maxlength="120" spellcheck="false"
                    enterkeyhint="send"
                    placeholder="Sua resposta ou uma mensagem…" />
+            <button class="chat__mic" id="chat-teclado" type="button" aria-label="Usar o teclado do jogo" title="Usar o teclado do jogo" hidden>⌨️</button>
             <button class="chat__mic" id="chat-mic" type="button" aria-label="Responder falando" aria-pressed="false" title="Responder falando" hidden>🎤</button>
             <button class="chat__enviar" type="submit" aria-label="Enviar">➤</button>
           </form>
         </section>
       </div>
     </div>
+
+    <!-- O teclado do jogo (celular e tablet). As teclas sao feitas no app.js. -->
+    <div class="teclado" id="teclado-jogo" role="group" aria-label="Teclado do jogo" hidden></div>
   </section>
 
   <!-- ======================= 5. FIM DE JOGO ======================= -->

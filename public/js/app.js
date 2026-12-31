@@ -3604,7 +3604,7 @@ socket.on('rodada:pergunta', (dados) => {
   if (dados.duracaoMs) contarTempo(barraTempo, dados.duracaoMs, true);
   // Celular: o teclado sobe so se esta pergunta e de digitar e o campo ficou
   // aberto (no carrossel, por exemplo, ele espera a sua vez).
-  if ('ontouchstart' in window && !soCliques && !dados.cante && !inputChat.disabled) abrirTeclado();
+  if ('ontouchstart' in window && !soCliques && !dados.cante && !dados.eu && !inputChat.disabled) abrirTeclado();
   else recolherTeclado();
 });
 
@@ -4520,7 +4520,8 @@ function mostrarMaria(dados) {
   $('status-respostas').textContent = `Ninguem confirmou ainda (0 de ${dados.escrevem}).`;
   // O chat fecha: o top de um viraria cola para os outros.
   trancarChat('Escreva o seu top 5 acima. O chat volta no resultado…');
-  if (escrevo && !('ontouchstart' in window)) setTimeout(() => camposMaria()[0]?.focus(), 50);
+  prepararCampos();
+  if (escrevo && (usaTecladoDoJogo() || !('ontouchstart' in window))) setTimeout(() => camposMaria()[0]?.focus(), 50);
 }
 
 socket.on('maria:travou', ({ quantos, total } = {}) => {
@@ -5144,7 +5145,7 @@ socket.on('leilao:vez', (dados) => {
     passar.title = dados.podePassar
       ? 'Sai do leilao desta rodada'
       : 'Quem abre o leilao tem que apostar';
-    if (!('ontouchstart' in window) && !campo.disabled) campo.focus();
+    if ((usaTecladoDoJogo() || !('ontouchstart' in window)) && !campo.disabled) campo.focus();
   }
 
   pararContagem();
@@ -5793,7 +5794,8 @@ formChat.querySelector('.chat__enviar').addEventListener('touchstart', (evento) 
  * pagina para cima. Entao a altura e o topo da area visivel (visualViewport)
  * vao para o CSS, e a tela acompanha.
  */
-const celular = window.matchMedia('(max-width: 860px)');
+// A segunda parte e o celular deitado, que passa dos 860px. A mesma conta esta no CSS.
+const celular = window.matchMedia('(max-width: 860px), (pointer: coarse) and (max-height: 500px)');
 const telaTravada = () => celular.matches && document.documentElement.classList.contains('jogando');
 const ehCampo = (el) => Boolean(el && el.closest && el.closest('input, textarea, select, [contenteditable="true"]'));
 
@@ -5807,7 +5809,7 @@ function ajustarAreaVisivel() {
   raiz.style.setProperty('--vv-topo', `${Math.round(topo)}px`);
   // O teclado aberto rouba bem mais que a barra do navegador.
   alturaCheia = Math.max(alturaCheia, altura);
-  raiz.classList.toggle('teclado-aberto', altura < alturaCheia - 140);
+  raiz.classList.toggle('teclado-aberto', altura < alturaCheia - 140 || !$('teclado-jogo').hidden);
 }
 if (window.visualViewport) {
   window.visualViewport.addEventListener('resize', ajustarAreaVisivel);
@@ -5862,20 +5864,60 @@ document.addEventListener('gesturestart', (evento) => {
 let vezDeDigitar = false;
 const tecladoFixo = () => modoDaRodada() === 'escalada';
 
+/*
+ * O aparelho escreve com teclado na tela. Nao basta a tela travada:
+ * tablet e o "Versao para computador" do Chrome passam dos 860px e
+ * continuam sem teclado de verdade.
+ */
+const dedo = window.matchMedia('(pointer: coarse)');
+const tecladoNaTela = () => document.documentElement.classList.contains('jogando')
+  && (celular.matches || dedo.matches);
+
+/*
+ * O iPhone so abre o teclado com um toque da pessoa: chamado pelo codigo, o
+ * campo pega o foco e o teclado nao vem. No Android ele sobe sozinho, menos
+ * antes do primeiro toque na pagina (recarregou no meio da partida). Nesses
+ * casos um aviso aparece em cima do campo, e tocar em qualquer ponto livre da
+ * tela abre o teclado (ver o touchend abaixo). O teclado do jogo nao depende
+ * de nada disso: abre e fecha quando a gente quer.
+ */
+const tecladoSobeSozinho = () => usaTecladoDoJogo() || !NO_IOS && navigator.userActivation?.hasBeenActive !== false;
+
+/** O aviso "toque para responder": so na vez de digitar, com o teclado fechado. */
+function avisarToque() {
+  formChat.classList.toggle('pede-toque', vezDeDigitar && tecladoNaTela()
+    && !usaTecladoDoJogo() && !inputChat.disabled && document.activeElement !== inputChat);
+  sincronizarTecladoDoJogo();
+}
+
 function abrirTeclado() {
+  if (souTela() || document.documentElement.classList.contains('so-alternativas')) return;
   vezDeDigitar = true;
-  if (!telaTravada() || souTela() || document.documentElement.classList.contains('so-alternativas')) return;
-  // No Android o teclado sobe sozinho; o Safari do iPhone so abre com um
-  // toque no campo, mas ao menos o cursor ja fica la.
-  if (document.activeElement !== inputChat) inputChat.focus({ preventScroll: true });
+  if (tecladoNaTela() && tecladoSobeSozinho()) inputChat.focus({ preventScroll: telaTravada() });
+  avisarToque();
 }
 
 function recolherTeclado() {
-  if (tecladoFixo()) return;
   vezDeDigitar = false;
   // No computador o campo segue com o foco: la nao ha teclado cobrindo a tela.
-  if (telaTravada() && document.activeElement === inputChat) inputChat.blur();
+  if (!tecladoFixo() && tecladoNaTela() && document.activeElement === inputChat) inputChat.blur();
+  avisarToque();
 }
+
+// Na vez de digitar, um toque em qualquer ponto livre da tela abre o teclado.
+let toqueComecou = null;
+document.addEventListener('touchstart', (evento) => {
+  const t = evento.touches[0];
+  toqueComecou = evento.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+}, { passive: true, capture: true });
+document.addEventListener('touchend', (evento) => {
+  const t = evento.changedTouches[0];
+  if (!toqueComecou || Math.hypot(t.clientX - toqueComecou.x, t.clientY - toqueComecou.y) > 10) return;
+  if (!vezDeDigitar || !tecladoNaTela() || inputChat.disabled || document.activeElement === inputChat) return;
+  if (!evento.target.closest('#tela-jogo')) return;
+  if (ehCampo(evento.target) || evento.target.closest('button, a, label, audio, [role="button"]')) return;
+  inputChat.focus({ preventScroll: telaTravada() });
+});
 
 /*
  * Enquanto e a vez de digitar, o teclado nao fecha.
@@ -5886,19 +5928,220 @@ function recolherTeclado() {
  * continua valendo). So outro campo de texto pode pegar o foco.
  */
 document.addEventListener('mousedown', (evento) => {
-  if (!telaTravada() || document.activeElement !== inputChat) return;
+  if (!tecladoNaTela() || document.activeElement !== inputChat) return;
   if (!vezDeDigitar && !tecladoFixo()) return;
   if (ehCampo(evento.target) || evento.target.closest('label')) return;
   evento.preventDefault();
 }, true);
 inputChat.addEventListener('blur', (evento) => {
-  if (!telaTravada() || ehCampo(evento.relatedTarget)) return;
-  if (!vezDeDigitar && !tecladoFixo()) return; // recolheu de proposito
+  avisarToque();
+  // No iPhone o foco pelo codigo volta sem o teclado: la fica o aviso.
+  if (!tecladoNaTela() || !tecladoSobeSozinho() || ehCampo(evento.relatedTarget)) return;
+  if (!vezDeDigitar && !tecladoFixo()) return; // recolheu de proposito, ou era so conversa
   if (!inputChat.offsetParent) return; // o campo sumiu da tela (saiu da sala)
-  inputChat.focus({ preventScroll: true });
+  inputChat.focus({ preventScroll: telaTravada() });
 });
-// Tocou no campo para conversar depois de recolhido: o teclado fica.
-inputChat.addEventListener('focus', () => { vezDeDigitar = true; });
+inputChat.addEventListener('focus', avisarToque);
+
+/*
+ * O teclado do jogo.
+ *
+ * O padrao e o teclado do aparelho. Quem escolhe o do jogo, no celular ou no
+ * tablet, ve um teclado desenhado pela pagina, e o do aparelho nem aparece
+ * (inputmode="none"; o campo continua com o foco e o cursor).
+ * Assim ele abre e fecha na hora certa em qualquer aparelho, ate no iPhone.
+ *
+ * E escolha de cada pessoa, na sala, guardada no aparelho. No meio da partida
+ * o ⌨️ do chat passa para o do jogo e a tecla 📱 volta para o do celular.
+ * Acento nao faz falta para responder (o servidor ignora), mas esta na pagina
+ * "áé!" para quem conversa.
+ */
+const TECLADO_PADRAO = 'celular';
+const CHAVE_TECLADO = 'pensarapido:teclado';
+const tecladoJogo = $('teclado-jogo');
+let tecladoEscolhido = TECLADO_PADRAO;
+try {
+  const guardado = localStorage.getItem(CHAVE_TECLADO);
+  if (guardado === 'jogo' || guardado === 'celular') tecladoEscolhido = guardado;
+} catch { /* sem armazenamento: vale o padrao */ }
+function usaTecladoDoJogo() { return dedo.matches && tecladoEscolhido === 'jogo'; }
+
+const CAMPOS_DO_JOGO = '#tela-jogo input[type="text"], #tela-jogo input[type="number"]';
+/** O campo em que o teclado do jogo escreve agora, se algum tem o foco. */
+function campoEmFoco() {
+  const el = document.activeElement;
+  return el && el.matches(CAMPOS_DO_JOGO) && !(el !== inputChat && el.disabled) ? el : null;
+}
+
+/** Liga ou desliga o teclado do aparelho nos campos do jogo. */
+function prepararCampos() {
+  const doJogo = usaTecladoDoJogo();
+  for (const campo of document.querySelectorAll(CAMPOS_DO_JOGO)) {
+    if (campo.dataset.inputmode === undefined) campo.dataset.inputmode = campo.getAttribute('inputmode') || '';
+    const modo = doJogo ? 'none' : campo.dataset.inputmode;
+    if (modo) campo.setAttribute('inputmode', modo);
+    else campo.removeAttribute('inputmode');
+  }
+  $('escolha-teclado').hidden = !dedo.matches;
+  $('chat-teclado').hidden = !dedo.matches || doJogo;
+  for (const botao of $('escolha-teclado').querySelectorAll('button')) {
+    botao.setAttribute('aria-pressed', String(botao.dataset.teclado === tecladoEscolhido));
+  }
+}
+
+function sincronizarTecladoDoJogo() {
+  const raiz = document.documentElement;
+  const campo = campoEmFoco();
+  const abre = usaTecladoDoJogo() && raiz.classList.contains('jogando') && !souTela()
+    && Boolean(campo || (vezDeDigitar && !inputChat.disabled));
+  if (tecladoJogo.hidden === abre) {
+    tecladoJogo.hidden = !abre;
+    if (abre) { desenharTeclas('letras'); tecladoAbriuEm = performance.now(); }
+    else soltarTecla();
+    raiz.style.setProperty('--altura-teclado', `${abre ? tecladoJogo.offsetHeight : 0}px`);
+    ajustarAreaVisivel();
+  }
+  // Fora da tela travada (tablet) o teclado cobre o pe da pagina; e os campos
+  // de dentro da pergunta podem ter ficado abaixo da dobra dela.
+  if (abre && campo && (campo !== inputChat || !telaTravada())) campo.scrollIntoView({ block: 'nearest' });
+}
+
+function escolherTeclado(qual) {
+  tecladoEscolhido = qual;
+  try { localStorage.setItem(CHAVE_TECLADO, qual); } catch { /* vale so agora */ }
+  prepararCampos();
+  // O aparelho so troca de teclado quando o campo ganha o foco de novo.
+  const campo = campoEmFoco();
+  if (campo) { campo.blur(); campo.focus({ preventScroll: telaTravada() }); }
+  avisarToque();
+}
+
+const PAGINAS_DO_TECLADO = {
+  letras: ['1234567890', 'qwertyuiop', 'asdfghjklç', 'zxcvbnm'],
+  sinais: ['1234567890', 'áàâãéêíóôõ', 'úü!?,:;()/', '"@#$%&+'],
+};
+let paginaDoTeclado = null;
+function desenharTeclas(pagina) {
+  if (paginaDoTeclado === pagina) return;
+  paginaDoTeclado = pagina;
+  tecladoJogo.innerHTML = '';
+  const tecla = (texto, acao, nome, classe) => {
+    const el = criar('button', `tecla${classe ? ` tecla--${classe}` : ''}`);
+    el.type = 'button';
+    el.tabIndex = -1;
+    el.textContent = texto;
+    el.dataset.acao = acao;
+    if (nome) el.setAttribute('aria-label', nome);
+    return el;
+  };
+  const letra = (l) => tecla(l, `+${l}`);
+  const linhas = PAGINAS_DO_TECLADO[pagina].map((letras) => [...letras].map(letra));
+  linhas[3].unshift(pagina === 'letras'
+    ? tecla('áé!', 'sinais', 'Acentos e sinais', 'larga')
+    : tecla('abc', 'letras', 'Letras', 'larga'));
+  linhas[3].push(tecla('⌫', 'apagar', 'Apagar', 'larga'));
+  linhas.push([
+    tecla('📱', 'celular', 'Usar o teclado do celular', 'larga'),
+    letra('-'), tecla('espaço', '+ ', 'Espaço', 'espaco'), letra("'"), letra('.'),
+    tecla('Enviar', 'enviar', 'Enviar', 'enviar'),
+  ]);
+  for (const teclas of linhas) {
+    const linha = criar('div', 'teclado__linha');
+    linha.append(...teclas);
+    tecladoJogo.appendChild(linha);
+  }
+}
+
+/** Troca o trecho selecionado (ou insere no cursor) e avisa quem escuta o campo. */
+function escreverNoCampo(campo, texto) {
+  if (campo.type === 'number') {
+    // Campo de numero nao tem cursor para o codigo: escreve e apaga no fim.
+    if (texto && !/^\d$/.test(texto)) return;
+    campo.value = texto ? campo.value + texto : campo.value.slice(0, -1);
+  } else {
+    let de = campo.selectionStart;
+    const ate = campo.selectionEnd;
+    if (!texto && de === ate) {
+      if (!de) return;
+      de -= [...campo.value.slice(0, de)].pop().length; // emoji ocupa mais de uma posicao
+    }
+    if (texto && campo.maxLength > 0 && campo.value.length - (ate - de) + texto.length > campo.maxLength) return;
+    campo.setRangeText(texto, de, ate, 'end');
+    // Texto maior que o campo: acompanha o cursor.
+    if (campo.selectionEnd === campo.value.length) campo.scrollLeft = campo.scrollWidth;
+  }
+  campo.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function apertarTecla(acao) {
+  if (acao === 'letras' || acao === 'sinais') return desenharTeclas(acao);
+  if (acao === 'celular') return escolherTeclado('celular');
+  let campo = campoEmFoco();
+  if (!campo) {
+    campo = inputChat;
+    campo.focus({ preventScroll: telaTravada() });
+  }
+  if (acao === 'apagar') return escreverNoCampo(campo, '');
+  if (acao[0] === '+') return escreverNoCampo(campo, acao.slice(1));
+  // Enviar: o mesmo caminho do Enter de verdade.
+  const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+  if (campo.dispatchEvent(enter) && campo.form) campo.form.requestSubmit();
+}
+
+// Vale no apertar, nao no soltar: digitando rapido com dois dedos, o clique
+// se perde. Segurar o ⌫ continua apagando.
+let repeteTecla = null;
+// As teclas nascem embaixo do dedo de quem acabou de tocar na tela: um toque
+// duplo escreveria uma letra sem querer.
+let tecladoAbriuEm = 0;
+function soltarTecla() {
+  clearTimeout(repeteTecla);
+  repeteTecla = null;
+  for (const el of tecladoJogo.querySelectorAll('.apertada')) el.classList.remove('apertada');
+}
+tecladoJogo.addEventListener('pointerdown', (evento) => {
+  const el = evento.target.closest('.tecla');
+  if (!el || evento.button > 0 || performance.now() - tecladoAbriuEm < 250) return;
+  soltarTecla();
+  el.classList.add('apertada');
+  const { acao } = el.dataset;
+  // O iPhone so abre o teclado dele no clique: essa tecla espera.
+  if (acao === 'celular') return;
+  apertarTecla(acao);
+  if (acao === 'apagar') {
+    const repetir = () => { apertarTecla(acao); repeteTecla = setTimeout(repetir, 70); };
+    repeteTecla = setTimeout(repetir, 420);
+  }
+});
+for (const fim of ['pointerup', 'pointercancel']) document.addEventListener(fim, soltarTecla);
+// O leitor de tela clica sem encostar (detail 0).
+tecladoJogo.addEventListener('click', (evento) => {
+  const acao = evento.target.closest('.tecla')?.dataset.acao;
+  if (acao && (acao === 'celular' || evento.detail === 0)) apertarTecla(acao);
+});
+// O toque nas teclas (e entre elas) nao tira o foco do campo nem da zoom.
+tecladoJogo.addEventListener('mousedown', (evento) => evento.preventDefault());
+tecladoJogo.addEventListener('touchstart', (evento) => {
+  if (evento.target.closest('.tecla')?.dataset.acao !== 'celular') evento.preventDefault();
+}, { passive: false });
+tecladoJogo.addEventListener('contextmenu', (evento) => evento.preventDefault());
+
+$('escolha-teclado').addEventListener('click', (evento) => {
+  const qual = evento.target.closest('button')?.dataset.teclado;
+  if (qual) escolherTeclado(qual);
+});
+$('chat-teclado').addEventListener('click', () => {
+  escolherTeclado('jogo');
+  inputChat.focus({ preventScroll: telaTravada() });
+});
+// Entre um campo e outro o foco passa pelo nada: espera ele chegar.
+document.addEventListener('focusin', sincronizarTecladoDoJogo);
+document.addEventListener('focusout', () => setTimeout(sincronizarTecladoDoJogo, 0));
+window.addEventListener('resize', () => {
+  if (!tecladoJogo.hidden) document.documentElement.style.setProperty('--altura-teclado', `${tecladoJogo.offsetHeight}px`);
+});
+dedo.addEventListener('change', () => { prepararCampos(); avisarToque(); });
+prepararCampos();
 
 /*
  * Pelo mesmo motivo, no aparelho de toque o campo nunca fica "disabled" de
@@ -5916,6 +6159,7 @@ if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
       trancado = Boolean(valor);
       inputChat.classList.toggle('trancado', trancado);
       inputChat.setAttribute('aria-disabled', String(trancado));
+      avisarToque();
     },
   });
 }
@@ -5993,6 +6237,7 @@ function enviarDoChat(depois) {
       avisoParticular(resposta.gastou
         ? 'Nao esta na lista — e era o seu palpite desta rodada.'
         : 'Nao vale. Tente outra — voce ainda tem tempo.');
+      if (resposta.gastou) recolherTeclado();
 
     } else if (resposta.veredito === 'passou') {
       // Pergunta secreta: um palpite por vez, e esse nao era.
@@ -6887,8 +7132,10 @@ function renderizarPlacar(placar) {
     item.innerHTML = `
       <span class="placar__pos">${posicao + 1}º</span>
       <span class="placar__avatar">${jogador.avatar}</span>
-      <span class="placar__nome">${escapar(jogador.nickname)}</span>
-      ${seloDeInsignias(jogador.insignias, jogador.derrotados)}
+      <span class="placar__quem">
+        <span class="placar__nome">${escapar(jogador.nickname)}</span>
+        ${seloDeInsignias(jogador.insignias, jogador.derrotados)}
+      </span>
       ${jogador.equipeIcone
         ? `<span class="placar__equipe" title="${escapar(jogador.equipeNome || '')}">${jogador.equipeIcone}</span>`
         : ''}
@@ -6897,6 +7144,15 @@ function renderizarPlacar(placar) {
   });
 
   if (antes.size) animarClassificacao(lista, antes);
+  mostrarMeuLugar(lista);
+}
+
+/** No celular o placar e uma faixa que rola para o lado: ela para em voce. */
+function mostrarMeuLugar(lista) {
+  const eu = lista.querySelector('.placar__item.eu');
+  if (!eu || lista.scrollWidth <= lista.clientWidth) return;
+  const [caixa, item] = [lista.getBoundingClientRect(), eu.getBoundingClientRect()];
+  lista.scrollLeft += item.left - caixa.left - (caixa.width - item.width) / 2;
 }
 
 /** "ja derrotou Ana (3x), Cid (1x)": quem o dono venceu com a insignia desde que ela e dele. */
@@ -6908,16 +7164,23 @@ function textoDerrotados(lista) {
 /**
  * As insignias de quem esta no placar: o icone de cada categoria em que a
  * pessoa e a melhor. Passar o mouse num icone mostra quem ela ja derrotou com ele.
+ * Ficam embaixo do nome, e quem tem muitas mostra as primeiras e "+N": em fila,
+ * na mesma linha, elas espremiam o nome ate ele sumir.
  */
+const INSIGNIAS_NO_PLACAR = 3;
 function seloDeInsignias(ids, derrotados = {}) {
   if (!ids || !ids.length) return '';
   const cats = ids.map(categoriaDe);
   const titulo = `Insignia de ${cats.map((c) => c.nome).join(', ')}`;
-  const icones = cats.map((c) => {
+  // "+1" ocupa o mesmo que a insignia que ele esconde: so corta a partir de duas.
+  const cabem = cats.length > INSIGNIAS_NO_PLACAR + 1 ? INSIGNIAS_NO_PLACAR : cats.length;
+  const resto = cats.slice(cabem);
+  const icones = cats.slice(0, cabem).map((c) => {
     const dica = `${c.icone} ${c.nome}: ${textoDerrotados(derrotados[c.id])}`;
     return `<span class="placar__insignia" title="${escapar(dica)}">${c.icone}</span>`;
   }).join('');
-  return `<span class="placar__insignias" aria-label="${escapar(titulo)}">🏅${icones}</span>`;
+  return `<span class="placar__insignias" aria-label="${escapar(titulo)}">🏅${icones}${resto.length
+    ? `<b class="placar__mais" title="${escapar(resto.map((c) => `${c.icone} ${c.nome}`).join(', '))}">+${resto.length}</b>` : ''}</span>`;
 }
 
 /**
@@ -7209,6 +7472,7 @@ function devolverOQueFiz(minha) {
     inputChat.placeholder = minha.chances > 0
       ? `Restam ${plural(minha.chances, 'chance', 'chances')}…`
       : 'Sem chances nesta pergunta. Agora e so papo…';
+    if (minha.chances <= 0) recolherTeclado();
   }
   if (minha.acertou) {
     estado.acertou = true;

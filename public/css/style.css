@@ -2795,7 +2795,7 @@ button.carta-foto--minha { opacity: 0.55; }
 
 /* --------------------------- Responsivo --------------------------- */
 
-@media (max-width: 860px) {
+@media (max-width: 860px), (pointer: coarse) and (max-height: 500px) {
   .jogo__corpo {
     grid-template-columns: 1fr;
     grid-template-rows: auto;
@@ -3317,12 +3317,19 @@ button.carta-foto--minha { opacity: 0.55; }
   color: var(--texto-suave);
 }
 
-/* As insignias de categoria de quem esta no placar. */
+/* O nome, e embaixo dele as insignias de categoria. */
+.placar__quem { flex: 1; min-width: 0; }
+.placar__quem .placar__nome { display: block; }
 .placar__insignias {
-  font-size: 12px;
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.25;
   white-space: nowrap;
   letter-spacing: -1px;
 }
+.placar__mais { margin-left: 4px; letter-spacing: 0; color: var(--texto-suave); }
 
 .insignias {
   display: grid;
@@ -4944,13 +4951,36 @@ textarea.est-campo { display: block; }
    desabilitado, mas segura o foco para o teclado nao fechar. */
 .chat__form input.trancado { opacity: 0.5; }
 
+/* Vez de digitar com o teclado fechado: o iPhone so abre com um toque. */
+.chat__form.pede-toque { position: relative; }
+.chat__form.pede-toque::before {
+  content: '👆 Toque na tela para responder';
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 6px 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  background: var(--primaria);
+  border-radius: 999px;
+  pointer-events: none;
+}
+.chat__form.pede-toque input {
+  border-color: var(--primaria);
+  box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.3);
+}
+
 /*
  * No celular a tela de jogo e um app: ocupa exatamente a area visivel (a que
  * sobra acima do teclado, que o app.js mede) e nao rola. De cima para baixo:
  * o topo, a faixa do placar (rola para o lado), a pergunta (rola por dentro
  * se for grande) e o chat, com o campo de resposta grudado embaixo.
  */
-@media (max-width: 860px) {
+@media (max-width: 860px), (pointer: coarse) and (max-height: 500px) {
   html.jogando,
   html.jogando body {
     height: 100%;
@@ -4977,7 +5007,7 @@ textarea.est-campo { display: block; }
     overflow: hidden;
     overscroll-behavior: none;
   }
-  html.jogando.teclado-aberto .tela--jogo.ativa { padding-bottom: 6px; }
+  html.jogando.teclado-aberto .tela--jogo.tela.ativa { padding-bottom: 6px; }
 
   /* O jogo fica sempre na tela — a categoria e a roleta passam por cima dele,
      sem tirar o chat (e o teclado) do lugar. */
@@ -4995,7 +5025,7 @@ textarea.est-campo { display: block; }
     inset: 0;
     z-index: 20;
     align-content: center;
-    padding: 16px 16px calc(var(--altura-chat, 150px) + 16px);
+    padding: 16px 16px calc(var(--altura-chat, 150px) + var(--altura-teclado, 0px) + 16px);
     overflow: hidden;
     background: linear-gradient(160deg, var(--fundo) 0%, var(--fundo-2) 100%);
   }
@@ -5032,6 +5062,8 @@ textarea.est-campo { display: block; }
   html.jogando .placar {
     order: -1;
     flex: none;
+    align-self: stretch; /* da largura da tela: sem isto passa dela e nao rola */
+    min-width: 0;
     padding: 6px;
     border-radius: 16px;
   }
@@ -5057,6 +5089,7 @@ textarea.est-campo { display: block; }
   }
   html.jogando .placar__pos { width: auto; font-size: 11.5px; }
   html.jogando .placar__avatar { font-size: 16px; }
+  html.jogando .placar__insignias { margin-top: 0; font-size: 10px; }
   html.jogando .placar__nome { max-width: 92px; font-size: 13px; }
   html.jogando .placar__ganho { top: -2px; right: 4px; font-size: 14px; }
 
@@ -5264,3 +5297,122 @@ body.assistindo .chat__form { display: none !important; }
 
 /* Campeonato presencial: so no Tradicional, a Copa fica travada. */
 #camp-tipos .modo:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ------------------------- O teclado do jogo ------------------------- */
+
+.teclado {
+  --tecla-altura: 44px;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: grid;
+  gap: 6px;
+  padding: 8px max(6px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  background: var(--fundo-2);
+  border-top: 1px solid var(--borda);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.teclado__linha {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+}
+.tecla {
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--tecla-altura);
+  padding: 0;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--texto);
+  background: rgba(255, 255, 255, 0.13);
+  border: none;
+  border-radius: 8px;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tecla--larga { flex-grow: 1.55; font-size: 15px; background: rgba(255, 255, 255, 0.07); }
+.tecla--espaco { flex-grow: 4; font-size: 13px; color: var(--texto-suave); }
+.tecla--enviar { flex-grow: 2.4; font-size: 15px; font-weight: 700; color: #fff; background: var(--primaria); }
+.tecla.apertada { background: var(--primaria-2); color: #fff; }
+
+/* Tablet: o teclado cobre o pe da pagina, que ganha essa sobra para rolar. */
+html.jogando .tela--jogo:has(.teclado:not([hidden])) { padding-bottom: calc(24px + var(--altura-teclado, 0px)); }
+html.jogando .tela--jogo input { scroll-margin-bottom: calc(var(--altura-teclado, 0px) + 20px); }
+
+@media (max-width: 860px), (pointer: coarse) and (max-height: 500px) {
+  html.jogando .tela--jogo.ativa .teclado {
+    position: relative;
+    z-index: 21;
+    flex: none;
+    align-self: stretch;
+    margin: 6px -8px -6px;
+  }
+  html.jogando .tela--jogo input { scroll-margin-bottom: 20px; }
+}
+/* Celular pequeno: a conversa espera, para a pergunta caber inteira. */
+@media (max-width: 860px) and (max-height: 700px) {
+  .teclado { --tecla-altura: 38px; gap: 5px; }
+}
+/* Deitado sobra pouca altura: teclas baixas, e o placar e a conversa esperam. */
+@media (pointer: coarse) and (max-height: 500px) {
+  .teclado { --tecla-altura: 30px; gap: 4px; padding-top: 5px; }
+  .teclado__linha { max-width: none; }
+  .tecla { font-size: 16px; }
+  html.jogando .tela--jogo:has(.teclado:not([hidden])) .placar { display: none; }
+}
+
+/* Nas duas, da conversa fica so o ultimo aviso particular ("Quase!", o item
+   que valeu): sem ele a pessoa nao saberia o que deu a resposta dela. */
+@media (max-width: 860px) and (max-height: 700px), (pointer: coarse) and (max-height: 500px) {
+  html.jogando .tela--jogo:has(.teclado:not([hidden])) .chat__mensagens { height: auto; max-height: 64px; }
+  html.jogando .tela--jogo:has(.teclado:not([hidden])) .chat__mensagens:not(:has(> :last-child:is(.msg--privado, .msg--item))),
+  html.jogando .tela--jogo:has(.teclado:not([hidden])) .chat__mensagens > :not(:last-child) { display: none; }
+}
+/* Com o teclado aberto o aviso tem de caber inteiro na faixa da conversa. */
+html.jogando.teclado-aberto .chat__mensagens .msg__so-voce { display: none; }
+/* Deitado, cada linha conta: aviso numa linha so, sem a etiqueta da categoria. */
+@media (pointer: coarse) and (max-height: 500px) {
+  html.jogando .tela--jogo:has(.teclado:not([hidden])) .pergunta__categoria { display: none; }
+  html.jogando .tela--jogo:has(.teclado:not([hidden])) .chat { padding: 4px 8px; }
+  html.jogando .tela--jogo:has(.teclado:not([hidden])) .chat__form { margin-top: 4px; }
+  html.jogando .tela--jogo:has(.teclado:not([hidden])) .chat__mensagens .msg { margin: 0; padding: 3px 10px; font-size: 13px; }
+  html.jogando .tela--jogo:has(.teclado:not([hidden])) .chat__mensagens .msg__mascara { display: inline; margin: 0 0 0 8px; padding: 0; font-size: 15px; }
+}
+
+/* Na sala: com que teclado eu escrevo. */
+.escolha-teclado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-peq);
+}
+.escolha-teclado__rotulo { font-weight: 600; }
+.escolha-teclado__rotulo small { display: block; font-weight: 400; color: var(--texto-suave); }
+.escolha-teclado__opcoes { display: flex; gap: 6px; }
+.escolha-teclado__opcoes button {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--superficie-2);
+  border: 1.5px solid var(--borda);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.escolha-teclado__opcoes button[aria-pressed="true"] { color: #fff; background: var(--primaria); border-color: var(--primaria-2); }

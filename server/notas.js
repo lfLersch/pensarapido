@@ -17,6 +17,21 @@
 
 const NOTAS = [
   {
+    versao: '1.72',
+    data: '2026-12-31',
+    titulo: 'Teclado do jogo, para quem quiser',
+    itens: [
+      'No celular e no tablet da para usar um teclado do proprio jogo, que abre na hora de responder e fecha sozinho em qualquer aparelho, inclusive no iPhone.',
+      'O padrao continua sendo o teclado do seu celular. Para trocar, escolha "Do jogo" em "Meu teclado", na sala: vale so para voce e fica guardado no aparelho. No meio da partida, o botao ⌨️ do chat traz o do jogo e a tecla 📱 volta para o do celular.',
+      'Com o teclado do celular, o iPhone so abre com um toque. Agora, na hora de responder, um aviso aparece e basta tocar em qualquer lugar livre da tela, sem mirar no campo.',
+      'Celular deitado, tablet e a "Versao para computador" do navegador tambem abrem e recolhem o teclado na hora certa.',
+      'O teclado recolhe tambem quando voce gasta o unico palpite da rodada, e nao sobe mais nas rodadas de arrastar cartas.',
+      'Depois de conversar no chat, tocar fora do campo fecha o teclado.',
+      'No placar, quem tem muitas insignias nao perde mais o nome: elas ficam embaixo dele, as tres primeiras e um "+N" com o resto.',
+      'No celular, a faixa do placar cabe na tela, rola para o lado e ja abre mostrando voce.'
+    ]
+  },
+  {
     versao: '1.71',
     data: '2026-12-31',
     titulo: 'RuneScape so com as cidades conhecidas',
