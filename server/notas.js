@@ -17,6 +17,14 @@
 
 const NOTAS = [
   {
+    versao: '1.71',
+    data: '2026-12-31',
+    titulo: 'RuneScape so com as cidades conhecidas',
+    itens: [
+      'Nas Cidades do RuneScape ficaram so oito: Lumbridge, Varrock, Falador, Draynor Village, Al Kharid, Port Sarim, Barbarian Village e Edgeville.'
+    ]
+  },
+  {
     versao: '1.70',
     data: '2026-12-30',
     titulo: 'Personagens de anime e de series',

@@ -132,6 +132,7 @@ const BOSSES = [
 
 const ERRADAS_BOSSES = ['Zulrah', 'Vorkath', 'Cerberus', 'Kraken', 'Giant Mole'];
 
+// So as mais conhecidas: quem nao joga nao conhece as outras.
 const CIDADES = [
   ['lumbridge', 'Lumbridge', 10],
   ['lumbridge-castelo', 'Lumbridge', 10],
@@ -142,50 +143,7 @@ const CIDADES = [
   ['al-kharid', 'Al Kharid', 20],
   ['edgeville', 'Edgeville', 25, 'Edge'],
   ['barbarian-village', 'Barbarian Village', 30, 'Gunnarsgrunn', 'Vila dos barbaros'],
-  ['port-sarim', 'Port Sarim', 30],
-  ['rimmington', 'Rimmington', 35],
-  ['taverley', 'Taverley', 40, 'Taverly'],
-  ['burthorpe', 'Burthorpe', 45],
-  ['catherby', 'Catherby', 30],
-  ['rellekka', 'Rellekka', 40],
-  ['seers-village', 'Seers\' Village', 30, 'Seers', 'Camelot'],
-  ['ardougne', 'Ardougne', 30, 'East Ardougne', 'Ardy'],
-  ['yanille', 'Yanille', 40],
-  ['tree-gnome-stronghold', 'Tree Gnome Stronghold', 45, 'Gnome Stronghold', 'Grand Tree'],
-  ['tree-gnome-village', 'Tree Gnome Village', 45, 'Gnome Village'],
-  ['witchaven', 'Witchaven', 60],
-  ['port-khazard', 'Port Khazard', 55],
-  ['canifis', 'Canifis', 40],
-  ['port-phasmatys', 'Port Phasmatys', 50],
-  ['mortton', 'Mort\'ton', 55],
-  ['burgh-de-rott', 'Burgh de Rott', 60],
-  ['darkmeyer', 'Darkmeyer', 55],
-  ['slepe', 'Slepe', 65],
-  ['meiyerditch', 'Meiyerditch', 60],
-  ['pollnivneach', 'Pollnivneach', 50],
-  ['nardah', 'Nardah', 50],
-  ['sophanem', 'Sophanem', 55],
-  ['menaphos', 'Menaphos', 55],
-  ['brimhaven', 'Brimhaven', 45],
-  ['musa-point', 'Musa Point', 40, 'Karamja'],
-  ['tai-bwo-wannai', 'Tai Bwo Wannai', 60],
-  ['shilo-village', 'Shilo Village', 50, 'Shilo'],
-  ['marim', 'Marim', 55, 'Ape Atoll'],
-  ['arceuus', 'Arceuus', 55],
-  ['lovakengj', 'Lovakengj', 55],
-  ['port-piscarilius', 'Port Piscarilius', 55, 'Piscarilius'],
-  ['hosidius', 'Hosidius', 50],
-  ['shayzien', 'Shayzien', 55],
-  ['piscatoris', 'Piscatoris', 60, 'Piscatoris Fishing Colony'],
-  ['lletya', 'Lletya', 60],
-  ['prifddinas', 'Prifddinas', 45, 'Prif'],
-  ['lunar-isle', 'Lunar Isle', 45],
-  ['neitiznot', 'Neitiznot', 50],
-  ['jatizso', 'Jatizso', 55],
-  ['mos-le-harmless', 'Mos Le\'Harmless', 55],
-  ['civitas-illa-fortis', 'Civitas illa Fortis', 50, 'Fortis', 'Civitas'],
-  ['entrana', 'Entrana', 40],
-  ['etceteria', 'Etceteria', 55]
+  ['port-sarim', 'Port Sarim', 30]
 ];
 
 const QUESTOES_RUNESCAPE = [
