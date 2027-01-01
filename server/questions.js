@@ -34,6 +34,7 @@ const CATEGORIAS = [
       { id: 'volei', nome: 'Volei', icone: '🏐' },
       { id: 'olimpiadas', nome: 'Olimpiadas', icone: '🥇' },
       { id: 'lutas', nome: 'UFC e lutas', icone: '🥊' },
+      { id: 'movimentos', nome: 'Movimentos de treino', icone: '🏋️' },
       { id: 'outros', nome: 'Atletas', icone: '🏆' }
     ] },
   { id: 'futebol', nome: 'Futebol', icone: '⚽', cor: '#84cc16',
@@ -7391,6 +7392,9 @@ QUESTOES.gerais = require('./questoes-milhao').QUESTOES_MILHAO.slice();
 
 // RuneScape: habilidades, itens, bosses e cidades, tudo com imagem.
 QUESTOES.runescape = require('./questoes-runescape').QUESTOES_RUNESCAPE.slice();
+
+// Movimentos de treino: o GIF de um exercicio de academia ou de CrossFit.
+QUESTOES.esportes.push(...require('./questoes-movimentos').QUESTOES_MOVIMENTOS);
 
 // Series e TV (uma parte por serie), Counter-Strike e Harry Potter.
 QUESTOES.series = require('./questoes-series').QUESTOES_SERIES.slice();

@@ -17,6 +17,15 @@
 
 const NOTAS = [
   {
+    versao: '1.75',
+    data: '2026-12-31',
+    titulo: 'Que movimento e este?',
+    itens: [
+      'Esportes ganhou a parte Movimentos de treino: aparece um boneco animado fazendo um exercicio e e preciso dizer qual e.',
+      'Sao 69 movimentos de academia e de CrossFit, do supino ao devil press. Vale o nome em portugues ou em ingles, e da para jogar so essa parte.'
+    ]
+  },
+  {
     versao: '1.74',
     data: '2026-12-31',
     titulo: 'Convite direto para o campeonato',
