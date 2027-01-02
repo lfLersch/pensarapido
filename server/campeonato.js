@@ -63,7 +63,8 @@ const MAX_PARTES_BANIDAS = 2;
 /**
  * Modos fora do competitivo, e por que. Os de equipe nao cabem num 1 contra 1;
  * o Eu te conheço e o Maria pontuam por pensar igual ao outro, o que nao e
- * disputa; o Cante o refrao ainda esta em beta.
+ * disputa; o Cante o refrao ainda esta em beta; O mais perto saiu a pedido de
+ * quem organiza.
  */
 const FORA_DO_COMPETITIVO = {
   'presente-grego': 'Precisa de equipes',
@@ -71,7 +72,8 @@ const FORA_DO_COMPETITIVO = {
   'eu-te-conheco': 'Precisa de mais gente',
   maria: 'Precisa de mais gente',
   'carta-na-manga': 'Precisa de mais gente',
-  cante: 'Em beta'
+  cante: 'Em beta',
+  ranking: 'Fora por escolha de quem organiza'
 };
 
 /** O que entra na roleta do competitivo: o Modo Tempo e os sorteaveis da Bagunca que cabem. */

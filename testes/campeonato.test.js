@@ -101,6 +101,7 @@ for (const n of [2, 3, 4, 5, 6, 7, 8, 9, 13, 16]) {
 
 conferir('modos de equipe fora do competitivo', MODOS_COMPETITIVOS.filter((id) => ['presente-grego', 'dando-dicas'].includes(id)), []);
 conferir('Cante o refrao fora (beta)', Boolean(FORA_DO_COMPETITIVO.cante), true);
+conferir('O mais perto fora do competitivo', MODOS_COMPETITIVOS.includes('ranking'), false);
 conferir('Modo Tempo entra no competitivo', MODOS_COMPETITIVOS.includes('tempo'), true);
 conferir('Bagunca e Senso nao sao modo para banir', MODOS_COMPETITIVOS.filter((id) => ['bagunca', 'senso-comum'].includes(id)), []);
 
