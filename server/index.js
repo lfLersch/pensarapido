@@ -576,7 +576,7 @@ const ganchosDoCampeonato = {
     }
   },
 
-  abrirSala(camp, alvo, { config: cru, semTempo, porTempo, porReta }, jogadores) {
+  abrirSala(camp, alvo, { config: cru, porTempo, porReta }, jogadores) {
     let validacao = validarConfig(cru);
     if (validacao.erro) {
       // Nao devia acontecer (os bans so tiram o que existe), mas a partida nao pode travar.
@@ -588,7 +588,6 @@ const ganchosDoCampeonato = {
     const sala = criarSala({
       ...validacao.config,
       ...(reta ? { porReta: true, metaPontos: validacao.config.metaPontos * QUAL_ESCALA_META } : {}),
-      semTempo: Boolean(semTempo),
       porTempo: Boolean(porTempo),
       // Presencial: o jogo aparece na tela do campeonato e os celulares viram controle.
       presencial: Boolean(camp.presencial),

@@ -4497,44 +4497,18 @@ textarea.est-campo { display: block; }
 }
 .camp-relogio--urgente { color: var(--errado); }
 
-.camp-grade-modos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 8px;
-}
-.camp-ban-modo {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 11px 12px;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  text-align: left;
-  background: rgba(0, 0, 0, 0.22);
-  border: 1.5px solid var(--borda);
-  border-radius: var(--raio-peq);
-  cursor: pointer;
-  transition: all var(--transicao);
-}
-.camp-ban-modo:hover:not(:disabled) { border-color: var(--borda-forte); }
-.camp-ban-modo:disabled { opacity: 0.4; cursor: not-allowed; }
-.camp-ban-modo__icone { font-size: 19px; }
-.camp-ban-modo__motivo {
-  margin-left: auto;
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--texto-fraco);
-  text-transform: uppercase;
-}
-.camp-ban-modo.banido,
 .camp-bans .categoria.marcada {
   --cor: var(--errado);
   background: rgba(244, 63, 94, 0.18);
   border-color: var(--errado);
   box-shadow: none;
   text-decoration: line-through;
+}
+.camp-bans .categoria.protegida {
+  --cor: var(--certo);
+  background: rgba(52, 211, 153, 0.16);
+  border-color: var(--certo);
+  text-decoration: none;
 }
 .camp-bans .subchip.marcada {
   background: rgba(244, 63, 94, 0.25);
@@ -4661,7 +4635,7 @@ textarea.est-campo { display: block; }
   background: repeating-linear-gradient(-45deg, #dc2626 0 12px, #fff 12px 20px, #16a34a 20px 32px, #fff 32px 40px);
   opacity: 0.85;
 }
-.camp-podio > *:not(.camp-podio__neve):not(.camp-podio__sol) { position: relative; }
+.camp-podio > *:not(.camp-podio__neve):not(.camp-podio__sol):not(.camp-podio__fogos) { position: relative; }
 
 /* Solsticio de verao: ceu de fim de tarde, os raios girando atras da taca e o mar embaixo. */
 .camp-podio--verao {
@@ -4698,6 +4672,53 @@ textarea.est-campo { display: block; }
 }
 @keyframes solGira { to { transform: rotate(360deg); } }
 .camp-podio--verao .camp-podio__nota { color: #ffedd5; }
+
+/* Ano-Novo: a noite da virada, os fogos estourando no ceu e o calcadao embaixo. */
+.camp-podio--anonovo {
+  border-color: rgba(252, 211, 77, 0.5);
+  padding-bottom: 46px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='26' viewBox='0 0 80 26'%3E%3Cpath fill='%23e2e8f0' d='M0 0H80V26H0Z'/%3E%3Cpath fill='none' stroke='%230f172a' stroke-width='6' d='M-20 7Q0 -5 20 7T60 7T100 7M-20 20Q0 8 20 20T60 20T100 20'/%3E%3C/svg%3E") repeat-x bottom left / 80px 26px,
+    radial-gradient(ellipse at 50% 8%, rgba(147, 197, 253, 0.28), transparent 58%),
+    linear-gradient(180deg, #0a1030 0%, #16225c 55%, #31286b 100%);
+}
+/* Faixa de luzinhas brancas e douradas em cima. */
+.camp-podio--anonovo::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, #fcd34d 0 16px, #fff 16px 32px);
+  opacity: 0.9;
+}
+.camp-podio__fogos { display: none; }
+.camp-podio--anonovo .camp-podio__fogos { display: block; position: absolute; inset: 0; pointer-events: none; }
+.camp-podio__fogos i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--t);
+  height: var(--t);
+  margin: calc(var(--t) / -2);
+  background: var(--cor);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23fff' stroke-linecap='round'%3E%3Cpath stroke-width='1.5' stroke-opacity='.7' d='M50.0 37.0L50.0 12.0M55.0 38.0L64.5 14.9M59.2 40.8L76.9 23.1M62.0 45.0L85.1 35.5M63.0 50.0L88.0 50.0M62.0 55.0L85.1 64.5M59.2 59.2L76.9 76.9M55.0 62.0L64.5 85.1M50.0 63.0L50.0 88.0M45.0 62.0L35.5 85.1M40.8 59.2L23.1 76.9M38.0 55.0L14.9 64.5M37.0 50.0L12.0 50.0M38.0 45.0L14.9 35.5M40.8 40.8L23.1 23.1M45.0 38.0L35.5 14.9'/%3E%3Cpath stroke-width='4' d='M50.0 4.0h.01M55.3 23.5h.01M67.6 7.5h.01M65.0 27.6h.01M82.5 17.5h.01M72.4 35.0h.01M92.5 32.4h.01M76.5 44.7h.01M96.0 50.0h.01M76.5 55.3h.01M92.5 67.6h.01M72.4 65.0h.01M82.5 82.5h.01M65.0 72.4h.01M67.6 92.5h.01M55.3 76.5h.01M50.0 96.0h.01M44.7 76.5h.01M32.4 92.5h.01M35.0 72.4h.01M17.5 82.5h.01M27.6 65.0h.01M7.5 67.6h.01M23.5 55.3h.01M4.0 50.0h.01M23.5 44.7h.01M7.5 32.4h.01M27.6 35.0h.01M17.5 17.5h.01M35.0 27.6h.01M32.4 7.5h.01M44.7 23.5h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23fff' stroke-linecap='round'%3E%3Cpath stroke-width='1.5' stroke-opacity='.7' d='M50.0 37.0L50.0 12.0M55.0 38.0L64.5 14.9M59.2 40.8L76.9 23.1M62.0 45.0L85.1 35.5M63.0 50.0L88.0 50.0M62.0 55.0L85.1 64.5M59.2 59.2L76.9 76.9M55.0 62.0L64.5 85.1M50.0 63.0L50.0 88.0M45.0 62.0L35.5 85.1M40.8 59.2L23.1 76.9M38.0 55.0L14.9 64.5M37.0 50.0L12.0 50.0M38.0 45.0L14.9 35.5M40.8 40.8L23.1 23.1M45.0 38.0L35.5 14.9'/%3E%3Cpath stroke-width='4' d='M50.0 4.0h.01M55.3 23.5h.01M67.6 7.5h.01M65.0 27.6h.01M82.5 17.5h.01M72.4 35.0h.01M92.5 32.4h.01M76.5 44.7h.01M96.0 50.0h.01M76.5 55.3h.01M92.5 67.6h.01M72.4 65.0h.01M82.5 82.5h.01M65.0 72.4h.01M67.6 92.5h.01M55.3 76.5h.01M50.0 96.0h.01M44.7 76.5h.01M32.4 92.5h.01M35.0 72.4h.01M17.5 82.5h.01M27.6 65.0h.01M7.5 67.6h.01M23.5 55.3h.01M4.0 50.0h.01M23.5 44.7h.01M7.5 32.4h.01M27.6 35.0h.01M17.5 17.5h.01M35.0 27.6h.01M32.4 7.5h.01M44.7 23.5h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0;
+  animation: fogoEstoura 4.8s ease-out var(--d) infinite;
+}
+.camp-podio__fogos i:nth-child(1) { --x: 14%; --y: 24%; --t: 150px; --cor: #f472b6; --d: 0s; }
+.camp-podio__fogos i:nth-child(2) { --x: 86%; --y: 20%; --t: 170px; --cor: #38bdf8; --d: 0.9s; }
+.camp-podio__fogos i:nth-child(3) { --x: 30%; --y: 12%; --t: 110px; --cor: #fcd34d; --d: 1.7s; }
+.camp-podio__fogos i:nth-child(4) { --x: 71%; --y: 40%; --t: 110px; --cor: #a78bfa; --d: 2.5s; }
+.camp-podio__fogos i:nth-child(5) { --x: 8%; --y: 52%; --t: 120px; --cor: #4ade80; --d: 3.2s; }
+.camp-podio__fogos i:nth-child(6) { --x: 93%; --y: 54%; --t: 120px; --cor: #fcd34d; --d: 4s; }
+@keyframes fogoEstoura {
+  0% { transform: scale(0.08); opacity: 0; }
+  6% { opacity: 1; }
+  30% { transform: scale(1); opacity: 0.85; }
+  60%, 100% { transform: scale(1.08) translateY(8px); opacity: 0; }
+}
+.camp-podio--anonovo .camp-podio__nota { color: #dbeafe; }
 
 /* Neve caindo: tres camadas de pontinhos, cada uma num ritmo. */
 .camp-podio__neve { display: none; }
@@ -4838,6 +4859,12 @@ textarea.est-campo { display: block; }
   background-clip: text;
   color: transparent;
 }
+.camp--anonovo #camp-titulo {
+  background: linear-gradient(90deg, #fcd34d, #fff 50%, #93c5fd);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 .camp--natal #camp-titulo {
   background: linear-gradient(90deg, #fca5a5, #fff 50%, #86efac);
   -webkit-background-clip: text;
@@ -4858,6 +4885,8 @@ textarea.est-campo { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
   .camp-podio--natal .camp-podio__neve, .camp-podio--verao .camp-podio__sol, .camp-podio__taca, .camp-degrau { animation: none; }
+  /* Sem animacao os fogos ficam parados no ceu, em vez de sumir. */
+  .camp-podio__fogos i { animation: none; opacity: 0.55; }
 }
 
 /* ---------- Medalhas no perfil ---------- */
@@ -4885,6 +4914,12 @@ textarea.est-campo { display: block; }
   background:
     radial-gradient(ellipse at 0% 100%, rgba(22, 163, 74, 0.16), transparent 60%),
     radial-gradient(ellipse at 100% 100%, rgba(220, 38, 38, 0.16), transparent 60%),
+    var(--superficie);
+}
+.perfil-medalha--anonovo {
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(244, 114, 182, 0.16), transparent 58%),
+    radial-gradient(ellipse at 100% 0%, rgba(56, 189, 248, 0.2), transparent 58%),
     var(--superficie);
 }
 .perfil-medalha--verao {

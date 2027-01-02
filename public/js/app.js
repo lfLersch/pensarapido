@@ -722,7 +722,7 @@ function renderizarPerfil(perfil) {
 }
 
 /** O nome que cada tema de campeonato tem nas imagens de /img/copa. */
-const ARTE_DO_TEMA = { classico: 'classica', natal: 'natal', verao: 'verao' };
+const ARTE_DO_TEMA = { classico: 'classica', anonovo: 'anonovo', natal: 'natal', verao: 'verao' };
 const arteDoTema = (tema) => ARTE_DO_TEMA[tema] || ARTE_DO_TEMA.classico;
 
 /** As medalhas do podio dos campeonatos, da mais nova para a mais velha. */
