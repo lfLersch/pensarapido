@@ -21,6 +21,7 @@ const NOTAS = [
     data: '2027-01-02',
     titulo: 'Campeonato de Ano-Novo e antiban',
     itens: [
+      'Campeonato valendo agora aparece no topo do inicio, com o nome, a data, quanto falta e o botao Inscreva-se.',
       'Os campeonatos ganharam o tema Ano-Novo: taca com fogos e o relogio na meia-noite, medalhas proprias e um podio com queima de fogos.',
       'Quem cria o campeonato volta a escolher o tema: Classico ou Ano-Novo.',
       'Bans: saiu o ban de modo, e agora da para banir ate 3 categorias (eram 2), alem das 2 partes.',

@@ -224,13 +224,16 @@ function faltaCurto(ms) {
 }
 
 async function carregarCampeonatos() {
-  if (!$('tela-competitivo').classList.contains('ativa')) return;
+  const noInicio = $('tela-lobby').classList.contains('ativa');
+  if (!noInicio && !$('tela-competitivo').classList.contains('ativa')) return;
   let lista;
   try {
     lista = await (await fetch('/api/campeonatos')).json();
   } catch {
     return;
   }
+  desenharDestaque(lista);
+  if (noInicio) return;
   const ul = $('camp-lista');
   ul.innerHTML = '';
   for (const c of lista) {
@@ -248,6 +251,84 @@ async function carregarCampeonatos() {
   $('camp-contagem').textContent = lista.length ? String(lista.length) : '';
 }
 setInterval(carregarCampeonatos, 4000);
+carregarCampeonatos();
+
+/* ------------------------- O destaque no inicio ------------------------- */
+
+let destaque = null;
+const inscritoNo = (codigo) => Boolean(estado.campeonato && estado.campeonato.codigo === codigo && estado.campeonato.eu);
+
+/**
+ * O campeonato que vai para o topo do inicio: so os valendo e ainda abertos.
+ * Primeiro o que eu jogo; depois os com inscricao aberta, o que comeca antes na
+ * frente (sem hora marcada vai depois); por ultimo os que ja estao rolando.
+ */
+function campeonatosDoInicio(lista) {
+  const ordem = (c) => (inscritoNo(c.codigo) ? 0 : c.estado === 'inscricao' ? 1 : 2);
+  return lista
+    .filter((c) => c.valendo && ['inscricao', 'andamento'].includes(c.estado))
+    .sort((a, b) => ordem(a) - ordem(b) || (a.inicioEm || Infinity) - (b.inicioEm || Infinity) || 0);
+}
+
+/** "sexta-feira, 08/01, as 20:00", com "Hoje" e "Amanha" quando for o caso. */
+function dataDoDestaque(ms) {
+  const curto = quandoCurto(ms);
+  const d = new Date(ms);
+  const dia = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const nome = curto.startsWith('hoje') ? 'Hoje' : curto.startsWith('amanha') ? 'Amanha'
+    : d.toLocaleDateString('pt-BR', { weekday: 'long' }).replace(/^./, (l) => l.toUpperCase());
+  return `${nome}, ${dia}, as ${hora}`;
+}
+
+function desenharDestaque(lista) {
+  const abertos = campeonatosDoInicio(lista);
+  const c = abertos[0] || null;
+  destaque = c;
+  $('camp-destaque').hidden = !c;
+  // Com campeonato no topo, o botao que chama atencao e o dele.
+  $('btn-abrir-criar').classList.toggle('btn--primario', !c);
+  $('btn-abrir-criar').classList.toggle('btn--secundario', Boolean(c));
+  if (!c) return;
+  const inscrito = inscritoNo(c.codigo);
+  const inscricao = c.estado === 'inscricao';
+  for (const t of TEMAS_CAMP) $('camp-destaque').classList.toggle(`camp-destaque--${t.id}`, c.tema === t.id);
+  $('camp-destaque-selo').textContent = `${temaDoCamp(c.tema).icone} ${inscricao ? 'Campeonato · inscricoes abertas' : 'Campeonato acontecendo agora'}`;
+  $('camp-destaque-nome').textContent = c.nome;
+  $('camp-destaque-info').textContent = [
+    c.tipo === 'copa' ? 'Copa, 1 contra 1' : 'Todos na mesma partida',
+    c.presencial ? 'presencial' : '',
+    c.soAlternativas ? 'so alternativas' : '',
+    c.inscritos ? plural(c.inscritos, 'inscrito', 'inscritos') : ''
+  ].filter(Boolean).join(' · ');
+  $('btn-camp-destaque').textContent = inscrito
+    ? (inscricao ? '✅ Voce esta inscrito: abrir' : '🎮 Voltar para o campeonato')
+    : inscricao ? '✍️ Inscreva-se' : '👀 Acompanhar';
+  const outros = abertos.length - 1;
+  $('btn-camp-destaque-outros').hidden = !outros;
+  $('btn-camp-destaque-outros').textContent = outros === 1 ? 'Ver mais 1 campeonato' : `Ver mais ${outros} campeonatos`;
+  contarDestaque();
+}
+
+/** A data e quanto falta: anda sozinho, entre uma busca e outra. */
+function contarDestaque() {
+  const c = destaque;
+  if (!c) return;
+  const falta = c.estado === 'inscricao' && c.inicioEm ? c.inicioEm - Date.now() : 0;
+  $('camp-destaque-quando').textContent = c.estado !== 'inscricao' ? 'As partidas ja comecaram.'
+    : falta > 0 ? `📅 ${dataDoDestaque(c.inicioEm)}` : '📅 Comeca quando quem organiza sortear';
+  $('camp-destaque-falta').textContent = falta > 0 ? `${faltaCurto(falta) === '1 dia' ? 'Falta' : 'Faltam'} ${faltaCurto(falta)}` : '';
+}
+setInterval(contarDestaque, 1000);
+
+// Sem nickname ainda, abre a pagina do campeonato, que tem o campo do nome.
+$('btn-camp-destaque').addEventListener('click', () => {
+  if (!destaque) return;
+  avisar('aviso-lobby', '');
+  const inscrever = destaque.estado === 'inscricao' && !inscritoNo(destaque.codigo) && Boolean(nicknameDoSaguao());
+  entrarNoCampeonato(destaque.codigo, { inscrever });
+});
+$('btn-camp-destaque-outros').addEventListener('click', abrirCompetitivo);
 
 function entrarNoCampeonato(codigo, { inscrever = false, quieto = false } = {}) {
   socket.emit('camp:entrar', {
@@ -255,7 +336,8 @@ function entrarNoCampeonato(codigo, { inscrever = false, quieto = false } = {}) 
   }, (r) => {
     if (r?.erro) {
       if (quieto) return campLembrado.esquecer();
-      return avisar($('tela-campeonato').classList.contains('ativa') ? 'aviso-campeonato' : 'aviso-competitivo', r.erro);
+      const tela = ['campeonato', 'lobby'].find((t) => $(`tela-${t}`).classList.contains('ativa'));
+      return avisar(`aviso-${tela || 'competitivo'}`, r.erro);
     }
     // Voltando sozinho (pagina recarregada): so se eu jogo e o campeonato segue.
     if (quieto && (!r.campeonato.eu || ['fim', 'cancelado'].includes(r.campeonato.estado))) {

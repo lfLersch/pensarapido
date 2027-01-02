@@ -4605,6 +4605,33 @@ textarea.est-campo { display: block; }
 .camp-classificacao { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .camp-inscrito__avatar { font-size: 20px; line-height: 1; }
 
+/* ---------- O campeonato no topo do inicio ---------- */
+.camp-destaque {
+  margin: 0 0 24px;
+  padding: 22px 20px 20px;
+  text-align: center;
+  border: 2px solid var(--destaque);
+  border-radius: var(--raio);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(251, 191, 36, 0.3), transparent 65%),
+    linear-gradient(180deg, rgba(124, 92, 255, 0.28), rgba(13, 10, 31, 0.5));
+  box-shadow: 0 0 34px rgba(251, 191, 36, 0.22);
+}
+.camp-destaque--anonovo {
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(244, 114, 182, 0.3), transparent 48%),
+    radial-gradient(ellipse at 88% 0%, rgba(56, 189, 248, 0.32), transparent 48%),
+    linear-gradient(180deg, #0a1030, #16225c 60%, #31286b);
+}
+.camp-destaque__selo { margin: 0; font-size: 12.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--destaque); }
+.camp-destaque__nome { margin: 8px 0 10px; font-size: clamp(26px, 7vw, 36px); font-weight: 800; line-height: 1.12; overflow-wrap: anywhere; }
+.camp-destaque__quando { margin: 0; font-size: 17px; font-weight: 600; }
+/* Numa linha so dele: no celular a data ja ocupa a largura toda. */
+.camp-destaque__quando b { display: block; margin-top: 4px; color: var(--destaque); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.camp-destaque__info { margin: 6px 0 16px; font-size: 14px; color: #d3cdec; }
+.camp-destaque__botao { color: #221503; font-weight: 800; background: linear-gradient(135deg, #fde047, #f59e0b); border-color: transparent; }
+.camp-destaque__outros { margin-top: 12px; }
+
 /* ---------- Podio do campeonato ---------- */
 .camp-podio {
   position: relative;
