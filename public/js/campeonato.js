@@ -21,11 +21,22 @@ const campLembrado = {
 const METAS_CAMP = [60, 90, 120, 150, 200];
 const SEGUNDOS_CAMP = [15, 20, 30];
 const TEMAS_CAMP = [
+  { id: 'anonovo', icone: '🎆', nome: 'Ano-Novo', campeao: 'Campeao de Ano-Novo' },
   { id: 'verao', icone: '☀️', nome: 'Solstício de verão', campeao: 'Campeao do Solstício de verão' },
   { id: 'natal', icone: '🎄', nome: 'Natal', campeao: 'Campeao de Natal' },
   { id: 'classico', icone: '🏆', nome: 'Classico', campeao: 'Campeao' }
 ];
 const temaDoCamp = (id) => TEMAS_CAMP.find((t) => t.id === id) || TEMAS_CAMP.find((t) => t.id === 'classico');
+/**
+ * Os temas que da para escolher ao criar (o servidor confere de novo). O Natal
+ * e o Solsticio sairam: continuam em TEMAS_CAMP so para desenhar o que ja saiu com eles.
+ */
+const TEMAS_PARA_CRIAR_CAMP = ['classico', 'anonovo'];
+/** O tema que ja vem marcado: o de Ano-Novo de 26/12 a 6/1, o classico no resto do ano. */
+function temaDoDia(hoje = new Date()) {
+  const [mes, dia] = [hoje.getMonth(), hoje.getDate()];
+  return (mes === 11 && dia >= 26) || (mes === 0 && dia <= 6) ? 'anonovo' : 'classico';
+}
 const NOMES_POSICAO = { 1: 'ouro', 2: 'prata', 3: 'bronze' };
 const INTERVALOS_CAMP = [1, 2, 3, 5, 10];
 /** A taca e a medalha de cada tema (as imagens moram em /img/copa). */
@@ -37,9 +48,7 @@ const comp = {
   tipo: 'copa',
   meta: 90,
   segundos: 20,
-  // O Natal e o Solsticio sairam: campeonato novo e sempre classico. Os dois
-  // continuam em TEMAS_CAMP para desenhar as medalhas que ja sairam com eles.
-  tema: 'classico',
+  tema: temaDoDia(),
   // So os modos de tocar numa alternativa, para jogar no celular.
   soAlternativas: false,
   // Presencial: o jogo numa tela so, cada um responde pelo celular.
@@ -52,7 +61,9 @@ const comp = {
   // O adversario ja buscado, para nao pedir de novo a cada estado.
   chaveDoAdversario: null,
   // O ban sendo montado agora, e de que fase ele e (muda a fase, zera).
-  ban: { modo: null, categorias: [], subs: [] },
+  ban: { categorias: [], subs: [], antiban: null },
+  // O que o toque numa categoria faz: 'banir' ou 'proteger' (o antiban).
+  toqueDoBan: 'banir',
   faseDoBan: null,
   prazoLocal: null,
   relogio: null
@@ -151,6 +162,8 @@ escolherRespostaCamp(comp.soAlternativas);
 montarPilulasCamp($('camp-segundos'), SEGUNDOS_CAMP, (n) => `${n}s`, comp.segundos, (n) => { comp.segundos = n; });
 montarPilulasCamp($('camp-valendo'), [true, false], (v) => (v ? '🏅 Valendo' : '🧪 Teste'), comp.valendo, (v) => { comp.valendo = v; });
 montarPilulasCamp($('camp-intervalos'), INTERVALOS_CAMP, (n) => `${n} min`, comp.intervalo, (n) => { comp.intervalo = n; });
+montarPilulasCamp($('camp-temas'), TEMAS_PARA_CRIAR_CAMP, (id) => `${temaDoCamp(id).icone} ${temaDoCamp(id).nome}`,
+  comp.tema, (id) => { comp.tema = id; });
 document.querySelectorAll('#camp-tipos .modo').forEach((botao) => {
   botao.addEventListener('click', () => escolherTipoCamp(botao.dataset.tipo));
 });
@@ -211,13 +224,16 @@ function faltaCurto(ms) {
 }
 
 async function carregarCampeonatos() {
-  if (!$('tela-competitivo').classList.contains('ativa')) return;
+  const noInicio = $('tela-lobby').classList.contains('ativa');
+  if (!noInicio && !$('tela-competitivo').classList.contains('ativa')) return;
   let lista;
   try {
     lista = await (await fetch('/api/campeonatos')).json();
   } catch {
     return;
   }
+  desenharDestaque(lista);
+  if (noInicio) return;
   const ul = $('camp-lista');
   ul.innerHTML = '';
   for (const c of lista) {
@@ -235,6 +251,84 @@ async function carregarCampeonatos() {
   $('camp-contagem').textContent = lista.length ? String(lista.length) : '';
 }
 setInterval(carregarCampeonatos, 4000);
+carregarCampeonatos();
+
+/* ------------------------- O destaque no inicio ------------------------- */
+
+let destaque = null;
+const inscritoNo = (codigo) => Boolean(estado.campeonato && estado.campeonato.codigo === codigo && estado.campeonato.eu);
+
+/**
+ * O campeonato que vai para o topo do inicio: so os valendo e ainda abertos.
+ * Primeiro o que eu jogo; depois os com inscricao aberta, o que comeca antes na
+ * frente (sem hora marcada vai depois); por ultimo os que ja estao rolando.
+ */
+function campeonatosDoInicio(lista) {
+  const ordem = (c) => (inscritoNo(c.codigo) ? 0 : c.estado === 'inscricao' ? 1 : 2);
+  return lista
+    .filter((c) => c.valendo && ['inscricao', 'andamento'].includes(c.estado))
+    .sort((a, b) => ordem(a) - ordem(b) || (a.inicioEm || Infinity) - (b.inicioEm || Infinity) || 0);
+}
+
+/** "sexta-feira, 08/01, as 20:00", com "Hoje" e "Amanha" quando for o caso. */
+function dataDoDestaque(ms) {
+  const curto = quandoCurto(ms);
+  const d = new Date(ms);
+  const dia = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const nome = curto.startsWith('hoje') ? 'Hoje' : curto.startsWith('amanha') ? 'Amanha'
+    : d.toLocaleDateString('pt-BR', { weekday: 'long' }).replace(/^./, (l) => l.toUpperCase());
+  return `${nome}, ${dia}, as ${hora}`;
+}
+
+function desenharDestaque(lista) {
+  const abertos = campeonatosDoInicio(lista);
+  const c = abertos[0] || null;
+  destaque = c;
+  $('camp-destaque').hidden = !c;
+  // Com campeonato no topo, o botao que chama atencao e o dele.
+  $('btn-abrir-criar').classList.toggle('btn--primario', !c);
+  $('btn-abrir-criar').classList.toggle('btn--secundario', Boolean(c));
+  if (!c) return;
+  const inscrito = inscritoNo(c.codigo);
+  const inscricao = c.estado === 'inscricao';
+  for (const t of TEMAS_CAMP) $('camp-destaque').classList.toggle(`camp-destaque--${t.id}`, c.tema === t.id);
+  $('camp-destaque-selo').textContent = `${temaDoCamp(c.tema).icone} ${inscricao ? 'Campeonato · inscricoes abertas' : 'Campeonato acontecendo agora'}`;
+  $('camp-destaque-nome').textContent = c.nome;
+  $('camp-destaque-info').textContent = [
+    c.tipo === 'copa' ? 'Copa, 1 contra 1' : 'Todos na mesma partida',
+    c.presencial ? 'presencial' : '',
+    c.soAlternativas ? 'so alternativas' : '',
+    c.inscritos ? plural(c.inscritos, 'inscrito', 'inscritos') : ''
+  ].filter(Boolean).join(' · ');
+  $('btn-camp-destaque').textContent = inscrito
+    ? (inscricao ? '✅ Voce esta inscrito: abrir' : '🎮 Voltar para o campeonato')
+    : inscricao ? '✍️ Inscreva-se' : '👀 Acompanhar';
+  const outros = abertos.length - 1;
+  $('btn-camp-destaque-outros').hidden = !outros;
+  $('btn-camp-destaque-outros').textContent = outros === 1 ? 'Ver mais 1 campeonato' : `Ver mais ${outros} campeonatos`;
+  contarDestaque();
+}
+
+/** A data e quanto falta: anda sozinho, entre uma busca e outra. */
+function contarDestaque() {
+  const c = destaque;
+  if (!c) return;
+  const falta = c.estado === 'inscricao' && c.inicioEm ? c.inicioEm - Date.now() : 0;
+  $('camp-destaque-quando').textContent = c.estado !== 'inscricao' ? 'As partidas ja comecaram.'
+    : falta > 0 ? `📅 ${dataDoDestaque(c.inicioEm)}` : '📅 Comeca quando quem organiza sortear';
+  $('camp-destaque-falta').textContent = falta > 0 ? `${faltaCurto(falta) === '1 dia' ? 'Falta' : 'Faltam'} ${faltaCurto(falta)}` : '';
+}
+setInterval(contarDestaque, 1000);
+
+// Sem nickname ainda, abre a pagina do campeonato, que tem o campo do nome.
+$('btn-camp-destaque').addEventListener('click', () => {
+  if (!destaque) return;
+  avisar('aviso-lobby', '');
+  const inscrever = destaque.estado === 'inscricao' && !inscritoNo(destaque.codigo) && Boolean(nicknameDoSaguao());
+  entrarNoCampeonato(destaque.codigo, { inscrever });
+});
+$('btn-camp-destaque-outros').addEventListener('click', abrirCompetitivo);
 
 function entrarNoCampeonato(codigo, { inscrever = false, quieto = false } = {}) {
   socket.emit('camp:entrar', {
@@ -242,7 +336,8 @@ function entrarNoCampeonato(codigo, { inscrever = false, quieto = false } = {}) 
   }, (r) => {
     if (r?.erro) {
       if (quieto) return campLembrado.esquecer();
-      return avisar($('tela-campeonato').classList.contains('ativa') ? 'aviso-campeonato' : 'aviso-competitivo', r.erro);
+      const tela = ['campeonato', 'lobby'].find((t) => $(`tela-${t}`).classList.contains('ativa'));
+      return avisar(`aviso-${tela || 'competitivo'}`, r.erro);
     }
     // Voltando sozinho (pagina recarregada): so se eu jogo e o campeonato segue.
     if (quieto && (!r.campeonato.eu || ['fim', 'cancelado'].includes(r.campeonato.estado))) {
@@ -612,7 +707,7 @@ function regrasDoCampeonato(c) {
     copa
       ? ['Chave', 'As partidas sao 1 contra 1, com a chave sorteada. Quem perde uma vez vai para a repescagem; perdeu de novo, esta fora.']
       : ['Partida unica', 'Todo mundo joga junto, na mesma partida.'],
-    ['Bans', `Antes ${copa ? 'de cada partida' : 'da partida'} voce tem 1 minuto para tirar 1 modo, ate ${c.maxCategorias} categorias e ate ${c.maxPartes} partes de categorias.`],
+    ['Bans', `Antes ${copa ? 'de cada partida' : 'da partida'} voce tem 1 minuto para tirar ate ${c.maxCategorias} categorias e ate ${c.maxPartes} partes de categorias, e 1 antiban: a categoria que voce proteger fica na partida, mesmo que ${copa ? 'o outro a tenha banido' : 'alguem a tenha banido'}.`],
     ['Respostas', `${c.soAlternativas ? 'So alternativas: e tocar na resposta certa, sem digitar.' : 'Os modos vao mudando, e na maioria deles voce digita a resposta.'} Sao ${c.segundosPorPergunta} segundos por pergunta, e quase sempre quem acerta mais rapido ganha mais pontos.`],
     ['Vitoria', copa
       ? `Vence a partida quem chegar primeiro a ${meta}. Entre as fases ha ${c.intervaloMin} min de intervalo.`
@@ -759,12 +854,12 @@ function htmlDoAdversario(a) {
   const historico = a.historico.length
     ? a.historico.map((h) => {
       const baniu = h.baniu
-        ? [h.baniu.modo && iconeDoModo(h.baniu.modo), ...categoriasDoBan(h.baniu).map(iconeDaCategoria),
-          ...(h.baniu.subs || []).map(iconeDaCategoria)].filter(Boolean).join(', ')
+        ? coisasDoBan(h.baniu).join(', ')
         : '';
       const placar = h.wo ? 'W.O.' : h.placar ? `${h.placar[0]} x ${h.placar[1]}` : '';
       return `<li>${h.venceu ? '✅ Venceu' : '❌ Perdeu de'} ${escapar(h.contra || '?')}${placar ? ` · ${placar}` : ''}${
-        baniu ? ` · baniu ${escapar(baniu)}` : ''}</li>`;
+        baniu ? ` · baniu ${escapar(baniu)}` : ''}${
+        h.baniu && h.baniu.antiban ? ` · protegeu ${escapar(iconeDaCategoria(h.baniu.antiban))}` : ''}</li>`;
     }).join('')
     : '<li>Ainda nao jogou neste campeonato.</li>';
   return `
@@ -870,8 +965,9 @@ function desenharClassificacao(c) {
 
 /* --------------------------------- Bans --------------------------------- */
 
+/** So para o historico: o ban de modo acabou, mas as partidas de antes ainda o mostram. */
 function iconeDoModo(id) {
-  const m = (estado.campeonato?.modosParaBanir || []).find((x) => x.id === id);
+  const m = (estado.config?.modos || []).find((x) => x.id === id);
   return m ? `${m.icone} ${m.nome}` : id;
 }
 function iconeDaCategoria(id) {
@@ -886,12 +982,16 @@ function iconeDaCategoria(id) {
 /** As categorias inteiras de um ban (os antigos tinham uma so, em `categoria`). */
 const categoriasDoBan = (b) => (Array.isArray(b.categorias) ? b.categorias : b.categoria ? [b.categoria] : []);
 
+/** Tudo o que um ban tirou, com icone e nome (sem o antiban, que nao tira nada). */
+const coisasDoBan = (b) => [b.modo && iconeDoModo(b.modo), ...categoriasDoBan(b).map(iconeDaCategoria),
+  ...(b.subs || []).map(iconeDaCategoria)].filter(Boolean);
+
 /** Os bans revelados de uma partida, em texto curto. */
 function textoDosBans(bans) {
   if (!bans || !bans.length) return '';
   return bans.map((b) => {
-    const coisas = [b.modo && iconeDoModo(b.modo), ...categoriasDoBan(b).map(iconeDaCategoria),
-      ...(b.subs || []).map(iconeDaCategoria)].filter(Boolean);
+    const coisas = coisasDoBan(b);
+    if (b.antiban) coisas.push(`🛡️ protegeu ${iconeDaCategoria(b.antiban)}`);
     return `${escapar(nomeCamp(b.id))}: ${coisas.length ? escapar(coisas.join(', ')) : 'nada'}`;
   }).join(' · ');
 }
@@ -918,7 +1018,8 @@ function desenharBans(c) {
   const chaveDaFase = `${c.codigo}:${fase.id}`;
   if (comp.faseDoBan !== chaveDaFase) {
     comp.faseDoBan = chaveDaFase;
-    comp.ban = { modo: null, categorias: [], subs: [] };
+    comp.ban = { categorias: [], subs: [], antiban: null };
+    comp.toqueDoBan = 'banir';
     montarBans(c);
   }
   const jaBani = fase.baniram.includes(c.eu);
@@ -939,27 +1040,10 @@ function desenharBans(c) {
 }
 
 function montarBans(c) {
-  $('camp-bans-dica').textContent = `Bana 1 modo, ate ${c.maxCategorias || 2} categorias e ate ${c.maxPartes || 2} partes de categorias. ${
-    c.soAlternativas
-      ? 'A partida e so de tocar na alternativa: banir um modo deixa ela inteira no outro.'
-      : 'A partida e uma Bagunca com os modos que sobrarem.'} O outro lado so ve seus bans quando a partida comecar.`;
-  const modos = $('camp-bans-modos');
-  modos.innerHTML = '';
-  for (const m of c.modosParaBanir) {
-    const b = criar('button', 'camp-ban-modo');
-    b.type = 'button';
-    b.dataset.id = m.id;
-    b.disabled = !m.liberado;
-    b.innerHTML = `<span class="camp-ban-modo__icone">${m.icone}</span><span>${escapar(m.nome)}</span>${
-      m.liberado ? '' : `<small class="camp-ban-modo__motivo">${escapar(m.motivo || 'Fora')}</small>`}`;
-    if (m.liberado) {
-      b.addEventListener('click', () => {
-        comp.ban.modo = comp.ban.modo === m.id ? null : m.id;
-        sincronizarBans();
-      });
-    }
-    modos.appendChild(b);
-  }
+  $('camp-bans-dica').textContent = `Bana ate ${c.maxCategorias || 3} categorias e ate ${c.maxPartes || 2} partes de categorias. Com o antiban voce protege 1 categoria: ela fica na partida, mesmo que ${
+    c.tipo === 'copa' ? 'o outro lado a bana. O outro lado' : 'alguem a bana. Quem joga com voce'} so ve suas escolhas quando a partida comecar.`;
+  montarPilulasCamp($('camp-bans-toque'), ['banir', 'proteger'], (t) => (t === 'banir' ? '🚫 Banir' : '🛡️ Antiban'), comp.toqueDoBan,
+    (t) => { comp.toqueDoBan = t; });
 
   desenharGrupos($('camp-bans-categorias'), (categoria) => {
     const item = criar('button', 'categoria');
@@ -971,11 +1055,13 @@ function montarBans(c) {
       <span class="categoria__nome">${categoria.nome}</span>
       <span class="categoria__check">🚫</span>`;
     item.addEventListener('click', () => {
-      // Ate 2 categorias: a terceira toma o lugar da mais antiga.
+      if (comp.toqueDoBan === 'proteger') return protegerCategoria(categoria.id);
+      if (comp.ban.antiban === categoria.id) comp.ban.antiban = null;
+      // Passou do limite: a nova toma o lugar da mais antiga.
       const ja = comp.ban.categorias;
       comp.ban.categorias = ja.includes(categoria.id)
         ? ja.filter((x) => x !== categoria.id)
-        : [...ja, categoria.id].slice(-(c.maxCategorias || 2));
+        : [...ja, categoria.id].slice(-(c.maxCategorias || 3));
       sincronizarBans();
     });
 
@@ -989,6 +1075,9 @@ function montarBans(c) {
         chip.dataset.id = id;
         chip.innerHTML = `${sub.icone} ${sub.nome}`;
         chip.addEventListener('click', () => {
+          // O antiban e da categoria inteira: tocar numa parte protege ela toda.
+          if (comp.toqueDoBan === 'proteger') return protegerCategoria(categoria.id);
+          if (comp.ban.antiban === categoria.id) comp.ban.antiban = null;
           if (comp.ban.subs.includes(id)) comp.ban.subs = comp.ban.subs.filter((s) => s !== id);
           else comp.ban.subs = [...comp.ban.subs, id].slice(-(c.maxPartes || 2));
           sincronizarBans();
@@ -1000,19 +1089,33 @@ function montarBans(c) {
   });
 }
 
+/** O antiban: uma categoria so. Tocar na protegida solta, e proteger tira o ban que eu tinha nela. */
+function protegerCategoria(id) {
+  const ban = comp.ban;
+  ban.antiban = ban.antiban === id ? null : id;
+  if (ban.antiban) {
+    ban.categorias = ban.categorias.filter((x) => x !== id);
+    ban.subs = ban.subs.filter((s) => s.split(':')[0] !== id);
+  }
+  sincronizarBans();
+}
+
 function sincronizarBans() {
-  document.querySelectorAll('#camp-bans-modos .camp-ban-modo').forEach((b) => {
-    b.classList.toggle('banido', b.dataset.id === comp.ban.modo);
-  });
   document.querySelectorAll('#camp-bans-categorias .categoria').forEach((b) => {
-    b.classList.toggle('marcada', comp.ban.categorias.includes(b.dataset.id));
+    const protegida = b.dataset.id === comp.ban.antiban;
+    b.classList.toggle('marcada', protegida || comp.ban.categorias.includes(b.dataset.id));
+    b.classList.toggle('protegida', protegida);
+    b.querySelector('.categoria__check').textContent = protegida ? '🛡️' : '🚫';
   });
   document.querySelectorAll('#camp-bans-categorias .subchip').forEach((b) => {
     b.classList.toggle('marcada', comp.ban.subs.includes(b.dataset.id));
   });
-  const coisas = [comp.ban.modo && iconeDoModo(comp.ban.modo), ...comp.ban.categorias.map(iconeDaCategoria),
-    ...comp.ban.subs.map(iconeDaCategoria)].filter(Boolean);
-  $('camp-bans-resumo').textContent = coisas.length ? `Banindo: ${coisas.join(' · ')}` : 'Nada banido ainda.';
+  const coisas = coisasDoBan(comp.ban);
+  const { antiban } = comp.ban;
+  $('camp-bans-resumo').textContent = [
+    coisas.length ? `Banindo: ${coisas.join(' · ')}` : 'Nada banido ainda.',
+    antiban ? `🛡️ Protegendo: ${iconeDaCategoria(antiban)}` : ''
+  ].filter(Boolean).join(' ');
 }
 
 $('btn-camp-banir').addEventListener('click', () => {

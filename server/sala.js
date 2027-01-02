@@ -4000,8 +4000,7 @@ class Sala {
     const marcados = this.config.modosBagunca || MODOS_SORTEAVEIS;
     // Sem Modo Tempo no meio (0 perguntas ate o sorteio), ele entra na roleta
     // como mais um modo — senao sumiria da partida.
-    // No competitivo o Modo Tempo pode ter sido banido: ai ele nao entra.
-    const roleta = this.perguntasAteSorteio() === 0 && !this.config.semTempo ? [...marcados, 'tempo'] : marcados;
+    const roleta = this.perguntasAteSorteio() === 0 ? [...marcados, 'tempo'] : marcados;
     return roleta.filter((id) => {
       const modo = MODOS.find((m) => m.id === id);
       if (!modo) return false;

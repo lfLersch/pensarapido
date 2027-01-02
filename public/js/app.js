@@ -70,7 +70,10 @@ function mostrarTela(id) {
   // em que a anterior estava. So quando troca, para nao pular no meio da leitura.
   if (mudou) window.scrollTo(0, 0);
   // Voltou ao saguao: a lista de salas abertas atualiza na hora.
-  if (id === 'tela-lobby') carregarSalasAbertas();
+  if (id === 'tela-lobby') {
+    carregarSalasAbertas();
+    try { carregarCampeonatos(); } catch (_) { /* o campeonato.js ainda nao carregou */ }
+  }
   // Fora da partida o microfone do chat desliga (na carga da pagina ele ainda nem existe).
   if (id !== 'tela-jogo') { try { pararDitado(); } catch (_) { /* ainda carregando */ } }
 }
@@ -722,7 +725,7 @@ function renderizarPerfil(perfil) {
 }
 
 /** O nome que cada tema de campeonato tem nas imagens de /img/copa. */
-const ARTE_DO_TEMA = { classico: 'classica', natal: 'natal', verao: 'verao' };
+const ARTE_DO_TEMA = { classico: 'classica', anonovo: 'anonovo', natal: 'natal', verao: 'verao' };
 const arteDoTema = (tema) => ARTE_DO_TEMA[tema] || ARTE_DO_TEMA.classico;
 
 /** As medalhas do podio dos campeonatos, da mais nova para a mais velha. */

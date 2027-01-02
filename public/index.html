@@ -22,6 +22,16 @@
         <p class="marca__sub">Quem responde primeiro, pontua mais.</p>
       </header>
 
+      <!-- Campeonato valendo: e a primeira coisa do inicio enquanto ele estiver aberto. -->
+      <section class="camp-destaque" id="camp-destaque" aria-labelledby="camp-destaque-nome" hidden>
+        <p class="camp-destaque__selo" id="camp-destaque-selo"></p>
+        <h2 class="camp-destaque__nome" id="camp-destaque-nome"></h2>
+        <p class="camp-destaque__quando"><span id="camp-destaque-quando"></span> <b id="camp-destaque-falta"></b></p>
+        <p class="camp-destaque__info" id="camp-destaque-info"></p>
+        <button class="btn btn--grande btn--bloco camp-destaque__botao" type="button" id="btn-camp-destaque"></button>
+        <button class="link camp-destaque__outros" type="button" id="btn-camp-destaque-outros" hidden></button>
+      </section>
+
       <p class="chegou-qr" id="chegou-qr" hidden></p>
 
       <label class="campo" id="campo-nickname">
@@ -160,6 +170,10 @@
           <input id="camp-inicio" type="datetime-local" />
           <small class="camp-dica">Vazio: voce sorteia quando quiser. Com hora, o sorteio sai sozinho.</small>
         </label>
+        <div class="camp-linha">
+          <span class="campo__rotulo">Tema da taca e das medalhas</span>
+          <div class="meta__opcoes" id="camp-temas"></div>
+        </div>
         <label class="camp-joga">
           <input type="checkbox" id="camp-joga" checked /> Eu tambem jogo
         </label>
@@ -214,9 +228,9 @@
           <h3 class="bloco__titulo" id="camp-bans-titulo">Seus bans</h3>
           <span class="camp-relogio" id="camp-bans-relogio"></span>
         </div>
-        <p class="bloco__dica" id="camp-bans-dica">Bana 1 modo, ate 2 categorias e ate 2 partes de categorias. A partida e uma Bagunca com os modos que sobrarem. O outro lado so ve seus bans quando a partida comecar.</p>
-        <h4 class="camp-subtitulo">Modo</h4>
-        <div class="camp-grade-modos" id="camp-bans-modos"></div>
+        <p class="bloco__dica" id="camp-bans-dica"></p>
+        <h4 class="camp-subtitulo">O que o toque faz</h4>
+        <div class="meta__opcoes" id="camp-bans-toque"></div>
         <h4 class="camp-subtitulo">Categorias e partes</h4>
         <div class="grade-categorias" id="camp-bans-categorias"></div>
         <div class="camp-bans__acoes">
@@ -264,6 +278,7 @@
       <div class="camp-podio" id="camp-podio" hidden>
         <div class="camp-podio__neve" aria-hidden="true"></div>
         <div class="camp-podio__sol" aria-hidden="true"></div>
+        <div class="camp-podio__fogos" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <img class="camp-podio__taca" id="camp-podio-taca" alt="" />
         <p class="camp-podio__rotulo" id="camp-podio-rotulo">Campeao</p>
         <p class="camp-podio__campeao" id="camp-podio-campeao"></p>

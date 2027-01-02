@@ -17,6 +17,19 @@
 
 const NOTAS = [
   {
+    versao: '1.76',
+    data: '2027-01-02',
+    titulo: 'Campeonato de Ano-Novo e antiban',
+    itens: [
+      'Campeonato valendo agora aparece no topo do inicio, com o nome, a data, quanto falta e o botao Inscreva-se.',
+      'Os campeonatos ganharam o tema Ano-Novo: taca com fogos e o relogio na meia-noite, medalhas proprias e um podio com queima de fogos.',
+      'Quem cria o campeonato volta a escolher o tema: Classico ou Ano-Novo.',
+      'Bans: saiu o ban de modo, e agora da para banir ate 3 categorias (eram 2), alem das 2 partes.',
+      'O mais perto nao cai mais nas partidas de campeonato. Nas salas normais ele continua.',
+      'Chegou o antiban: cada um protege 1 categoria, que fica na partida mesmo que o adversario a tenha banido.'
+    ]
+  },
+  {
     versao: '1.75',
     data: '2026-12-31',
     titulo: 'Que movimento e este?',

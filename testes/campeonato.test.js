@@ -101,47 +101,45 @@ for (const n of [2, 3, 4, 5, 6, 7, 8, 9, 13, 16]) {
 
 conferir('modos de equipe fora do competitivo', MODOS_COMPETITIVOS.filter((id) => ['presente-grego', 'dando-dicas'].includes(id)), []);
 conferir('Cante o refrao fora (beta)', Boolean(FORA_DO_COMPETITIVO.cante), true);
+conferir('O mais perto fora do competitivo', MODOS_COMPETITIVOS.includes('ranking'), false);
 conferir('Modo Tempo entra no competitivo', MODOS_COMPETITIVOS.includes('tempo'), true);
 conferir('Bagunca e Senso nao sao modo para banir', MODOS_COMPETITIVOS.filter((id) => ['bagunca', 'senso-comum'].includes(id)), []);
 
 /* ---------------- Os bans ---------------- */
 
-conferir('ban vazio vale', limparBan({}).ban, { modo: null, categorias: [], subs: [] });
-conferir('ban de modo e categoria (formato antigo)', limparBan({ modo: 'escalada', categoria: 'futebol' }).ban,
-  { modo: 'escalada', categorias: ['futebol'], subs: [] });
-conferir('ban de 1 modo, 2 categorias e 2 partes juntos',
-  limparBan({ modo: 'escalada', categorias: ['futebol', 'anime'], subs: ['esportes:nba', 'anime:naruto'] }).ban,
-  { modo: 'escalada', categorias: ['futebol', 'anime'], subs: ['esportes:nba', 'anime:naruto'] });
-conferir('tres categorias: recusa', Boolean(limparBan({ categorias: ['futebol', 'anime', 'cinema'] }).erro), true);
+conferir('ban vazio vale', limparBan({}).ban, { categorias: [], subs: [], antiban: null });
+conferir('o ban de modo acabou: pagina antiga manda e ele e ignorado', limparBan({ modo: 'escalada', categoria: 'futebol' }).ban,
+  { categorias: ['futebol'], subs: [], antiban: null });
+conferir('ban de 3 categorias, 2 partes e 1 antiban juntos',
+  limparBan({ categorias: ['futebol', 'anime', 'cinema'], subs: ['esportes:nba', 'anime:naruto'], antiban: 'geografia' }).ban,
+  { categorias: ['futebol', 'anime', 'cinema'], subs: ['esportes:nba', 'anime:naruto'], antiban: 'geografia' });
+conferir('quatro categorias: recusa', Boolean(limparBan({ categorias: ['futebol', 'anime', 'cinema', 'geografia'] }).erro), true);
 conferir('categoria que nao existe: recusa', Boolean(limparBan({ categorias: ['futebol', 'xyz'] }).erro), true);
 conferir('ban de duas partes', limparBan({ subs: ['esportes:nba', 'anime:naruto'] }).ban.subs, ['esportes:nba', 'anime:naruto']);
 conferir('tres partes: recusa', Boolean(limparBan({ subs: ['esportes:nba', 'anime:naruto', 'esportes:f1'] }).erro), true);
-conferir('modo de equipe: recusa', Boolean(limparBan({ modo: 'presente-grego' }).erro), true);
-conferir('modo em beta: recusa', Boolean(limparBan({ modo: 'cante' }).erro), true);
+conferir('antiban que nao existe (ou em lista): recusa', ['xyz', 'esportes:nba', ['futebol', 'anime']].map((antiban) => Boolean(limparBan({ antiban }).erro)), [true, true, true]);
+conferir('banir e proteger a mesma categoria: recusa', Boolean(limparBan({ categorias: ['futebol'], antiban: 'futebol' }).erro), true);
+conferir('banir uma parte da que protege: recusa', Boolean(limparBan({ subs: ['esportes:nba'], antiban: 'esportes' }).erro), true);
 
 const regras = { metaPontos: 90, segundosPorPergunta: 20 };
 {
-  const { config, semTempo } = configDaPartida([
-    { modo: 'escalada', categorias: ['futebol', 'cinema'], subs: [] },
-    { modo: 'ranking', categorias: [], subs: ['esportes:nba', 'anime:naruto'] }
+  const { config, modos } = configDaPartida([
+    { categorias: ['futebol', 'cinema', 'geografia'], subs: [], antiban: 'anime' },
+    { categorias: [], subs: ['esportes:nba', 'anime:naruto'], antiban: 'futebol' }
   ], regras);
-  conferir('partida: Bagunca', config.modo, 'bagunca');
-  conferir('partida: sem os modos banidos', config.modosBagunca.filter((id) => ['escalada', 'ranking'].includes(id)), []);
-  conferir('partida: sem as categorias banidas', ['futebol', 'cinema'].some((c) => config.categorias.includes(c)), false);
-  conferir('partida: partes banidas saem', config.fora, ['esportes:nba', 'anime:naruto']);
-  conferir('partida: com Modo Tempo entre os sorteios', [config.perguntasAteSorteio > 0, semTempo], [true, false]);
-}
-{
-  const { config, semTempo } = configDaPartida([{ modo: 'tempo' }, {}], regras);
-  conferir('Modo Tempo banido: todo rodada e sorteio, sem ele', [config.perguntasAteSorteio, semTempo], [0, true]);
+  conferir('partida: Bagunca com todos os modos do competitivo', [config.modo, modos, config.modosBagunca.length], ['bagunca', MODOS_COMPETITIVOS, MODOS_COMPETITIVOS.length - 1]);
+  conferir('partida: sem as categorias banidas', ['cinema', 'geografia'].some((c) => config.categorias.includes(c)), false);
+  conferir('partida: o antiban do outro segura a categoria', config.categorias.includes('futebol'), true);
+  conferir('partida: partes banidas saem, menos as da protegida', config.fora, ['esportes:nba']);
+  conferir('partida: com Modo Tempo entre os sorteios', config.perguntasAteSorteio > 0, true);
 }
 {
   // Todo mundo banindo tudo (Tradicional cheio): fica o menos banido.
-  const bans = MODOS_COMPETITIVOS.map((modo) => ({ modo }));
-  bans.push({ modo: 'escalada' });
-  const { modos } = configDaPartida(bans, regras);
-  conferir('tudo banido: sobra o que foi menos banido', modos.includes('escalada'), false);
-  conferir('tudo banido: ainda sobra modo', modos.length > 0, true);
+  const { CATEGORIAS } = require('../server/questions.js');
+  const bans = CATEGORIAS.map((c) => ({ categorias: [c.id] }));
+  bans.push({ categorias: ['futebol'] });
+  conferir('tudo banido: sobra o que foi menos banido', configDaPartida(bans, regras).config.categorias.length, CATEGORIAS.length - 1);
+  conferir('tudo banido: a protegida fica sozinha', configDaPartida([...bans, { antiban: 'futebol' }], regras).config.categorias, ['futebol']);
 }
 
 /* ---------------- Icone fixo ---------------- */
@@ -166,7 +164,8 @@ const regras = { metaPontos: 90, segundosPorPergunta: 20 };
 conferir('criar: nome curto recusa', Boolean(validarCriacao({ nome: 'a', tipo: 'copa' }).erro), true);
 conferir('criar: tipo invalido recusa', Boolean(validarCriacao({ nome: 'Copa X', tipo: 'liga' }).erro), true);
 conferir('criar: meta fora da lista vira a padrao', validarCriacao({ nome: 'Copa X', tipo: 'copa', metaPontos: 7 }).dados.metaPontos, 90);
-// O Natal e o Solsticio sairam: campeonato novo e sempre classico.
+// O Natal e o Solsticio sairam: campeonato novo e classico ou de Ano-Novo.
+conferir('criar: tema de Ano-Novo vale', validarCriacao({ nome: 'Copa da virada', tipo: 'copa', tema: 'anonovo' }).dados.tema, 'anonovo');
 conferir('criar: tema de Natal saiu, vira o classico', validarCriacao({ nome: 'Copa Pensinha de Natal', tipo: 'copa', tema: 'natal' }).dados.tema, 'classico');
 conferir('criar: tema do Solsticio saiu, vira o classico', validarCriacao({ nome: 'Copa de hoje', tipo: 'copa', tema: 'verao' }).dados.tema, 'classico');
 {
@@ -181,6 +180,9 @@ conferir('criar: tema do Solsticio saiu, vira o classico', validarCriacao({ nome
   const faltando = TEMAS.flatMap((t) => [`taca-${artes[t]}.svg`, ...[1, 2, 3].map((n) => `medalha-${artes[t]}-${n}.svg`)])
     .filter((arq) => !fs.existsSync(publico('img', 'copa', arq)));
   conferir('temas: todos tem taca e medalhas', faltando, []);
+  const { TEMAS_PARA_CRIAR } = require('../server/temas.js');
+  const oferecidos = [...tela.match(/TEMAS_PARA_CRIAR_CAMP = \[([^\]]*)\]/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
+  conferir('temas: a tela de criar oferece os que o servidor aceita', oferecidos, TEMAS_PARA_CRIAR);
   conferir('temas: todos (os antigos tambem) sabem se desenhar', TEMAS.filter((t) => !tela.includes(`{ id: '${t}', icone:`)), []);
 }
 conferir('criar: tema desconhecido vira o classico', validarCriacao({ nome: 'Copa X', tipo: 'copa', tema: 'pascoa' }).dados.tema, 'classico');
@@ -231,12 +233,13 @@ function campeonatoDeTeste(tipo, extra = {}) {
   // Os dois de uma partida banem: ela abre a sala na hora.
   const p = banindo[0];
   const cliente = (id) => camp.participantes.get(id).cliente;
-  camp.banir(cliente(p.a), { modo: 'escalada', categoria: 'futebol' });
+  camp.banir(cliente(p.a), { categorias: ['futebol', 'cinema'] });
   conferir('copa: um baniu, a partida espera o outro', p.estado, 'bans');
   conferir('copa: ban fica escondido ate fechar', camp.publico().partidas.find((x) => x.id === p.id).bans, null);
-  camp.banir(cliente(p.b), { modo: 'ranking', subs: ['esportes:nba'] });
+  camp.banir(cliente(p.b), { subs: ['esportes:nba'], antiban: 'cinema' });
   conferir('copa: os dois baniram, abre a sala', [p.estado, abertas.length], ['jogando', 1]);
-  conferir('copa: a sala nao tem os modos banidos', abertas[0].cru.config.modosBagunca.includes('escalada'), false);
+  conferir('copa: a sala sai sem a banida e com a protegida', ['futebol', 'cinema'].map((c) => abertas[0].cru.config.categorias.includes(c)), [false, true]);
+  conferir('copa: o antiban aparece quando a partida abre', camp.publico().partidas.find((x) => x.id === p.id).bans.map((b) => b.antiban), [null, 'cinema']);
   conferir('copa: pontos normais (nao e o Tradicional)', abertas[0].cru.porTempo, false);
   conferir('copa: quem nao joga a partida nao bane', Boolean(camp.banir(cliente(p.a), {}).erro), true);
 
@@ -296,12 +299,12 @@ function campeonatoDeTeste(tipo, extra = {}) {
   for (const nome of ['Ana', 'Bia', 'Caio']) camp.inscrever(`cli-${nome}`, nome);
   camp.iniciar();
   conferir('tradicional: todo mundo bane junto', camp.geral.estado, 'bans');
-  camp.banir('cli-Ana', { modo: 'tempo' });
+  camp.banir('cli-Ana', { categorias: ['futebol'] });
   // O relogio dos bans acaba: abre com o que foi banido ate ali.
   relogios[0]();
   conferir('tradicional: o tempo acabou, abre a sala com todos', [camp.geral.estado, abertas[0].jogadores.length], ['jogando', 3]);
   conferir('tradicional: pontos pelo tempo', abertas[0].cru.porTempo, true);
-  conferir('tradicional: Modo Tempo banido sai da roleta', abertas[0].cru.semTempo, true);
+  conferir('tradicional: a categoria banida sai', abertas[0].cru.config.categorias.includes('futebol'), false);
   camp.fimDaSala('S1', [{ cliente: 'cli-Caio', pontos: 90 }, { cliente: 'cli-Ana', pontos: 50 }]);
   conferir('tradicional: classificacao pelo placar, quem saiu embaixo',
     camp.classificacao.map((l) => [camp.participantes.get(l.id).nickname, l.posicao]),
@@ -400,11 +403,10 @@ function campeonatoComHora(extra = {}) {
 {
   const sala = new Sala('TT02', {
     modo: 'bagunca', categorias: ['futebol'], subs: [], fora: [], metaPontos: 90, segundosPorPergunta: 20,
-    modosBagunca: ['escalada'], perguntasAteSorteio: 0, semTempo: true, competitivo: { campeonato: 'TEST' }
+    modosBagunca: ['escalada'], perguntasAteSorteio: 0, competitivo: { campeonato: 'TEST' }
   }, () => {}, () => {});
   sala.entrar('s1', 'Ana', 'c1');
   sala.entrar('s2', 'Bia', 'c2');
-  conferir('Modo Tempo banido: fora da roleta da Bagunca', sala.modosQueCabem(), ['escalada']);
   conferir('Copa: a posicao continua pesando', sala.posicaoQueConta(2), 2);
   sala.destruir();
 }
@@ -419,17 +421,12 @@ function campeonatoComHora(extra = {}) {
   conferir('so alternativas: os dois modos de clicar', livre.modos, ['tempo', 'qual-musica']);
   conferir('so alternativas: Bagunca com alternativas', [livre.config.modo, livre.config.modosBagunca, livre.config.resposta, livre.porReta],
     ['bagunca', ['qual-musica'], 'alternativas', true]);
-  const semMusica = configDaPartida([{ modo: 'qual-musica' }, {}], so);
-  conferir('so alternativas: musica banida, fica o Modo Tempo', [semMusica.config.modo, semMusica.config.resposta, semMusica.porReta], ['tempo', 'alternativas', false]);
-  conferir('so alternativas: Modo Tempo banido, fica a musica', configDaPartida([{ modo: 'tempo' }], so).config.modo, 'qual-musica');
-  conferir('so alternativas: cada um bane um, voltam os dois', configDaPartida([{ modo: 'tempo' }, { modo: 'qual-musica' }], so).modos, ['tempo', 'qual-musica']);
   conferir('so alternativas: categorias banidas continuam saindo', configDaPartida([{ categorias: ['futebol'] }], so).config.categorias.includes('futebol'), false);
-  conferir('so alternativas: nao da para banir modo que nao entra', Boolean(limparBan({ modo: 'escalada' }, true).erro), true);
   conferir('sem a opcao, a partida segue escrita', configDaPartida([], regras).config.resposta, undefined);
 
   const camp = new Campeonato({ codigo: 'CELU', nome: 'Celular', tipo: 'copa', ...so, dono: 'dono' }, { agendar: () => 0, cancelar: () => {} });
   conferir('so alternativas: a tela recebe a meta na escala de 1000', camp.publico().metaPontos, 9000);
-  conferir('so alternativas: so os dois modos para banir', camp.publico().modosParaBanir.map((m) => m.id), ['tempo', 'qual-musica']);
+  conferir('a tela recebe os limites dos bans', [camp.publico().maxCategorias, camp.publico().maxPartes], [3, 2]);
 }
 for (const [nome, porTempo] of [['Copa', false], ['Tradicional', true]]) {
   const sala = new Sala('RETA', {
